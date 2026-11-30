@@ -67,7 +67,7 @@ export const ModuleSidebarVertical: React.FC<IProps> = ({
           )}
           <div className="flex shrink-0 items-center gap-2">
             {!collapsed && (
-              <Tooltip title="Создать папку" placement="right">
+              <Tooltip title="Создать папку" placement="top">
                 <Button
                   type="text"
                   icon={<PlusOutlined />}
@@ -77,7 +77,7 @@ export const ModuleSidebarVertical: React.FC<IProps> = ({
               </Tooltip>
             )}
 
-            <Tooltip title={collapsed ? "Развернуть" : "Свернуть"} placement="right">
+            <Tooltip title={collapsed ? "Развернуть" : "Свернуть"} placement={collapsed ? "right" : "top"}>
               <Button
                 type="text"
                 onClick={() => setCollapsed(!collapsed)}
@@ -95,7 +95,7 @@ export const ModuleSidebarVertical: React.FC<IProps> = ({
               />
             </Tooltip>
             {!collapsed && (
-              <Tooltip title="Горизонтальный вид" placement="right">
+              <Tooltip title="Горизонтальный вид" placement="top">
                 <Button
                   type="text"
                   icon={

@@ -8,6 +8,8 @@ import { PeopleViewer } from "../PeopleViewer";
 import { HighlightOverlay } from "./HighlightOverlay";
 import { getLinkTypeInfo, getLetterStatusBadge } from "./letterStatus";
 import { getBadgeStyles } from "./badgeStyles";
+import { UnreadDot } from "./UnreadDot";
+import { isLetterUnread, getSubjectTone, UNREAD_BORDER_CLASS } from "./unreadLetter";
 
 // --- LIST VIEW (UPDATED WITH fieldConfig) ---
 export const DocumentListItem = ({
@@ -24,6 +26,7 @@ export const DocumentListItem = ({
     ? fieldConfig.getActions(data)
     : [];
   const linkInfo = getLinkTypeInfo(data, fieldConfig?.isIncoming);
+  const isUnread = isLetterUnread(data);
 
   return (
     <motion.div
@@ -39,6 +42,7 @@ export const DocumentListItem = ({
       className={cn(
         "ui-glass bg-white dark:bg-th-raised rounded-lg border border-gray-200 dark:border-th-high transition-all duration-500 cursor-pointer mb-2 overflow-hidden relative",
         linkInfo?.borderColor,
+        isUnread && !linkInfo && UNREAD_BORDER_CLASS,
       )}
     >
       <HighlightOverlay isHighlighted={Boolean(isHighlighted)} />
@@ -77,6 +81,9 @@ export const DocumentListItem = ({
             <div className="flex-1 min-w-0">
               <div className="text-xs text-gray-500 dark:text-slate-400 mb-0.5 flex items-center gap-1.5 whitespace-nowrap">
                 <span>Тема</span>
+                <If is={isUnread}>
+                  <UnreadDot />
+                </If>
                 <If is={!!linkInfo}>
                   <Tooltip title={linkInfo?.label}>
                     <span
@@ -94,7 +101,10 @@ export const DocumentListItem = ({
                 </If>
               </div>
               <div
-                className="text-sm font-semibold text-gray-900 dark:text-slate-100 truncate"
+                className={cn(
+                  "text-sm truncate",
+                  getSubjectTone(data, "font-semibold text-gray-900 dark:text-slate-100"),
+                )}
                 title={data.subject}
               >
                 {data.subject}

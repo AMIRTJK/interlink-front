@@ -46,7 +46,7 @@ export const RegistryHeaderBar = ({
   onTabChange,
 }: IProps) => (
   <motion.div
-    className="ui-glass bg-white dark:bg-th-raised rounded-xl shadow-sm border border-gray-100 dark:border-th-high p-3 space-y-3 shrink-0 m-0"
+    className="ui-glass bg-white dark:bg-th-raised rounded-xl border border-gray-200 dark:border-th-high p-3 space-y-3 shrink-0 m-0"
     initial={{ opacity: 0, y: -20 }}
     animate={{ opacity: 1, y: 0 }}
   >
@@ -161,7 +161,7 @@ export const RegistryHeaderBar = ({
       </div>
     </div>
 
-    <If is={isStatusNavActive}>
+    <If is={isStatusNavActive && tabs?.length > 0}>
       <div className="flex items-center gap-2 pb-1 scrollbar-hide flex-wrap">
         {tabs?.map((tab, index) => (
           <motion.button

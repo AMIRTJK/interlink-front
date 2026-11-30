@@ -17,6 +17,19 @@ import { useRegistryStatusTabs } from "./newRegistry/useRegistryStatusTabs";
 import { buildRegistryQueryParams } from "./newRegistry/registryQueryParams";
 import { getRegistryShowRoute } from "./newRegistry/registryShowRoute";
 import { REJECTED_TAB_KEY, REJECTION_TYPE_PARAM } from "../model";
+import {
+	useUnreadCounts,
+	INTERNAL_OUTGOING_UNREAD_SOURCES,
+	INTERNAL_DRAFTS_UNREAD_SOURCES,
+	type IUnreadSource,
+} from "@entities/correspondence";
+
+// Реестры, где вкладки считают непрочитанные письма, как и сайдбар.
+const UNREAD_TAB_SOURCES: Record<string, IUnreadSource[]> = {
+	"internal-outgoing": INTERNAL_OUTGOING_UNREAD_SOURCES,
+	"internal-drafts": INTERNAL_DRAFTS_UNREAD_SOURCES,
+};
+const NO_UNREAD_SOURCES: IUnreadSource[] = [];
 
 export const NewRegistry = ({
 	type,
@@ -129,6 +142,14 @@ export const NewRegistry = ({
 		[countersData],
 	);
 
+	const unreadSources = UNREAD_TAB_SOURCES[type] ?? NO_UNREAD_SOURCES;
+	const hasUnreadTabs = unreadSources.length > 0;
+	const unreadCounts = useUnreadCounts({
+		sources: unreadSources,
+		isEnabled: hasUnreadTabs,
+		extraParams,
+	});
+
 	const statusTabs = useRegistryStatusTabs({
 		activeStatusKeys,
 		counts,
@@ -136,6 +157,7 @@ export const NewRegistry = ({
 		metaTotal: meta.total,
 		fetchUrl,
 		extraParams,
+		unreadCounts: hasUnreadTabs ? unreadCounts : undefined,
 	});
 
 	const handleTabChange = (statusId: string) => {

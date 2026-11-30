@@ -10,6 +10,7 @@ import {
   buildSidebarDefinitions,
   DEFAULT_FOLDER_KEYS,
 } from "./moduleSidebar/buildSidebarDefinitions";
+import { useInternalMailboxBadges } from "./moduleSidebar/useInternalMailboxBadges";
 
 export const useModuleSidebar = () => {
   const [collapsed, setCollapsed] = useState(() => {
@@ -37,6 +38,7 @@ export const useModuleSidebar = () => {
   });
 
   const counts = useMemo(() => countersData?.data || {}, [countersData]);
+  const mailboxBadges = useInternalMailboxBadges(isInternal);
 
   const { data: foldersData, refetch: refetchFolders, isLoading: isFoldersLoading } = useGetQuery({
     url: isInternal ? ApiRoutes.GET_INTERNAL_FOLDERS : ApiRoutes.GET_FOLDERS,
@@ -102,11 +104,12 @@ export const useModuleSidebar = () => {
     () =>
       buildSidebarDefinitions({
         counts,
+        mailboxBadges,
         isInternal,
         systemFoldersKeys:
           (foldersData?.data?.system as string[]) || DEFAULT_FOLDER_KEYS,
       }),
-    [counts, isInternal, foldersData],
+    [counts, mailboxBadges, isInternal, foldersData],
   );
 
   const queryClient = useQueryClient();
