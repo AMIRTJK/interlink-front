@@ -7,6 +7,8 @@ import { PeopleViewer } from "../PeopleViewer";
 import { HighlightOverlay } from "./HighlightOverlay";
 import { getLinkTypeInfo } from "./letterStatus";
 import { getBadgeStyles } from "./badgeStyles";
+import { UnreadDot } from "./UnreadDot";
+import { isLetterUnread, getSubjectTone, UNREAD_BORDER_CLASS } from "./unreadLetter";
 
 // --- CARD VIEW (UPDATED WITH fieldConfig) ---
 export const DocumentCard = ({
@@ -23,6 +25,7 @@ export const DocumentCard = ({
     ? fieldConfig.getActions(data)
     : [];
   const linkInfo = getLinkTypeInfo(data, fieldConfig?.isIncoming);
+  const isUnread = isLetterUnread(data);
 
   return (
     <motion.div
@@ -34,6 +37,7 @@ export const DocumentCard = ({
       className={cn(
         "ui-glass bg-white dark:bg-th-raised rounded-xl border border-gray-200 dark:border-th-high hover:border-th-accent-300 dark:hover:border-th-accent-500 transition-all duration-500 cursor-pointer group flex flex-col justify-between relative overflow-hidden",
         linkInfo?.borderColor,
+        isUnread && !linkInfo && UNREAD_BORDER_CLASS,
       )}
     >
       <HighlightOverlay isHighlighted={Boolean(isHighlighted)} rounded="xl" />
@@ -90,6 +94,9 @@ export const DocumentCard = ({
               <span className="text-[10px] uppercase font-bold tracking-wider">
                 Тема
               </span>
+              <If is={isUnread}>
+                <UnreadDot />
+              </If>
             </div>
             <If is={!!linkInfo}>
               <Tooltip title={linkInfo?.label}>
@@ -105,7 +112,12 @@ export const DocumentCard = ({
               </Tooltip>
             </If>
           </div>
-          <p className="text-sm font-semibold text-gray-800 dark:text-slate-100 line-clamp-2 leading-tight">
+          <p
+            className={cn(
+              "text-sm line-clamp-2 leading-tight",
+              getSubjectTone(data, "font-semibold text-gray-800 dark:text-slate-100"),
+            )}
+          >
             {data.subject}
           </p>
         </div>
