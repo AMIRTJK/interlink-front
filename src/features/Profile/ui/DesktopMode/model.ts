@@ -40,10 +40,10 @@ export const SCENES: ISceneOption[] = [
   { key: "ocean", labelRu: "Океан", labelEn: "Ocean", layout: "centered", isAlwaysNight: true, isFormOnDemand: true },
   { key: "rain", labelRu: "Дождь", labelEn: "Rain", layout: "centered", isAlwaysNight: true, isFormOnDemand: true },
   { key: "particles", labelRu: "Частицы", labelEn: "Particles", layout: "centered", isAlwaysNight: true, isFormOnDemand: true },
-  { key: "clock", labelRu: "Часы", labelEn: "Clock", layout: "split", isAlwaysNight: true },
+  { key: "clock", labelRu: "Часы", labelEn: "Clock", layout: "split", isAlwaysNight: true, isFormOnDemand: true },
 ];
 
-export const DEFAULT_SCENE: TDesktopScene = "campfire";
+export const DEFAULT_SCENE: TDesktopScene = "newyear";
 
 export const STORAGE_SCENE_KEY = "desktop_mode_scene";
 

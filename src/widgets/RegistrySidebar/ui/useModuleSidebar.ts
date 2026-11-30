@@ -10,6 +10,7 @@ import {
   buildSidebarDefinitions,
   DEFAULT_FOLDER_KEYS,
 } from "./moduleSidebar/buildSidebarDefinitions";
+import { useInternalMailboxTotals } from "./moduleSidebar/useInternalMailboxTotals";
 
 export const useModuleSidebar = () => {
   const [collapsed, setCollapsed] = useState(() => {
@@ -37,6 +38,7 @@ export const useModuleSidebar = () => {
   });
 
   const counts = useMemo(() => countersData?.data || {}, [countersData]);
+  const mailboxTotals = useInternalMailboxTotals(isInternal, counts);
 
   const { data: foldersData, refetch: refetchFolders, isLoading: isFoldersLoading } = useGetQuery({
     url: isInternal ? ApiRoutes.GET_INTERNAL_FOLDERS : ApiRoutes.GET_FOLDERS,
@@ -102,11 +104,12 @@ export const useModuleSidebar = () => {
     () =>
       buildSidebarDefinitions({
         counts,
+        mailboxTotals,
         isInternal,
         systemFoldersKeys:
           (foldersData?.data?.system as string[]) || DEFAULT_FOLDER_KEYS,
       }),
-    [counts, isInternal, foldersData],
+    [counts, mailboxTotals, isInternal, foldersData],
   );
 
   const queryClient = useQueryClient();

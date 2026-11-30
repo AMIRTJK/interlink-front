@@ -1,9 +1,12 @@
 import { AppRoutes } from "@shared/config";
 import { sideBarIcons } from "../../lib/sidebarIcons";
 import { SYSTEM_FOLDERS } from "../../lib/constants";
+import type { IMailboxTotals } from "./useInternalMailboxTotals";
 
 interface IParams {
   counts: Record<string, any>;
+  // Итоги, посчитанные на клиенте, когда /counters не отдаёт incoming_total / outgoing_total.
+  mailboxTotals?: IMailboxTotals;
   isInternal: boolean;
   systemFoldersKeys: string[];
 }
@@ -13,6 +16,7 @@ export const DEFAULT_FOLDER_KEYS = ["inbox", "sent", "drafts", "trash"];
 
 export const buildSidebarDefinitions = ({
   counts,
+  mailboxTotals = {},
   isInternal,
   systemFoldersKeys,
 }: IParams): Record<string, any> => {
@@ -23,7 +27,7 @@ export const buildSidebarDefinitions = ({
         ? AppRoutes.CORRESPONDENCE_INTERNAL_INCOMING
         : AppRoutes.CORRESPONDENCE_EXTERNAL_INCOMING,
       icon: sideBarIcons.incomingIcon,
-      count: counts.incoming_total,
+      count: mailboxTotals.incoming ?? counts.incoming_total,
       path: isInternal
         ? AppRoutes.CORRESPONDENCE_INTERNAL_INCOMING
         : AppRoutes.CORRESPONDENCE_EXTERNAL_INCOMING,
@@ -34,7 +38,7 @@ export const buildSidebarDefinitions = ({
         ? AppRoutes.CORRESPONDENCE_INTERNAL_OUTGOING
         : AppRoutes.CORRESPONDENCE_EXTERNAL_OUTGOING,
       icon: sideBarIcons.outgoingIcon,
-      count: counts.outgoing_total,
+      count: mailboxTotals.outgoing ?? counts.outgoing_total,
       path: isInternal
         ? AppRoutes.CORRESPONDENCE_INTERNAL_OUTGOING
         : AppRoutes.CORRESPONDENCE_EXTERNAL_OUTGOING,
