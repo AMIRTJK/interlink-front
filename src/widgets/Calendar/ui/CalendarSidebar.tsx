@@ -119,6 +119,7 @@ export const CalendarSidebar = memo(({
           {miniDays.map((day) => {
             const isCurrentMonth = day.month() === currentDate.month();
             const isSelected = day.isSame(currentDate, "day");
+            const isToday = day.isSame(dayjs(), "day");
 
             return (
               <button
@@ -128,6 +129,8 @@ export const CalendarSidebar = memo(({
                 className={`w-7! h-7! mx-auto! flex! items-center! justify-center! rounded-full! text-xs! font-medium! transition-all! cursor-pointer! border-0! ${
                   isSelected
                     ? "bg-[rgb(var(--th-accent-rgb))]! text-[var(--th-on-accent)]! font-semibold!"
+                    : isToday
+                    ? "ring-1! ring-inset! ring-[rgb(var(--th-accent-rgb))]! bg-[rgb(var(--th-accent-rgb)/0.14)]! text-[rgb(var(--th-accent-rgb))]! font-bold! hover:bg-[rgb(var(--th-accent-rgb)/0.24)]!"
                     : isCurrentMonth
                     ? "text-slate-700! dark:text-slate-200! hover:bg-slate-100! dark:hover:bg-th-raised!"
                     : "text-slate-300! dark:text-slate-600!"
