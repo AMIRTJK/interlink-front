@@ -67,7 +67,6 @@ export const FilesTab = () => {
 		categoriesList,
 		sharedCategoriesList,
 		allFilesCount,
-		allSharedFilesCount,
 		activeCategoryId,
 		pinnedFiles,
 		currentFiles: personalCurrentFiles,
@@ -113,7 +112,7 @@ export const FilesTab = () => {
 				onUpload={uploadFiles}
 				isUploading={isUploading}
 				personalCount={allFilesCount}
-				sharedCount={allSharedFilesCount}
+				sharedCount={sharedFolders.length}
 				onCreateFolderClick={() => actions.setAddCategoryOpen(true)}
 				viewContext={viewContext}
 				onViewContextChange={(ctx) => {
