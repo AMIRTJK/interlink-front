@@ -1,4 +1,4 @@
-import type { TPriority, TTaskStatus } from "../model/types";
+import type { IPersonalTask, TPriority, TTaskStatus } from "../model/types";
 
 export const PRIORITY_OPTIONS = [
   { value: "low", label: "Низкий", color: "bg-slate-400", textColor: "text-slate-600", rank: 1 },
@@ -46,6 +46,34 @@ export const formatDueDate = (iso?: string) => {
 
 export const getPriorityMeta = (p: TPriority) => {
   return PRIORITY_OPTIONS.find((o) => o.value === p) || PRIORITY_OPTIONS[1];
+};
+
+export const STATUS_PROGRESS_MAP: Record<TTaskStatus, number> = {
+  new: 0,
+  in_progress: 50,
+  review: 80,
+  completed: 100,
+  overdue: 0,
+};
+
+export const getProgressByStatus = (
+  status: TTaskStatus,
+  baseStatus?: TTaskStatus,
+): number => {
+  if (status === "overdue" && baseStatus && baseStatus !== "overdue") {
+    return STATUS_PROGRESS_MAP[baseStatus] ?? 0;
+  }
+  return STATUS_PROGRESS_MAP[status] ?? 0;
+};
+
+export const getTaskProgress = (
+  task: Pick<IPersonalTask, "status" | "base_status" | "progress">,
+): number => {
+  if (task.status === "completed") return 100;
+  if (task.status === "new") return 0;
+  return task.progress > 0
+    ? task.progress
+    : getProgressByStatus(task.status, task.base_status);
 };
 
 export const getStatusMeta = (s: TTaskStatus) => {

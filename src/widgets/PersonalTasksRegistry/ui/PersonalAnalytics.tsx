@@ -1,5 +1,6 @@
 import React, { memo } from "react";
 import { Clock, X, CheckCircle2, TrendingUp } from "lucide-react";
+import { getTaskProgress } from "../lib/helpers";
 import {
   ResponsiveContainer,
   BarChart,
@@ -88,7 +89,7 @@ export const PersonalAnalytics = memo(({ tasks, activeTheme }: IProps) => {
   const progressData = React.useMemo(() => {
     return tasks.map((t) => ({
       name: t.title.length > 12 ? t.title.slice(0, 12) + "…" : t.title,
-      progress: t.progress,
+      progress: getTaskProgress(t),
       fullTitle: t.title
     }));
   }, [tasks]);
@@ -97,7 +98,7 @@ export const PersonalAnalytics = memo(({ tasks, activeTheme }: IProps) => {
     const total = tasks.length;
     const completed = tasks.filter((t) => t.status === "completed").length;
     const completionPct = total > 0 ? Math.round((completed / total) * 100) : 0;
-    const avgProgress = total > 0 ? Math.round(tasks.reduce((acc, t) => acc + t.progress, 0) / total) : 0;
+    const avgProgress = total > 0 ? Math.round(tasks.reduce((acc, t) => acc + getTaskProgress(t), 0) / total) : 0;
     const overdue = tasks.filter((t) => t.status === "overdue" || t.is_overdue).length;
     const inProgress = tasks.filter((t) => t.status === "in_progress").length;
     return { total, completed, completionPct, avgProgress, overdue, inProgress };
