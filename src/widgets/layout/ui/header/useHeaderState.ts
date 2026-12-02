@@ -8,7 +8,7 @@ export const useHeaderState = () => {
   const handleLogout = useLogout();
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const { lock } = useSessionLock();
-  // Экран блокировки монтирует SessionLockGate в MainLayout; здесь только
+  // Экран блокировки монтирует SessionGuard в корне приложения; здесь только
   // включение. Имя сохранено под контракт пропа HeaderActionButtons.
   const setIsDesktopActive = useCallback(
     (isActive: boolean) => {

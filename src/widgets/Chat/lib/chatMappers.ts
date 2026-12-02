@@ -11,6 +11,7 @@ import type {
   IChatUser,
 } from "../model";
 import { chatUrls } from "../api/chatUrls";
+import { parseTopicId } from "../api/topics";
 import {
   buildInitialsAvatar,
   formatFileSize,
@@ -252,6 +253,7 @@ export const mapMessage = (message: IChatMessage, ctx: IMapContext): Message => 
       ((message as unknown as Record<string, unknown>).forward_sender_name as string | undefined) ??
       undefined,
     threadCount: message.thread_count ?? 0,
+    topicId: parseTopicId(message.topic_id),
     deleted: isDeletedForEveryone,
     deletedForMe: isDeletedForMe,
     scheduled: message.status === "scheduled",

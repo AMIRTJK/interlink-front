@@ -1,0 +1,56 @@
+/* Событие календаря. Цвет приходит переменной --event-color: форма шлёт
+   произвольный hex, классами Tailwind такой набор не перечислить. */
+
+.cal-event {
+  border-left: 3px solid var(--event-color);
+  background: color-mix(in srgb, var(--event-color) 18%, rgb(255 255 255 / 0.82));
+  color: #0f172a;
+  transition: box-shadow 0.15s ease;
+}
+
+.dark .cal-event {
+  background: color-mix(in srgb, var(--event-color) 26%, color-mix(in srgb, var(--th-dark-base) 82%, transparent));
+  color: #f1f5f9;
+}
+
+.cal-event:hover {
+  box-shadow: 0 0 0 1px var(--event-color);
+}
+
+.cal-event:focus-visible,
+.cal-event-line:focus-visible {
+  outline: 2px solid var(--event-color);
+  outline-offset: 1px;
+}
+
+.cal-event__dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  background: var(--event-color);
+}
+
+/* Строка события в капсуле месяца: без подложки, чтобы небо оставалось видимым;
+   белая обводка держит полоску заметной на фоне любого цвета. */
+.cal-event-line {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-shadow: inherit;
+}
+
+.cal-event-line::before {
+  content: "";
+  flex-shrink: 0;
+  align-self: stretch;
+  width: 3px;
+  margin: 2px 0;
+  border-radius: 9999px;
+  background: var(--event-color);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.65);
+}
+
+.cal-event-line:hover {
+  background: rgb(255 255 255 / 0.18);
+}

@@ -3,6 +3,7 @@ import { Can, If } from "@shared/ui";
 import { CHAT_PERMISSIONS } from "../../../model/constants";
 import type { TChatAppState } from "../../../lib/useChatAppState";
 import { ConversationFeed } from "../../components/ConversationFeed";
+import { TopicClosedNotice } from "../../components/topics";
 import { ReliefTopBar } from "./ReliefTopBar";
 import { ReliefComposer } from "./ReliefComposer";
 
@@ -27,6 +28,7 @@ export const ReliefConversation = ({
     isDark,
     activeContact,
     activeConversationId,
+    topics,
     messages,
     isLoadingChats,
     input,
@@ -127,25 +129,29 @@ export const ReliefConversation = ({
           </div>
         }
       >
-        <ReliefComposer
-          input={input}
-          onInputChange={setInput}
-          onSend={handleSend}
-          canSend={!!activeConversationId}
-          hasPendingFiles={pendingFiles.length > 0}
-          isDark={isDark}
-          t={t}
-          fileInputRef={fileInputRef}
-          onFileChange={handleFileChange}
-          showEmojiPicker={showEmojiPicker}
-          setShowEmojiPicker={setShowEmojiPicker}
-          emojiCategories={EMOJI_CATEGORIES_LOCALIZED}
-          onEmojiSelect={handleEmojiSelect}
-          isRecording={isRecording}
-          setIsRecording={setIsRecording}
-          onSendVoice={handleSendVoice}
-          onAttachFiles={addFiles}
-        />
+        {topics.isActiveClosed ? (
+          <TopicClosedNotice className="chat-relief-panel px-6 py-4" />
+        ) : (
+          <ReliefComposer
+            input={input}
+            onInputChange={setInput}
+            onSend={handleSend}
+            canSend={!!activeConversationId}
+            hasPendingFiles={pendingFiles.length > 0}
+            isDark={isDark}
+            t={t}
+            fileInputRef={fileInputRef}
+            onFileChange={handleFileChange}
+            showEmojiPicker={showEmojiPicker}
+            setShowEmojiPicker={setShowEmojiPicker}
+            emojiCategories={EMOJI_CATEGORIES_LOCALIZED}
+            onEmojiSelect={handleEmojiSelect}
+            isRecording={isRecording}
+            setIsRecording={setIsRecording}
+            onSendVoice={handleSendVoice}
+            onAttachFiles={addFiles}
+          />
+        )}
       </Can>
     </div>
   );

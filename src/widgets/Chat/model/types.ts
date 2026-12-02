@@ -81,6 +81,8 @@ export type Message = {
   forwarded?: boolean;
   forwardedSenderName?: string;
   threadCount?: number;
+  /** Топик сообщения: `null` — «Общий», `undefined` — сервер его не сообщил. */
+  topicId?: number | null;
   threadMessages?: Message[];
   deleted?: boolean;
   deletedForMe?: boolean;

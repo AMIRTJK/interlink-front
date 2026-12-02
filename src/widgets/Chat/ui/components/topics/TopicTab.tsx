@@ -1,16 +1,17 @@
-import { Hash, MessagesSquare, Pencil, Trash2 } from "lucide-react";
+import { Hash, Lock, LockOpen, MessagesSquare, Pencil, Trash2 } from "lucide-react";
 import { Tooltip } from "@shared/ui";
 import { cn } from "@shared/lib";
-import type { ITopic, TTopicId } from "../../../api/topics";
+import type { ITopic, TTopicId, TTopicStatus } from "../../../api/topics";
 import { TOPIC_TEXTS } from "./model";
 
-// Вкладка топика. Действия «переименовать/удалить» показываются только у
+// Вкладка топика. Действия над топиком показываются только у
 // выбранного топика: на каждой вкладке они превратили бы полосу в шум.
 
 interface IProps {
   topic: ITopic;
   isActive: boolean;
   onSelect: (topicId: TTopicId) => void;
+  onStatusChange: (topicId: TTopicId, status: TTopicStatus) => void;
   onRename: (topicId: TTopicId) => void;
   onRemove: (topicId: TTopicId) => void;
 }
@@ -18,8 +19,19 @@ interface IProps {
 const ACTION_CLASS =
   "w-5 h-5 rounded-md flex items-center justify-center transition-colors duration-200 text-[var(--th-accent-text)] hover:bg-[var(--th-accent-soft-strong)]";
 
-export const TopicTab = ({ topic, isActive, onSelect, onRename, onRemove }: IProps) => {
-  const Icon = topic.is_default ? MessagesSquare : Hash;
+export const TopicTab = ({
+  topic,
+  isActive,
+  onSelect,
+  onStatusChange,
+  onRename,
+  onRemove,
+}: IProps) => {
+  const isClosed = topic.status === "closed";
+  const OpenIcon = topic.is_default ? MessagesSquare : Hash;
+  const Icon = isClosed ? Lock : OpenIcon;
+  const StatusIcon = isClosed ? LockOpen : Lock;
+  const statusLabel = isClosed ? TOPIC_TEXTS.reopen : TOPIC_TEXTS.close;
   const canEdit = isActive && !topic.is_default;
 
   return (
@@ -44,6 +56,7 @@ export const TopicTab = ({ topic, isActive, onSelect, onRename, onRemove }: IPro
       >
         <Icon className="w-3.5 h-3.5 flex-shrink-0" aria-hidden />
         <span className="truncate">{topic.title}</span>
+        {isClosed && <span className="sr-only">{TOPIC_TEXTS.closedTab}</span>}
       </button>
 
       {canEdit && (
@@ -56,6 +69,16 @@ export const TopicTab = ({ topic, isActive, onSelect, onRename, onRemove }: IPro
               className={ACTION_CLASS}
             >
               <Pencil className="w-3 h-3" />
+            </button>
+          </Tooltip>
+          <Tooltip title={statusLabel}>
+            <button
+              type="button"
+              aria-label={statusLabel}
+              onClick={() => onStatusChange(topic.id, isClosed ? "open" : "closed")}
+              className={ACTION_CLASS}
+            >
+              <StatusIcon className="w-3 h-3" />
             </button>
           </Tooltip>
           <Tooltip title={TOPIC_TEXTS.remove}>

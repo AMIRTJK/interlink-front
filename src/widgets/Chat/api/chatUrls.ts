@@ -28,6 +28,10 @@ export const chatUrls = {
     ),
   messages: (id: number) =>
     ApiRoutes.CHAT_CONVERSATION_MESSAGES.replace(":id", String(id)),
+  topics: (id: number) =>
+    ApiRoutes.CHAT_CONVERSATION_TOPICS.replace(":id", String(id)),
+  topic: (topicId: number) =>
+    ApiRoutes.CHAT_TOPIC.replace(":topicId", String(topicId)),
   media: (id: number) =>
     ApiRoutes.CHAT_CONVERSATION_MEDIA.replace(":id", String(id)),
   read: (id: number) =>
@@ -39,6 +43,8 @@ export const chatUrls = {
 
   message: (messageId: number) =>
     ApiRoutes.CHAT_MESSAGE.replace(":messageId", String(messageId)),
+  messageTopic: (messageId: number) =>
+    ApiRoutes.CHAT_MESSAGE_TOPIC.replace(":messageId", String(messageId)),
   thread: (messageId: number) =>
     ApiRoutes.CHAT_MESSAGE_THREAD.replace(":messageId", String(messageId)),
   forward: (messageId: number) =>

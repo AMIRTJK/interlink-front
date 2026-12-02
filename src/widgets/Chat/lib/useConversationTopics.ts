@@ -1,126 +1,106 @@
-import { useCallback, useLayoutEffect, useMemo, useState, type RefObject } from "react";
-import { DEFAULT_TOPIC_ID, useChatTopics, type TTopicId } from "../api/topics";
-import type { Message } from "../model";
-import { resolveMessageTopicId } from "./chatTopics";
-import { useTopicAutoBinding } from "./useTopicAutoBinding";
+import { useCallback, useState } from "react";
+import { normalizeTopic, useChatTopics, type TTopicId, type TTopicStatus } from "../api/topics";
+import { resolveActiveTopicId } from "./chatTopics";
 
-// Топики личного чата для экрана: выбранный топик каждой беседы, лента,
-// отфильтрованная по нему, и действия над топиками. Источник данных — хук
-// useChatTopics; откуда он их берёт (сейчас — локальное хранилище), здесь
-// неизвестно.
+// Топики открытой беседы для экрана: какой топик выбран и действия над ними.
+// Выбранный топик определяет, какую ленту загружает useChatData.
 
-interface IOptions {
-  conversationId: number | null;
-  /** Топики есть только в беседах один на один. */
-  isDirect: boolean;
-  /** Полная лента беседы. */
-  messages: Message[];
-  scrollRef: RefObject<HTMLDivElement | null>;
-}
-
-export const useConversationTopics = ({
-  conversationId,
-  isDirect,
-  messages,
-  scrollRef,
-}: IOptions) => {
-  const topicsConversationId = isDirect ? conversationId : null;
+export const useConversationTopics = (conversationId: number | null) => {
   const {
     topics,
+    isLoaded,
     isLoading,
-    getMessageTopicId,
+    isError,
+    refetchTopics,
     createTopic,
-    renameTopic,
+    updateTopic,
     deleteTopic,
-    bindMessages,
+    moveMessage,
     isMutating,
-  } = useChatTopics(topicsConversationId);
+  } = useChatTopics(conversationId);
 
   // Выбор топика помним для каждой беседы отдельно, пока открыт чат.
   const [activeByConversation, setActiveByConversation] = useState<Record<number, TTopicId>>({});
-  const requestedTopicId =
-    topicsConversationId !== null ? activeByConversation[topicsConversationId] : undefined;
-  // Удалённый (в том числе в соседней вкладке) топик сам сменяется на «Общий».
-  const activeTopicId =
-    requestedTopicId && topics.some((topic) => topic.id === requestedTopicId)
-      ? requestedTopicId
-      : DEFAULT_TOPIC_ID;
+  const activeTopicId = resolveActiveTopicId(
+    conversationId === null ? null : activeByConversation[conversationId],
+    topics,
+    isLoaded,
+  );
   const activeTopic = topics.find((topic) => topic.id === activeTopicId) ?? null;
 
   const selectTopic = useCallback(
     (topicId: TTopicId) => {
-      if (topicsConversationId === null) return;
-      setActiveByConversation((prev) => ({ ...prev, [topicsConversationId]: topicId }));
+      if (conversationId === null) return;
+      setActiveByConversation((prev) => ({ ...prev, [conversationId]: topicId }));
     },
-    [topicsConversationId],
+    [conversationId],
   );
-
-  const { pending, inferredTopicById } = useTopicAutoBinding({
-    conversationId: topicsConversationId,
-    messages,
-    activeTopicId,
-    getStoredTopicId: getMessageTopicId,
-    bindMessages,
-  });
-
-  const topicMessages = useMemo(() => {
-    if (topicsConversationId === null) return messages;
-    const context = {
-      getStoredTopicId: getMessageTopicId,
-      inferred: inferredTopicById,
-      pending,
-      activeTopicId,
-    };
-    return messages.filter(
-      (message) => resolveMessageTopicId(message, context) === activeTopicId,
-    );
-  }, [topicsConversationId, messages, getMessageTopicId, inferredTopicById, pending, activeTopicId]);
-
-  // Смена топика — это как открыть другую беседу: начинаем с последних сообщений.
-  useLayoutEffect(() => {
-    const node = scrollRef.current;
-    if (node) node.scrollTop = node.scrollHeight;
-  }, [activeTopicId, topicsConversationId, scrollRef]);
 
   const handleCreateTopic = useCallback(
     (title: string) => {
-      if (topicsConversationId === null) return;
+      if (conversationId === null) return;
       createTopic(
-        { conversationId: topicsConversationId, title },
-        { onSuccess: (topic) => selectTopic(topic.id) },
+        { conversationId, title },
+        {
+          onSuccess: (data: unknown) => {
+            const topic = normalizeTopic(data);
+            if (topic) selectTopic(topic.id);
+          },
+        },
       );
     },
-    [topicsConversationId, createTopic, selectTopic],
+    [conversationId, createTopic, selectTopic],
   );
 
   const handleRenameTopic = useCallback(
     (topicId: TTopicId, title: string) => {
-      if (topicsConversationId === null) return;
-      renameTopic({ conversationId: topicsConversationId, topicId, title });
+      if (conversationId === null || topicId === null) return;
+      updateTopic({ conversationId, topicId, title });
     },
-    [topicsConversationId, renameTopic],
+    [conversationId, updateTopic],
+  );
+
+  const handleTopicStatus = useCallback(
+    (topicId: TTopicId, status: TTopicStatus) => {
+      if (conversationId === null || topicId === null) return;
+      updateTopic({ conversationId, topicId, status });
+    },
+    [conversationId, updateTopic],
   );
 
   const handleDeleteTopic = useCallback(
     (topicId: TTopicId) => {
-      if (topicsConversationId === null) return;
-      deleteTopic({ conversationId: topicsConversationId, topicId });
+      if (conversationId === null || topicId === null) return;
+      deleteTopic({ conversationId, topicId });
     },
-    [topicsConversationId, deleteTopic],
+    [conversationId, deleteTopic],
+  );
+
+  const handleMoveMessage = useCallback(
+    (messageId: number, topicId: TTopicId) => {
+      if (conversationId === null) return;
+      moveMessage({ conversationId, messageId, fromTopicId: activeTopicId, topicId });
+    },
+    [conversationId, activeTopicId, moveMessage],
   );
 
   return {
-    isEnabled: topicsConversationId !== null,
+    isEnabled: conversationId !== null,
     isLoading,
+    isError,
     isMutating,
+    refetchTopics,
     topics,
     activeTopicId,
     activeTopic,
-    topicMessages,
+    /** В закрытый топик нельзя ни писать, ни переносить. */
+    isActiveClosed: activeTopic?.status === "closed",
     selectTopic,
     createTopic: handleCreateTopic,
     renameTopic: handleRenameTopic,
+    setTopicStatus: handleTopicStatus,
     deleteTopic: handleDeleteTopic,
+    moveMessage: handleMoveMessage,
   };
 };
 

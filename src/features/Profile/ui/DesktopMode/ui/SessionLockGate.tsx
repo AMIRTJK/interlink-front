@@ -7,20 +7,20 @@ import { LOCK_TEXTS } from "../lockModel";
 import { CONTROLS_FADE_TRANSITION, LOCK_TOOLTIP_Z_INDEX } from "../model";
 import { useSessionLock } from "../api/useSessionLock";
 import { useLockUser } from "../api/useLockUser";
+import { useUnlockThrottle } from "../lib/useUnlockThrottle";
 import { useInertBackground } from "../lib/useInertBackground";
 import { useLockPageScroll } from "../lib/useLockPageScroll";
 import { UnlockForm } from "./UnlockForm";
 
 /**
- * Единственная точка монтирования экрана блокировки (app/routes/PrivateRoute),
- * а не кнопки раскладок: флаг читается из хранилища при каждой загрузке, и
- * блокировка не зависит от того, какая раскладка (или её отсутствие) на экране.
- * Закрыть экран можно только паролем или выходом из системы — Esc и клик мимо
+ * Экран блокировки. Единственная точка монтирования — SessionGuard в корне
+ * приложения, поэтому блокировка не зависит от адреса страницы. Закрыть экран можно только паролем или выходом из системы — Esc и клик мимо
  * ничего не делают.
  */
 export const SessionLockGate = () => {
   const { isLocked, unlock } = useSessionLock();
-  const userData = useLockUser();
+  const userData = useLockUser(isLocked);
+  const { secondsLeft, attemptUnlock } = useUnlockThrottle(unlock);
   const isDark = useIsDarkMode();
   const handleLogout = useLogout();
 
@@ -54,7 +54,13 @@ export const SessionLockGate = () => {
             </Tooltip>
           )}
         >
-          {(isSceneDark) => <UnlockForm isDark={isSceneDark} onUnlock={unlock} />}
+          {(isSceneDark) => (
+            <UnlockForm
+              isDark={isSceneDark}
+              throttleSeconds={secondsLeft}
+              onUnlock={attemptUnlock}
+            />
+          )}
         </DesktopMode>
       )}
     </AnimatePresence>

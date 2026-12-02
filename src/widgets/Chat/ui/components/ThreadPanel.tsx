@@ -7,6 +7,7 @@ import { buildInitialsAvatar, formatChatDateDivider, getMessageDateKey } from ".
 import { useAutoResizeTextarea } from "../../lib/useAutoResizeTextarea";
 import { Lang, Translations } from "../../lib/translations";
 import { ChatDateDivider } from "./ChatDateDivider";
+import { TopicClosedNotice } from "./topics";
 
 const THREAD_INPUT_MAX_ROWS = 4;
 
@@ -17,6 +18,8 @@ interface ThreadPanelProps {
   isLoading: boolean;
   activeContact: Contact;
   onClose: () => void;
+  /** Топик ветки закрыт: ответить нельзя. */
+  isClosed?: boolean;
   onSendThread: (msgId: string, text: string) => void;
   isDark: boolean;
   threadLabel: string;
@@ -33,6 +36,7 @@ export const ThreadPanel: React.FC<ThreadPanelProps> = ({
   activeContact,
   onClose,
   onSendThread,
+  isClosed,
   isDark,
   threadLabel,
   originalLabel,
@@ -181,37 +185,41 @@ export const ThreadPanel: React.FC<ThreadPanelProps> = ({
         })}
       </div>
 
-      <div className="px-4 py-3 border-t flex-shrink-0 border-[var(--th-divider)]">
-        <div className="flex items-end gap-2 px-3 py-2 rounded-xl bg-[var(--th-input-bg)] border border-[var(--th-input-border)]">
-          <textarea
-            ref={threadInputRef}
-            rows={1}
-            placeholder={replyPlaceholder}
-            value={threadInput}
-            onChange={(e) => setThreadInput(e.target.value)}
-            onKeyDown={(e) => {
-              // Enter отправляет, Shift+Enter переносит строку.
-              if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                handleSendThread();
-              }
-            }}
-            className="flex-1 bg-transparent outline-none text-xs resize-none leading-relaxed py-1 text-[var(--th-text)] placeholder:text-[var(--th-text-faint)]"
-          />
-          <button
-            onClick={handleSendThread}
-            disabled={!threadInput.trim()}
-            aria-label="Отправить ответ в тред"
-            className="w-7 h-7 rounded-full disabled:opacity-40 flex items-center justify-center text-[var(--th-on-accent)] transition-all duration-200 ease-in-out hover:scale-110"
-            style={{
-              background:
-                "linear-gradient(135deg, rgb(var(--th-accent-rgb)), rgb(var(--th-accent-3-rgb)))",
-            }}
-          >
-            <Send className="w-3 h-3" />
-          </button>
+      {isClosed ? (
+        <TopicClosedNotice className="px-4 py-3 border-t border-[var(--th-divider)]" />
+      ) : (
+        <div className="px-4 py-3 border-t flex-shrink-0 border-[var(--th-divider)]">
+          <div className="flex items-end gap-2 px-3 py-2 rounded-xl bg-[var(--th-input-bg)] border border-[var(--th-input-border)]">
+            <textarea
+              ref={threadInputRef}
+              rows={1}
+              placeholder={replyPlaceholder}
+              value={threadInput}
+              onChange={(e) => setThreadInput(e.target.value)}
+              onKeyDown={(e) => {
+                // Enter отправляет, Shift+Enter переносит строку.
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  handleSendThread();
+                }
+              }}
+              className="flex-1 bg-transparent outline-none text-xs resize-none leading-relaxed py-1 text-[var(--th-text)] placeholder:text-[var(--th-text-faint)]"
+            />
+            <button
+              onClick={handleSendThread}
+              disabled={!threadInput.trim()}
+              aria-label="Отправить ответ в тред"
+              className="w-7 h-7 rounded-full disabled:opacity-40 flex items-center justify-center text-[var(--th-on-accent)] transition-all duration-200 ease-in-out hover:scale-110"
+              style={{
+                background:
+                  "linear-gradient(135deg, rgb(var(--th-accent-rgb)), rgb(var(--th-accent-3-rgb)))",
+              }}
+            >
+              <Send className="w-3 h-3" />
+            </button>
+          </div>
         </div>
-      </div>
+      )}
     </motion.div>
   );
 };

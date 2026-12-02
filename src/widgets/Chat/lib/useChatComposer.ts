@@ -1,4 +1,6 @@
 import { useCallback } from "react";
+import { toast } from "@shared/lib";
+import { TOPIC_CLOSED_TEXT } from "../api/topics";
 import { ME, type Message, type MessageAttachment } from "../model";
 import { formatFileSize, formatMessageTime } from "./chatFormat";
 import type { useChatData } from "./useChatData";
@@ -33,7 +35,14 @@ export const useChatComposer = (ui: TChatUi, data: TChatData) => {
     removeOptimisticMessage,
     currentUserAvatar,
     labels,
+    topics: { activeTopicId, isActiveClosed },
   } = data;
+
+  /** Поле ввода закрытого топика скрыто, но отправка доступна и из других мест. */
+  const isBlocked = useCallback(() => {
+    if (isActiveClosed) toast.error(TOPIC_CLOSED_TEXT);
+    return isActiveClosed;
+  }, [isActiveClosed]);
 
   const send = useCallback(
     (
@@ -48,6 +57,7 @@ export const useChatComposer = (ui: TChatUi, data: TChatData) => {
       sendMessage(
         {
           ...payload,
+          topicId: activeTopicId,
           clientUuid: payload.clientUuid ?? createClientUuid(),
         },
         optimisticId
@@ -55,7 +65,7 @@ export const useChatComposer = (ui: TChatUi, data: TChatData) => {
           : undefined,
       );
     },
-    [sendMessage, stopTyping, removeOptimisticMessage],
+    [sendMessage, stopTyping, removeOptimisticMessage, activeTopicId],
   );
 
   const handleSend = useCallback(() => {
@@ -63,6 +73,7 @@ export const useChatComposer = (ui: TChatUi, data: TChatData) => {
     const body = ui.input.trim();
     const files = ui.pendingFiles.map((file) => file.raw);
     if (!body && !files.length) return;
+    if (isBlocked()) return;
 
     const clientUuid = createClientUuid();
     const tempId = `temp-${clientUuid}`;
@@ -92,6 +103,7 @@ export const useChatComposer = (ui: TChatUi, data: TChatData) => {
       attachment: optimisticAttachments[0],
       attachments: optimisticAttachments.length ? optimisticAttachments : undefined,
       replyTo: ui.replyingTo ?? undefined,
+      topicId: activeTopicId,
     };
 
     // 1. Мгновенная отрисовка на фронтенде (0 ms!)
@@ -114,12 +126,21 @@ export const useChatComposer = (ui: TChatUi, data: TChatData) => {
       },
       tempId,
     );
-  }, [activeConversationId, ui, send, addOptimisticMessage, currentUserAvatar, labels]);
+  }, [
+    activeConversationId,
+    activeTopicId,
+    isBlocked,
+    ui,
+    send,
+    addOptimisticMessage,
+    currentUserAvatar,
+    labels,
+  ]);
 
   const handleSchedule = useCallback(
     (_label: string, offsetMinutes: number) => {
       const body = ui.input.trim();
-      if (!activeConversationId || !body) return;
+      if (!activeConversationId || !body || isBlocked()) return;
 
       send({
         conversationId: activeConversationId,
@@ -132,12 +153,12 @@ export const useChatComposer = (ui: TChatUi, data: TChatData) => {
       ui.setReplyingTo(null);
       ui.setShowSchedulePicker(false);
     },
-    [activeConversationId, ui, send],
+    [activeConversationId, isBlocked, ui, send],
   );
 
   const handleSendVoice = useCallback(
     (durationSeconds: number, audio: Blob) => {
-      if (!activeConversationId) return;
+      if (!activeConversationId || isBlocked()) return;
 
       const clientUuid = createClientUuid();
       const tempId = `temp-voice-${clientUuid}`;
@@ -166,6 +187,7 @@ export const useChatComposer = (ui: TChatUi, data: TChatData) => {
         status: "pending",
         attachment: voiceAttachment,
         attachments: [voiceAttachment],
+        topicId: activeTopicId,
       };
 
       addOptimisticMessage(optimisticMsg);
@@ -186,13 +208,23 @@ export const useChatComposer = (ui: TChatUi, data: TChatData) => {
         tempId,
       );
     },
-    [activeConversationId, send, addOptimisticMessage, currentUserAvatar, labels, ui],
+    [
+      activeConversationId,
+      activeTopicId,
+      isBlocked,
+      send,
+      addOptimisticMessage,
+      currentUserAvatar,
+      labels,
+      ui,
+    ],
   );
 
   const handleSendThread = useCallback(
     (parentMsgId: string, text: string) => {
       const threadParentId = toChatId(parentMsgId);
       if (!activeConversationId || !threadParentId || !text.trim()) return;
+      if (isBlocked()) return;
 
       send({
         conversationId: activeConversationId,
@@ -200,7 +232,7 @@ export const useChatComposer = (ui: TChatUi, data: TChatData) => {
         threadParentId,
       });
     },
-    [activeConversationId, send],
+    [activeConversationId, isBlocked, send],
   );
 
   // Индикатор «печатает…» у собеседника включает ввод и гасит пустое поле.

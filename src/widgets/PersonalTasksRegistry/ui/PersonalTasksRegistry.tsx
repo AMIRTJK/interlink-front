@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback, memo } from "react";
 import { AnimatePresence } from "framer-motion";
-import { If } from "@shared/ui/If";
 import { useGetQuery, useMutationQuery, tokenControl, useCurrentUser } from "@shared/lib";
 import { ApiRoutes } from "@shared/api/api-routes";
 import { StatsCards } from "./StatsCards";
@@ -12,8 +11,6 @@ import { TaskDetailsModal } from "./TaskDetailsModal";
 import type { IPersonalTask, TFilterTab, TSortField, ISortConfig } from "../model/types";
 import { getUserName, calculateStats, getFilteredTasks } from "./lib";
 import { THEMES } from "@widgets/layout/ui/designSettings";
-import { PersonalAnalytics } from "./PersonalAnalytics";
-import { SubTabSwitcher, type TSubTab } from "./SubTabSwitcher";
 import { SectionEnter } from "./SectionEnter";
 import "./style.css";
 
@@ -22,8 +19,10 @@ const cacheOptions = {
   refetchOnWindowFocus: false,
 };
 
+// Вкладка «Аналитика» считается по тем же задачам: без сброса её кэш до 5 минут показывает старые числа.
+const TASK_INVALIDATE_KEYS = [ApiRoutes.PERSONAL_TASKS, ApiRoutes.PERSONAL_ANALYTICS];
+
 export const PersonalTasksRegistry = memo(() => {
-  const [subTab, setSubTab] = useState<TSubTab>("registry");
   const [searchQuery, setSearchQuery] = useState("");
   const [filterTab, setFilterTab] = useState<TFilterTab>("all");
   const [sortConfig, setSortConfig] = useState<ISortConfig>({ field: "dueDate", order: "desc" });
@@ -53,19 +52,19 @@ export const PersonalTasksRegistry = memo(() => {
   const { mutateAsync: createTask } = useMutationQuery<any, any>({
     url: ApiRoutes.PERSONAL_TASKS,
     method: "POST",
-    messages: { success: "Задача успешно создана", invalidate: [ApiRoutes.PERSONAL_TASKS] },
+    messages: { success: "Задача успешно создана", invalidate: TASK_INVALIDATE_KEYS },
   });
 
   const { mutateAsync: updateTask } = useMutationQuery<any, any>({
     url: (task) => `${ApiRoutes.PERSONAL_TASKS}/${task.id}`,
     method: "PUT",
-    messages: { success: "Задача успешно обновлена", invalidate: [ApiRoutes.PERSONAL_TASKS] },
+    messages: { success: "Задача успешно обновлена", invalidate: TASK_INVALIDATE_KEYS },
   });
 
   const { mutateAsync: deleteTask } = useMutationQuery<any, any>({
     url: (id) => `${ApiRoutes.PERSONAL_TASKS}/${id}`,
     method: "DELETE",
-    messages: { success: "Задача успешно удалена", invalidate: [ApiRoutes.PERSONAL_TASKS] },
+    messages: { success: "Задача успешно удалена", invalidate: TASK_INVALIDATE_KEYS },
   });
 
   const { user: currentUser } = useCurrentUser();
@@ -128,40 +127,28 @@ export const PersonalTasksRegistry = memo(() => {
 
   return (
     <div className="w-full! flex! flex-col! gap-4! selection:bg-th-accent-100! selection:text-th-accent-900!">
-      <div className="flex! items-center! gap-3!">
-        <SubTabSwitcher value={subTab} onChange={setSubTab} />
-      </div>
-
-      <If is={subTab === "registry"}>
-        <SectionEnter className="flex! flex-col! gap-4!">
-          <StatsCards stats={stats} />
-          <div className="rounded-3xl! bg-white/40! dark:bg-th-raised/90! backdrop-blur-xl! ui-glass ui-glass--forced border! border-zinc-200! dark:border-th-high/50! shadow-none! flex! flex-col! overflow-hidden!">
-            <RegistryHeader
-              taskCount={filteredTasks.length}
-              searchQuery={searchQuery}
-              onSearchChange={setSearchQuery}
-              sortConfig={sortConfig}
-              onSortChange={handleSortChange}
-              onCreateClick={handleCreateTaskClick}
-              activeTheme={activeTheme}
-            />
-            <FilterTabs activeTab={filterTab} onTabChange={setFilterTab} stats={stats} activeTheme={activeTheme} />
-            <TasksTable
-              tasks={filteredTasks}
-              onOpen={handleOpenTask}
-              onEdit={handleEditTask}
-              onDelete={handleDeleteTask}
-              userName={userName}
-            />
-          </div>
-        </SectionEnter>
-      </If>
-
-      <If is={subTab === "analytics"}>
-        <SectionEnter>
-          <PersonalAnalytics tasks={tasks} activeTheme={activeTheme} />
-        </SectionEnter>
-      </If>
+      <SectionEnter className="flex! flex-col! gap-4!">
+        <StatsCards stats={stats} />
+        <div className="rounded-3xl! bg-white/40! dark:bg-th-raised/90! backdrop-blur-xl! ui-glass ui-glass--forced border! border-zinc-200! dark:border-th-high/50! shadow-none! flex! flex-col! overflow-hidden!">
+          <RegistryHeader
+            taskCount={filteredTasks.length}
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            sortConfig={sortConfig}
+            onSortChange={handleSortChange}
+            onCreateClick={handleCreateTaskClick}
+            activeTheme={activeTheme}
+          />
+          <FilterTabs activeTab={filterTab} onTabChange={setFilterTab} stats={stats} activeTheme={activeTheme} />
+          <TasksTable
+            tasks={filteredTasks}
+            onOpen={handleOpenTask}
+            onEdit={handleEditTask}
+            onDelete={handleDeleteTask}
+            userName={userName}
+          />
+        </div>
+      </SectionEnter>
 
       <AnimatePresence>
         {isCreateOpen && (

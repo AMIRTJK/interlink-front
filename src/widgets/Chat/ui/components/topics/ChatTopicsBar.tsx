@@ -8,10 +8,9 @@ import { IDLE_MODE, TOPIC_TEXTS, type TTopicEditMode } from "./model";
 import { TopicTab } from "./TopicTab";
 import { TopicNameForm } from "./TopicNameForm";
 import { TopicDeleteConfirm } from "./TopicDeleteConfirm";
-import { TopicsLocalBadge } from "./TopicsLocalBadge";
 
-// Полоса топиков личного чата под шапкой беседы: вкладки, создание,
-// переименование и удаление. Данные и действия приходят из useConversationTopics.
+// Полоса топиков под шапкой беседы: вкладки, создание, переименование,
+// закрытие и удаление. Данные и действия приходят из useConversationTopics.
 
 // Родитель монтирует полосу с key беседы — режим редактирования при переходе
 // в другую беседу сбрасывается сам.
@@ -21,8 +20,18 @@ interface IProps {
 }
 
 export const ChatTopicsBar = ({ topicsState }: IProps) => {
-  const { topics, activeTopicId, isMutating, selectTopic, createTopic, renameTopic, deleteTopic } =
-    topicsState;
+  const {
+    topics,
+    activeTopicId,
+    isError,
+    isMutating,
+    refetchTopics,
+    selectTopic,
+    createTopic,
+    renameTopic,
+    setTopicStatus,
+    deleteTopic,
+  } = topicsState;
   const [mode, setMode] = useState<TTopicEditMode>(IDLE_MODE);
 
   const closeEditor = useCallback(() => setMode(IDLE_MODE), []);
@@ -53,10 +62,11 @@ export const ChatTopicsBar = ({ topicsState }: IProps) => {
         >
           {topics.map((topic) => (
             <TopicTab
-              key={topic.id}
+              key={topic.id ?? "general"}
               topic={topic}
               isActive={topic.id === activeTopicId}
               onSelect={handleSelect}
+              onStatusChange={setTopicStatus}
               onRename={handleRename}
               onRemove={handleRemove}
             />
@@ -74,7 +84,21 @@ export const ChatTopicsBar = ({ topicsState }: IProps) => {
             </button>
           </Tooltip>
         </div>
-        <TopicsLocalBadge />
+        {isError && (
+          <div
+            role="alert"
+            className="flex-shrink-0 flex items-center gap-2 text-[11px] text-[rgb(var(--th-danger-rgb))]"
+          >
+            <span>{TOPIC_TEXTS.loadError}</span>
+            <button
+              type="button"
+              onClick={() => void refetchTopics()}
+              className="font-semibold underline"
+            >
+              {TOPIC_TEXTS.retry}
+            </button>
+          </div>
+        )}
       </div>
 
       <AnimatePresence mode="wait" initial={false}>

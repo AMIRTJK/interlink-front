@@ -1,7 +1,7 @@
 import { memo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ResponsiveContainer } from "recharts";
-import { BarChart3 } from "lucide-react";
+import { ChartEmptyState } from "@shared/ui";
 import { AnalyticsChartSwitcher, ChartType } from "./AnalyticsChartSwitcher";
 import { ProgressChart } from "./AnalyticsCharts";
 import type { IProgressDatum } from "./lib";
@@ -43,14 +43,7 @@ export const ProgressSection = memo(
 				</div>
 
 				{data.length === 0 ? (
-					<div className="flex flex-col items-center justify-center h-[220px] text-center gap-2">
-						<span className="w-10 h-10 rounded-2xl bg-zinc-100 dark:bg-th-base/60 flex items-center justify-center text-zinc-400 dark:text-slate-500">
-							<BarChart3 size={20} />
-						</span>
-						<p className="text-xs text-zinc-500 dark:text-slate-400 m-0">
-							Нет задач для отображения прогресса
-						</p>
-					</div>
+					<ChartEmptyState text="Нет задач для отображения прогресса" />
 				) : (
 					<AnimatePresence mode="wait">
 						<motion.div

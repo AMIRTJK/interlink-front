@@ -7,11 +7,11 @@ import { useChatData } from "./useChatData";
 import { useChatComposer, toChatId } from "./useChatComposer";
 import { useChatMessageHandlers } from "./useChatMessageHandlers";
 import { useThreadReadState } from "./useThreadReadState";
-import { useConversationTopics } from "./useConversationTopics";
+import { useTopicMove } from "./useTopicMove";
 import { ME, type IChatLabels } from "./chatMappers";
 import { canDeleteForEveryone } from "./chatPermissions";
-import { chatUrls } from "../api/chatUrls";
-import type { Contact, IChatCursorPage, IChatMessage } from "../model";
+import { getCachedThreadCounts } from "../api/chatMessageCache";
+import type { Contact } from "../model";
 
 // Композиция чата: UI-состояние (useChatUiState) + серверные данные (useChatData)
 // + обработчики, связывающие одно с другим. Разметку рисует ChatApp.
@@ -59,15 +59,10 @@ export const useChatAppState = (
     threadMessageId: toChatId(ui.openThreadMsgId),
   });
 
-  const { activeConversationId } = data;
-  const topics = useConversationTopics({
-    conversationId: activeConversationId,
-    isDirect: data.activeContact ? !data.activeContact.isGroup : false,
-    messages: data.messages,
-    scrollRef: ui.scrollRef,
-  });
-  // Всё, что ниже работает с лентой, видит только сообщения выбранного топика.
-  const messages = topics.topicMessages;
+  // Лента — только сообщения выбранного топика.
+  const { activeConversationId, topics, messages } = data;
+  const { activeTopicId, isActiveClosed } = topics;
+  const topicMove = useTopicMove(topics, messages);
   const composer = useChatComposer(ui, data);
   const handlers = useChatMessageHandlers(ui, data, messages);
 
@@ -111,6 +106,7 @@ export const useChatAppState = (
   const { scrollRef, messageRefs, searchMatchIndex } = ui;
 
   const prevConversationIdRef = useRef<number | null>(null);
+  const prevTopicIdRef = useRef(activeTopicId);
   const prevMessagesLengthRef = useRef<number>(0);
   const firstMessageIdRef = useRef<string | number | undefined>(undefined);
   const prevScrollHeightRef = useRef<number>(0);
@@ -119,7 +115,10 @@ export const useChatAppState = (
     const node = scrollRef.current;
     if (!node) return;
 
-    const isChatSwitched = activeConversationId !== prevConversationIdRef.current;
+    // Смена топика — это как открыть другую беседу: начинаем с последних сообщений.
+    const isChatSwitched =
+      activeConversationId !== prevConversationIdRef.current ||
+      activeTopicId !== prevTopicIdRef.current;
     const currentFirstId = messages[0]?.id;
     const isPrepend =
       !isChatSwitched &&
@@ -136,18 +135,20 @@ export const useChatAppState = (
       }
     } else if (messages.length > prevMessagesLengthRef.current) {
       const lastMsg = messages[messages.length - 1];
+      const isFirstLoad = prevMessagesLengthRef.current === 0;
       const isNearBottom =
         node.scrollHeight - node.scrollTop - node.clientHeight < 180;
-      if (lastMsg?.senderId === ME || isNearBottom) {
+      if (lastMsg?.senderId === ME || isNearBottom || isFirstLoad) {
         node.scrollTop = node.scrollHeight;
       }
     }
 
     prevConversationIdRef.current = activeConversationId;
+    prevTopicIdRef.current = activeTopicId;
     prevMessagesLengthRef.current = messages.length;
     firstMessageIdRef.current = currentFirstId;
     prevScrollHeightRef.current = node.scrollHeight;
-  }, [messages, activeConversationId, scrollRef]);
+  }, [messages, activeConversationId, activeTopicId, scrollRef]);
 
   useEffect(() => {
     if (!searchMatches.length || searchMatchIndex >= searchMatches.length) return;
@@ -176,6 +177,19 @@ export const useChatAppState = (
     setReturnToMessageId,
     setTargetHighlightedMessageId,
   ]);
+
+  // Цитата и открытая ветка принадлежат ленте прежнего топика.
+  const { setReplyingTo, setIsRecording } = ui;
+  useEffect(() => {
+    setReplyingTo(null);
+    setOpenThreadMsgId(null);
+    setReturnToMessageId(null);
+  }, [activeTopicId, setReplyingTo, setOpenThreadMsgId, setReturnToMessageId]);
+
+  // Топик закрыли во время записи голосового: отправить её уже нельзя.
+  useEffect(() => {
+    if (isActiveClosed) setIsRecording(false);
+  }, [isActiveClosed, setIsRecording]);
 
   /* ===================== ПОИСК ПО ЛЕНТЕ И НАВИГАЦИЯ ===================== */
 
@@ -319,34 +333,9 @@ export const useChatAppState = (
       const convId = Number(contact.id);
       let threadUnread = 0;
 
-      if (convId === data.activeConversationId) {
-        data.messages.forEach((msg) => {
-          const tc = msg.threadCount ?? 0;
-          if (tc > 0) {
-            threadUnread += getUnreadThreadCount(msg.id, tc);
-          }
-        });
-      } else {
-        const queryData = queryClient.getQueryData<
-          { pages?: IChatCursorPage<IChatMessage>[] } | IChatCursorPage<IChatMessage>
-        >([chatUrls.messages(convId), { per_page: 40 }, true]);
-
-        if (queryData) {
-          const pages =
-            "pages" in queryData && Array.isArray(queryData.pages)
-              ? queryData.pages
-              : [queryData as IChatCursorPage<IChatMessage>];
-
-          pages.forEach((page) => {
-            page.data?.forEach((msg) => {
-              const tc = msg.thread_count ?? 0;
-              if (tc > 0) {
-                threadUnread += getUnreadThreadCount(String(msg.id), tc);
-              }
-            });
-          });
-        }
-      }
+      getCachedThreadCounts(queryClient, convId).forEach((count, messageId) => {
+        if (count > 0) threadUnread += getUnreadThreadCount(String(messageId), count);
+      });
 
       if (threadUnread === 0) return contact;
       return {
@@ -354,9 +343,9 @@ export const useChatAppState = (
         unreadCount: (contact.unreadCount ?? 0) + threadUnread,
       };
     });
+    // data.messages — сигнал, что кэш лент обновился.
   }, [
     data.contacts,
-    data.activeConversationId,
     data.messages,
     getUnreadThreadCount,
     queryClient,
@@ -383,8 +372,7 @@ export const useChatAppState = (
     ...data,
     ...composer,
     ...handlers,
-    messages,
-    topics,
+    ...topicMove,
     contacts,
     activeContact,
     setSearchQuery: handleSearchChange,

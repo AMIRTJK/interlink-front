@@ -7,6 +7,7 @@ import { ComposeModal } from "./components/ComposeModal";
 import { CreateGroupModal } from "./components/CreateGroupModal";
 import { ForwardModal } from "./components/ForwardModal";
 import { DeleteConfirmModal } from "./components/DeleteConfirmModal";
+import { TopicMoveModal } from "./components/topics";
 import { DeleteConversationModal } from "./components/DeleteConversationModal";
 
 // Модальные окна и полноэкранные слои чата. От оформления не зависят: истории,
@@ -49,6 +50,10 @@ export const ChatOverlays = ({ state }: IProps) => {
     forwardingMsg,
     setForwardingMsg,
     handleForwardSend,
+    movingMsg,
+    setMovingMsgId,
+    handleMoveSend,
+    topics,
     deletingMsg,
     canDeleteDeletingMsgForEveryone,
     handleDeleteForMe,
@@ -153,6 +158,18 @@ export const ChatOverlays = ({ state }: IProps) => {
             t={t}
             onForwardSend={handleForwardSend}
             onClose={() => setForwardingMsg(null)}
+          />
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {movingMsg && (
+          <TopicMoveModal
+            message={movingMsg}
+            topics={topics.topics}
+            currentTopicId={topics.activeTopicId}
+            onMove={handleMoveSend}
+            onClose={() => setMovingMsgId(null)}
           />
         )}
       </AnimatePresence>

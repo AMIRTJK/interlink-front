@@ -4,6 +4,8 @@
 // (drop-in замена для react-toastify). Отрисовку выполняет <ToastContainer/> из
 // @shared/ui, который подписывается на это хранилище через useSyncExternalStore.
 
+import { isSessionLocked } from "./sessionLock";
+
 export type ToastType = "success" | "error" | "info" | "warning";
 
 export interface ToastData {
@@ -63,6 +65,9 @@ export const dismissToast = (id?: string) => {
 };
 
 const push = (message: string, type: ToastType, duration?: number): string => {
+  // На экране блокировки тостов быть не должно: ни отказов 423 от уже
+  // отправленных запросов, ни заголовков уведомлений.
+  if (isSessionLocked()) return "";
   const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
   const ms = duration ?? DEFAULT_DURATION[type];
   toasts = [...toasts, { id, message, type, duration: ms }];

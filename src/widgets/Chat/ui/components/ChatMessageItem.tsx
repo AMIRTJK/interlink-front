@@ -30,6 +30,7 @@ interface ChatMessageItemProps {
   handlePinMessage: (msgId: string) => void;
   setReplyingTo: (reply: ReplyPreview | null) => void;
   setForwardingMsg: (msg: Message | null) => void;
+  onMoveMessage?: (msgId: string) => void;
   setDeletingMsgId: (id: string | null) => void;
   setOpenThreadMsgId: (id: string | null) => void;
   setShowContactDrawer: (show: boolean) => void;
@@ -61,6 +62,7 @@ export const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
   setReplyingTo,
   setForwardingMsg,
   setDeletingMsgId,
+  onMoveMessage,
   setOpenThreadMsgId,
   setShowContactDrawer,
   formatRepliesCount,
@@ -318,6 +320,14 @@ export const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
                         setForwardingMsg(msg);
                         setActiveActionMsgId(null);
                       }}
+                      onMove={
+                        onMoveMessage && !isPending
+                          ? () => {
+                              onMoveMessage(msg.id);
+                              setActiveActionMsgId(null);
+                            }
+                          : undefined
+                      }
                       onDelete={() => {
                         setDeletingMsgId(msg.id);
                         setActiveActionMsgId(null);

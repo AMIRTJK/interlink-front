@@ -4,11 +4,12 @@ import { _axios } from "@shared/api";
 import { useGetQuery } from "@shared/lib";
 import type { IChatCursorPage, IChatMessage, IChatThread } from "../model";
 import { chatUrls } from "./chatUrls";
+import { buildFeedParams, type TTopicId } from "./topics";
 
 const MESSAGES_PER_PAGE = 40;
 
 /**
- * Лента сообщений беседы.
+ * Лента сообщений топика беседы (`topicId: null` — раздел «Общий»).
  *
  * Единственное место, где вместо `useGetQuery` берётся `useInfiniteQuery`:
  * бэкенд отдаёт сообщения курсором (`next_cursor`), а не номером страницы, и
@@ -33,9 +34,9 @@ const normalizeCursorPage = (
   };
 };
 
-export const useChatMessages = (conversationId: number | null) => {
+export const useChatMessages = (conversationId: number | null, topicId: TTopicId) => {
   const url = conversationId ? chatUrls.messages(conversationId) : "";
-  const params = useMemo(() => ({ per_page: MESSAGES_PER_PAGE }), []);
+  const params = useMemo(() => buildFeedParams(MESSAGES_PER_PAGE, topicId), [topicId]);
 
   const query = useInfiniteQuery({
     queryKey: [url, params, true],

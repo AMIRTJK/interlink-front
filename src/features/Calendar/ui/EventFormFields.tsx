@@ -1,8 +1,9 @@
 import React from "react";
-import { Form, Input, DatePicker, TimePicker } from "antd";
+import { Form, Input, DatePicker } from "antd";
 import { CheckOutlined, TeamOutlined } from "@ant-design/icons";
 import { If } from "@shared/ui";
 import type { FormInstance } from "antd";
+import { TimeField } from "./time-field/TimeField";
 import {
 	EventParticipantsSelect,
 	type IParticipantUser,
@@ -76,12 +77,7 @@ export const EventFormFields = ({
 					rules={[{ required: true, message: "Выберите время" }]}
 					className="mb-0!"
 				>
-					<TimePicker
-						format="HH:mm"
-						placeholder="10:00"
-						inputReadOnly
-						className="w-full! bg-zinc-100! dark:bg-th-raised! dark:hover:bg-th-high! dark:border-th-high/50! dark:text-slate-200! dark:placeholder:text-slate-500! hover:bg-zinc-200/70! border! border-zinc-200! focus:border-zinc-400! rounded-2xl! h-10! px-4! transition-all! duration-200! text-sm!"
-					/>
+					<TimeField label="Начало" />
 				</Form.Item>
 
 				<Form.Item
@@ -93,12 +89,7 @@ export const EventFormFields = ({
 					name="endTime"
 					className="mb-0!"
 				>
-					<TimePicker
-						format="HH:mm"
-						placeholder="11:00"
-						inputReadOnly
-						className="w-full! bg-zinc-100! dark:bg-th-raised! dark:hover:bg-th-high! dark:border-th-high/50! dark:text-slate-200! dark:placeholder:text-slate-500! hover:bg-zinc-200/70! border! border-zinc-200! focus:border-zinc-400! rounded-2xl! h-10! px-4! transition-all! duration-200! text-sm!"
-					/>
+					<TimeField label="Конец" allowClear />
 				</Form.Item>
 			</div>
 

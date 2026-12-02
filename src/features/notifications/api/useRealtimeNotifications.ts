@@ -1,7 +1,9 @@
 import { useCallback, useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
+  SESSION_LOCKED_STATUS,
   acquireEcho,
+  dispatchSession,
   getUserChannelName,
   releaseEcho,
   toast,
@@ -81,7 +83,12 @@ export const useRealtimeNotifications = () => {
               console.info("[realtime] подписка активна:", channelName);
             }
           })
-          .error((error: unknown) => {
+          .error((error: { status?: number } | null) => {
+            // Авторизация каналов идёт мимо axios, и интерцептор её 423 не видит.
+            if (!isCancelled && error?.status === SESSION_LOCKED_STATUS) {
+              dispatchSession({ type: "lock" });
+              return;
+            }
             console.error("Reverb: ошибка подписки на канал", channelName, error);
           });
       })

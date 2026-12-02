@@ -3,7 +3,9 @@ import dayjs, { Dayjs } from "dayjs";
 import "dayjs/locale/ru";
 import { Plus, ChevronLeft, ChevronRight } from "lucide-react";
 import type { Task } from "@features/tasks";
-import { EVENT_COLOR_STYLES } from "../model";
+import { getEventColorStyle } from "../model";
+import { formatEventTime } from "../lib";
+import "./event.css";
 
 dayjs.locale("ru");
 
@@ -156,30 +158,27 @@ export const CalendarSidebar = memo(({
                 {group.dateLabel}
               </span>
 
-              {group.items.map((item) => {
-                const colorKey = (item.color || "purple") as keyof typeof EVENT_COLOR_STYLES;
-                const colorStyle = EVENT_COLOR_STYLES[colorKey] || EVENT_COLOR_STYLES.purple;
-                return (
+              {group.items.map((item) => (
                   <div
                     key={item.id}
                     onClick={() => onEventClick(item)}
-                    className={`p-3! rounded-2xl! ${colorStyle.sidebarCard} border! backdrop-blur-md! transition-all! cursor-pointer! flex! flex-col! gap-1!`}
+                    style={getEventColorStyle(item.color)}
+                    className="cal-event p-3! rounded-2xl! cursor-pointer! flex! flex-col! gap-1!"
                   >
                     <div className="flex! items-center! gap-2!">
-                      <span className={`w-2! h-2! rounded-full! ${colorStyle.dot} flex-shrink-0!`} />
+                      <span className="cal-event__dot" />
                       <span className="font-semibold! text-sm! truncate!">
                         {item.title}
                       </span>
                     </div>
                     {item.time && (
                       <span className="text-xs! font-medium! opacity-80! pl-4!">
-                        {item.time} {item.endTime ? `– ${item.endTime}` : ""}
+                        {formatEventTime(item)}
                         {item.description ? ` • ${item.description}` : ""}
                       </span>
                     )}
                   </div>
-                );
-              })}
+              ))}
             </div>
           ))
         ) : (

@@ -3,6 +3,7 @@ import { CHAT_PERMISSIONS } from "../../../model/constants";
 import type { TChatAppState } from "../../../lib/useChatAppState";
 import { ChatSubHeader } from "../../components/ChatSubHeader";
 import { ConversationFeed } from "../../components/ConversationFeed";
+import { TopicClosedNotice } from "../../components/topics";
 import { MessageComposer } from "../../components/MessageComposer";
 
 // Колонка открытой беседы классического оформления: шапка беседы, лента и поле
@@ -19,6 +20,7 @@ export const ClassicConversation = ({ state }: IProps) => {
     isDark,
     activeContact,
     activeConversationId,
+    topics,
     isLoadingChats,
     isSending,
     input,
@@ -90,32 +92,36 @@ export const ClassicConversation = ({ state }: IProps) => {
               </div>
             }
           >
-            <MessageComposer
-              input={input}
-              onInputChange={setInput}
-              onSend={handleSend}
-              canSend={!!activeConversationId}
-              isSending={isSending}
-              hasPendingFiles={pendingFiles.length > 0}
-              isDark={isDark}
-              t={t}
-              fileInputRef={fileInputRef}
-              onFileChange={handleFileChange}
-              showEmojiPicker={showEmojiPicker}
-              setShowEmojiPicker={setShowEmojiPicker}
-              emojiCategories={EMOJI_CATEGORIES_LOCALIZED}
-              onEmojiSelect={handleEmojiSelect}
-              showSchedulePicker={showSchedulePicker}
-              setShowSchedulePicker={setShowSchedulePicker}
-              scheduleOptions={SCHEDULE_OPTIONS_LOCALIZED}
-              onSchedule={handleSchedule}
-              showAIPanel={showAIPanel}
-              setShowAIPanel={setShowAIPanel}
-              isRecording={isRecording}
-              setIsRecording={setIsRecording}
-              onSendVoice={handleSendVoice}
-              onAttachFiles={addFiles}
-            />
+            {topics.isActiveClosed ? (
+              <TopicClosedNotice className="px-6 py-4 border-t border-[var(--th-divider)]" />
+            ) : (
+              <MessageComposer
+                input={input}
+                onInputChange={setInput}
+                onSend={handleSend}
+                canSend={!!activeConversationId}
+                isSending={isSending}
+                hasPendingFiles={pendingFiles.length > 0}
+                isDark={isDark}
+                t={t}
+                fileInputRef={fileInputRef}
+                onFileChange={handleFileChange}
+                showEmojiPicker={showEmojiPicker}
+                setShowEmojiPicker={setShowEmojiPicker}
+                emojiCategories={EMOJI_CATEGORIES_LOCALIZED}
+                onEmojiSelect={handleEmojiSelect}
+                showSchedulePicker={showSchedulePicker}
+                setShowSchedulePicker={setShowSchedulePicker}
+                scheduleOptions={SCHEDULE_OPTIONS_LOCALIZED}
+                onSchedule={handleSchedule}
+                showAIPanel={showAIPanel}
+                setShowAIPanel={setShowAIPanel}
+                isRecording={isRecording}
+                setIsRecording={setIsRecording}
+                onSendVoice={handleSendVoice}
+                onAttachFiles={addFiles}
+              />
+            )}
           </Can>
         </>
       )}

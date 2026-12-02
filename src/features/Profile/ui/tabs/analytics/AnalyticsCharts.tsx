@@ -2,8 +2,6 @@ import React, { memo } from "react";
 import {
 	BarChart,
 	Bar,
-	LineChart,
-	Line,
 	AreaChart,
 	Area,
 	PieChart,
@@ -88,16 +86,6 @@ interface ICategoricalChartProps {
 }
 
 export const CategoricalChart = memo(({ type, data, stroke, gradId }: ICategoricalChartProps) => {
-	if (type === "line") {
-		return (
-			<LineChart data={data} margin={{ top: 4, right: 4, left: 0, bottom: 4 }}>
-				<XAxis dataKey="name" axisLine={false} tickLine={false} tick={axisTick} />
-				<YAxis axisLine={false} tickLine={false} tick={axisTick} allowDecimals={false} width={24} />
-				<Tooltip content={<CustomChartTooltip unit="tasks" />} />
-				<Line type="monotone" dataKey="value" stroke={stroke} strokeWidth={2} dot={{ r: 4, fill: stroke, strokeWidth: 2, stroke: "#fff" }} />
-			</LineChart>
-		);
-	}
 	if (type === "area") {
 		return (
 			<AreaChart data={data} margin={{ top: 4, right: 4, left: 0, bottom: 4 }}>
@@ -151,17 +139,6 @@ const gridStroke = "rgba(148, 163, 184, 0.16)";
 export const ProgressChart = memo(({ type, data }: IProgressChartProps) => {
 	const formatPercent = (v: number) => `${v}%`;
 
-	if (type === "line") {
-		return (
-			<LineChart data={data} margin={{ top: 12, right: 12, left: 0, bottom: 4 }}>
-				<CartesianGrid strokeDasharray="3 3" vertical={false} stroke={gridStroke} />
-				<XAxis dataKey="name" axisLine={false} tickLine={false} tick={progressYAxisTick} />
-				<YAxis axisLine={false} tickLine={false} tick={progressYAxisTick} tickFormatter={formatPercent} domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} width={36} />
-				<Tooltip content={<CustomChartTooltip unit="percent" />} />
-				<Line type="monotone" dataKey="progress" stroke="var(--th-accent-500)" strokeWidth={2} dot={{ r: 4, fill: "var(--th-accent-500)", strokeWidth: 2, stroke: "#fff" }} activeDot={{ r: 6, fill: "var(--th-accent-500)" }} />
-			</LineChart>
-		);
-	}
 	if (type === "bar") {
 		return (
 			<BarChart data={data} barSize={32} margin={{ top: 18, right: 12, left: 0, bottom: 4 }}>
@@ -223,16 +200,6 @@ export const CALENDAR_PIE_COLORS = [
 
 export const CalendarEventsChart = memo(({ type, data }: ICalendarChartProps) => {
 	const stroke = "#38bdf8";
-	if (type === "line") {
-		return (
-			<LineChart data={data} margin={{ top: 4, right: 4, left: 0, bottom: 4 }}>
-				<XAxis dataKey="month" axisLine={false} tickLine={false} tick={axisTick} />
-				<YAxis axisLine={false} tickLine={false} tick={axisTick} allowDecimals={false} width={24} />
-				<Tooltip content={<CustomChartTooltip unit="events" />} />
-				<Line type="monotone" dataKey="count" stroke={stroke} strokeWidth={2} dot={{ r: 4, fill: stroke, strokeWidth: 2, stroke: "#fff" }} />
-			</LineChart>
-		);
-	}
 	if (type === "bar") {
 		return (
 			<BarChart data={data} barSize={36} margin={{ top: 4, right: 4, left: 0, bottom: 4 }}>

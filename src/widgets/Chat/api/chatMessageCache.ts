@@ -9,6 +9,33 @@ import { chatUrls } from "./chatUrls";
 /** Лента беседы в кэше — курсорные страницы из useChatMessages. */
 type TMessagesFeed = InfiniteData<IChatCursorPage<IChatMessage>>;
 
+/**
+ * Число ответов в тредах сообщений беседы по всем загруженным лентам: у каждого
+ * топика лента своя, а сообщение могло побывать в двух.
+ */
+export const getCachedThreadCounts = (
+  queryClient: QueryClient,
+  conversationId: number,
+) => {
+  const counts = new Map<number, number>();
+  queryClient
+    .getQueriesData<TMessagesFeed>({
+      queryKey: [chatUrls.messages(conversationId)],
+    })
+    .forEach(([, feed]) =>
+      feed?.pages?.forEach((page) =>
+        page.data.forEach((message) => {
+          if (message.is_deleted_for_everyone || message.is_deleted_for_me) return;
+          counts.set(
+            message.id,
+            Math.max(counts.get(message.id) ?? 0, message.thread_count ?? 0),
+          );
+        }),
+      ),
+    );
+  return counts;
+};
+
 interface IDeletedTarget {
   conversationId: number;
   messageId: number;

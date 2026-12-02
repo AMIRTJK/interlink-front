@@ -31,6 +31,7 @@ interface IProps {
   handlePinMessage: (msgId: string) => void;
   setReplyingTo: (reply: ReplyPreview | null) => void;
   setForwardingMsg: (msg: Message | null) => void;
+  onMoveMessage?: (msgId: string) => void;
   setDeletingMsgId: (id: string | null) => void;
   setOpenThreadMsgId: (id: string | null) => void;
   setShowContactDrawer: (show: boolean) => void;

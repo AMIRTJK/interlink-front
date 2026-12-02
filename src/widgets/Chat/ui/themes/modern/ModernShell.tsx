@@ -49,6 +49,7 @@ export const ModernShell = ({
     setShowDeleteConversation,
     handleContactSwitch,
     handleSendThread,
+    topics,
     handleToggleStar,
     handleToggleContactStar,
     handleToggleMute,
@@ -193,6 +194,7 @@ export const ModernShell = ({
                 activeContact={activeContact}
                 onClose={() => setOpenThreadMsgId(null)}
                 onSendThread={handleSendThread}
+                isClosed={topics.isActiveClosed}
                 isDark={isDark}
                 threadLabel={t.thread}
                 originalLabel={t.originalMessage}
