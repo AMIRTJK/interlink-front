@@ -1,6 +1,7 @@
-.create-event-modal .ant-modal-content {
+.create-event-modal .ant-modal-content,
+.create-event-modal .ant-modal-container {
   border-radius: 20px !important;
-  overflow: hidden !important;
+  overflow: visible !important;
   padding: 0 !important;
   background: #fff !important;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.15) !important;

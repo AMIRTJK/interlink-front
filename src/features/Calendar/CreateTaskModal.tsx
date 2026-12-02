@@ -191,13 +191,13 @@ export const CreateTaskModal = ({
 				centered
 				closable={false}
 				className="create-event-modal"
-				style={{ borderRadius: 20, overflow: "hidden" }}
+				style={{ borderRadius: 20 }}
 				styles={{ body: { padding: 0 } }}
 				transitionName=""
 				maskTransitionName=""
 			>
 				<div
-					className={`bg-linear-to-r! ${activeTheme.gradient} px-6! py-4! flex! items-center! justify-between!`}
+					className={`bg-linear-to-r! ${activeTheme.gradient} rounded-t-[20px]! px-6! py-4! flex! items-center! justify-between!`}
 				>
 					<h3 className="text-white! font-bold! text-base! m-0!">
 						{mode === "edit" ? "Редактирование события" : "Новое событие"}
