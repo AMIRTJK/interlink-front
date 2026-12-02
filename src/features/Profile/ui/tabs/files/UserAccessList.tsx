@@ -139,7 +139,7 @@ export const UserAccessList = ({ selectedUsers, onToggleUser, excludeUserIds }: 
         />
       </div>
 
-      <div className="space-y-1 max-h-[460px]! overflow-y-auto pr-1">
+      <div className="space-y-1 max-h-[390px]! overflow-y-auto pr-1">
         <If is={isLoading}>
           <div className="space-y-1">
             {Array.from({ length: 6 }).map((_, idx) => (
