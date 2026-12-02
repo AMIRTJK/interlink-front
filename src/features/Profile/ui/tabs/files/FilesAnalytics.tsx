@@ -91,9 +91,9 @@ export const FilesAnalytics = () => {
 	const [limit, setLimit] = useState(5);
 
 	const analyticsParams = useMemo(() => ({ months, limit }), [months, limit]);
-	const { data, isLoading, isError } = useFilesAnalytics(analyticsParams);
+	const { data, isLoading, isFetching, isError } = useFilesAnalytics(analyticsParams);
 
-	if (isLoading) {
+	if (isLoading && !data) {
 		return (
 			<div className="flex justify-center items-center min-h-[440px]">
 				<Loader />
@@ -124,21 +124,23 @@ export const FilesAnalytics = () => {
 				<AnalyticsSegment label="Лимит файлов" value={limit} options={LIMIT_OPTIONS} onChange={setLimit} />
 			</div>
 
-			<FilesKpiCards summary={data.summary} />
+			<div className={`flex flex-col gap-5 transition-opacity duration-200 ${isFetching ? "opacity-60" : "opacity-100"}`}>
+				<FilesKpiCards summary={data.summary} />
 
-			<div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-				<FilesTypeChart typeBreakdown={data.type_breakdown} />
-				<FilesVolumeChart uploadActivity={data.upload_activity} />
-			</div>
+				<div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+					<FilesTypeChart typeBreakdown={data.type_breakdown} />
+					<FilesVolumeChart uploadActivity={data.upload_activity} />
+				</div>
 
-			<div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-				<StorageCard storage={data.storage} />
-				<FilesFolderBreakdown folderBreakdown={data.folder_breakdown} />
-			</div>
+				<div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+					<StorageCard storage={data.storage} />
+					<FilesFolderBreakdown folderBreakdown={data.folder_breakdown} />
+				</div>
 
-			<div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-				<FilesRecentList recentFiles={data.recent_files} />
-				<FilesLargestList largestFiles={data.largest_files} />
+				<div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+					<FilesRecentList recentFiles={data.recent_files} />
+					<FilesLargestList largestFiles={data.largest_files} />
+				</div>
 			</div>
 		</motion.div>
 	);
