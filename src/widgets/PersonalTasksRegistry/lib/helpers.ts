@@ -15,9 +15,28 @@ export const STATUS_OPTIONS = [
   { value: "overdue", label: "Просрочена", color: "bg-red-500", rank: 0 },
 ] as const;
 
+const DATE_ONLY_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/**
+ * Для дат без времени (`YYYY-MM-DD`) сроком считается конец этого дня
+ * по локальному времени (23:59:59.999), а не 00:00 UTC.
+ */
+export const getDueTimestamp = (iso?: string): number => {
+  if (!iso) return 0;
+  const match = DATE_ONLY_RE.exec(iso.trim());
+  if (match) {
+    const [, y, m, d] = match;
+    return new Date(Number(y), Number(m) - 1, Number(d), 23, 59, 59, 999).getTime();
+  }
+  return new Date(iso).getTime();
+};
+
 export const formatDueDate = (iso?: string) => {
   if (!iso) return "";
-  const date = new Date(iso);
+  const match = DATE_ONLY_RE.exec(iso.trim());
+  const date = match
+    ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
+    : new Date(iso);
   return date.toLocaleDateString("ru-RU", {
     day: "2-digit",
     month: "2-digit",
@@ -35,8 +54,8 @@ export const getStatusMeta = (s: TTaskStatus) => {
 
 export const getCountdown = (dueDate?: string) => {
   if (!dueDate) return { text: "", type: "future" as const };
-  const now = new Date().getTime();
-  const target = new Date(dueDate).getTime();
+  const now = Date.now();
+  const target = getDueTimestamp(dueDate);
   const diff = target - now;
   if (diff <= 0) return { text: "Просрочено", type: "overdue" as const };
   const days = Math.floor(diff / (1000 * 60 * 60 * 24));
