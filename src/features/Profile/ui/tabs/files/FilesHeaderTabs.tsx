@@ -22,14 +22,14 @@ export const FilesHeaderTabs = ({
 	];
 
 	return (
-		<div className="flex items-center gap-4 border-b border-slate-200 dark:border-th-raised w-full md:w-auto">
+		<div className="flex items-center gap-4 border-b border-slate-200 dark:border-th-raised shrink-0">
 			{tabsData.map((t) => {
 				const isActive = viewContext === t.key;
 				return (
 					<button
 						key={t.key}
 						onClick={() => onViewContextChange(t.key)}
-						className={`relative pb-2 px-1 font-bold text-base transition-colors cursor-pointer ${
+						className={`relative inline-flex items-center whitespace-nowrap pb-2 px-1 font-bold text-base transition-colors cursor-pointer ${
 							isActive
 								? "text-slate-800 dark:text-zinc-100"
 								: "text-slate-400 dark:text-zinc-500 hover:text-slate-600 dark:hover:text-zinc-300"

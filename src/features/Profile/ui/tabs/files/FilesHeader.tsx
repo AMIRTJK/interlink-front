@@ -55,7 +55,7 @@ export const FilesHeader = ({
 	const accent = isDarkMode ? theme.dark : theme.light;
 
 	return (
-		<div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+		<div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
 			<FilesHeaderTabs
 				viewContext={viewContext}
 				onViewContextChange={onViewContextChange}
@@ -63,7 +63,7 @@ export const FilesHeader = ({
 				sharedCount={sharedCount}
 			/>
 
-			<div className="flex flex-wrap items-center gap-3">
+			<div className="flex flex-wrap items-center gap-2.5">
 				<input
 					type="file"
 					multiple
@@ -121,7 +121,7 @@ export const FilesHeader = ({
 				<If is={viewContext === "personal"}>
 					<button
 						onClick={onCreateFolderClick}
-						className="flex items-center gap-2 px-5 py-2 ui-glass-soft bg-white dark:bg-th-raised hover:bg-slate-50 dark:hover:bg-th-high text-slate-700 dark:text-zinc-200 border border-slate-200 dark:border-th-high font-semibold rounded-full text-sm shadow-sm cursor-pointer transition-all"
+						className="flex items-center gap-2 px-4 py-2 whitespace-nowrap shrink-0 ui-glass-soft bg-white dark:bg-th-raised hover:bg-slate-50 dark:hover:bg-th-high text-slate-700 dark:text-zinc-200 border border-slate-200 dark:border-th-high font-semibold rounded-full text-sm shadow-sm cursor-pointer transition-all"
 					>
 						<FolderPlus
 							size={16}
@@ -137,7 +137,7 @@ export const FilesHeader = ({
 						onClick={() => fileInputRef.current?.click()}
 						disabled={isUploading}
 						aria-busy={isUploading}
-						className={`bg-gradient-to-r ${theme.gradient} flex items-center gap-2 px-5 py-2 text-white font-semibold rounded-full text-sm shadow-md transition-all ${
+						className={`bg-gradient-to-r ${theme.gradient} flex items-center gap-2 px-4 py-2 whitespace-nowrap shrink-0 text-white font-semibold rounded-full text-sm shadow-md transition-all ${
 							isUploading
 								? "opacity-70 cursor-not-allowed"
 								: "cursor-pointer hover:shadow-lg hover:brightness-105"
