@@ -34,6 +34,7 @@ export const EventParticipantsSelect = ({
     const handleClickOutside = (e: MouseEvent) => {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
         setIsOpen(false);
+        setQuery("");
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
@@ -65,23 +66,25 @@ export const EventParticipantsSelect = ({
   const visibleSelectedUsers = selectedUsers.slice(0, MAX_VISIBLE_PILLS);
   const hiddenSelectedUsers = selectedUsers.slice(MAX_VISIBLE_PILLS);
 
+  const isSearching = query.length > 0;
+
   return (
     <div ref={containerRef} className="relative">
-      {/* Input with selected participant pills inside */}
+      {/* Input with selected participant pills inside (hidden while typing search) */}
       <div
         onClick={() => {
           inputRef.current?.focus();
           setIsOpen(true);
         }}
-        className="relative flex flex-wrap items-center gap-1.5 w-full min-h-10 bg-zinc-100 dark:bg-th-raised hover:bg-zinc-200/70 dark:hover:bg-th-high/60 focus-within:bg-zinc-50 dark:focus-within:bg-th-raised border border-zinc-200 dark:border-white/10 focus-within:border-th-accent-500 rounded-2xl pl-3 pr-9 py-1.5 transition-all duration-200 cursor-text"
+        className="relative flex items-center gap-1.5 flex-nowrap overflow-hidden w-full h-10 bg-zinc-100 dark:bg-th-raised hover:bg-zinc-200/70 dark:hover:bg-th-high/60 focus-within:bg-zinc-50 dark:focus-within:bg-th-raised border border-zinc-200 dark:border-white/10 focus-within:border-th-accent-500 rounded-2xl pl-2.5 pr-9 transition-all duration-200 cursor-text"
       >
-        {visibleSelectedUsers.length > 0 && (
-          <div className="flex items-center gap-1.5 min-w-0 max-w-full">
+        {!isSearching && visibleSelectedUsers.length > 0 && (
+          <div className="flex items-center gap-1.5 min-w-0 shrink">
             {visibleSelectedUsers.map((u) => (
               <Tooltip key={u.id} title={`${u.name} — ${u.role || "Сотрудник"}`}>
                 <span className="inline-flex items-center gap-1.5 pl-1 pr-1.5 py-0.5 bg-white dark:bg-th-high/80 border border-slate-200/90 dark:border-white/10 rounded-full shadow-2xs text-[11px] font-semibold text-slate-800 dark:text-slate-100 min-w-0">
                   <Avatar colleague={u} className="w-4.5 h-4.5 text-[8px] shrink-0" />
-                  <span className="truncate max-w-[105px]">{u.name}</span>
+                  <span className="truncate max-w-[125px]">{u.name}</span>
                   <button
                     type="button"
                     onMouseDown={(e) => e.stopPropagation()}
@@ -142,10 +145,15 @@ export const EventParticipantsSelect = ({
               removeUser(selectedUsers[selectedUsers.length - 1].id);
             }
           }}
-          className="flex-1 min-w-[90px] bg-transparent outline-none text-xs font-semibold text-zinc-800 dark:text-slate-100 placeholder:text-zinc-400 dark:placeholder:text-slate-500 py-0.5"
+          className={cn(
+            "bg-transparent outline-none text-xs font-semibold text-zinc-800 dark:text-slate-100 placeholder:text-zinc-400 dark:placeholder:text-slate-500",
+            isSearching || selectedUsers.length === 0
+              ? "flex-1 min-w-0 pl-1.5"
+              : "w-1 min-w-0",
+          )}
           placeholder={
             selectedUsers.length > 0
-              ? "Поиск..."
+              ? ""
               : isLoading
                 ? "Загрузка пользователей..."
                 : "Поиск коллеги..."
