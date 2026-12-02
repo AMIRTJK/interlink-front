@@ -137,7 +137,7 @@ export const DayView = memo(({
             return (
               <div
                 key={task.id}
-                className="absolute! left-2! right-2! z-10!"
+                className="absolute! left-2! right-2! py-[2.5px]! z-10!"
                 style={{ top, height }}
                 onClick={(e) => {
                   e.stopPropagation();
@@ -145,7 +145,7 @@ export const DayView = memo(({
                 }}
               >
                 <div
-                  className={`h-full! w-full! rounded-xl! p-3! ${style.bg} ${style.border} transition-all! cursor-pointer! flex! flex-col! justify-center! gap-1!`}
+                  className={`h-full! w-full! rounded-xl! px-3! py-1.5! ${style.bg} ${style.border} backdrop-blur-md! shadow-sm! transition-all! cursor-pointer! flex! flex-col! justify-center! gap-1!`}
                 >
                   <div className="flex! items-center! gap-2! flex-wrap!">
                     <span className={`w-2! h-2! rounded-full! ${style.dot}`} />

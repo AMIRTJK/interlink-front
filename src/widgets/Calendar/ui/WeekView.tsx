@@ -169,7 +169,7 @@ export const WeekView = memo(({
                   return (
                     <div
                       key={task.id}
-                      className="absolute! left-1.5! right-1.5! z-20!"
+                      className="absolute! left-1.5! right-1.5! py-[2.5px]! z-20!"
                       style={{ top, height }}
                       onClick={(e) => {
                         e.stopPropagation();
@@ -177,7 +177,7 @@ export const WeekView = memo(({
                       }}
                     >
                       <div
-                        className={`h-full! w-full! rounded-xl! p-2.5! ${style.bg} ${style.border} overflow-hidden! transition-all! cursor-pointer! flex! flex-col! justify-center!`}
+                        className={`h-full! w-full! rounded-xl! px-2.5! py-1! ${style.bg} ${style.border} backdrop-blur-md! shadow-sm! overflow-hidden! transition-all! cursor-pointer! flex! flex-col! justify-center!`}
                       >
                         <div className={`font-semibold! text-xs! leading-tight! ${style.text} truncate!`}>
                           {task.title}
