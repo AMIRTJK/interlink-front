@@ -52,7 +52,7 @@ export const FilesHeaderTabs = ({
 						<If is={t.key === "shared" && unreadSharedCount > 0}>
 							<span
 								title="Новые доступные файлы"
-								className="ml-1.5 w-2 h-2 rounded-full bg-rose-500 animate-pulse shrink-0"
+								className="ml-1.5 w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0"
 							/>
 						</If>
 						<If is={isActive}>

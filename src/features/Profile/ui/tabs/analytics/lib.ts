@@ -84,6 +84,7 @@ export type IProgressDatum = {
 
 export type IMonthlyDatum = {
   month: string;
+  fullMonth: string;
   count: number;
 };
 
@@ -92,6 +93,11 @@ export type IMonthlyDatum = {
 export const MONTH_LABELS_SHORT = [
   "Янв", "Фев", "Мар", "Апр", "Май", "Июн",
   "Июл", "Авг", "Сен", "Окт", "Ноя", "Дек",
+] as const;
+
+export const MONTH_LABELS_FULL = [
+  "Январь", "Февраль", "Март", "Апрель", "Май", "Июнь",
+  "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь",
 ] as const;
 
 // Порядок, подписи и цвета зафиксированы на фронте, чтобы дизайн графиков
@@ -148,5 +154,6 @@ export const mapEventsByMonth = (
 ): IMonthlyDatum[] =>
   items.map((e) => ({
     month: MONTH_LABELS_SHORT[e.month - 1] ?? String(e.month),
+    fullMonth: MONTH_LABELS_FULL[e.month - 1] ?? String(e.month),
     count: e.count,
   }));

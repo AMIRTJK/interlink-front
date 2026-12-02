@@ -147,6 +147,15 @@ interface ICalendarChartProps {
 	data: IMonthlyDatum[];
 }
 
+export const CALENDAR_PIE_COLORS = [
+	"#38bdf8",
+	"#818cf8",
+	"#34d399",
+	"#fbbf24",
+	"#f472b6",
+	"#fb7185",
+] as const;
+
 export const CalendarEventsChart = memo(({ type, data }: ICalendarChartProps) => {
 	const stroke = "#38bdf8";
 	if (type === "line") {
@@ -170,12 +179,11 @@ export const CalendarEventsChart = memo(({ type, data }: ICalendarChartProps) =>
 		);
 	}
 	if (type === "pie") {
-		const pieColors = ["#38bdf8", "#0ea5e9", "#7dd3fc", "#0369a1", "#bae6fd", "#0284c7"];
 		return (
 			<PieChart>
 				<Pie data={data} cx="50%" cy="50%" innerRadius={55} outerRadius={95} paddingAngle={3} dataKey="count" nameKey="month">
 					{data.map((_e, i) => (
-						<Cell key={`cal-pie-${i}`} fill={pieColors[i % pieColors.length]} />
+						<Cell key={`cal-pie-${i}`} fill={CALENDAR_PIE_COLORS[i % CALENDAR_PIE_COLORS.length]} />
 					))}
 				</Pie>
 				<Tooltip formatter={(v: number | undefined, name: string | undefined) => [(v ?? 0) + " событий", name]} contentStyle={tooltipStyle} />
