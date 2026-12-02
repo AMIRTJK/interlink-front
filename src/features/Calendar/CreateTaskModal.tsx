@@ -1,5 +1,6 @@
 import React, { useMemo, useEffect, useState } from "react";
 import { Modal, Form, ConfigProvider } from "antd";
+import { Loader2 } from "lucide-react";
 import { tokenControl, useGetQuery, useMutationQuery } from "@shared/lib";
 import { ApiRoutes } from "@shared/api";
 import { THEMES } from "@widgets/layout/ui/designSettings";
@@ -103,7 +104,7 @@ export const CreateTaskModal = ({
 		});
 	}, [usersData]);
 
-	const { mutate: addEventMutate } = useMutationQuery({
+	const { mutate: addEventMutate, isLoading: isSubmitting } = useMutationQuery({
 		method: mode === "edit" ? "PUT" : "POST",
 		url:
 			mode === "edit" && eventId
@@ -123,6 +124,7 @@ export const CreateTaskModal = ({
 	});
 
 	const onFinish = (values: any) => {
+		if (isSubmitting) return;
 		const dateStr = values.date?.format("YYYY-MM-DD");
 		const timeStr = values.time?.format("HH:mm");
 		const startDateTime = dayjs(`${dateStr} ${timeStr}`);
@@ -151,6 +153,11 @@ export const CreateTaskModal = ({
 			participants: values.assignees || [],
 		});
 	};
+
+	const isEdit = mode === "edit";
+	const submitLabel = isSubmitting
+		? (isEdit ? "Сохранение..." : "Создание...")
+		: (isEdit ? "Сохранить" : "Создать");
 
 	const combinedInitialValues = useMemo(() => {
 		if (selectedDateTime) {
@@ -228,15 +235,18 @@ export const CreateTaskModal = ({
 						<button
 							type="button"
 							onClick={onClose}
-							className="text-zinc-500! hover:text-zinc-800! dark:text-slate-400! dark:hover:text-slate-200! font-medium! text-sm! cursor-pointer! border-none! bg-transparent! transition-colors! px-4! py-2!"
+							disabled={isSubmitting}
+							className="text-zinc-500! hover:text-zinc-800! dark:text-slate-400! dark:hover:text-slate-200! font-medium! text-sm! cursor-pointer! disabled:opacity-50! disabled:cursor-not-allowed! border-none! bg-transparent! transition-colors! px-4! py-2!"
 						>
 							Отмена
 						</button>
 						<button
 							type="submit"
-							className={`bg-linear-to-r! ${activeTheme.gradient} text-white! font-bold! text-sm! px-7! py-2! rounded-full! cursor-pointer! shadow-md! border-none! hover:opacity-90! transition-opacity!`}
+							disabled={isSubmitting}
+							className={`bg-linear-to-r! ${activeTheme.gradient} text-white! font-bold! text-sm! px-7! py-2! rounded-full! cursor-pointer! disabled:opacity-70! disabled:cursor-not-allowed! shadow-md! border-none! hover:opacity-90! transition-opacity! inline-flex! items-center! justify-center! gap-2!`}
 						>
-							{mode === "edit" ? "Сохранить" : "Создать"}
+							{isSubmitting && <Loader2 size={15} className="animate-spin!" />}
+							<span>{submitLabel}</span>
 						</button>
 					</div>
 				</Form>
