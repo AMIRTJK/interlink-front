@@ -21,6 +21,12 @@ interface IUseUserProfileModalStateProps {
   }[];
 }
 
+const samePermList = (a: string[], b: string[]) => {
+  if (a.length !== b.length) return false;
+  const setA = new Set(a);
+  return b.every((item) => setA.has(item));
+};
+
 export function useUserProfileModalState({
   user,
   onClose,
@@ -34,6 +40,8 @@ export function useUserProfileModalState({
   const [backendRolePermissions, setBackendRolePermissions] = useState<string[]>([]);
   const [directPermissionsState, setDirectPermissionsState] = useState<string[]>([]);
   const [deniedPermissionsState, setDeniedPermissionsState] = useState<string[]>([]);
+  const [serverDirect, setServerDirect] = useState<string[]>([]);
+  const [serverDenied, setServerDenied] = useState<string[]>([]);
   const [isInitialized, setIsInitialized] = useState(false);
   const [permissionsPage, setPermissionsPage] = useState(1);
   const [accessPage, setAccessPage] = useState(1);
@@ -85,9 +93,13 @@ export function useUserProfileModalState({
     }
 
     const rawUserPerms = userPermsData?.data || userPermsData;
+    const direct = extractPermNames(rawUserPerms?.direct_permissions);
+    const denied = extractPermNames(rawUserPerms?.denied_permissions);
     setBackendRolePermissions(extractPermNames(rawUserPerms?.role_permissions));
-    setDirectPermissionsState(extractPermNames(rawUserPerms?.direct_permissions));
-    setDeniedPermissionsState(extractPermNames(rawUserPerms?.denied_permissions));
+    setDirectPermissionsState(direct);
+    setDeniedPermissionsState(denied);
+    setServerDirect(direct);
+    setServerDenied(denied);
     setIsInitialized(true);
   }, [detailData, userPermsData, isInitialized, rolesList]);
 
@@ -271,17 +283,43 @@ export function useUserProfileModalState({
   };
 
   const handleSavePermissions = () => {
-    updateDirectM.mutate(
-      { permissions: directPermissionsState },
-      {
-        onSuccess: () => {
-          updateDeniedM.mutate(
-            { permissions: deniedPermissionsState },
-            { onSuccess: () => onClose() },
-          );
+    const directChanged = !samePermList(serverDirect, directPermissionsState);
+    const deniedChanged = !samePermList(serverDenied, deniedPermissionsState);
+
+    if (!directChanged && !deniedChanged) {
+      onClose();
+      return;
+    }
+
+    const finish = () => {
+      setServerDirect(directPermissionsState);
+      setServerDenied(deniedPermissionsState);
+      onClose();
+    };
+
+    if (directChanged && deniedChanged) {
+      updateDirectM.mutate(
+        { permissions: directPermissionsState },
+        {
+          onSuccess: () => {
+            updateDeniedM.mutate(
+              { permissions: deniedPermissionsState },
+              { onSuccess: finish },
+            );
+          },
         },
-      },
-    );
+      );
+    } else if (directChanged) {
+      updateDirectM.mutate(
+        { permissions: directPermissionsState },
+        { onSuccess: finish },
+      );
+    } else {
+      updateDeniedM.mutate(
+        { permissions: deniedPermissionsState },
+        { onSuccess: finish },
+      );
+    }
   };
 
   const handleUpdateStatus = (status: string) => {

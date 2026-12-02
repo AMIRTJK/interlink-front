@@ -6,6 +6,12 @@ import type { ExtUser, RoleCard, PermModule, ProfileTab, ExtUserStatus } from ".
 import { extractPermNames, unmapStatus, applyEffectiveState } from "../../lib/adapters";
 import { ACCESS_LEVEL_ITEMS, clonePerms, EMPTY_PERMS } from "./userProfileModalModel";
 
+const samePermList = (a: string[], b: string[]) => {
+  if (a.length !== b.length) return false;
+  const setA = new Set(a);
+  return b.every((item) => setA.has(item));
+};
+
 export function useUserProfileModalState({
   user,
   roleCards,
@@ -109,6 +115,7 @@ export function useUserProfileModalState({
     method: "PUT",
     messages: {
       suppressSuccessToast: true,
+      invalidate: [ApiRoutes.GET_USERS, userPermsUrl],
     },
   });
 
@@ -265,24 +272,35 @@ export function useUserProfileModalState({
       }
     });
 
-    updateDirectM.mutate(
-      { permissions: nextDirect },
-      {
-        onSuccess: () => {
-          updateDeniedM.mutate(
-            { permissions: nextDenied },
-            {
-              onSuccess: () => {
-                setServerDirect(nextDirect);
-                setServerDenied(nextDenied);
-                handleOverrideReset(selectedPermRole);
-                addToast(`Доступ обновлён · ${user.fio} · роль ${selectedPermRole}`);
-              },
-            },
-          );
+    const directChanged = !samePermList(serverDirect, nextDirect);
+    const deniedChanged = !samePermList(serverDenied, nextDenied);
+
+    if (!directChanged && !deniedChanged) {
+      handleOverrideReset(selectedPermRole);
+      return;
+    }
+
+    const finish = () => {
+      setServerDirect(nextDirect);
+      setServerDenied(nextDenied);
+      handleOverrideReset(selectedPermRole);
+      addToast(`Доступ обновлён · ${user.fio} · роль ${selectedPermRole}`);
+    };
+
+    if (directChanged && deniedChanged) {
+      updateDirectM.mutate(
+        { permissions: nextDirect },
+        {
+          onSuccess: () => {
+            updateDeniedM.mutate({ permissions: nextDenied }, { onSuccess: finish });
+          },
         },
-      },
-    );
+      );
+    } else if (directChanged) {
+      updateDirectM.mutate({ permissions: nextDirect }, { onSuccess: finish });
+    } else {
+      updateDeniedM.mutate({ permissions: nextDenied }, { onSuccess: finish });
+    }
   };
 
   const handleSaveRoles = () => {

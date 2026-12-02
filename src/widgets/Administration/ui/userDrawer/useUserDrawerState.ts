@@ -14,6 +14,12 @@ interface IUseUserDrawerStateProps {
   addToast: (msg: string) => void;
 }
 
+const samePermList = (a: string[], b: string[]) => {
+  if (a.length !== b.length) return false;
+  const setA = new Set(a);
+  return b.every((item) => setA.has(item));
+};
+
 export function useUserDrawerState({
   user,
   allPermNames,
@@ -57,7 +63,7 @@ export function useUserDrawerState({
   const updateDirectM = useMutationQuery({
     url: () => ApiRoutes.UPDATE_USER_DIRECT_PERMISSIONS.replace(":id", user.id),
     method: "PUT",
-    messages: { suppressSuccessToast: true },
+    messages: { suppressSuccessToast: true, invalidate: [ApiRoutes.GET_USERS, userPermsUrl] },
   });
   const updateDeniedM = useMutationQuery({
     url: () => ApiRoutes.UPDATE_USER_DENIED_PERMISSIONS.replace(":id", user.id),
@@ -112,23 +118,34 @@ export function useUserDrawerState({
       else if (!wantsActive && roleHas) nextDenied.push(permName);
     });
 
-    updateDirectM.mutate(
-      { permissions: nextDirect },
-      {
-        onSuccess: () => {
-          updateDeniedM.mutate(
-            { permissions: nextDenied },
-            {
-              onSuccess: () => {
-                setServerDirect(nextDirect);
-                setServerDenied(nextDenied);
-                addToast(`Доступ обновлён · ${user.fio}`);
-              },
-            },
-          );
+    const directChanged = !samePermList(serverDirect, nextDirect);
+    const deniedChanged = !samePermList(serverDenied, nextDenied);
+
+    if (!directChanged && !deniedChanged) {
+      addToast(`Изменений нет · ${user.fio}`);
+      return;
+    }
+
+    const finish = () => {
+      setServerDirect(nextDirect);
+      setServerDenied(nextDenied);
+      addToast(`Доступ обновлён · ${user.fio}`);
+    };
+
+    if (directChanged && deniedChanged) {
+      updateDirectM.mutate(
+        { permissions: nextDirect },
+        {
+          onSuccess: () => {
+            updateDeniedM.mutate({ permissions: nextDenied }, { onSuccess: finish });
+          },
         },
-      },
-    );
+      );
+    } else if (directChanged) {
+      updateDirectM.mutate({ permissions: nextDirect }, { onSuccess: finish });
+    } else {
+      updateDeniedM.mutate({ permissions: nextDenied }, { onSuccess: finish });
+    }
   };
 
   const isLoading = isUserPermsLoading || !perms;
