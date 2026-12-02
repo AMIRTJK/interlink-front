@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { X, Clock, SquarePen } from "lucide-react";
 import { If } from "@shared/ui/If";
 import type { IPersonalTask } from "../model/types";
-import { formatDueDate, getCountdown } from "../lib/helpers";
+import { formatDueDate, getCountdown, getTaskProgress } from "../lib/helpers";
 
 interface IProps {
   onClose: () => void;
@@ -34,6 +34,7 @@ export const TaskDetailsModal = ({ onClose, task, userName, onEditClick, activeT
   const pBadge = PRIORITY_BADGES[task.priority] || PRIORITY_BADGES.medium;
   const sBadge = STATUS_BADGES[task.status] || STATUS_BADGES.new;
   const countMeta = getCountdown(task.due_date);
+  const progress = getTaskProgress(task);
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-hidden">
@@ -88,9 +89,9 @@ export const TaskDetailsModal = ({ onClose, task, userName, onEditClick, activeT
                 <h4 className="text-xs font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider mb-2 m-0">Прогресс</h4>
                 <div className="flex items-center gap-3">
                   <div className="flex-1 h-2 rounded-full bg-zinc-200 dark:bg-th-high overflow-hidden">
-                    <div className="h-full rounded-full bg-emerald-500 transition-all duration-500" style={{ width: `${task.progress}%` }}></div>
+                    <div className="h-full rounded-full bg-emerald-500 transition-all duration-500" style={{ width: `${progress}%` }}></div>
                   </div>
-                  <span className="text-sm font-bold text-zinc-600 dark:text-zinc-300 w-10 text-right">{task.progress}%</span>
+                  <span className="text-sm font-bold text-zinc-600 dark:text-zinc-300 w-10 text-right">{progress}%</span>
                 </div>
               </div>
             </div>

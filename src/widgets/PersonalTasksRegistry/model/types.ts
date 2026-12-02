@@ -7,6 +7,7 @@ export interface IPersonalTask {
   title: string;
   description: string;
   status: TTaskStatus;
+  base_status?: TTaskStatus;
   priority: TPriority;
   progress: number;
   due_date: string;
@@ -21,6 +22,7 @@ export interface IPersonalTaskForm {
   title: string;
   description: string;
   status: TTaskStatus;
+  base_status?: TTaskStatus;
   priority: TPriority;
   progress: number;
   due_date: string;

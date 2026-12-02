@@ -3,7 +3,7 @@ import { MoreVertical } from "lucide-react";
 import { Dropdown } from "antd";
 import { If } from "@shared/ui/If";
 import type { IPersonalTask, TPriority, TTaskStatus } from "../model/types";
-import { formatDueDate, getCountdown } from "../lib/helpers";
+import { formatDueDate, getCountdown, getTaskProgress } from "../lib/helpers";
 
 interface IProps {
   task: IPersonalTask;
@@ -32,6 +32,7 @@ export const TaskRow = ({ task, onOpen, onEdit, onDelete, userName }: IProps) =>
   const pBadge = PRIORITY_BADGES[task.priority] || PRIORITY_BADGES.medium;
   const sBadge = STATUS_BADGES[task.status] || STATUS_BADGES.new;
   const countMeta = getCountdown(task.due_date);
+  const progress = getTaskProgress(task);
 
   const getInitials = (name: string) => {
     const parts = name.split(" ");
@@ -80,9 +81,9 @@ export const TaskRow = ({ task, onOpen, onEdit, onDelete, userName }: IProps) =>
       <td className="px-4 py-3.5 align-top min-w-[140px]">
         <div className="flex items-center gap-2">
           <div className="flex-1 h-1.5 rounded-full bg-zinc-200 dark:bg-th-high overflow-hidden">
-            <div className={`h-full rounded-full ${task.status === "overdue" ? "bg-red-500" : "bg-emerald-500"}`} style={{ width: `${task.progress}%` }} />
+            <div className={`h-full rounded-full ${task.status === "overdue" ? "bg-red-500" : "bg-emerald-500"}`} style={{ width: `${progress}%` }} />
           </div>
-          <span className="text-xs font-mono font-semibold text-zinc-500 dark:text-zinc-400 w-8 text-right">{task.progress}%</span>
+          <span className="text-xs font-mono font-semibold text-zinc-500 dark:text-zinc-400 w-8 text-right">{progress}%</span>
         </div>
       </td>
 

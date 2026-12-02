@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { Lock, X, ChevronDown, Calendar, ChevronLeft, ChevronRight } from "lucide-react";
 import { If } from "@shared/ui/If";
 import type { IPersonalTask, TPriority, TTaskStatus } from "../model/types";
+import { getProgressByStatus } from "../lib/helpers";
 
 interface IProps {
   onClose: () => void;
@@ -41,7 +42,11 @@ export const CreateTaskModal = ({ onClose, task, userName, onSave, isSaving, act
     setTitle(task?.title || "");
     setDescription(task?.description || "");
     setPriority(task?.priority || "medium");
-    setStatus(task?.status || "new");
+    setStatus(
+      task?.status === "overdue" && task?.base_status
+        ? task.base_status
+        : task?.status || "new",
+    );
     setDueDate(task?.due_date ? task.due_date.split("T")[0] : "");
     setTagsInput(task?.tags ? task.tags.join(", ") : "");
   }, [task]);
@@ -63,7 +68,17 @@ export const CreateTaskModal = ({ onClose, task, userName, onSave, isSaving, act
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (title.trim()) onSave({ title: title.trim(), description, priority, status, due_date: dueDate, tags: tagsInput.split(",").map((t) => t.trim()).filter(Boolean), progress: task ? task.progress : 0 });
+    if (title.trim()) {
+      onSave({
+        title: title.trim(),
+        description,
+        priority,
+        status,
+        due_date: dueDate,
+        tags: tagsInput.split(",").map((t) => t.trim()).filter(Boolean),
+        progress: getProgressByStatus(status),
+      });
+    }
   };
 
   const getInitials = (name: string) => {

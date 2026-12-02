@@ -60,6 +60,7 @@ export const EventFormFields = ({
 				<DatePicker
 					format="DD.MM.YYYY"
 					placeholder="Выберите дату"
+					inputReadOnly
 					className="w-full! bg-zinc-100! dark:bg-th-raised! dark:hover:bg-th-high! dark:border-th-high/50! dark:text-slate-200! dark:placeholder:text-slate-500! hover:bg-zinc-200/70! border! border-zinc-200! focus:border-zinc-400! rounded-2xl! h-10! px-4! transition-all! duration-200! text-sm!"
 				/>
 			</Form.Item>
@@ -78,6 +79,7 @@ export const EventFormFields = ({
 					<TimePicker
 						format="HH:mm"
 						placeholder="10:00"
+						inputReadOnly
 						className="w-full! bg-zinc-100! dark:bg-th-raised! dark:hover:bg-th-high! dark:border-th-high/50! dark:text-slate-200! dark:placeholder:text-slate-500! hover:bg-zinc-200/70! border! border-zinc-200! focus:border-zinc-400! rounded-2xl! h-10! px-4! transition-all! duration-200! text-sm!"
 					/>
 				</Form.Item>
@@ -94,6 +96,7 @@ export const EventFormFields = ({
 					<TimePicker
 						format="HH:mm"
 						placeholder="11:00"
+						inputReadOnly
 						className="w-full! bg-zinc-100! dark:bg-th-raised! dark:hover:bg-th-high! dark:border-th-high/50! dark:text-slate-200! dark:placeholder:text-slate-500! hover:bg-zinc-200/70! border! border-zinc-200! focus:border-zinc-400! rounded-2xl! h-10! px-4! transition-all! duration-200! text-sm!"
 					/>
 				</Form.Item>

@@ -63,15 +63,15 @@ export const AddCategoryModal = ({ isOpen, onClose, onSubmit }: IProps) => {
   return (
     <If is={isOpen}>
       <div
-        className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 p-6"
+        className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 p-4"
         onClick={handleClose}
       >
         <div
-          className="bg-white dark:bg-th-base rounded-3xl shadow-2xl w-full max-w-6xl overflow-hidden animate-in fade-in zoom-in duration-200"
+          className="bg-white dark:bg-th-base border border-slate-200/80 dark:border-th-high/50 rounded-3xl shadow-2xl w-full max-w-6xl max-h-[calc(100vh-2rem)] flex flex-col overflow-hidden animate-in fade-in zoom-in duration-200"
           onClick={(e) => e.stopPropagation()}
         >
 
-          <div className="flex items-center justify-between px-10 py-6 border-b border-slate-100 dark:border-th-raised">
+          <div className="flex items-center justify-between px-8 py-5 border-b border-slate-100 dark:border-th-raised shrink-0">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-2xl bg-th-accent-100 dark:bg-th-accent-950/40 flex items-center justify-center text-th-accent-600 dark:text-th-accent-400">
                 <FolderOpen size={22} className="fill-th-accent-100 dark:fill-transparent" />
@@ -89,11 +89,11 @@ export const AddCategoryModal = ({ isOpen, onClose, onSubmit }: IProps) => {
             </button>
           </div>
 
-          <form onSubmit={handleFormSubmit}>
-            <div className="flex flex-col md:flex-row divide-y md:divide-y-0 md:divide-x divide-slate-100 dark:divide-th-raised min-h-[560px]">
+          <form onSubmit={handleFormSubmit} className="flex flex-col flex-1 min-h-0">
+            <div className="flex flex-col md:flex-row divide-y md:divide-y-0 md:divide-x divide-slate-100 dark:divide-th-raised flex-1 min-h-0 overflow-y-auto">
 
-              <div className="flex-1 px-10 py-8 space-y-7">
-                <div className="space-y-4">
+              <div className="flex-1 px-8 py-6 space-y-6">
+                <div className="space-y-3">
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-bold text-slate-400 dark:text-zinc-500 tracking-widest uppercase">
                       ИКОНКА
@@ -116,7 +116,7 @@ export const AddCategoryModal = ({ isOpen, onClose, onSubmit }: IProps) => {
                   />
                 </div>
 
-                <div className="space-y-3">
+                <div className="space-y-2.5">
                   <label className="block text-xs font-bold text-slate-400 dark:text-zinc-500 tracking-widest uppercase">
                     НАЗВАНИЕ
                   </label>
@@ -126,12 +126,12 @@ export const AddCategoryModal = ({ isOpen, onClose, onSubmit }: IProps) => {
                     placeholder="Название папки..."
                     value={folderName}
                     onChange={(e) => setFolderName(e.target.value)}
-                    className="w-full bg-slate-50 dark:bg-th-deep text-slate-800 dark:text-zinc-200 border border-slate-200 dark:border-th-raised rounded-2xl px-5 py-4 text-base focus:outline-none focus:ring-2 focus:ring-th-accent-500/20 focus:border-th-accent-500 transition-all placeholder:text-slate-400"
+                    className="w-full bg-slate-50 dark:bg-th-deep text-slate-800 dark:text-zinc-200 border border-slate-200 dark:border-th-raised rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-th-accent-500/20 focus:border-th-accent-500 transition-all placeholder:text-slate-400"
                   />
                 </div>
               </div>
 
-              <div className="flex-1 px-10 py-8">
+              <div className="flex-1 px-8 py-6">
                 <UserAccessList
                   selectedUsers={selectedUsers}
                   onToggleUser={handleToggleUser}
@@ -139,17 +139,17 @@ export const AddCategoryModal = ({ isOpen, onClose, onSubmit }: IProps) => {
               </div>
             </div>
 
-            <div className="flex justify-end gap-3 px-10 py-6 border-t border-slate-100 dark:border-th-raised">
+            <div className="flex justify-end gap-3 px-8 py-5 border-t border-slate-100 dark:border-th-raised shrink-0">
               <button
                 type="button"
                 onClick={handleClose}
-                className="px-8 py-3 rounded-full text-sm font-semibold text-slate-600 dark:text-zinc-400 border border-slate-200 dark:border-th-high hover:bg-slate-50 dark:hover:bg-th-raised transition-colors cursor-pointer bg-white dark:bg-th-base"
+                className="px-7 py-2.5 rounded-full text-sm font-semibold text-slate-600 dark:text-zinc-400 border border-slate-200 dark:border-th-high hover:bg-slate-50 dark:hover:bg-th-raised transition-colors cursor-pointer bg-white dark:bg-th-base"
               >
                 Отмена
               </button>
               <button
                 type="submit"
-                className="px-8 py-3 rounded-full text-sm font-bold text-white! bg-th-accent-600! hover:bg-th-accent-700! transition-colors shadow-md cursor-pointer"
+                className="px-7 py-2.5 rounded-full text-sm font-bold text-white! bg-th-accent-600! hover:bg-th-accent-700! transition-colors shadow-md cursor-pointer"
               >
                 Создать
               </button>

@@ -1,4 +1,5 @@
-import type { IPersonalTask, TFilterTab, TSortField, ISortConfig } from "../model/types";
+import type { IPersonalTask, TFilterTab, ISortConfig } from "../model/types";
+import { getDueTimestamp } from "../lib/helpers";
 
 export const getUserName = (rawUser: any): string => {
   if (!rawUser) return "Сотрудник";
@@ -6,13 +7,15 @@ export const getUserName = (rawUser: any): string => {
   return nameParts.length > 0 ? nameParts.join(" ") : rawUser.full_name || "Сотрудник";
 };
 
+const isTaskOverdueAt = (t: IPersonalTask, now: number): boolean =>
+  t.status !== "completed" &&
+  (t.status === "overdue" ||
+    Boolean(t.is_overdue) ||
+    (Boolean(t.due_date) && getDueTimestamp(t.due_date) < now));
+
 export const calculateStats = (tasks: IPersonalTask[]) => {
-  const now = new Date().getTime();
-  const isTaskOverdue = (t: IPersonalTask) =>
-    t.status !== "completed" &&
-    (t.status === "overdue" ||
-      Boolean(t.is_overdue) ||
-      (Boolean(t.due_date) && new Date(t.due_date).getTime() < now));
+  const now = Date.now();
+  const isTaskOverdue = (t: IPersonalTask) => isTaskOverdueAt(t, now);
 
   const overdue = tasks.filter(isTaskOverdue).length;
   const completed = tasks.filter((t) => t.status === "completed").length;
@@ -29,18 +32,14 @@ export const getFilteredTasks = (
   filterTab: TFilterTab,
   sortConfig: ISortConfig,
 ): IPersonalTask[] => {
-  const now = new Date().getTime();
+  const now = Date.now();
   return tasks
     .filter((t) => {
       const q = searchQuery.toLowerCase();
       const matchesSearch =
         t.title.toLowerCase().includes(q) ||
         t.tags?.some((tag) => tag.toLowerCase().includes(q));
-      const isOverdue =
-        t.status !== "completed" &&
-        (t.status === "overdue" ||
-          Boolean(t.is_overdue) ||
-          (Boolean(t.due_date) && new Date(t.due_date).getTime() < now));
+      const isOverdue = isTaskOverdueAt(t, now);
 
       const matchesTab =
         filterTab === "all" ||
@@ -63,8 +62,8 @@ export const getFilteredTasks = (
         const diff = (ranks[a.status] || 1) - (ranks[b.status] || 1);
         return sortConfig.order === "asc" ? diff : -diff;
       }
-      const valA = a.due_date ? new Date(a.due_date).getTime() : 0;
-      const valB = b.due_date ? new Date(b.due_date).getTime() : 0;
+      const valA = getDueTimestamp(a.due_date);
+      const valB = getDueTimestamp(b.due_date);
       return sortConfig.order === "asc" ? valA - valB : valB - valA;
     });
 };
