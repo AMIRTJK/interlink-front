@@ -4,6 +4,7 @@ import {
   applyThemeTokens,
   readThemeKey,
 } from "@shared/config";
+import { tokenControl } from "@shared/lib";
 
 /**
  * Держит CSS-переменные темы в актуальном состоянии.
@@ -15,6 +16,11 @@ import {
  */
 export const ThemeTokens = () => {
   useEffect(() => {
+    // Синхронизируем класс `dark` с localStorage при старте приложения:
+    // при боковом/нижнем меню верхний Header не монтируется, и без этого
+    // страница после перезагрузки открывалась бы без `.dark` на <html>.
+    document.documentElement.classList.toggle("dark", tokenControl.getDarkMode());
+
     const sync = () => {
       applyThemeTokens(
         readThemeKey(),

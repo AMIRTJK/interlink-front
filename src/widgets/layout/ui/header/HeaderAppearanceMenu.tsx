@@ -6,12 +6,14 @@ import { HeaderMenuItem } from "./HeaderMenuItem";
 import { HeaderMenuPanel } from "./HeaderMenuPanel";
 import { HeaderOptionGrid } from "./HeaderOptionGrid";
 import { THEME_OPTIONS } from "./headerOptions";
-import { HEADER_MENU_LABELS } from "./headerModel";
+import { HEADER_MENU_LABELS, type TPopupPlacement } from "./headerModel";
 interface IProps {
   isDarkMode: boolean;
   toggleTheme: () => void;
   currentTheme?: string;
   setCurrentTheme?: (theme: string) => void;
+  tooltipPlacement?: TPopupPlacement;
+  popoverPlacement?: TPopupPlacement;
 }
 
 const ICON_PROPS = { size: 18, strokeWidth: 2.2 } as const;
@@ -24,6 +26,8 @@ export const HeaderAppearanceMenu = ({
   toggleTheme,
   currentTheme,
   setCurrentTheme,
+  tooltipPlacement,
+  popoverPlacement,
 }: IProps) => {
   const { isGlassEnabled, toggleGlass } = useGlassEffect();
   const { isEnabled: isNewYearEnabled } = useNewYearMode();
@@ -31,6 +35,8 @@ export const HeaderAppearanceMenu = ({
     <HeaderMenu
       label={HEADER_MENU_LABELS.appearance}
       icon={<SwatchBook {...ICON_PROPS} />}
+      tooltipPlacement={tooltipPlacement}
+      popoverPlacement={popoverPlacement}
     >
       {({ panel, openPanel, closePanel }) =>
         panel === NEW_YEAR_PANEL ? (

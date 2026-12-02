@@ -21,7 +21,7 @@ import {
   LAYOUT_OPTIONS,
   isLayoutMode,
 } from "./headerOptions";
-import { HEADER_MENU_LABELS } from "./headerModel";
+import { HEADER_MENU_LABELS, type TPopupPlacement } from "./headerModel";
 
 interface IProps {
   isDarkMode: boolean;
@@ -29,6 +29,8 @@ interface IProps {
   setCurrentBg?: (bg: string) => void;
   layoutMode: LayoutMode;
   setLayoutMode?: (layout: LayoutMode) => void;
+  tooltipPlacement?: TPopupPlacement;
+  popoverPlacement?: TPopupPlacement;
 }
 
 const ICON_PROPS = { size: 18, strokeWidth: 2.2 } as const;
@@ -49,6 +51,8 @@ export const HeaderPageMenu = ({
   setCurrentBg,
   layoutMode,
   setLayoutMode,
+  tooltipPlacement,
+  popoverPlacement,
 }: IProps) => {
   const { isFullscreen, toggleFullscreen } = useFullscreen();
 
@@ -56,6 +60,8 @@ export const HeaderPageMenu = ({
     <HeaderMenu
       label={HEADER_MENU_LABELS.page}
       icon={<LayoutTemplate {...ICON_PROPS} />}
+      tooltipPlacement={tooltipPlacement}
+      popoverPlacement={popoverPlacement}
     >
       {({ panel, openPanel, closePanel }) => {
         if (panel === BG_PANEL) {
