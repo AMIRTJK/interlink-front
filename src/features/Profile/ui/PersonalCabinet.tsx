@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback } from "react";
+import { lazy, Suspense, useCallback, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -74,6 +74,10 @@ interface IProps {
   currentTheme?: string;
   unreadFilesCount?: number;
   onSharedFilesViewed?: () => void;
+  unreadCalendarCount?: number;
+  onCalendarViewed?: () => void;
+  unreadTasksCount?: number;
+  onTasksViewed?: () => void;
 }
 
 export const PersonalCabinet = ({
@@ -83,6 +87,10 @@ export const PersonalCabinet = ({
   currentTheme,
   unreadFilesCount = 0,
   onSharedFilesViewed,
+  unreadCalendarCount = 0,
+  onCalendarViewed,
+  unreadTasksCount = 0,
+  onTasksViewed,
 }: IProps) => {
   const location = useLocation();
   const navigate = useNavigate();
@@ -98,6 +106,15 @@ export const PersonalCabinet = ({
   };
 
   const activeTab = getTabFromPath(location.pathname);
+
+  useEffect(() => {
+    if (activeTab === "calendar" && unreadCalendarCount > 0) {
+      onCalendarViewed?.();
+    }
+    if (activeTab === "tasks" && unreadTasksCount > 0) {
+      onTasksViewed?.();
+    }
+  }, [activeTab, unreadCalendarCount, onCalendarViewed, unreadTasksCount, onTasksViewed]);
 
   const preloadTab = useCallback((key: TabKey) => {
     TAB_PRELOADERS[key]?.().catch(() => undefined);
@@ -170,7 +187,19 @@ export const PersonalCabinet = ({
                 {tab.key === "files" && unreadFilesCount > 0 && (
                   <span
                     title="Новые доступные файлы"
-                    className="w-2 h-2 rounded-full bg-rose-500 animate-pulse shrink-0"
+                    className="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0"
+                  />
+                )}
+                {tab.key === "tasks" && unreadTasksCount > 0 && (
+                  <span
+                    title="Новые уведомления по задачам"
+                    className="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0"
+                  />
+                )}
+                {tab.key === "calendar" && unreadCalendarCount > 0 && (
+                  <span
+                    title="Новые события календаря"
+                    className="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0"
                   />
                 )}
               </span>

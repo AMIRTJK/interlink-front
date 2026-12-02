@@ -77,13 +77,19 @@ export type ICategoricalDatum = {
 };
 
 export type IProgressDatum = {
+  id: number;
   name: string;
   progress: number;
   fullTitle: string;
+  status: PersonalTaskStatus;
+  statusLabel: string;
+  statusColor: string;
+  dueDate?: string;
 };
 
 export type IMonthlyDatum = {
   month: string;
+  fullMonth: string;
   count: number;
 };
 
@@ -92,6 +98,11 @@ export type IMonthlyDatum = {
 export const MONTH_LABELS_SHORT = [
   "Янв", "Фев", "Мар", "Апр", "Май", "Июн",
   "Июл", "Авг", "Сен", "Окт", "Ноя", "Дек",
+] as const;
+
+export const MONTH_LABELS_FULL = [
+  "Январь", "Февраль", "Март", "Апрель", "Май", "Июнь",
+  "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь",
 ] as const;
 
 // Порядок, подписи и цвета зафиксированы на фронте, чтобы дизайн графиков
@@ -136,17 +147,28 @@ export const mapPriorityBreakdown = (
 
 export const mapProgressItems = (
   items: IProgressItem[] = [],
-): IProgressDatum[] =>
-  items.map((t) => ({
-    name: t.short_title || t.title.slice(0, 14),
-    progress: t.progress,
-    fullTitle: t.title,
-  }));
+): IProgressDatum[] => {
+  const statusMap = new Map(STATUS_META.map((m) => [m.key, m]));
+  return items.map((t) => {
+    const meta = statusMap.get(t.status);
+    return {
+      id: t.id,
+      name: t.short_title || t.title.slice(0, 14),
+      progress: t.progress,
+      fullTitle: t.title,
+      status: t.status,
+      statusLabel: meta?.name ?? t.status,
+      statusColor: meta?.fill ?? "#94a3b8",
+      dueDate: t.due_date,
+    };
+  });
+};
 
 export const mapEventsByMonth = (
   items: IEventsByMonthItem[] = [],
 ): IMonthlyDatum[] =>
   items.map((e) => ({
     month: MONTH_LABELS_SHORT[e.month - 1] ?? String(e.month),
+    fullMonth: MONTH_LABELS_FULL[e.month - 1] ?? String(e.month),
     count: e.count,
   }));

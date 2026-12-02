@@ -11,12 +11,20 @@ interface IProps {
   currentTheme?: string;
   unreadFilesCount?: number;
   onSharedFilesViewed?: () => void;
+  unreadCalendarCount?: number;
+  onCalendarViewed?: () => void;
+  unreadTasksCount?: number;
+  onTasksViewed?: () => void;
 }
 
 export const Profile = ({
   currentTheme,
   unreadFilesCount = 0,
   onSharedFilesViewed,
+  unreadCalendarCount = 0,
+  onCalendarViewed,
+  unreadTasksCount = 0,
+  onTasksViewed,
 }: IProps) => {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
@@ -66,6 +74,10 @@ export const Profile = ({
         currentTheme={currentTheme}
         unreadFilesCount={unreadFilesCount}
         onSharedFilesViewed={onSharedFilesViewed}
+        unreadCalendarCount={unreadCalendarCount}
+        onCalendarViewed={onCalendarViewed}
+        unreadTasksCount={unreadTasksCount}
+        onTasksViewed={onTasksViewed}
       />
     </>
   );

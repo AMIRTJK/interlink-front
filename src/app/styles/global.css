@@ -293,6 +293,18 @@ html::-webkit-scrollbar {
   outline: none !important;
 }
 
+.dark .recharts-default-tooltip {
+  background-color: var(--th-dark-raised) !important;
+  border: 1px solid var(--th-dark-high) !important;
+  color: #f1f5f9 !important;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35) !important;
+}
+
+.dark .recharts-default-tooltip .recharts-tooltip-label {
+  color: #f1f5f9 !important;
+  font-weight: 600;
+}
+
 /* Убираем пустое пространство внизу колонок TimePicker antd (после 23 / 59),
    которое antd добавляет через ::after для прокрутки последнего значения к верху. */
 .ant-picker-time-panel-column::after {

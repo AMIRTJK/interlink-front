@@ -18,14 +18,34 @@ import {
 import { ChartSwitcher, ChartType } from "./ChartSwitcher";
 import { IFilesUploadActivityItem } from "./analyticsModel";
 
-const tooltipStyle = {
-	borderRadius: "12px",
-	border: "none",
-	boxShadow: "0 4px 20px rgba(0,0,0,0.1)",
-	fontSize: "12px",
-} as const;
-
 const axisTick = { fontSize: 11, fill: "#9ca3af" } as const;
+
+const FilesVolumeTooltip = ({
+	active,
+	label,
+	payload,
+}: {
+	active?: boolean;
+	label?: string;
+	payload?: { value?: number; name?: string; color?: string; payload?: { count?: number; sizeHuman?: string } }[];
+}) => {
+	if (!active || !payload?.length) return null;
+	const item = payload[0];
+	const title = label || item.name || "";
+	const dotColor = item.color || "var(--th-accent-500)";
+	return (
+		<div className="rounded-xl bg-white dark:bg-th-raised border border-zinc-200 dark:border-th-high px-3 py-2 shadow-lg text-xs">
+			{title && <div className="font-semibold text-zinc-800 dark:text-slate-100 mb-1">{title}</div>}
+			<div className="flex items-center gap-2 text-zinc-600 dark:text-slate-300">
+				<span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: dotColor }} />
+				<span>Объём:</span>
+				<span className="font-bold text-zinc-900 dark:text-slate-100 tabular-nums">
+					{item.payload?.sizeHuman || "0 Б"} ({item.payload?.count ?? 0} файлов)
+				</span>
+			</div>
+		</div>
+	);
+};
 const pieColors = ["#6366f1", "#8b5cf6", "#38bdf8", "#a8a29e", "#a78bfa"];
 const MONTHS = ["Янв", "Фев", "Мар", "Апр", "Май", "Июн", "Июл", "Авг", "Сен", "Окт", "Ноя", "Дек"];
 
@@ -58,18 +78,13 @@ export const FilesVolumeChart = ({ uploadActivity = [] }: IProps) => {
 		};
 	});
 
-	const renderTooltipFormatter = (props: any) => [
-		`${props.payload.sizeHuman} (${props.payload.count} файлов)`,
-		"Объем",
-	];
-
 	const renderChartContent = () => {
 		if (chartType === "line") {
 			return (
 				<LineChart data={chartData} margin={{ top: 4, right: 4, left: 0, bottom: 4 }}>
 					<XAxis dataKey="name" axisLine={false} tickLine={false} tick={axisTick} />
 					<YAxis axisLine={false} tickLine={false} tick={axisTick} width={30} />
-					<RechartsTooltip formatter={(_, __, props) => renderTooltipFormatter(props)} contentStyle={tooltipStyle} />
+					<RechartsTooltip content={<FilesVolumeTooltip />} />
 					<Line type="monotone" dataKey="value" stroke="var(--th-accent-500)" strokeWidth={2} dot={{ r: 4, fill: "var(--th-accent-500)", strokeWidth: 2, stroke: "#fff" }} />
 				</LineChart>
 			);
@@ -85,7 +100,7 @@ export const FilesVolumeChart = ({ uploadActivity = [] }: IProps) => {
 					</defs>
 					<XAxis dataKey="name" axisLine={false} tickLine={false} tick={axisTick} />
 					<YAxis axisLine={false} tickLine={false} tick={axisTick} width={30} />
-					<RechartsTooltip formatter={(_, __, props) => renderTooltipFormatter(props)} contentStyle={tooltipStyle} />
+					<RechartsTooltip content={<FilesVolumeTooltip />} />
 					<Area type="monotone" dataKey="value" stroke="var(--th-accent-500)" strokeWidth={2} fillOpacity={1} fill="url(#filesVolumeAreaGrad)" dot={{ r: 4, fill: "var(--th-accent-500)", strokeWidth: 2, stroke: "#fff" }} activeDot={{ r: 6, fill: "var(--th-accent-500)" }} />
 				</AreaChart>
 			);
@@ -98,7 +113,7 @@ export const FilesVolumeChart = ({ uploadActivity = [] }: IProps) => {
 							<Cell key={`pie-${i}`} fill={pieColors[i % pieColors.length]} />
 						))}
 					</Pie>
-					<RechartsTooltip formatter={(_, n, props) => [`${props.payload.sizeHuman} (${props.payload.count} файлов)`, n || ""]} contentStyle={tooltipStyle} />
+					<RechartsTooltip content={<FilesVolumeTooltip />} />
 				</PieChart>
 			);
 		}
@@ -106,7 +121,7 @@ export const FilesVolumeChart = ({ uploadActivity = [] }: IProps) => {
 			<BarChart data={chartData} barSize={36} margin={{ top: 4, right: 4, left: 0, bottom: 4 }}>
 				<XAxis dataKey="name" axisLine={false} tickLine={false} tick={axisTick} />
 				<YAxis axisLine={false} tickLine={false} tick={axisTick} width={30} />
-				<RechartsTooltip cursor={{ fill: "rgba(0,0,0,0.04)" }} contentStyle={tooltipStyle} formatter={(_, __, props) => renderTooltipFormatter(props)} />
+				<RechartsTooltip cursor={{ fill: "rgba(148, 163, 184, 0.08)" }} content={<FilesVolumeTooltip />} />
 				<Bar dataKey="value" fill="var(--th-accent-500)" radius={[6, 6, 0, 0]} />
 			</BarChart>
 		);
