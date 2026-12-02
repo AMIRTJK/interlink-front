@@ -1,7 +1,11 @@
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { Popover } from "antd";
 import { Tooltip } from "@shared/ui";
-import { HEADER_ICON_BUTTON_CLASS, HEADER_POPOVER_INNER_STYLE } from "./headerModel";
+import {
+  HEADER_ICON_BUTTON_CLASS,
+  HEADER_POPOVER_INNER_STYLE,
+  type TPopupPlacement,
+} from "./headerModel";
 
 export interface IHeaderMenuApi {
   /** Открытая вложенная панель (выбор темы, фона…) или null — корневой список. */
@@ -15,6 +19,8 @@ export interface IHeaderMenuApi {
 interface IProps {
   label: string;
   icon: ReactNode;
+  tooltipPlacement?: TPopupPlacement;
+  popoverPlacement?: TPopupPlacement;
   children: (api: IHeaderMenuApi) => ReactNode;
 }
 
@@ -25,7 +31,13 @@ interface IProps {
  * Вложенные списки открываются в этом же окне, а не отдельным поповером: так
  * окно одно, закрывается целиком и не уезжает за край экрана.
  */
-export const HeaderMenu = ({ label, icon, children }: IProps) => {
+export const HeaderMenu = ({
+  label,
+  icon,
+  tooltipPlacement = "bottom",
+  popoverPlacement = "bottomRight",
+  children,
+}: IProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [panel, setPanel] = useState<string | null>(null);
 
@@ -49,7 +61,7 @@ export const HeaderMenu = ({ label, icon, children }: IProps) => {
       open={isOpen}
       onOpenChange={handleOpenChange}
       trigger="click"
-      placement="bottomRight"
+      placement={popoverPlacement}
       arrow={false}
       overlayInnerStyle={HEADER_POPOVER_INNER_STYLE}
       content={
@@ -67,7 +79,7 @@ export const HeaderMenu = ({ label, icon, children }: IProps) => {
         </div>
       }
     >
-      <Tooltip title={label} placement="bottom" open={isOpen ? false : undefined}>
+      <Tooltip title={label} placement={tooltipPlacement} open={isOpen ? false : undefined}>
         <button
           type="button"
           aria-label={label}

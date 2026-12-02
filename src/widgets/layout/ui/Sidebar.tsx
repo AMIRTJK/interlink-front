@@ -1,8 +1,8 @@
 import { Link } from "react-router-dom";
 import { useState, useEffect } from "react";
-import { Layout, PanelTop, ChevronLeft, ChevronRight } from "lucide-react";
+import { Layout, ChevronLeft, ChevronRight } from "lucide-react";
 import { AppRoutes } from "@shared/config";
-import { Logo, If } from "@shared/ui";
+import { Logo } from "@shared/ui";
 import { ModuleMenu } from "./ModuleMenu";
 import { SidebarSystemButtons } from "./SidebarSystemButtons";
 import { LayoutMode } from "./designSettings";
@@ -37,7 +37,7 @@ interface IProps {
  * и кнопку «Верхнее меню» для возврата к стандартной раскладке. Системные кнопки
  * (уведомления, чат, тема и т.д.) остаются в верхнем хедере — они здесь не дублируются.
  */
-export const Sidebar = ({ side, setLayoutMode, themeGradient }: IProps) => {
+export const Sidebar = ({ side, themeGradient }: IProps) => {
   const [collapsed, setCollapsed] = useSidebarCollapsed();
 
   const { userData, userName, userSubtitle } = useProfileUser();
@@ -48,13 +48,6 @@ export const Sidebar = ({ side, setLayoutMode, themeGradient }: IProps) => {
   }, [userData?.photo_url, userData?.photo_path]);
 
   const isLeft = side === "left";
-
-  const backToTop = () => {
-    if (setLayoutMode) {
-      setLayoutMode("top");
-      localStorage.setItem("layoutMode", "top");
-    }
-  };
 
   return (
     <aside
@@ -88,20 +81,21 @@ export const Sidebar = ({ side, setLayoutMode, themeGradient }: IProps) => {
         <Link
           to={AppRoutes.PROFILE}
           aria-label="На главную"
-          className={`flex items-center gap-3 px-4 mb-6 focus:outline-none ${
-            collapsed ? "justify-center px-0" : ""
+          className={`flex items-center gap-2.5 mb-6 min-w-0 focus:outline-none ${
+            collapsed
+              ? "justify-center px-0"
+              : isLeft
+                ? "pl-4 pr-6"
+                : "pl-6 pr-4"
           }`}
         >
           <div
-            className={`w-10 h-10 bg-linear-to-br ${themeGradient} rounded-[2.5rem] flex items-center justify-center shadow-lg shrink-0`}
+            className={`w-9 h-9 bg-linear-to-br ${themeGradient} rounded-[2.5rem] flex items-center justify-center shadow-lg shrink-0`}
           >
-            <Layout className="text-white" size={20} />
+            <Layout className="text-white" size={18} />
           </div>
           {!collapsed && (
-            <Logo
-              className="text-base text-zinc-900 dark:text-white"
-              style={{ letterSpacing: "0.15em" }}
-            />
+            <Logo className="text-[13px] text-zinc-900 dark:text-white" />
           )}
         </Link>
 
@@ -111,7 +105,7 @@ export const Sidebar = ({ side, setLayoutMode, themeGradient }: IProps) => {
         </div>
 
         <div className="px-3 pt-4 mt-2 border-t border-white/20 dark:border-th-high/30 flex flex-col gap-2">
-          <SidebarSystemButtons collapsed={collapsed} />
+          <SidebarSystemButtons collapsed={collapsed} side={side} />
           <div
             className={`flex items-center gap-3 px-1 ${
               collapsed ? "justify-center" : ""
@@ -137,16 +131,6 @@ export const Sidebar = ({ side, setLayoutMode, themeGradient }: IProps) => {
               </div>
             )}
           </div>
-          <button
-            onClick={backToTop}
-            title="Верхнее меню"
-            className={`flex items-center gap-3 rounded-[2.5rem] text-sm font-semibold text-zinc-600 dark:text-zinc-400 hover:bg-white/40 dark:hover:bg-th-raised/40 transition-all cursor-pointer ${
-              collapsed ? "justify-center px-0 py-2.5" : "px-4 py-2.5"
-            }`}
-          >
-            <PanelTop size={18} className="shrink-0" />
-            {!collapsed && <span className="whitespace-nowrap">Верхнее меню</span>}
-          </button>
         </div>
       </div>
     </aside>

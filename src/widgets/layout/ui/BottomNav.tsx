@@ -1,23 +1,17 @@
 import { useState, useEffect } from "react";
-import { Popover, Tooltip } from "antd";
-import { Bell, Lock, LogOut, MessageSquare } from "lucide-react";
+import { Link } from "react-router-dom";
 import { tokenControl, useLogout } from "@shared/lib";
-import { NotificationsPopover, useNotificationCounters } from "@features/notifications";
-import { useChat } from "@widgets/Chat";
-import { If, Logo } from "@shared/ui";
-import { LogoutConfirmModal } from "./LogoutConfirmModal";
+import { useNotificationCounters } from "@features/notifications";
+import { Logo } from "@shared/ui";
+import { AppRoutes, getEnvVar } from "@shared/config";
 import { useSessionLock } from "@features/Profile/ui/DesktopMode";
+import { LogoutConfirmModal } from "./LogoutConfirmModal";
 import { useLayoutMode } from "./useLayoutMode";
 import { useDesignSettings } from "./useDesignSettings";
 import { useProfileUser } from "./useProfileUser";
-import { HeaderButtonGroup } from "./header/HeaderButtonGroup";
-import { HeaderDesignGroup } from "./header/HeaderDesignGroup";
-import { HEADER_GROUP_LABELS } from "./header/headerModel";
+import { HeaderActionButtons } from "./header/HeaderActionButtons";
 import { ModuleMenu } from "./ModuleMenu";
-import { getEnvVar } from "@shared/config";
 import userAvatar from "../../../assets/images/user-avatar.jpg";
-import { Link } from "react-router-dom";
-import { AppRoutes } from "@shared/config";
 
 const resolvePhotoUrl = (path?: string | null): string => {
   if (!path) return "";
@@ -34,7 +28,6 @@ export const BottomNav = () => {
   const [layoutMode, setLayoutMode] = useLayoutMode();
   const [isDarkMode, setIsDarkMode] = useState<boolean>(() => tokenControl.getDarkMode());
   const handleLogout = useLogout();
-  const { openChat } = useChat();
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const { lock } = useSessionLock();
   const [notifOpen, setNotifOpen] = useState(false);
@@ -79,59 +72,25 @@ export const BottomNav = () => {
         </div>
       </div>
       <ModuleMenu variant="header" navLayout="top" />
-      <div className="flex items-center gap-2 shrink-0">
-        <HeaderButtonGroup label={HEADER_GROUP_LABELS.communications}>
-          <Popover
-            content={<NotificationsPopover open={notifOpen} />}
-            open={notifOpen}
-            onOpenChange={setNotifOpen}
-            trigger="click"
-            placement="topRight"
-            arrow={false}
-            overlayInnerStyle={{ borderRadius: "2.5rem", padding: 0, backgroundColor: "transparent" }}
-          >
-            <Tooltip title="Уведомления" placement="top">
-              <button aria-label="Уведомления" className="relative flex items-center justify-center w-10 h-10 rounded-[2.5rem] bg-white/30 dark:bg-th-raised/30 text-zinc-600 dark:text-zinc-400 hover:bg-white/50 dark:hover:bg-th-high/50 transition-colors border border-white/20 dark:border-th-high/30 cursor-pointer focus:outline-none">
-                <Bell size={18} strokeWidth={2.2} />
-                <If is={unreadCount > 0}>
-                  <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 bg-rose-500 text-[9px] text-white flex items-center justify-center rounded-full font-bold shadow-lg">{unreadCount > 9 ? "9+" : unreadCount}</span>
-                </If>
-              </button>
-            </Tooltip>
-          </Popover>
-          <Tooltip title="Чат" placement="top">
-            <button onClick={openChat} aria-label="Чат" className="relative flex items-center justify-center w-10 h-10 rounded-[2.5rem] bg-white/30 dark:bg-th-raised/30 text-zinc-600 dark:text-zinc-400 hover:bg-white/50 dark:hover:bg-th-high/50 transition-colors border border-white/20 dark:border-th-high/30 cursor-pointer focus:outline-none">
-              <MessageSquare size={18} strokeWidth={2.2} />
-            </button>
-          </Tooltip>
-        </HeaderButtonGroup>
-        <HeaderDesignGroup
-          label={HEADER_GROUP_LABELS.design}
-          tooltipPlacement="top"
-          popoverPlacement="topRight"
-          isDarkMode={isDarkMode}
-          toggleTheme={toggleTheme}
-          currentTheme={currentTheme}
-          setCurrentTheme={setCurrentTheme}
-          currentBg={currentBg}
-          setCurrentBg={setCurrentBg}
-          layoutMode={layoutMode}
-          setLayoutMode={setLayoutMode}
-        />
-        <HeaderButtonGroup label={HEADER_GROUP_LABELS.session}>
-          <Tooltip title="Блокирование" placement="top">
-            <button onClick={lock} aria-label="Блокирование" className="relative flex items-center justify-center w-10 h-10 rounded-[2.5rem] bg-white/30 dark:bg-th-raised/30 text-zinc-600 dark:text-zinc-400 hover:bg-white/50 dark:hover:bg-th-high/50 transition-colors border border-white/20 dark:border-th-high/30 cursor-pointer focus:outline-none">
-              <Lock size={18} strokeWidth={2.2} />
-            </button>
-          </Tooltip>
-          <Tooltip title="Выйти" placement="topRight">
-            <button onClick={() => setShowLogoutConfirm(true)} aria-label="Выход" className="flex items-center gap-2 py-2 px-4 rounded-[2.5rem] bg-white/30 dark:bg-th-raised/30 border border-white/20 dark:border-th-high/30 text-zinc-600 dark:text-zinc-300 font-semibold text-sm hover:bg-red-50 hover:text-red-500 transition-colors cursor-pointer focus:outline-none">
-              <LogOut size={16} strokeWidth={2.2} />
-              <span className="hidden sm:inline">Выход</span>
-            </button>
-          </Tooltip>
-        </HeaderButtonGroup>
-      </div>
+      <HeaderActionButtons
+        notifOpen={notifOpen}
+        setNotifOpen={setNotifOpen}
+        unreadCount={unreadCount}
+        setIsDesktopActive={(active) => {
+          if (active) lock();
+        }}
+        isDarkMode={isDarkMode}
+        toggleTheme={toggleTheme}
+        currentTheme={currentTheme}
+        setCurrentTheme={setCurrentTheme}
+        currentBg={currentBg}
+        setCurrentBg={setCurrentBg}
+        layoutMode={layoutMode}
+        setLayoutMode={setLayoutMode}
+        setShowLogoutConfirm={setShowLogoutConfirm}
+        tooltipPlacement="top"
+        popoverPlacement="topRight"
+      />
       <LogoutConfirmModal open={showLogoutConfirm} onCancel={() => setShowLogoutConfirm(false)} onConfirm={handleLogout} />
     </div>
   );

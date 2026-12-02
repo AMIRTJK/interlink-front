@@ -1,12 +1,17 @@
 import { Popover } from "antd";
 import { Bell } from "lucide-react";
+import { cn } from "@shared/lib";
 import { Tooltip } from "@shared/ui";
 import { NotificationsPopover } from "@features/notifications";
 import type { LayoutMode } from "../designSettings";
 import { HeaderAppearanceMenu } from "./HeaderAppearanceMenu";
 import { HeaderPageMenu } from "./HeaderPageMenu";
 import { HeaderSessionMenu } from "./HeaderSessionMenu";
-import { HEADER_ICON_BUTTON_CLASS, HEADER_POPOVER_INNER_STYLE } from "./headerModel";
+import {
+  HEADER_ICON_BUTTON_CLASS,
+  HEADER_POPOVER_INNER_STYLE,
+  type TPopupPlacement,
+} from "./headerModel";
 
 interface IHeaderActionButtonsProps {
   notifOpen: boolean;
@@ -22,6 +27,10 @@ interface IHeaderActionButtonsProps {
   layoutMode: LayoutMode;
   setLayoutMode?: (layout: LayoutMode) => void;
   setShowLogoutConfirm: (show: boolean) => void;
+  tooltipPlacement?: TPopupPlacement;
+  popoverPlacement?: TPopupPlacement;
+  isVertical?: boolean;
+  className?: string;
 }
 
 // Уведомления остаются отдельной кнопкой: счётчик непрочитанных должен быть на
@@ -40,13 +49,25 @@ export const HeaderActionButtons = ({
   layoutMode,
   setLayoutMode,
   setShowLogoutConfirm,
+  tooltipPlacement = "bottom",
+  popoverPlacement = "bottomRight",
+  isVertical = false,
+  className,
 }: IHeaderActionButtonsProps) => (
-  <div className="flex items-center gap-2 shrink-0">
+  <div
+    className={cn(
+      "flex items-center gap-2 shrink-0",
+      isVertical && "flex-col",
+      className,
+    )}
+  >
     <HeaderAppearanceMenu
       isDarkMode={isDarkMode}
       toggleTheme={toggleTheme}
       currentTheme={currentTheme}
       setCurrentTheme={setCurrentTheme}
+      tooltipPlacement={tooltipPlacement}
+      popoverPlacement={popoverPlacement}
     />
 
     <HeaderPageMenu
@@ -55,6 +76,8 @@ export const HeaderActionButtons = ({
       setCurrentBg={setCurrentBg}
       layoutMode={layoutMode}
       setLayoutMode={setLayoutMode}
+      tooltipPlacement={tooltipPlacement}
+      popoverPlacement={popoverPlacement}
     />
 
     <Popover
@@ -62,11 +85,11 @@ export const HeaderActionButtons = ({
       open={notifOpen}
       onOpenChange={setNotifOpen}
       trigger="click"
-      placement="bottomRight"
+      placement={popoverPlacement}
       arrow={false}
       overlayInnerStyle={HEADER_POPOVER_INNER_STYLE}
     >
-      <Tooltip title="Уведомления" placement="bottom">
+      <Tooltip title="Уведомления" placement={tooltipPlacement}>
         <button type="button" aria-label="Уведомления" className={HEADER_ICON_BUTTON_CLASS}>
           <Bell size={18} strokeWidth={2.2} />
           {unreadCount > 0 && (
@@ -81,6 +104,8 @@ export const HeaderActionButtons = ({
     <HeaderSessionMenu
       onLock={() => setIsDesktopActive(true)}
       onLogout={() => setShowLogoutConfirm(true)}
+      tooltipPlacement={tooltipPlacement}
+      popoverPlacement={popoverPlacement}
     />
   </div>
 );
