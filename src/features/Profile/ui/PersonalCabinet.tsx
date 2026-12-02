@@ -72,6 +72,8 @@ interface IProps {
   isLoading: boolean;
   onOpenSettings: () => void;
   currentTheme?: string;
+  unreadFilesCount?: number;
+  onSharedFilesViewed?: () => void;
 }
 
 export const PersonalCabinet = ({
@@ -79,6 +81,8 @@ export const PersonalCabinet = ({
   isLoading,
   onOpenSettings,
   currentTheme,
+  unreadFilesCount = 0,
+  onSharedFilesViewed,
 }: IProps) => {
   const location = useLocation();
   const navigate = useNavigate();
@@ -126,7 +130,12 @@ export const PersonalCabinet = ({
       case "calendar":
         return <Calendar />;
       case "files":
-        return <FilesTab />;
+        return (
+          <FilesTab
+            unreadSharedCount={unreadFilesCount}
+            onSharedFilesViewed={onSharedFilesViewed}
+          />
+        );
       default:
         return null;
     }
@@ -158,6 +167,12 @@ export const PersonalCabinet = ({
               <span className="relative z-10 flex items-center gap-2">
                 {tab.icon}
                 {tab.label}
+                {tab.key === "files" && unreadFilesCount > 0 && (
+                  <span
+                    title="Новые доступные файлы"
+                    className="w-2 h-2 rounded-full bg-rose-500 animate-pulse shrink-0"
+                  />
+                )}
               </span>
             </button>
           ))}

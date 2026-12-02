@@ -23,7 +23,15 @@ import {
 import { If } from "@shared/ui";
 import "./FilesTab.css";
 
-export const FilesTab = () => {
+interface IFilesTabProps {
+	unreadSharedCount?: number;
+	onSharedFilesViewed?: () => void;
+}
+
+export const FilesTab = ({
+	unreadSharedCount = 0,
+	onSharedFilesViewed,
+}: IFilesTabProps) => {
 	const [activeFolderId, setActiveFolderId] = useState<number | "all">("all");
 	const [viewContext, setViewContext] = useState<TFilesViewContext>("personal");
 	const [searchQuery, setSearchQuery] = useState("");
@@ -113,6 +121,7 @@ export const FilesTab = () => {
 				isUploading={isUploading}
 				personalCount={allFilesCount}
 				sharedCount={sharedFolders.length}
+				unreadSharedCount={unreadSharedCount}
 				onCreateFolderClick={() => actions.setAddCategoryOpen(true)}
 				viewContext={viewContext}
 				onViewContextChange={(ctx) => {
@@ -120,6 +129,9 @@ export const FilesTab = () => {
 					setActiveFolderId("all");
 					setFilesPage(1);
 					selection.clear();
+					if (ctx === "shared" && unreadSharedCount > 0) {
+						onSharedFilesViewed?.();
+					}
 				}}
 			/>
 

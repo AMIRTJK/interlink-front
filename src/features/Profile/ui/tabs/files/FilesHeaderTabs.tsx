@@ -7,6 +7,7 @@ interface IProps {
 	onViewContextChange: (val: TFilesViewContext) => void;
 	personalCount: number;
 	sharedCount: number;
+	unreadSharedCount?: number;
 }
 
 export const FilesHeaderTabs = ({
@@ -14,6 +15,7 @@ export const FilesHeaderTabs = ({
 	onViewContextChange,
 	personalCount,
 	sharedCount,
+	unreadSharedCount = 0,
 }: IProps) => {
 	const tabsData: { key: TFilesViewContext; label: string; count?: number }[] = [
 		{ key: "personal", label: "Мои файлы", count: personalCount },
@@ -46,6 +48,12 @@ export const FilesHeaderTabs = ({
 							>
 								{t.count}
 							</span>
+						</If>
+						<If is={t.key === "shared" && unreadSharedCount > 0}>
+							<span
+								title="Новые доступные файлы"
+								className="ml-1.5 w-2 h-2 rounded-full bg-rose-500 animate-pulse shrink-0"
+							/>
 						</If>
 						<If is={isActive}>
 							<motion.div

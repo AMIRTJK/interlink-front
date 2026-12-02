@@ -9,9 +9,15 @@ import "./style.css";
 
 interface IProps {
   currentTheme?: string;
+  unreadFilesCount?: number;
+  onSharedFilesViewed?: () => void;
 }
 
-export const Profile = ({ currentTheme }: IProps) => {
+export const Profile = ({
+  currentTheme,
+  unreadFilesCount = 0,
+  onSharedFilesViewed,
+}: IProps) => {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
   const { data: rawUserData, isLoading, isFetching, refetch } = useGetQuery<any>({
@@ -58,6 +64,8 @@ export const Profile = ({ currentTheme }: IProps) => {
         isLoading={!!isLoading}
         onOpenSettings={() => setIsSettingsOpen(true)}
         currentTheme={currentTheme}
+        unreadFilesCount={unreadFilesCount}
+        onSharedFilesViewed={onSharedFilesViewed}
       />
     </>
   );

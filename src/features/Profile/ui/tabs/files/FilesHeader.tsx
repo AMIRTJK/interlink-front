@@ -26,6 +26,7 @@ interface IProps {
 	isUploading: boolean;
 	personalCount: number;
 	sharedCount: number;
+	unreadSharedCount?: number;
 	onCreateFolderClick: () => void;
 	viewContext: TFilesViewContext;
 	onViewContextChange: (val: TFilesViewContext) => void;
@@ -44,6 +45,7 @@ export const FilesHeader = ({
 	isUploading,
 	personalCount,
 	sharedCount,
+	unreadSharedCount = 0,
 	onCreateFolderClick,
 	viewContext,
 	onViewContextChange,
@@ -61,6 +63,7 @@ export const FilesHeader = ({
 				onViewContextChange={onViewContextChange}
 				personalCount={personalCount}
 				sharedCount={sharedCount}
+				unreadSharedCount={unreadSharedCount}
 			/>
 
 			<div className="flex flex-wrap items-center gap-2.5">
