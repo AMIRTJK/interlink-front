@@ -293,3 +293,10 @@ html::-webkit-scrollbar {
   outline: none !important;
 }
 
+/* Убираем пустое пространство внизу колонок TimePicker antd (после 23 / 59),
+   которое antd добавляет через ::after для прокрутки последнего значения к верху. */
+.ant-picker-time-panel-column::after {
+  display: none !important;
+  height: 0 !important;
+}
+
