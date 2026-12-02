@@ -1,6 +1,6 @@
 import React, { useMemo, useEffect, useState } from "react";
 import { Modal, Form, ConfigProvider } from "antd";
-import { useGetQuery, useMutationQuery } from "@shared/lib";
+import { tokenControl, useGetQuery, useMutationQuery } from "@shared/lib";
 import { ApiRoutes } from "@shared/api";
 import { THEMES } from "@widgets/layout/ui/designSettings";
 import { EventFormFields } from "./ui/EventFormFields";
@@ -68,7 +68,19 @@ export const CreateTaskModal = ({
 					? usersData
 					: [];
 
-		return items.map((user: any) => {
+		const currentUserId = tokenControl.getUserId();
+
+		return items
+			.filter((user: any) => {
+				if (currentUserId && String(user.id) === String(currentUserId)) {
+					return false;
+				}
+				if (user.position === "Super Administrator") {
+					return false;
+				}
+				return true;
+			})
+			.map((user: any) => {
 			const name = String(user.full_name || user.name || "Без имени");
 			const rawPhoto =
 				user.photo_path || user.photo_url || user.avatar || user.photo;
