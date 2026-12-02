@@ -1,7 +1,8 @@
 import React, { useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
-import { CornerUpLeft, Forward, MessageSquare, Pin, Trash2, Smile } from "lucide-react";
+import { TOPIC_TEXTS } from "./topics";
+import { CornerUpLeft, Forward, Hash, MessageSquare, Pin, Trash2, Smile } from "lucide-react";
 
 interface MessageActionMenuProps {
   buttonRect?: DOMRect | null;
@@ -11,6 +12,8 @@ interface MessageActionMenuProps {
   onDelete: () => void;
   onThread: () => void;
   onPin: () => void;
+  /** Нет — переносить сообщение некуда. */
+  onMove?: () => void;
   onReactionClick?: () => void;
   pinLabel: string;
   onClose: () => void;
@@ -25,6 +28,7 @@ export const MessageActionMenu: React.FC<MessageActionMenuProps> = ({
   onDelete,
   onThread,
   onPin,
+  onMove,
   onReactionClick,
   pinLabel,
   onClose,
@@ -105,6 +109,18 @@ export const MessageActionMenu: React.FC<MessageActionMenuProps> = ({
       fn: onPin,
       danger: false,
     },
+    ...(onMove
+      ? [
+          {
+            icon: (
+              <Hash className={`${iconClass} text-[var(--th-accent-text)]`} strokeWidth={1.8} />
+            ),
+            label: TOPIC_TEXTS.move,
+            fn: onMove,
+            danger: false,
+          },
+        ]
+      : []),
     {
       icon: (
         <Trash2
@@ -123,7 +139,7 @@ export const MessageActionMenu: React.FC<MessageActionMenuProps> = ({
   }
 
   const menuWidth = 145;
-  const menuHeight = 190;
+  const menuHeight = onMove ? 218 : 190;
   const viewportHeight = typeof window !== "undefined" ? window.innerHeight : 800;
   const viewportWidth = typeof window !== "undefined" ? window.innerWidth : 1200;
 

@@ -1,13 +1,12 @@
 import React, { memo } from "react";
 import {
 	BarChart2,
-	LineChart as LineChartIcon,
 	PieChart as PieChartIcon,
 	TrendingUp,
 } from "lucide-react";
 import { Tooltip } from "@shared/ui";
 
-export type ChartType = "bar" | "line" | "area" | "pie";
+export type ChartType = "bar" | "area" | "pie";
 
 interface IProps {
 	current: ChartType;
@@ -34,7 +33,6 @@ export const AnalyticsChartSwitcher = memo(({ current, onChange }: IProps) => {
 	return (
 		<div className="ui-glass-soft rounded-xl! bg-zinc-100! dark:bg-th-raised/90! border! border-zinc-200! dark:border-th-high/50! p-0.5! flex! gap-0.5!">
 			{renderBtn("bar", <BarChart2 size={14} />, "Столбцы")}
-			{renderBtn("line", <LineChartIcon size={14} />, "Линия")}
 			{renderBtn("area", <TrendingUp size={14} />, "Область")}
 			{renderBtn("pie", <PieChartIcon size={14} />, "Круговая")}
 		</div>

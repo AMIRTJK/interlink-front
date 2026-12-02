@@ -1,5 +1,6 @@
 import { AnimatePresence } from "framer-motion";
-import type { Contact } from "../../model";
+import { toast } from "@shared/lib";
+import type { Contact, ReplyPreview } from "../../model";
 import { formatRepliesCount } from "../../lib/chatFormat";
 import type { TChatAppState } from "../../lib/useChatAppState";
 import { MessageSearchBar } from "./MessageSearchBar";
@@ -9,7 +10,7 @@ import { AIPanel } from "./AIPanel";
 import { ReplyBar } from "./ReplyBar";
 import { LinkPreviewBar } from "./LinkPreviewBar";
 import { PendingFilesBar } from "./PendingFilesBar";
-import { ChatTopicsBar, TopicEmptyState } from "./topics";
+import { ChatTopicsBar, TOPIC_TEXTS, TopicEmptyState } from "./topics";
 
 // Лента беседы со всем, что к ней прилегает: поиск по сообщениям, закреплённое,
 // сами сообщения, подсказки ИИ, цитата ответа, превью ссылки и очередь вложений.
@@ -79,9 +80,17 @@ export const ConversationFeed = ({ state, activeContact }: IProps) => {
     isCurrentMatch,
     getUnreadThreadCount,
     topics,
+    canMoveMessages,
+    setMovingMsgId,
   } = state;
 
-  const { activeTopic } = topics;
+  const { activeTopic, isActiveClosed } = topics;
+
+  const handleReplyingTo = (reply: ReplyPreview | null) => {
+    if (reply && isActiveClosed) toast.error(TOPIC_TEXTS.replyClosed);
+    else setReplyingTo(reply);
+  };
+
   const topicEmptyState =
     topics.isEnabled && activeTopic && !activeTopic.is_default ? (
       <TopicEmptyState title={activeTopic.title} />
@@ -145,7 +154,8 @@ export const ConversationFeed = ({ state, activeContact }: IProps) => {
         setActiveActionMsgId={setActiveActionMsgId}
         handleReaction={handleReaction}
         handlePinMessage={handlePinMessage}
-        setReplyingTo={setReplyingTo}
+        setReplyingTo={handleReplyingTo}
+        onMoveMessage={canMoveMessages ? setMovingMsgId : undefined}
         setForwardingMsg={setForwardingMsg}
         setDeletingMsgId={setDeletingMsgId}
         setOpenThreadMsgId={setOpenThreadMsgId}
@@ -164,7 +174,7 @@ export const ConversationFeed = ({ state, activeContact }: IProps) => {
       />
 
       <AnimatePresence>
-        {showAIPanel && lastReceivedMessage && (
+        {showAIPanel && !isActiveClosed && lastReceivedMessage && (
           <AIPanel
             lastMessage={lastReceivedMessage.text}
             onSelect={(text) => setInput(text)}
@@ -177,7 +187,7 @@ export const ConversationFeed = ({ state, activeContact }: IProps) => {
       </AnimatePresence>
 
       <AnimatePresence>
-        {replyingTo && (
+        {replyingTo && !isActiveClosed && (
           <ReplyBar
             reply={replyingTo}
             onCancel={() => setReplyingTo(null)}
@@ -186,10 +196,10 @@ export const ConversationFeed = ({ state, activeContact }: IProps) => {
         )}
       </AnimatePresence>
 
-      <LinkPreviewBar text={input} isDark={isDark} t={t} />
+      {!isActiveClosed && <LinkPreviewBar text={input} isDark={isDark} t={t} />}
 
       <AnimatePresence>
-        {pendingFiles.length > 0 && (
+        {pendingFiles.length > 0 && !isActiveClosed && (
           <PendingFilesBar
             files={pendingFiles}
             onRemove={removePendingFile}

@@ -1,7 +1,6 @@
 /* Дизайн «Небо»: карточка-виджет погоды — фон-иллюстрация (сгенерирована,
    слева пустое небо под текст, объекты справа), белая типографика.
-   Цвет под картинкой совпадает с её краем: он виден, пока картинка грузится,
-   и продолжает небо вниз в высоких колонках недели. */
+   Цвет под картинкой совпадает с её краем: он виден, пока картинка грузится. */
 .sky-card {
   --sky-fill: #a5c6e6;
   position: relative;
@@ -82,18 +81,73 @@
   opacity: 1;
 }
 
-/* Колонка недели высокая: картинка — шапкой сверху (видна правая часть с объектами),
-   ниже небо продолжается цветом её нижнего края. */
-.sky-card--column.sky-card--none,
-.sky-card--column.sky-card--sun,
-.sky-card--column.sky-card--sun-cloud,
-.sky-card--column.sky-card--cloud,
-.sky-card--column.sky-card--rain,
-.sky-card--column.sky-card--snow {
-  background:
-    linear-gradient(to bottom, transparent 150px, var(--sky-fill) 240px),
-    var(--sky-image) right top / auto 240px no-repeat,
-    var(--sky-fill);
+/* Затемнение цветом неба под списком событий: текст читается, а правая часть
+   капсулы с анимированными объектами остаётся открытой. */
+.sky-card__scrim {
+  position: absolute;
+  inset: 1px;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--sky-fill) 62%, transparent) 0%,
+    color-mix(in srgb, var(--sky-fill) 34%, transparent) 55%,
+    transparent 100%
+  );
+}
+
+/* Сегодня: кольцо с зазором и ореол цвета темы. Пульсируют только transform и
+   opacity — анимация самой тени перерисовывала бы карточку каждый кадр. */
+.sky-card--today {
+  z-index: 1;
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 5px rgb(var(--th-accent-rgb)),
+    0 0 22px 5px rgb(var(--th-accent-rgb) / 0.5);
+  animation: sky-today-pulse 2.6s ease-in-out infinite;
+}
+
+.sky-card--today::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 0 22px 4px rgb(var(--th-accent-rgb) / 0.75);
+  animation: sky-today-glow 2.6s ease-in-out infinite;
+}
+
+.dark .sky-card--today {
+  box-shadow:
+    0 0 0 2px var(--th-dark-deep),
+    0 0 0 5px rgb(var(--th-accent-rgb)),
+    0 0 22px 5px rgb(var(--th-accent-rgb) / 0.5);
+}
+
+@keyframes sky-today-pulse {
+  50% {
+    transform: scale(1.02);
+  }
+}
+
+@keyframes sky-today-glow {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sky-card--today,
+  .sky-card--today::after {
+    animation: none;
+  }
 }
 
 /* Тёмная тема: ночные версии тех же картинок (та же композиция, другой свет). */

@@ -48,6 +48,7 @@ export const ReliefShell = ({
     setShowDeleteConversation,
     handleContactSwitch,
     handleSendThread,
+    topics,
     handleToggleStar,
     handleToggleContactStar,
     handleToggleMute,
@@ -199,6 +200,7 @@ export const ReliefShell = ({
                 activeContact={activeContact}
                 onClose={() => setOpenThreadMsgId(null)}
                 onSendThread={handleSendThread}
+                isClosed={topics.isActiveClosed}
                 isDark={isDark}
                 threadLabel={t.thread}
                 originalLabel={t.originalMessage}

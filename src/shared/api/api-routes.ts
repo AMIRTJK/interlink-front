@@ -6,6 +6,9 @@ export const ApiRoutes = {
   // Обновление собственного профиля (в т.ч. новые паспортные/OCR-поля). Метод PATCH.
   UPDATE_ME: "/api/v1/auth/me",
   LOGOUT: "/api/v1/auth/logout",
+  // Блокировка текущего сеанса (только этот токен)
+  AUTH_LOCK: "/api/v1/auth/lock",
+  AUTH_UNLOCK: "/api/v1/auth/unlock",
   // Подтверждение MFA при входе (второй шаг, без авторизации)
   MFA_VERIFY: "/api/v1/auth/mfa/verify",
   // Управление MFA для авторизованного пользователя
@@ -267,11 +270,14 @@ export const ApiRoutes = {
   CHAT_CONVERSATION_MEMBERS: "/api/v1/chat/conversations/:id/members",
   CHAT_CONVERSATION_MEMBER: "/api/v1/chat/conversations/:id/members/:userId",
   CHAT_CONVERSATION_MESSAGES: "/api/v1/chat/conversations/:id/messages",
+  CHAT_CONVERSATION_TOPICS: "/api/v1/chat/conversations/:id/topics",
   CHAT_CONVERSATION_MEDIA: "/api/v1/chat/conversations/:id/media",
   CHAT_CONVERSATION_READ: "/api/v1/chat/conversations/:id/read",
   CHAT_CONVERSATION_DELIVERED: "/api/v1/chat/conversations/:id/delivered",
   CHAT_CONVERSATION_TYPING: "/api/v1/chat/conversations/:id/typing",
   CHAT_MESSAGE: "/api/v1/chat/messages/:messageId",
+  CHAT_TOPIC: "/api/v1/chat/topics/:topicId",
+  CHAT_MESSAGE_TOPIC: "/api/v1/chat/messages/:messageId/topic",
   CHAT_MESSAGE_THREAD: "/api/v1/chat/messages/:messageId/thread",
   CHAT_MESSAGE_FORWARD: "/api/v1/chat/messages/:messageId/forward",
   CHAT_MESSAGE_REACTIONS: "/api/v1/chat/messages/:messageId/reactions",

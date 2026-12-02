@@ -21,6 +21,8 @@ export interface ISendMessagePayload {
   kind?: "text" | "attachment" | "voice";
   replyToId?: number;
   threadParentId?: number;
+  /** Топик, в который пишем; `null` — «Общий», в запросе поле не уходит. */
+  topicId?: number | null;
   /** ISO-время отложенной отправки. */
   scheduledAt?: string;
   files?: File[];
@@ -72,6 +74,7 @@ export const useMessageActions = (conversationId: number | null) => {
         kind: payload.kind ?? "text",
         reply_to_id: payload.replyToId,
         thread_parent_id: payload.threadParentId,
+        topic_id: payload.topicId,
         scheduled_at: payload.scheduledAt,
         attachments: payload.files,
         attachment_durations: payload.durations,

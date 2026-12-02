@@ -1,7 +1,7 @@
 import { useState, useCallback, memo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ResponsiveContainer } from "recharts";
-import { Loader, EmptyState, If } from "@shared/ui";
+import { ChartEmptyState, Loader, EmptyState, If } from "@shared/ui";
 import { usePersonalAnalytics } from "./analytics/usePersonalAnalytics";
 import { AnalyticsKpiCards } from "./analytics/AnalyticsKpiCards";
 import { AnalyticsChartSwitcher, ChartType } from "./analytics/AnalyticsChartSwitcher";
@@ -11,6 +11,9 @@ import {
 	CALENDAR_PIE_COLORS,
 } from "./analytics/AnalyticsCharts";
 import { ProgressSection } from "./analytics/ProgressSection";
+import type { ICategoricalDatum } from "./analytics/lib";
+
+const hasValues = (data: ICategoricalDatum[]) => data.some((d) => d.value > 0);
 
 export const AnalyticsTab = memo(() => {
 	const [statusChartType, setStatusChartType] = useState<ChartType>("bar");
@@ -28,6 +31,8 @@ export const AnalyticsTab = memo(() => {
 		isError,
 		refetch,
 	} = usePersonalAnalytics();
+
+	const hasEvents = calEventsData.some((d) => d.count > 0);
 
 	const handleStatusChartChange = useCallback((v: ChartType) => setStatusChartType(v), []);
 	const handlePriorityChartChange = useCallback((v: ChartType) => setPriorityChartType(v), []);
@@ -76,9 +81,13 @@ export const AnalyticsTab = memo(() => {
 							</div>
 							<AnimatePresence mode="wait">
 								<motion.div key={statusChartType} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
-									<ResponsiveContainer width="100%" height={220}>
-										<CategoricalChart type={statusChartType} data={statusData} stroke="var(--th-accent-500)" gradId="mainStatusGrad" />
-									</ResponsiveContainer>
+									{hasValues(statusData) ? (
+										<ResponsiveContainer width="100%" height={220}>
+											<CategoricalChart type={statusChartType} data={statusData} stroke="var(--th-accent-500)" gradId="mainStatusGrad" />
+										</ResponsiveContainer>
+									) : (
+										<ChartEmptyState text="Нет задач для отображения статусов" />
+									)}
 								</motion.div>
 							</AnimatePresence>
 							<div className="flex! flex-wrap! gap-2! mt-2!">
@@ -106,9 +115,13 @@ export const AnalyticsTab = memo(() => {
 							</div>
 							<AnimatePresence mode="wait">
 								<motion.div key={priorityChartType} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
-									<ResponsiveContainer width="100%" height={220}>
-										<CategoricalChart type={priorityChartType} data={priorityData} stroke="#f97316" gradId="mainPriorityGrad" />
-									</ResponsiveContainer>
+									{hasValues(priorityData) ? (
+										<ResponsiveContainer width="100%" height={220}>
+											<CategoricalChart type={priorityChartType} data={priorityData} stroke="#f97316" gradId="mainPriorityGrad" />
+										</ResponsiveContainer>
+									) : (
+										<ChartEmptyState text="Нет задач для отображения приоритетов" />
+									)}
 								</motion.div>
 							</AnimatePresence>
 							<div className="flex! flex-wrap! gap-2! mt-2!">
@@ -144,7 +157,9 @@ export const AnalyticsTab = memo(() => {
 						</div>
 						<AnimatePresence mode="wait">
 							<motion.div key={calEventsChartType} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
-								{calEventsChartType === "pie" ? (
+								{!hasEvents ? (
+									<ChartEmptyState text="Нет событий за период" />
+								) : calEventsChartType === "pie" ? (
 									(() => {
 										const total = calEventsData.reduce((sum, d) => sum + d.count, 0);
 										const activeMonths = calEventsData

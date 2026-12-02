@@ -1,25 +1,20 @@
-import { tokenControl, useGetQuery } from "@shared/lib";
+import { useGetQuery } from "@shared/lib";
 import { ApiRoutes } from "@shared/api";
 import type { IUser } from "@entities/login";
 
-interface IUserEnvelope {
-  data?: IUser;
+interface IMeEnvelope {
+  data?: IUser & { user?: IUser };
 }
 
 /**
- * Профиль текущего пользователя для экрана блокировки. Ключ запроса совпадает
- * с useProfileUser в layout, поэтому react-query отдаёт уже загруженные данные
- * без повторного запроса.
+ * Профиль для экрана блокировки. Берём из auth/me: остальные ручки
+ * заблокированному сеансу отвечают 423.
  */
-export const useLockUser = (): IUser | null => {
-  const userId = tokenControl.getUserId();
-  const { data } = useGetQuery<undefined, IUserEnvelope>({
-    url: `${ApiRoutes.FETCH_USER_BY_ID}${userId}`,
-    options: {
-      enabled: !!userId,
-      refetchOnWindowFocus: false,
-      staleTime: Infinity,
-    },
+export const useLockUser = (isEnabled: boolean): IUser | null => {
+  const { data } = useGetQuery<undefined, IMeEnvelope>({
+    url: ApiRoutes.AUTH_ME,
+    useToken: true,
+    options: { enabled: isEnabled },
   });
-  return data?.data ?? null;
+  return data?.data?.user ?? data?.data ?? null;
 };

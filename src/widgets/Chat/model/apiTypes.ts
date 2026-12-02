@@ -81,6 +81,8 @@ export interface IChatMessage {
   reply_to?: IChatMessage | null;
   reply_to_id?: number | null;
   thread_parent_id?: number | null;
+  /** Топик сообщения; `null` — раздел «Общий». */
+  topic_id?: number | null;
   thread_count?: number;
   forwarded?: boolean;
   forwarded_from_id?: number | null;
@@ -154,6 +156,27 @@ export interface IChatMessageEvent {
   message?: IChatMessage;
   message_id?: number;
   user_id?: number;
+  topic_id?: number | null;
+}
+
+/** События `.chat.topic.created` и `.chat.topic.updated`. */
+export interface IChatTopicEvent {
+  conversation_id?: number;
+  topic?: { conversation_id?: number } | null;
+}
+
+export interface IChatTopicDeletedEvent {
+  conversation_id: number;
+  topic_id: number;
+  destination_topic_id: number | null;
+}
+
+export interface IChatMessageMovedEvent {
+  conversation_id: number;
+  message_id: number;
+  from_topic_id: number | null;
+  topic_id: number | null;
+  includes_thread?: boolean;
 }
 
 /**

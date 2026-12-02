@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { tokenControl, useCurrentUser, type ICurrentUserPermissions } from "@shared/lib";
 import {
   useChatConversation,
@@ -11,6 +11,7 @@ import {
   useConversationActions,
   useMessageActions,
 } from "../api";
+import { isMessageInTopic, parseEventTopicId, parseTopicId } from "../api/topics";
 import type { Contact, IChatMessageEvent, Message } from "../model";
 import { ME } from "../model";
 import {
@@ -26,6 +27,7 @@ import {
   type IMapContext,
 } from "./chatMappers";
 import { useAuthorizedMedia } from "./useAuthorizedMedia";
+import { useConversationTopics } from "./useConversationTopics";
 import { sortFavoritesFirst } from "./favoriteContacts";
 
 // ─── Владелец серверных данных чата ──────────────────────────────────────────
@@ -129,14 +131,25 @@ export const useChatData = ({
     isEnabled ? activeConversationId : null,
   );
 
+  const topics = useConversationTopics(isEnabled ? activeConversationId : null);
+  const { activeTopicId } = topics;
+
   const {
-    messages: rawMessages,
+    messages: feedMessages,
     isLoading: isLoadingMessages,
     isError: isMessagesError,
     hasOlder,
     isLoadingOlder,
     loadOlder,
-  } = useChatMessages(isEnabled ? activeConversationId : null);
+  } = useChatMessages(isEnabled ? activeConversationId : null, activeTopicId);
+
+  const rawMessages = useMemo(
+    () =>
+      feedMessages.filter((message) =>
+        isMessageInTopic(parseTopicId(message.topic_id), activeTopicId),
+      ),
+    [feedMessages, activeTopicId],
+  );
 
   const { threadMessages: rawThread, isLoading: isLoadingThread } =
     useChatThread(threadMessageId);
@@ -244,15 +257,18 @@ export const useChatData = ({
           !message.is_deleted_for_everyone && !message.is_deleted_for_me,
       )
       .map((message) => mapMessage(message, mapContext));
-    const settled = optimisticMessages.filter((opt) =>
-      serverMsgs.some((s) => isOptimisticMatch(opt, s)),
+    // Сравниваем только внутри топика: такой же текст в соседнем — другое сообщение.
+    const settled = optimisticMessages.filter(
+      (opt) =>
+        isMessageInTopic(opt.topicId, activeTopicId) &&
+        serverMsgs.some((s) => isOptimisticMatch(opt, s)),
     );
     if (!settled.length) return;
     settled.forEach(revokeOptimisticPreviews);
     setOptimisticMessages((prev) =>
       prev.filter((opt) => !settled.includes(opt)),
     );
-  }, [rawMessages, mapContext, optimisticMessages]);
+  }, [rawMessages, mapContext, optimisticMessages, activeTopicId]);
 
   const messages = useMemo<Message[]>(() => {
     const serverMsgs = rawMessages
@@ -264,11 +280,13 @@ export const useChatData = ({
     if (!optimisticMessages.length) return serverMsgs;
 
     const pendingOptimistic = optimisticMessages.filter(
-      (opt) => !serverMsgs.some((s) => isOptimisticMatch(opt, s)),
+      (opt) =>
+        isMessageInTopic(opt.topicId, activeTopicId) &&
+        !serverMsgs.some((s) => isOptimisticMatch(opt, s)),
     );
 
     return [...serverMsgs, ...pendingOptimistic];
-  }, [rawMessages, mapContext, optimisticMessages]);
+  }, [rawMessages, mapContext, optimisticMessages, activeTopicId]);
 
   const threadMessages = useMemo<Message[]>(
     () =>
@@ -286,12 +304,21 @@ export const useChatData = ({
   const { notifyTyping, stopTyping, markRead, markDelivered } =
     useChatSignals(activeConversationId);
 
+  // Через ref: смена топика не должна переподписывать каналы realtime.
+  const activeTopicIdRef = useRef(activeTopicId);
+  useEffect(() => {
+    activeTopicIdRef.current = activeTopicId;
+  }, [activeTopicId]);
+
   const handleIncomingMessage = useCallback(
     (event: IChatMessageEvent) => {
       const messageId = event.message?.id ?? event.message_id;
       if (messageId) markDelivered(messageId);
-      // Беседа открыта на экране — сообщение сразу считается прочитанным.
-      markRead();
+      // Прочитанным сразу считается только сообщение открытого топика: сообщение
+      // соседнего топика человек ещё не видел.
+      if (isMessageInTopic(parseEventTopicId(event), activeTopicIdRef.current)) {
+        markRead();
+      }
     },
     [markDelivered, markRead],
   );
@@ -303,11 +330,11 @@ export const useChatData = ({
     onIncomingMessage: handleIncomingMessage,
   });
 
-  // Открытие беседы снимает непрочитанное — и на бэкенде, и в счётчиках.
+  // Открытие беседы или топика снимает непрочитанное — и на бэкенде, и в счётчиках.
   useEffect(() => {
     if (!isEnabled || !activeConversationId) return;
     markRead();
-  }, [isEnabled, activeConversationId, markRead]);
+  }, [isEnabled, activeConversationId, activeTopicId, markRead]);
 
   const typingNames = useMemo(() => {
     if (!typingUserIds.length) return [];
@@ -334,6 +361,7 @@ export const useChatData = ({
     activeMembers,
     selectConversation,
     setActiveConversationId,
+    topics,
     messages,
     addOptimisticMessage,
     removeOptimisticMessage,

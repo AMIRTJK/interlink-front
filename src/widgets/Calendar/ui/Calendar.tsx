@@ -38,7 +38,7 @@ export const Calendar = memo(() => {
     messages: {
       success: "Событие удалено!",
       error: "Не удалось удалить событие",
-      invalidate: [ApiRoutes.GET_EVENTS],
+      invalidate: [ApiRoutes.GET_EVENTS, ApiRoutes.PERSONAL_ANALYTICS],
     },
   });
 
@@ -107,8 +107,6 @@ export const Calendar = memo(() => {
         <WeekView
           daysToShow={daysToShow}
           tasks={allTasks}
-          currentDate={currentDate}
-          onDeleteEvent={handleDeleteEvent}
           onDayClick={handleDayClick}
           onHeaderClick={setCurrentDate}
           onEventClick={handleEventClick}
@@ -119,7 +117,6 @@ export const Calendar = memo(() => {
       <DayView
         currentDate={currentDate}
         tasks={allTasks}
-        onDeleteEvent={handleDeleteEvent}
         onDayClick={handleDayClick}
         onEventClick={handleEventClick}
       />

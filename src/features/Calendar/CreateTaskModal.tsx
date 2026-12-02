@@ -116,7 +116,7 @@ export const CreateTaskModal = ({
 				mode === "edit"
 					? "Ошибка при обновлении события"
 					: "Ошибка при добавлении события",
-			invalidate: [ApiRoutes.GET_EVENTS],
+			invalidate: [ApiRoutes.GET_EVENTS, ApiRoutes.PERSONAL_ANALYTICS],
 			onSuccessCb: () => {
 				onSuccess();
 			},

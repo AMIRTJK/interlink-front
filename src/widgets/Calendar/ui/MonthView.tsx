@@ -1,10 +1,13 @@
 import { useMemo, memo, type CSSProperties } from "react";
 import dayjs, { Dayjs } from "dayjs";
 import type { Task } from "@features/tasks";
-import { MONTH_GRID_BOTTOM_RESERVE_PX } from "../model";
+import { CALENDAR_GRID_BOTTOM_RESERVE_PX, DAYS_IN_WEEK } from "../model";
+import { getMonthGridDays, groupTasksByDate } from "../lib";
 import { useCalendarWeather } from "../lib/useCalendarWeather";
+import { useMonthEventSlots } from "../lib/useMonthEventSlots";
 import { useViewportFillOffset } from "../lib/useViewportFillOffset";
 import { DesignedDayCell } from "./capsule-designs/DesignedDayCell";
+import { MonthWeekdays } from "./MonthWeekdays";
 
 interface IMonthViewProps {
   daysToShow: Dayjs[];
@@ -25,15 +28,11 @@ export const MonthView = memo(({
   onEventClick,
 }: IMonthViewProps) => {
   const { ref: gridRef, offset: gridOffset } = useViewportFillOffset<HTMLDivElement>(
-    MONTH_GRID_BOTTOM_RESERVE_PX,
+    CALENDAR_GRID_BOTTOM_RESERVE_PX,
   );
 
-  // Только дни выбранного месяца, подряд с 1-го: 4–5 рядов вместо 6 — капсулы крупнее.
-  const monthDays = useMemo(
-    () => daysToShow.filter((day) => day.month() === currentDate.month()),
-    [daysToShow, currentDate],
-  );
-  const rowCount = Math.ceil(monthDays.length / 7);
+  const monthDays = useMemo(() => getMonthGridDays(daysToShow, currentDate), [daysToShow, currentDate]);
+  const rowCount = monthDays.length / DAYS_IN_WEEK;
   const getDayWeather = useCalendarWeather(monthDays);
 
   const gridStyle = useMemo(
@@ -45,21 +44,16 @@ export const MonthView = memo(({
     [gridOffset, rowCount],
   );
 
-  const tasksMap = useMemo(() => {
-    const map: Record<string, Task[]> = {};
-    tasks.forEach((task) => {
-      if (!map[task.date]) map[task.date] = [];
-      map[task.date].push(task);
-    });
-    return map;
-  }, [tasks]);
+  const eventSlots = useMonthEventSlots(gridRef, rowCount);
+  const tasksMap = useMemo(() => groupTasksByDate(tasks), [tasks]);
 
   return (
     <div className="w-full! flex! flex-col! gap-3!">
+      <MonthWeekdays days={monthDays} />
       <div
         ref={gridRef}
         style={gridStyle}
-        className="grid! grid-cols-7! gap-3.5! auto-rows-[108px] lg:grid-rows-[repeat(var(--month-rows),minmax(0,1fr))] lg:h-[calc(100dvh-var(--month-grid-offset,0px))] lg:min-h-[480px]"
+        className="grid! grid-cols-7! gap-3.5! auto-rows-[108px] lg:grid-rows-[repeat(var(--month-rows),minmax(0,1fr))] lg:h-[calc(100dvh-var(--month-grid-offset,0px))] lg:min-h-[calc(var(--month-rows)*96px)]"
       >
         {monthDays.map((day) => {
           const dateStr = day.format("YYYY-MM-DD");
@@ -69,7 +63,9 @@ export const MonthView = memo(({
               day={day}
               tasks={tasksMap[dateStr] ?? EMPTY_TASKS}
               weather={getDayWeather(day)}
+              isCurrentMonth={day.isSame(currentDate, "month")}
               isToday={day.isSame(dayjs(), "day")}
+              eventSlots={eventSlots}
               onDayClick={onDayClick}
               onEventClick={onEventClick}
             />

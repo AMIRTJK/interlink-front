@@ -8,6 +8,7 @@ import {
   type TEchoClient,
 } from "@shared/lib";
 import { REVERB_CONFIG } from "@shared/config";
+import type { IChatTopicEvent } from "../model";
 import { chatUrls } from "./chatUrls";
 
 const EVENTS = [
@@ -17,6 +18,13 @@ const EVENTS = [
   ".chat.conversation.updated",
   ".chat.read.updated",
   ".chat.delivered.updated",
+] as const;
+
+const TOPIC_EVENTS = [
+  ".chat.topic.created",
+  ".chat.topic.updated",
+  ".chat.topic.deleted",
+  ".chat.message.moved",
 ] as const;
 
 /**
@@ -42,6 +50,16 @@ export const useGlobalChatRealtime = (currentUserId: number | null) => {
       queryClient.invalidateQueries({ queryKey: [chatUrls.conversations] });
     };
 
+    // Беседа может быть не открыта: помечаем её топики и ленты устаревшими, а
+    // перечитает их экран при открытии. Открытую беседу ведёт useChatRealtime.
+    const handleTopicEvent = (event?: IChatTopicEvent) => {
+      const id = event?.conversation_id ?? event?.topic?.conversation_id;
+      if (!id) return;
+      [chatUrls.topics(id), chatUrls.messages(id)].forEach((url) =>
+        queryClient.invalidateQueries({ queryKey: [url], refetchType: "none" }),
+      );
+    };
+
     acquireEcho(token)
       .then((instance) => {
         if (!instance || isCancelled) return;
@@ -50,6 +68,9 @@ export const useGlobalChatRealtime = (currentUserId: number | null) => {
         const channel = instance.private(userChannel);
         EVENTS.forEach((event) => {
           channel.listen(event, handleUpdate);
+        });
+        TOPIC_EVENTS.forEach((event) => {
+          channel.listen(event, handleTopicEvent);
         });
       })
       .catch((error: unknown) => {
@@ -62,6 +83,9 @@ export const useGlobalChatRealtime = (currentUserId: number | null) => {
         const channel = echo.private(userChannel);
         EVENTS.forEach((event) => {
           channel.stopListening(event, handleUpdate);
+        });
+        TOPIC_EVENTS.forEach((event) => {
+          channel.stopListening(event, handleTopicEvent);
         });
       }
       echo = null;

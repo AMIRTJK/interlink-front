@@ -1,104 +1,150 @@
-import { useCallback, useEffect } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { toast } from "@shared/lib";
-import type { Message } from "../../model";
-import { isTopicsStorageKey, topicsLocalAdapter } from "./topicsLocalAdapter";
+import { useMemo } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { _axios } from "@shared/api";
+import { useMutationQuery } from "@shared/lib";
+import { chatUrls } from "../chatUrls";
 import {
-  DEFAULT_TOPIC_ID,
-  TOPICS_QUERY_KEY,
-  type IBindMessagesPayload,
+  DEFAULT_TOPIC,
+  TOPICS_PER_PAGE,
   type ICreateTopicPayload,
   type IDeleteTopicPayload,
-  type IRenameTopicPayload,
+  type IMoveMessagePayload,
   type ITopic,
-  type TTopicId,
+  type TTopicStatus,
+  type TUpdateTopicPayload,
 } from "./model";
+import {
+  applyMessageMoved,
+  applyTopicDeleted,
+  invalidateTopics,
+  setTopicsInCache,
+} from "./topicCache";
+import { collectTopics, mergeTopics, normalizeTopic } from "./topicsParser";
 
-// Слой данных топиков. Наружу — тот же набор, что дали бы useGetQuery и
-// useMutationQuery (данные, isLoading/isError, mutate), поэтому UI не знает,
-// откуда пришли топики. Сейчас queryFn/mutationFn — локальный адаптер
-// (см. комментарий в topicsLocalAdapter.ts); с API меняется только этот файл.
+const ONLY_DEFAULT_TOPIC: ITopic[] = [DEFAULT_TOPIC];
+const PARAMS = { per_page: TOPICS_PER_PAGE };
 
-const EMPTY_TOPICS: ITopic[] = [];
-const EMPTY_LINKS: Record<string, TTopicId> = {};
-
-const topicsKey = (conversationId: number | null) => [TOPICS_QUERY_KEY, conversationId];
-
-const showError = (error: unknown) =>
-  toast.error(error instanceof Error ? error.message : "Не удалось сохранить топик");
-
+/**
+ * Список топиков беседы. Берём `useQuery` напрямую, а не `useGetQuery`: полоса
+ * вкладок показывает все топики сразу, поэтому страницы обоих статусов
+ * собираются в один список. Ключ собран как у `useGetQuery`.
+ */
 export const useChatTopics = (conversationId: number | null) => {
   const queryClient = useQueryClient();
+  const url = conversationId ? chatUrls.topics(conversationId) : "";
 
   const query = useQuery({
-    queryKey: topicsKey(conversationId),
-    queryFn: () =>
-      conversationId === null
-        ? Promise.resolve({ topics: EMPTY_TOPICS, message_topics: EMPTY_LINKS })
-        : topicsLocalAdapter.list(conversationId),
-    enabled: conversationId !== null,
-    staleTime: Infinity,
-  });
-
-  const invalidate = useCallback(
-    () => queryClient.invalidateQueries({ queryKey: [TOPICS_QUERY_KEY] }),
-    [queryClient],
-  );
-
-  // Топики, созданные в соседней вкладке, подтягиваем сразу — с сервером эту
-  // роль возьмут realtime-события беседы.
-  useEffect(() => {
-    const handleStorage = (event: StorageEvent) => {
-      if (isTopicsStorageKey(event.key)) void invalidate();
-    };
-    window.addEventListener("storage", handleStorage);
-    return () => window.removeEventListener("storage", handleStorage);
-  }, [invalidate]);
-
-  const create = useMutation({
-    mutationFn: (payload: ICreateTopicPayload) => topicsLocalAdapter.create(payload),
-    onSuccess: invalidate,
-    onError: showError,
-  });
-
-  const rename = useMutation({
-    mutationFn: (payload: IRenameTopicPayload) => topicsLocalAdapter.rename(payload),
-    onSuccess: invalidate,
-    onError: showError,
-  });
-
-  const remove = useMutation({
-    mutationFn: (payload: IDeleteTopicPayload) => topicsLocalAdapter.remove(payload),
-    onSuccess: invalidate,
-    onError: showError,
-  });
-
-  const bind = useMutation({
-    mutationFn: (payload: IBindMessagesPayload) => topicsLocalAdapter.bindMessages(payload),
-    onSuccess: invalidate,
-    onError: showError,
-  });
-
-  const messageTopics = query.data?.message_topics ?? EMPTY_LINKS;
-
-  /** Топик сообщения по данным сервера; `null` — привязки нет («Общий»). */
-  const getMessageTopicId = useCallback(
-    (message: Message): TTopicId | null => {
-      const topicId = messageTopics[message.id];
-      return topicId && topicId !== DEFAULT_TOPIC_ID ? topicId : null;
+    queryKey: [url, PARAMS, true],
+    queryFn: async ({ signal }) => {
+      const load = (status: TTopicStatus) =>
+        collectTopics(
+          async (page) => {
+            const response = await _axios.get(url, {
+              params: { ...PARAMS, status, ...page },
+              signal,
+            });
+            return response.data as unknown;
+          },
+          status,
+          TOPICS_PER_PAGE,
+        );
+      const [open, closed] = await Promise.all([load("open"), load("closed")]);
+      return mergeTopics(open, closed);
     },
-    [messageTopics],
+    enabled: !!conversationId,
+    // События других бесед сюда не доходят — при открытии беседы список перечитываем.
+    staleTime: 0,
+    refetchOnWindowFocus: false,
+  });
+
+  const topics = useMemo(
+    () => (query.data ? [DEFAULT_TOPIC, ...query.data] : ONLY_DEFAULT_TOPIC),
+    [query.data],
   );
+
+  const create = useMutationQuery<ICreateTopicPayload, unknown>({
+    url: (payload) => chatUrls.topics(payload.conversationId),
+    method: "POST",
+    transformBody: ({ title }) => ({ title }),
+    messages: { suppressSuccessToast: true },
+    queryOptions: {
+      onSuccess: (data: unknown, { conversationId: id }) => {
+        const topic = normalizeTopic(data);
+        if (topic) {
+          setTopicsInCache(queryClient, id, (list) =>
+            list.some((item) => item.id === topic.id) ? list : mergeTopics([...list, topic], []),
+          );
+        }
+        invalidateTopics(queryClient, id);
+      },
+    },
+  });
+
+  const update = useMutationQuery<TUpdateTopicPayload, unknown>({
+    url: (payload) => chatUrls.topic(payload.topicId),
+    method: "PATCH",
+    transformBody: ({ title, status }) => (status ? { status } : { title }),
+    messages: { suppressSuccessToast: true },
+    queryOptions: {
+      onSuccess: (_data: unknown, payload) => {
+        const { title, status } = payload;
+        setTopicsInCache(queryClient, payload.conversationId, (list) =>
+          mergeTopics(
+            list.map((topic) =>
+              topic.id === payload.topicId
+                ? { ...topic, ...(title ? { title } : {}), ...(status ? { status } : {}) }
+                : topic,
+            ),
+            [],
+          ),
+        );
+        invalidateTopics(queryClient, payload.conversationId);
+      },
+    },
+  });
+
+  const remove = useMutationQuery<IDeleteTopicPayload, unknown>({
+    url: (payload) => chatUrls.topic(payload.topicId),
+    method: "DELETE",
+    transformBody: () => undefined,
+    messages: { suppressSuccessToast: true },
+    queryOptions: {
+      onSuccess: (_data: unknown, payload) =>
+        applyTopicDeleted(queryClient, {
+          conversation_id: payload.conversationId,
+          topic_id: payload.topicId,
+          destination_topic_id: null,
+        }),
+    },
+  });
+
+  const move = useMutationQuery<IMoveMessagePayload, unknown>({
+    url: (payload) => chatUrls.messageTopic(payload.messageId),
+    method: "PATCH",
+    transformBody: ({ topicId }) => ({ topic_id: topicId }),
+    messages: { suppressSuccessToast: true },
+    queryOptions: {
+      onSuccess: (_data: unknown, payload) =>
+        applyMessageMoved(queryClient, {
+          conversation_id: payload.conversationId,
+          message_id: payload.messageId,
+          from_topic_id: payload.fromTopicId,
+          topic_id: payload.topicId,
+        }),
+    },
+  });
 
   return {
-    topics: query.data?.topics ?? EMPTY_TOPICS,
-    isLoading: query.isLoading && conversationId !== null,
+    topics,
+    /** Список уже приходил с сервера: можно судить, существует ли топик. */
+    isLoaded: !!query.data || query.isError,
+    isLoading: query.isLoading && !!conversationId,
     isError: query.isError,
-    getMessageTopicId,
+    refetchTopics: query.refetch,
     createTopic: create.mutate,
-    renameTopic: rename.mutate,
+    updateTopic: update.mutate,
     deleteTopic: remove.mutate,
-    bindMessages: bind.mutate,
-    isMutating: create.isLoading || rename.isLoading || remove.isLoading,
+    moveMessage: move.mutate,
+    isMutating: create.isLoading || update.isLoading || remove.isLoading,
   };
 };

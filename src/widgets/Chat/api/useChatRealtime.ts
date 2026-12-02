@@ -11,11 +11,21 @@ import { REVERB_CONFIG } from "@shared/config";
 import type {
   IChatMessageDeletedEvent,
   IChatMessageEvent,
+  IChatMessageMovedEvent,
   IChatPresenceEvent,
+  IChatTopicDeletedEvent,
+  IChatTopicEvent,
   IChatTypingEvent,
 } from "../model";
 import { markMessageDeletedInCache } from "./chatMessageCache";
 import { chatUrls } from "./chatUrls";
+import {
+  applyMessageMoved,
+  applyTopicDeleted,
+  invalidateFeeds,
+  invalidateTopics,
+  parseEventTopicId,
+} from "./topics";
 
 // ─── Realtime-слой чата ──────────────────────────────────────────────────────
 // События Reverb дают мгновенный UI, но источником истины остаётся REST: почти
@@ -29,6 +39,10 @@ const EVENTS = {
   membersUpdated: ".chat.members.updated",
   messageCreated: ".chat.message.created",
   messageDeleted: ".chat.message.deleted",
+  messageMoved: ".chat.message.moved",
+  topicCreated: ".chat.topic.created",
+  topicUpdated: ".chat.topic.updated",
+  topicDeleted: ".chat.topic.deleted",
   messagePinned: ".chat.message.pinned",
   reactionUpdated: ".chat.reaction.updated",
   readUpdated: ".chat.read.updated",
@@ -155,11 +169,26 @@ export const useChatRealtime = ({
     // с него снимаются только свои обработчики: `leave` отписал бы и соседа.
     const userChannel = getUserChannelName(currentUserId);
 
+    const handleTopicChanged = (event?: IChatTopicEvent) => {
+      const id =
+        event?.conversation_id ?? event?.topic?.conversation_id ?? conversationId;
+      if (id) invalidateTopics(queryClient, id);
+    };
+
     const handlers: TEventBinding[] = [
       [
         EVENTS.messageCreated,
         (event: IChatMessageEvent) => {
-          invalidate(messageKeys);
+          invalidate(listKeys);
+          const eventConversationId = event?.conversation_id ?? conversationId;
+          if (eventConversationId) {
+            const topicId = parseEventTopicId(event);
+            invalidateFeeds(
+              queryClient,
+              eventConversationId,
+              topicId === undefined ? undefined : [topicId],
+            );
+          }
           if (event?.conversation_id === conversationId) onIncomingMessage(event);
         },
       ],
@@ -175,6 +204,16 @@ export const useChatRealtime = ({
           });
           invalidate(messageKeys);
         },
+      ],
+      [EVENTS.topicCreated, handleTopicChanged],
+      [EVENTS.topicUpdated, handleTopicChanged],
+      [
+        EVENTS.topicDeleted,
+        (event: IChatTopicDeletedEvent) => applyTopicDeleted(queryClient, event),
+      ],
+      [
+        EVENTS.messageMoved,
+        (event: IChatMessageMovedEvent) => applyMessageMoved(queryClient, event),
       ],
       [EVENTS.messagePinned, () => invalidate(messageKeys)],
       [EVENTS.reactionUpdated, () => invalidate(messageKeys)],
@@ -199,7 +238,10 @@ export const useChatRealtime = ({
 
     // После разрыва связи события за время простоя потеряны: перечитываем всё,
     // что видно на экране, — так требует контракт бэкенда.
-    const handleReconnect = () => invalidate(messageKeys);
+    const handleReconnect = () => {
+      invalidate(messageKeys);
+      if (conversationId) invalidateTopics(queryClient, conversationId);
+    };
 
     acquireEcho(token)
       .then((instance) => {

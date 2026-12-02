@@ -1,27 +1,16 @@
-// Контракты топиков личного чата. Поля названы так, как их будет отдавать
-// бэкенд (snake_case, как у остальных ресурсов /api/v1/chat/**), чтобы при
-// подключении API типы не пришлось переписывать.
+// Контракты топиков беседы (/api/v1/chat/**/topics).
 
-export type TTopicId = string;
+/** `null` — раздел «Общий»: на сервере у него нет своего id. */
+export type TTopicId = number | null;
+
+export type TTopicStatus = "open" | "closed";
 
 export interface ITopic {
   id: TTopicId;
-  conversation_id: number;
   title: string;
-  /** Топик «Общий»: не переименовывается и не удаляется. */
+  status: TTopicStatus;
+  /** Раздел «Общий»: не переименовывается, не закрывается и не удаляется. */
   is_default: boolean;
-  created_at: string;
-  updated_at: string;
-}
-
-/** Ответ списка топиков беседы вместе с привязками сообщений. */
-export interface IConversationTopics {
-  topics: ITopic[];
-  /**
-   * id сообщения → id топика. Сообщение без записи относится к «Общему».
-   * С API это поле уйдёт: топик будет приходить в самом сообщении (`topic_id`).
-   */
-  message_topics: Record<string, TTopicId>;
 }
 
 export interface ICreateTopicPayload {
@@ -29,31 +18,33 @@ export interface ICreateTopicPayload {
   title: string;
 }
 
-export interface IRenameTopicPayload {
+/** Бэкенд принимает поля по отдельности, поэтому за вызов меняем одно из них. */
+export type TUpdateTopicPayload = {
   conversationId: number;
-  topicId: TTopicId;
-  title: string;
-}
+  topicId: number;
+} & ({ title: string; status?: never } | { status: TTopicStatus; title?: never });
 
 export interface IDeleteTopicPayload {
   conversationId: number;
-  topicId: TTopicId;
+  topicId: number;
 }
 
-export interface IMessageTopicLink {
-  messageId: string;
-  topicId: TTopicId;
-}
-
-export interface IBindMessagesPayload {
+export interface IMoveMessagePayload {
   conversationId: number;
-  links: IMessageTopicLink[];
+  messageId: number;
+  fromTopicId: TTopicId;
+  topicId: TTopicId;
 }
 
-/** Id топика по умолчанию. Сообщения без привязки показываются в нём. */
-export const DEFAULT_TOPIC_ID: TTopicId = "general";
+export const TOPIC_CLOSED_TEXT =
+  "Топик закрыт: писать в него нельзя. Откройте топик, чтобы продолжить.";
 export const DEFAULT_TOPIC_TITLE = "Общий";
 export const TOPIC_TITLE_MAX_LENGTH = 40;
+export const TOPICS_PER_PAGE = 30;
 
-/** Корень ключа кэша TanStack Query для топиков. */
-export const TOPICS_QUERY_KEY = "chat-topics-local";
+export const DEFAULT_TOPIC: ITopic = {
+  id: null,
+  title: DEFAULT_TOPIC_TITLE,
+  status: "open",
+  is_default: true,
+};
