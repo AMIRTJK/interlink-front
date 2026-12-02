@@ -195,6 +195,8 @@ export const useFilesData = (params: IFilesParams) => {
 
 		categoriesList,
 		sharedCategoriesList,
+		allFilesCount,
+		allSharedFilesCount,
 		activeCategoryId,
 		pinnedFiles,
 		currentFiles,

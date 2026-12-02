@@ -6,6 +6,7 @@ export {
   useMarkNotificationRead,
   useDeleteNotification,
 } from "./api/useNotifications";
+export { useFileShareNotifications } from "./api/useFileShareNotifications";
 export { useRealtimeNotifications } from "./api/useRealtimeNotifications";
 export type {
   INotification,

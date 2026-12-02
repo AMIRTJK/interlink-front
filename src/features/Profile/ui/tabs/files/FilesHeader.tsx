@@ -26,6 +26,7 @@ interface IProps {
 	isUploading: boolean;
 	personalCount: number;
 	sharedCount: number;
+	unreadSharedCount?: number;
 	onCreateFolderClick: () => void;
 	viewContext: TFilesViewContext;
 	onViewContextChange: (val: TFilesViewContext) => void;
@@ -44,6 +45,7 @@ export const FilesHeader = ({
 	isUploading,
 	personalCount,
 	sharedCount,
+	unreadSharedCount = 0,
 	onCreateFolderClick,
 	viewContext,
 	onViewContextChange,
@@ -61,6 +63,7 @@ export const FilesHeader = ({
 				onViewContextChange={onViewContextChange}
 				personalCount={personalCount}
 				sharedCount={sharedCount}
+				unreadSharedCount={unreadSharedCount}
 			/>
 
 			<div className="flex flex-wrap items-center gap-2.5">
@@ -94,10 +97,9 @@ export const FilesHeader = ({
 						onClick={() => onViewModeChange("grid")}
 						aria-label="Плитка"
 						aria-pressed={viewMode === "grid"}
-						style={viewMode === "grid" ? { color: accent } : undefined}
 						className={`h-full aspect-square flex items-center justify-center rounded-full transition-all cursor-pointer ${
 							viewMode === "grid"
-								? "bg-white dark:bg-th-high shadow-sm"
+								? `bg-linear-to-r ${theme.gradient} text-white shadow-sm`
 								: "text-slate-400 hover:text-slate-600 dark:hover:text-zinc-300"
 						}`}
 					>
@@ -107,10 +109,9 @@ export const FilesHeader = ({
 						onClick={() => onViewModeChange("list")}
 						aria-label="Список"
 						aria-pressed={viewMode === "list"}
-						style={viewMode === "list" ? { color: accent } : undefined}
 						className={`h-full aspect-square flex items-center justify-center rounded-full transition-all cursor-pointer ${
 							viewMode === "list"
-								? "bg-white dark:bg-th-high shadow-sm"
+								? `bg-linear-to-r ${theme.gradient} text-white shadow-sm`
 								: "text-slate-400 hover:text-slate-600 dark:hover:text-zinc-300"
 						}`}
 					>
