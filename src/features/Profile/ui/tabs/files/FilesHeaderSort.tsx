@@ -38,7 +38,7 @@ export const FilesHeaderSort = ({
 			<div className="relative" ref={sortRef}>
 				<button
 					onClick={() => setSortOpen((prev) => !prev)}
-					className="flex items-center gap-1.5 px-4 py-2 ui-glass-soft bg-slate-50 dark:bg-th-raised/80 text-slate-600 dark:text-zinc-300 rounded-full border border-slate-200 dark:border-th-high text-sm hover:bg-slate-100 dark:hover:bg-th-high transition-all font-medium cursor-pointer"
+					className="min-w-[116px] flex items-center justify-between gap-2 px-4 py-2 ui-glass-soft bg-slate-50 dark:bg-th-raised/80 text-slate-600 dark:text-zinc-300 rounded-full border border-slate-200 dark:border-th-high text-sm hover:bg-slate-100 dark:hover:bg-th-high transition-all font-medium cursor-pointer"
 				>
 					<span>{SORT_LABELS[sortBy]}</span>
 					<ChevronDown
@@ -48,7 +48,7 @@ export const FilesHeaderSort = ({
 				</button>
 
 				<If is={sortOpen}>
-					<div className="absolute right-0 mt-1.5 w-32 bg-white dark:bg-th-raised border border-slate-100 dark:border-th-high rounded-2xl shadow-xl py-1 z-50">
+					<div className="absolute right-0 mt-1.5 w-36 bg-white dark:bg-th-raised border border-slate-200/80 dark:border-th-high rounded-2xl shadow-xl p-1.5 space-y-0.5 overflow-hidden z-50">
 						{SORT_OPTIONS.map((option) => (
 							<button
 								key={option}
@@ -56,12 +56,11 @@ export const FilesHeaderSort = ({
 									onSortChange(option);
 									setSortOpen(false);
 								}}
-								className={`w-full text-left px-4 py-2 text-sm transition-colors cursor-pointer ${
+								className={`w-full text-left px-3 py-2 rounded-xl text-sm transition-colors cursor-pointer ${
 									sortBy === option
-										? "bg-slate-100 dark:bg-th-high/60 text-slate-800 dark:text-zinc-100 font-semibold"
-										: "text-slate-600 dark:text-zinc-400 hover:bg-slate-50 dark:hover:bg-th-high"
+										? "bg-th-accent-500/15 dark:bg-th-accent-500/20 text-th-accent-700 dark:text-th-accent-300 font-semibold"
+										: "text-slate-600 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-th-high/70"
 								}`}
-								style={sortBy === option ? { color: accent } : undefined}
 							>
 								{SORT_LABELS[option]}
 							</button>
