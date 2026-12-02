@@ -130,6 +130,7 @@ export const useFilesAnalytics = (params: IParams) => {
 		() => ({
 			staleTime: 5 * 60 * 1000,
 			refetchOnWindowFocus: false,
+			keepPreviousData: true,
 		}),
 		[],
 	);
@@ -141,9 +142,15 @@ export const useFilesAnalytics = (params: IParams) => {
 		options: cacheOptions,
 	});
 
+	const normalizedData = useMemo(
+		() => (query.data?.data ? normalizeAnalyticsData(query.data.data) : null),
+		[query.data],
+	);
+
 	return {
-		data: query.data?.data ? normalizeAnalyticsData(query.data.data) : null,
+		data: normalizedData,
 		isLoading: query.isLoading,
+		isFetching: query.isFetching,
 		isError: query.isError,
 		refetch: query.refetch,
 	};
