@@ -7,15 +7,15 @@ import { AnalyticsKpiCards } from "./analytics/AnalyticsKpiCards";
 import { AnalyticsChartSwitcher, ChartType } from "./analytics/AnalyticsChartSwitcher";
 import {
 	CategoricalChart,
-	ProgressChart,
 	CalendarEventsChart,
 	CALENDAR_PIE_COLORS,
 } from "./analytics/AnalyticsCharts";
+import { ProgressSection } from "./analytics/ProgressSection";
 
 export const AnalyticsTab = memo(() => {
 	const [statusChartType, setStatusChartType] = useState<ChartType>("bar");
 	const [priorityChartType, setPriorityChartType] = useState<ChartType>("bar");
-	const [progressChartType, setProgressChartType] = useState<ChartType>("area");
+	const [progressChartType, setProgressChartType] = useState<ChartType>("bar");
 	const [calEventsChartType, setCalEventsChartType] = useState<ChartType>("area");
 
 	const {
@@ -123,26 +123,12 @@ export const AnalyticsTab = memo(() => {
 						</motion.div>
 					</div>
 
-					<motion.div
-						initial={{ opacity: 0 }}
-						animate={{ opacity: 1 }}
-						transition={{ duration: 0.2 }}
-						className="rounded-3xl! bg-white/70! dark:bg-th-raised/90! backdrop-blur-sm! ui-glass ui-glass--forced border! border-zinc-200! dark:border-th-high/50! p-5!"
-					>
-						<div className="flex! items-center! justify-between! mb-4!">
-							<h3 className="text-sm! font-bold! text-zinc-700! dark:text-zinc-200!">
-								Прогресс выполнения
-							</h3>
-							<AnalyticsChartSwitcher current={progressChartType} onChange={handleProgressChartChange} />
-						</div>
-						<AnimatePresence mode="wait">
-							<motion.div key={progressChartType} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
-								<ResponsiveContainer width="100%" height={220}>
-									<ProgressChart type={progressChartType} data={progressData} />
-								</ResponsiveContainer>
-							</motion.div>
-						</AnimatePresence>
-					</motion.div>
+					<ProgressSection
+						chartType={progressChartType}
+						onChartTypeChange={handleProgressChartChange}
+						data={progressData}
+						avgProgress={summary?.avg_progress}
+					/>
 
 					<motion.div
 						initial={{ opacity: 0 }}

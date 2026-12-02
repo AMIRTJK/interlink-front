@@ -77,9 +77,14 @@ export type ICategoricalDatum = {
 };
 
 export type IProgressDatum = {
+  id: number;
   name: string;
   progress: number;
   fullTitle: string;
+  status: PersonalTaskStatus;
+  statusLabel: string;
+  statusColor: string;
+  dueDate?: string;
 };
 
 export type IMonthlyDatum = {
@@ -142,12 +147,22 @@ export const mapPriorityBreakdown = (
 
 export const mapProgressItems = (
   items: IProgressItem[] = [],
-): IProgressDatum[] =>
-  items.map((t) => ({
-    name: t.short_title || t.title.slice(0, 14),
-    progress: t.progress,
-    fullTitle: t.title,
-  }));
+): IProgressDatum[] => {
+  const statusMap = new Map(STATUS_META.map((m) => [m.key, m]));
+  return items.map((t) => {
+    const meta = statusMap.get(t.status);
+    return {
+      id: t.id,
+      name: t.short_title || t.title.slice(0, 14),
+      progress: t.progress,
+      fullTitle: t.title,
+      status: t.status,
+      statusLabel: meta?.name ?? t.status,
+      statusColor: meta?.fill ?? "#94a3b8",
+      dueDate: t.due_date,
+    };
+  });
+};
 
 export const mapEventsByMonth = (
   items: IEventsByMonthItem[] = [],

@@ -8,9 +8,38 @@ import { UserAvatar } from "./UserAvatar";
 import {
 	ISharedWithMeEntry,
 	ISharesPagination,
-	tooltipStyle,
 } from "./filesSharesLib";
 import { FilesSharesEmptyBar } from "./FilesSharesEmptyBar";
+
+const SharedWithMeTooltip = ({
+	active,
+	payload,
+}: {
+	active?: boolean;
+	payload?: { value?: number; name?: string; payload?: { fill?: string } }[];
+}) => {
+	if (!active || !payload?.length) return null;
+	const item = payload[0];
+	return (
+		<div className="rounded-xl bg-white dark:bg-th-raised border border-zinc-200 dark:border-th-high px-3 py-2 shadow-lg text-xs">
+			{item.name && (
+				<div className="font-semibold text-zinc-800 dark:text-slate-100 mb-1">
+					{item.name}
+				</div>
+			)}
+			<div className="flex items-center gap-2 text-zinc-600 dark:text-slate-300">
+				<span
+					className="w-2 h-2 rounded-full shrink-0"
+					style={{ backgroundColor: item.payload?.fill || "var(--th-accent-500)" }}
+				/>
+				<span>Файлов:</span>
+				<span className="font-bold text-zinc-900 dark:text-slate-100 tabular-nums">
+					{item.value ?? 0} ф.
+				</span>
+			</div>
+		</div>
+	);
+};
 
 interface IProps {
 	data: ISharedWithMeEntry[];
@@ -95,13 +124,7 @@ export const SharedWithMeCard = ({ data, pagination, onPageChange }: IProps) => 
 												<Cell key={`pie-user-${i}`} fill={entry.fill} />
 											))}
 										</Pie>
-										<Tooltip
-											formatter={(v: number | undefined, n: string | undefined) => [
-												(v ?? 0) + " ф.",
-												n || "",
-											]}
-											contentStyle={tooltipStyle}
-										/>
+										<Tooltip content={<SharedWithMeTooltip />} />
 									</PieChart>
 								</ResponsiveContainer>
 								<div className="flex flex-wrap gap-3 mt-2 justify-center">
