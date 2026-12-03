@@ -4,13 +4,12 @@ import { motion } from "framer-motion";
 import { Lock, X, ChevronDown, Calendar, ChevronLeft, ChevronRight } from "lucide-react";
 import { If } from "@shared/ui/If";
 import type { IPersonalTask, TPriority, TTaskStatus } from "../model/types";
-import { getProgressByStatus } from "../lib/helpers";
 
 interface IProps {
   onClose: () => void;
   task: IPersonalTask | null;
   userName: string;
-  onSave: (values: { title: string; description: string; priority: TPriority; status: TTaskStatus; due_date: string; tags: string[]; progress: number }) => void;
+  onSave: (values: { title: string; description: string; priority: TPriority; status: TTaskStatus; due_date: string; tags: string[] }) => void;
   isSaving: boolean;
   activeTheme: any;
 }
@@ -76,7 +75,6 @@ export const CreateTaskModal = ({ onClose, task, userName, onSave, isSaving, act
         status,
         due_date: dueDate,
         tags: tagsInput.split(",").map((t) => t.trim()).filter(Boolean),
-        progress: getProgressByStatus(status),
       });
     }
   };

@@ -48,32 +48,11 @@ export const getPriorityMeta = (p: TPriority) => {
   return PRIORITY_OPTIONS.find((o) => o.value === p) || PRIORITY_OPTIONS[1];
 };
 
-export const STATUS_PROGRESS_MAP: Record<TTaskStatus, number> = {
-  new: 0,
-  in_progress: 50,
-  review: 80,
-  completed: 100,
-  overdue: 0,
-};
-
-export const getProgressByStatus = (
-  status: TTaskStatus,
-  baseStatus?: TTaskStatus,
-): number => {
-  if (status === "overdue" && baseStatus && baseStatus !== "overdue") {
-    return STATUS_PROGRESS_MAP[baseStatus] ?? 0;
-  }
-  return STATUS_PROGRESS_MAP[status] ?? 0;
-};
-
 export const getTaskProgress = (
-  task: Pick<IPersonalTask, "status" | "base_status" | "progress">,
+  task: Pick<IPersonalTask, "progress">,
 ): number => {
-  if (task.status === "completed") return 100;
-  if (task.status === "new") return 0;
-  return task.progress > 0
-    ? task.progress
-    : getProgressByStatus(task.status, task.base_status);
+  const value = Number(task.progress);
+  return Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : 0;
 };
 
 export const getStatusMeta = (s: TTaskStatus) => {
