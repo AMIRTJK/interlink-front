@@ -43,7 +43,6 @@ export const EmployeeFormModal = ({ open, onClose, employee }: IProps) => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-      <div className="absolute inset-0" onClick={onClose} />
       <div className="relative bg-white dark:bg-th-base rounded-2xl w-[94vw] max-w-[860px] max-h-[88vh] flex flex-col overflow-hidden shadow-2xl z-10 border border-gray-100 dark:border-th-raised">
         <If is={showTitle}>
           <div className="flex items-center justify-between px-6 pt-6 pb-4 border-b border-gray-100 dark:border-th-high bg-white dark:bg-th-base z-10 shrink-0">

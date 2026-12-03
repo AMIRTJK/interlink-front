@@ -13,6 +13,7 @@ export const T = {
   surface: "var(--adm-surface)",
   sidebar: "#0F172A",
   accent: "rgb(var(--th-accent-rgb))",
+  accentHover: "var(--th-accent-700)",
   success: "#10B981",
   danger: "#EF4444",
   warning: "#F59E0B",

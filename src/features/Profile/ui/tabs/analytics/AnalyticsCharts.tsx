@@ -33,6 +33,15 @@ interface ICustomTooltipProps {
 	overrideZeroPercent?: boolean;
 }
 
+export const formatEventsWord = (count: number): string => {
+	const mod100 = count % 100;
+	const mod10 = count % 10;
+	if (mod100 >= 11 && mod100 <= 14) return "событий";
+	if (mod10 === 1) return "событие";
+	if (mod10 >= 2 && mod10 <= 4) return "события";
+	return "событий";
+};
+
 const CustomChartTooltip = ({
 	active,
 	label,
@@ -53,7 +62,7 @@ const CustomChartTooltip = ({
 		unit === "percent"
 			? `${rawVal}%`
 			: unit === "events"
-				? `${rawVal} событий`
+				? `${rawVal} ${formatEventsWord(rawVal)}`
 				: `${rawVal} задач`;
 	const dotColor = item.payload?.fill || item.color || "var(--th-accent-500)";
 
@@ -184,9 +193,16 @@ export const ProgressChart = memo(({ type, data }: IProgressChartProps) => {
 	);
 });
 
+export type ICalendarPieDatum = IMonthlyDatum & {
+	color: string;
+};
+
 interface ICalendarChartProps {
 	type: ChartType;
 	data: IMonthlyDatum[];
+	pieData?: ICalendarPieDatum[];
+	activeMonth?: string | null;
+	onHoverMonth?: (month: string | null) => void;
 }
 
 export const CALENDAR_PIE_COLORS = [
@@ -198,42 +214,77 @@ export const CALENDAR_PIE_COLORS = [
 	"#fb7185",
 ] as const;
 
-export const CalendarEventsChart = memo(({ type, data }: ICalendarChartProps) => {
-	const stroke = "#38bdf8";
-	if (type === "bar") {
+export const CalendarEventsChart = memo(
+	({ type, data, pieData, activeMonth, onHoverMonth }: ICalendarChartProps) => {
+		const stroke = "#38bdf8";
+		if (type === "bar") {
+			return (
+				<BarChart data={data} barSize={36} margin={{ top: 4, right: 4, left: 0, bottom: 4 }}>
+					<XAxis dataKey="month" axisLine={false} tickLine={false} tick={axisTick} />
+					<YAxis axisLine={false} tickLine={false} tick={axisTick} allowDecimals={false} width={24} />
+					<Tooltip content={<CustomChartTooltip unit="events" />} cursor={{ fill: "rgba(148, 163, 184, 0.08)" }} />
+					<Bar dataKey="count" fill={stroke} radius={[6, 6, 0, 0]} />
+				</BarChart>
+			);
+		}
+		if (type === "pie") {
+			const slices =
+				pieData ??
+				data
+					.map((entry, idx) => ({
+						...entry,
+						color: CALENDAR_PIE_COLORS[idx % CALENDAR_PIE_COLORS.length],
+					}))
+					.filter((entry) => entry.count > 0);
+
+			return (
+				<PieChart width={216} height={216}>
+					<Pie
+						data={slices}
+						cx="50%"
+						cy="50%"
+						innerRadius={64}
+						outerRadius={92}
+						paddingAngle={slices.length > 1 ? 4 : 0}
+						cornerRadius={6}
+						stroke="none"
+						dataKey="count"
+						nameKey="fullMonth"
+						isAnimationActive={false}
+						onMouseEnter={(_data, idx) => {
+							const item = slices[idx];
+							if (item && onHoverMonth) onHoverMonth(item.month);
+						}}
+					>
+						{slices.map((entry) => {
+							const isDimmed = Boolean(activeMonth && activeMonth !== entry.month);
+							return (
+								<Cell
+									key={`cal-pie-${entry.month}`}
+									fill={entry.color}
+									fillOpacity={isDimmed ? 0.3 : 1}
+									style={{ transition: "fill-opacity 150ms ease", cursor: "pointer", outline: "none" }}
+								/>
+							);
+						})}
+					</Pie>
+					<Tooltip content={<CustomChartTooltip unit="events" />} />
+				</PieChart>
+			);
+		}
 		return (
-			<BarChart data={data} barSize={36} margin={{ top: 4, right: 4, left: 0, bottom: 4 }}>
+			<AreaChart data={data} margin={{ top: 4, right: 4, left: 0, bottom: 4 }}>
+				<defs>
+					<linearGradient id="calEventsAreaGrad" x1="0" y1="0" x2="0" y2="1">
+						<stop offset="5%" stopColor={stroke} stopOpacity={0.35} />
+						<stop offset="95%" stopColor={stroke} stopOpacity={0} />
+					</linearGradient>
+				</defs>
 				<XAxis dataKey="month" axisLine={false} tickLine={false} tick={axisTick} />
 				<YAxis axisLine={false} tickLine={false} tick={axisTick} allowDecimals={false} width={24} />
-				<Tooltip content={<CustomChartTooltip unit="events" />} cursor={{ fill: "rgba(148, 163, 184, 0.08)" }} />
-				<Bar dataKey="count" fill={stroke} radius={[6, 6, 0, 0]} />
-			</BarChart>
-		);
-	}
-	if (type === "pie") {
-		return (
-			<PieChart>
-				<Pie data={data} cx="50%" cy="50%" innerRadius={55} outerRadius={95} paddingAngle={3} dataKey="count" nameKey="month">
-					{data.map((_e, i) => (
-						<Cell key={`cal-pie-${i}`} fill={CALENDAR_PIE_COLORS[i % CALENDAR_PIE_COLORS.length]} />
-					))}
-				</Pie>
 				<Tooltip content={<CustomChartTooltip unit="events" />} />
-			</PieChart>
+				<Area type="monotone" dataKey="count" stroke={stroke} strokeWidth={2} fillOpacity={1} fill="url(#calEventsAreaGrad)" dot={{ r: 4, fill: stroke, strokeWidth: 2, stroke: "#fff" }} activeDot={{ r: 6, fill: stroke }} />
+			</AreaChart>
 		);
-	}
-	return (
-		<AreaChart data={data} margin={{ top: 4, right: 4, left: 0, bottom: 4 }}>
-			<defs>
-				<linearGradient id="calEventsAreaGrad" x1="0" y1="0" x2="0" y2="1">
-					<stop offset="5%" stopColor={stroke} stopOpacity={0.35} />
-					<stop offset="95%" stopColor={stroke} stopOpacity={0} />
-				</linearGradient>
-			</defs>
-			<XAxis dataKey="month" axisLine={false} tickLine={false} tick={axisTick} />
-			<YAxis axisLine={false} tickLine={false} tick={axisTick} allowDecimals={false} width={24} />
-			<Tooltip content={<CustomChartTooltip unit="events" />} />
-			<Area type="monotone" dataKey="count" stroke={stroke} strokeWidth={2} fillOpacity={1} fill="url(#calEventsAreaGrad)" dot={{ r: 4, fill: stroke, strokeWidth: 2, stroke: "#fff" }} activeDot={{ r: 6, fill: stroke }} />
-		</AreaChart>
-	);
-});
+	},
+);

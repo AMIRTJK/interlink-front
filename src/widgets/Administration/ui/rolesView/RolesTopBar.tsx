@@ -146,7 +146,7 @@ export function RolesTopBar({
           }}
           onMouseEnter={(e) => {
             (e.currentTarget as HTMLButtonElement).style.background =
-              "#2563EB";
+              T.accentHover;
           }}
           onMouseLeave={(e) => {
             (e.currentTarget as HTMLButtonElement).style.background =

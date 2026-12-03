@@ -76,7 +76,6 @@ export const EmployeeProfileModal = ({
       className={`fixed inset-0 z-[9998] bg-th-base/40 backdrop-blur-sm flex items-end justify-center ${
         showPhotoModal ? "pointer-events-none" : ""
       }`}
-      onClick={() => !showPhotoModal && onClose()}
     >
       <motion.div
         initial={{ y: "100%" }}

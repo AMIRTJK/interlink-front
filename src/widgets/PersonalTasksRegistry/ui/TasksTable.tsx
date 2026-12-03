@@ -74,7 +74,9 @@ export const TasksTable = ({ tasks, onOpen, onEdit, onDelete, userName }: IProps
 
       <div className="p-6 bg-th-raised/5 dark:bg-white/5 flex items-center justify-between text-xs font-bold text-slate-400 border-t border-white/20 dark:border-white/10 mt-auto">
         <div className="flex items-center gap-6">
-          <span>Показано {rangeStart}–{rangeEnd} из {tasks.length} задач</span>
+          <span>
+            Показано {rangeStart === rangeEnd ? rangeStart : `${rangeStart}–${rangeEnd}`} из {tasks.length} задач
+          </span>
         </div>
 
         <div className="flex items-center gap-2">
