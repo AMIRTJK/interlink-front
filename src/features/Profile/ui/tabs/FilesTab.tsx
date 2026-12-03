@@ -69,6 +69,7 @@ export const FilesTab = ({
 	const {
 		files,
 		filesPagination,
+		sharedFilesPagination,
 		folders,
 		meta,
 		isLoadingFiles,
@@ -90,6 +91,8 @@ export const FilesTab = ({
 		viewContext === "shared" ? sharedFolders : personalCurrentFolders;
 	const isLoadingCurrent =
 		viewContext === "shared" ? isLoadingSharedFiles : isLoadingFiles;
+	const currentPagination =
+		viewContext === "shared" ? sharedFilesPagination : filesPagination;
 
 	const selection = useFilesSelection(currentFiles);
 
@@ -108,13 +111,20 @@ export const FilesTab = ({
 			{/* Header */}
 			<FilesHeader
 				searchQuery={searchQuery}
-				onSearchChange={setSearchQuery}
+				onSearchChange={(q) => {
+					setSearchQuery(q);
+					setFilesPage(1);
+				}}
 				sortBy={sortBy}
-				onSortChange={setSortBy}
+				onSortChange={(sort) => {
+					setSortBy(sort);
+					setFilesPage(1);
+				}}
 				sortDir={sortDir}
-				onSortDirToggle={() =>
-					setSortDir((prev) => (prev === "asc" ? "desc" : "asc"))
-				}
+				onSortDirToggle={() => {
+					setSortDir((prev) => (prev === "asc" ? "desc" : "asc"));
+					setFilesPage(1);
+				}}
 				viewMode={viewMode}
 				onViewModeChange={handleViewModeChange}
 				onUpload={uploadFiles}
@@ -234,7 +244,7 @@ export const FilesTab = ({
 										: undefined
 								}
 								showSharedWith={viewContext === "personal"}
-								pagination={filesPagination}
+								pagination={currentPagination}
 								onPageChange={setFilesPage}
 								onSelectAll={selection.selectAll}
 								onDeselectAll={selection.deselectAll}
