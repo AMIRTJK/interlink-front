@@ -112,9 +112,11 @@ export const TaskDetailsModal = ({ onClose, task, userName, onEditClick, activeT
                 </div>
                 <div>
                   <h4 className="text-[10px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider mb-1 m-0">Время до срока</h4>
-                  <span className={`inline-flex items-center gap-1 text-sm font-bold tabular-nums font-mono ${countMeta.type === "overdue" ? "text-rose-600 dark:text-rose-400" : "text-zinc-700 dark:text-zinc-200"}`}>
-                    <Clock size={13} className={countMeta.type === "overdue" ? "text-rose-500 animate-pulse" : ""} /> {countMeta.text}
-                  </span>
+                  <If is={!!countMeta.text}>
+                    <span className={`inline-flex items-center gap-1 text-sm font-bold tabular-nums font-mono ${countMeta.type === "overdue" ? "text-rose-600 dark:text-rose-400" : "text-zinc-700 dark:text-zinc-200"}`}>
+                      <Clock size={13} className={countMeta.type === "overdue" ? "text-rose-500 animate-pulse" : ""} /> {countMeta.text}
+                    </span>
+                  </If>
                 </div>
               </div>
             </div>
