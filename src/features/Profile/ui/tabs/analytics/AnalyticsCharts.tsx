@@ -250,13 +250,11 @@ export const CalendarEventsChart = memo(
 						stroke="none"
 						dataKey="count"
 						nameKey="fullMonth"
-						animationBegin={0}
-						animationDuration={450}
+						isAnimationActive={false}
 						onMouseEnter={(_data, idx) => {
 							const item = slices[idx];
 							if (item && onHoverMonth) onHoverMonth(item.month);
 						}}
-						onMouseLeave={() => onHoverMonth?.(null)}
 					>
 						{slices.map((entry) => {
 							const isDimmed = Boolean(activeMonth && activeMonth !== entry.month);
@@ -265,7 +263,7 @@ export const CalendarEventsChart = memo(
 									key={`cal-pie-${entry.month}`}
 									fill={entry.color}
 									fillOpacity={isDimmed ? 0.3 : 1}
-									style={{ transition: "fill-opacity 180ms ease", cursor: "pointer" }}
+									style={{ transition: "fill-opacity 150ms ease", cursor: "pointer", outline: "none" }}
 								/>
 							);
 						})}

@@ -81,7 +81,10 @@ export const CalendarEventsSection = memo(
 							<ChartEmptyState text="Нет событий за период" />
 						) : chartType === "pie" ? (
 							<div className="flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-10 py-1">
-								<div className="relative flex items-center justify-center w-[216px] h-[216px] shrink-0">
+								<div
+									className="relative flex items-center justify-center w-[216px] h-[216px] shrink-0 [&_.recharts-sector]:outline-none! [&_.recharts-wrapper]:outline-none!"
+									onMouseLeave={() => setHoveredMonth(null)}
+								>
 									<CalendarEventsChart
 										type="pie"
 										data={data}
@@ -99,7 +102,10 @@ export const CalendarEventsSection = memo(
 									</div>
 								</div>
 
-								<div className="w-full sm:w-[300px] md:w-[340px] flex flex-col gap-1.5 max-h-[228px] overflow-y-auto pr-1">
+								<div
+									className="w-full sm:w-[300px] md:w-[340px] flex flex-col gap-1.5 max-h-[228px] overflow-y-auto pr-1"
+									onMouseLeave={() => setHoveredMonth(null)}
+								>
 									{activeMonths.map((entry) => {
 										const pct = total > 0 ? Math.round((entry.count / total) * 100) : 0;
 										const isActive = hoveredMonth === entry.month;
@@ -109,9 +115,8 @@ export const CalendarEventsSection = memo(
 											<div
 												key={entry.month}
 												onMouseEnter={() => setHoveredMonth(entry.month)}
-												onMouseLeave={() => setHoveredMonth(null)}
 												className={cn(
-													"flex flex-col gap-1.5 px-3 py-2 rounded-xl border transition-colors duration-150 cursor-default",
+													"flex flex-col gap-1.5 px-3 py-2 rounded-xl border transition-[background-color,border-color,opacity] duration-150 cursor-default",
 													isActive
 														? "bg-zinc-100/90 dark:bg-th-high/45 border-zinc-300/80 dark:border-th-higher/60"
 														: "bg-zinc-50/70 dark:bg-th-base/45 border-zinc-200/60 dark:border-th-high/35 hover:bg-zinc-100/80 dark:hover:bg-th-high/35",
