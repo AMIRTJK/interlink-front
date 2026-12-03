@@ -103,7 +103,7 @@ export const TaskRow = ({ task, onOpen, onEdit, onDelete, userName }: IProps) =>
               <span>Просрочено</span>
             </span>
           </If>
-          <If is={countMeta.type !== "overdue"}>
+          <If is={countMeta.type !== "overdue" && !!countMeta.text}>
             <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-[11px] font-bold bg-zinc-100 dark:bg-th-raised text-zinc-500 dark:text-zinc-400">
               <span>●</span><span>{countMeta.text}</span>
             </span>
