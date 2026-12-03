@@ -46,7 +46,7 @@ export function RoleDrawerFooter({
           opacity: isPending ? 0.7 : 1,
         }}
         onMouseEnter={(e) => {
-          (e.currentTarget as HTMLButtonElement).style.background = "#2563EB";
+          (e.currentTarget as HTMLButtonElement).style.background = T.accentHover;
         }}
         onMouseLeave={(e) => {
           (e.currentTarget as HTMLButtonElement).style.background = T.accent;

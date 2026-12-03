@@ -78,7 +78,6 @@ export const UserProfileModal = ({
     <ConfigProvider theme={{ token: { zIndexPopupBase: 10000 } }}>
       <div
         className="fixed inset-0! z-9998! bg-th-base/40! backdrop-blur-sm! flex! items-center! justify-center! p-4!"
-        onClick={onClose}
       >
         <div
           onClick={(ev) => ev.stopPropagation()}
