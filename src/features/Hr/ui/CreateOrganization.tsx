@@ -119,7 +119,7 @@ export const CreateOrganization = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className={LABEL_CLS}>Телефон</label>
-              <input className={INPUT_CLS} placeholder="+7 (000) 000-00-00" value={phone} onChange={(e) => setPhone(e.target.value)} disabled={disabled} />
+              <input className={INPUT_CLS} placeholder="+992 (00) 000-00-00" value={phone} onChange={(e) => setPhone(e.target.value)} disabled={disabled} />
             </div>
             <div>
               <label className={LABEL_CLS}>Email</label>
