@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback, memo } from "react";
 import { AnimatePresence } from "framer-motion";
-import { useGetQuery, useMutationQuery, tokenControl, useCurrentUser } from "@shared/lib";
+import { useGetQuery, useMutationQuery, tokenControl, useCurrentUser, useDebouncedCallback } from "@shared/lib";
 import { ApiRoutes } from "@shared/api/api-routes";
 import { StatsCards } from "./StatsCards";
 import { RegistryHeader } from "./RegistryHeader";
@@ -22,8 +22,11 @@ const cacheOptions = {
 // Вкладка «Аналитика» считается по тем же задачам: без сброса её кэш до 5 минут показывает старые числа.
 const TASK_INVALIDATE_KEYS = [ApiRoutes.PERSONAL_TASKS, ApiRoutes.PERSONAL_ANALYTICS];
 
+const SEARCH_DEBOUNCE_MS = 400;
+
 export const PersonalTasksRegistry = memo(() => {
   const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [filterTab, setFilterTab] = useState<TFilterTab>("all");
   const [sortConfig, setSortConfig] = useState<ISortConfig>({ field: "dueDate", order: "desc" });
   const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -43,28 +46,45 @@ export const PersonalTasksRegistry = memo(() => {
 
   const activeTheme = THEMES[themeKey] || THEMES.emerald;
 
+  const applySearch = useDebouncedCallback((value: unknown) => {
+    setDebouncedSearch(String(value).trim());
+  }, SEARCH_DEBOUNCE_MS);
+
+  const handleSearchChange = useCallback((value: string) => {
+    setSearchQuery(value);
+    applySearch(value);
+  }, [applySearch]);
+
+  // Полный список нужен счётчикам: они показывают все задачи, а не найденные.
   const { data: rawTasks } = useGetQuery<any, any>({
     url: ApiRoutes.PERSONAL_TASKS,
     useToken: true,
     options: cacheOptions,
   });
 
+  const { data: rawSearchedTasks } = useGetQuery<any, any>({
+    url: ApiRoutes.PERSONAL_TASKS,
+    params: { search: debouncedSearch },
+    useToken: true,
+    options: { ...cacheOptions, enabled: !!debouncedSearch, keepPreviousData: true },
+  });
+
   const { mutateAsync: createTask } = useMutationQuery<any, any>({
     url: ApiRoutes.PERSONAL_TASKS,
     method: "POST",
-    messages: { success: "Задача успешно создана", invalidate: TASK_INVALIDATE_KEYS },
+    messages: { success: "Заметка успешно создана", invalidate: TASK_INVALIDATE_KEYS },
   });
 
   const { mutateAsync: updateTask } = useMutationQuery<any, any>({
     url: (task) => `${ApiRoutes.PERSONAL_TASKS}/${task.id}`,
     method: "PUT",
-    messages: { success: "Задача успешно обновлена", invalidate: TASK_INVALIDATE_KEYS },
+    messages: { success: "Заметка успешно обновлена", invalidate: TASK_INVALIDATE_KEYS },
   });
 
   const { mutateAsync: deleteTask } = useMutationQuery<any, any>({
     url: (id) => `${ApiRoutes.PERSONAL_TASKS}/${id}`,
     method: "DELETE",
-    messages: { success: "Задача успешно удалена", invalidate: TASK_INVALIDATE_KEYS },
+    messages: { success: "Заметка успешно удалена", invalidate: TASK_INVALIDATE_KEYS },
   });
 
   const { user: currentUser } = useCurrentUser();
@@ -72,7 +92,8 @@ export const PersonalTasksRegistry = memo(() => {
   const userName = getUserName(currentUser || userData?.data?.user || userData?.user || userData?.data || userData);
   const tasks: IPersonalTask[] = rawTasks?.data || [];
   const stats = useMemo(() => calculateStats(tasks), [tasks]);
-  const filteredTasks = useMemo(() => getFilteredTasks(tasks, searchQuery, filterTab, sortConfig), [tasks, searchQuery, filterTab, sortConfig]);
+  const listTasks: IPersonalTask[] = debouncedSearch ? rawSearchedTasks?.data || [] : tasks;
+  const filteredTasks = useMemo(() => getFilteredTasks(listTasks, filterTab, sortConfig), [listTasks, filterTab, sortConfig]);
 
   const handleSortChange = useCallback((field: TSortField) => {
     setSortConfig((prev) => ({
@@ -133,7 +154,7 @@ export const PersonalTasksRegistry = memo(() => {
           <RegistryHeader
             taskCount={filteredTasks.length}
             searchQuery={searchQuery}
-            onSearchChange={setSearchQuery}
+            onSearchChange={handleSearchChange}
             sortConfig={sortConfig}
             onSortChange={handleSortChange}
             onCreateClick={handleCreateTaskClick}

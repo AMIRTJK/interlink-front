@@ -49,7 +49,6 @@ export const IncomingPreviewModal: React.FC<IncomingPreviewModalProps> = (props)
     panelsInToolbar = false,
     onTogglePanelsInToolbar,
     correspondenceId,
-    canCreateAssignment = true,
   } = props;
 
   const state = useIncomingPreviewState(props);
@@ -208,23 +207,15 @@ export const IncomingPreviewModal: React.FC<IncomingPreviewModalProps> = (props)
                               ? state.setShowTaskPanel(false)
                               : state.openTask()
                           }
-                          disabled={!canCreateAssignment}
-                          whileHover={
-                            canCreateAssignment ? { scale: 1.02 } : undefined
-                          }
+                          whileHover={{ scale: 1.02 }}
                           transition={{
                             type: "spring",
                             stiffness: 300,
                             damping: 24,
                           }}
                           className={cn(
-                            "bg-white border border-slate-200 border-r-0 rounded-l-xl shadow-md px-2 py-3 h-[160px] flex flex-col items-center gap-1.5 select-none transition-all duration-200",
-                            canCreateAssignment
-                              ? "cursor-pointer"
-                              : "cursor-not-allowed opacity-60",
-                            state.showTaskPanel
-                              ? "bg-slate-50"
-                              : canCreateAssignment && "hover:bg-slate-50"
+                            "bg-white border border-slate-200 border-r-0 rounded-l-xl shadow-md px-2 py-3 h-[160px] flex flex-col items-center gap-1.5 select-none transition-all duration-200 cursor-pointer",
+                            state.showTaskPanel ? "bg-slate-50" : "hover:bg-slate-50"
                           )}
                           aria-label="Поручение"
                         >

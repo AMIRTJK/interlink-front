@@ -19,6 +19,14 @@ const getRejectionStatusLabel = (doc: any): string | null => {
   return type ? REJECTION_STATUS_LABELS[type] || null : null;
 };
 
+// Список поручений бэкенд отдаёт не везде, но в current_user_context есть
+// статус поручения: выданного мной (issued_assignment) или полученного (assignment).
+const getContextAssignment = (doc: any): { status: string }[] => {
+  const statuses = doc?.current_user_context?.statuses;
+  const status = statuses?.issued_assignment || statuses?.assignment;
+  return status ? [{ status }] : [];
+};
+
 export const getLinkTypeInfo = (data: any, isIncoming?: boolean) => {
   if (isIncoming) return null;
   const linkType = data?.link_type || data?.relation_type;
@@ -56,7 +64,7 @@ export const getLetterStatusBadge = (
       ? doc.assignment_list
       : doc?.assignment
       ? [doc.assignment]
-      : [];
+      : getContextAssignment(doc);
 
     if (assignments.length > 0) {
       const activeAssign = assignments[assignments.length - 1];

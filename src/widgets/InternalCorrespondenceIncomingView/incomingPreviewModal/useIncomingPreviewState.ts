@@ -4,7 +4,6 @@ import {
   mapServerAttachment,
   type AttachedFile,
 } from "@widgets/CreateInternalCorrespondence";
-import { VISOR_INVITE_HINT } from "../model";
 import { paginateHtml } from "../lib";
 import {
   PreviewApprover,
@@ -21,7 +20,6 @@ export function useIncomingPreviewState(props: IncomingPreviewModalProps) {
     approvals = [],
     attachments = [],
     correspondenceId,
-    canCreateAssignment = true,
     activeVersionId,
     onClose,
   } = props;
@@ -86,7 +84,6 @@ export function useIncomingPreviewState(props: IncomingPreviewModalProps) {
     setAttachmentsOpen(false);
   };
   const openTask = () => {
-    if (!canCreateAssignment) return;
     setShowTaskPanel(true);
     setSignersOpen(false);
     setApproversOpen(false);
@@ -107,8 +104,6 @@ export function useIncomingPreviewState(props: IncomingPreviewModalProps) {
       label: "Поручение",
       dotClass: "bg-indigo-500",
       isOpen: showTaskPanel,
-      disabled: !canCreateAssignment,
-      hint: canCreateAssignment ? undefined : VISOR_INVITE_HINT,
       onToggle: () => (showTaskPanel ? setShowTaskPanel(false) : openTask()),
     },
     {

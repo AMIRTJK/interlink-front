@@ -15,7 +15,9 @@ import { RegistryItem } from "./incomingView/incomingViewModel";
 import { useIncomingViewData } from "./incomingView/useIncomingViewData";
 import { useIncomingViewState } from "./incomingView/useIncomingViewState";
 import { IncomingViewHeader } from "./incomingView/IncomingViewHeader";
-import { IncomingDetailsAccordion } from "./incomingView/IncomingDetailsAccordion";
+import { LetterDetailsModal } from "./incomingView/LetterDetailsModal";
+import { CreateAssignmentModal } from "./CreateAssignmentModal";
+import { InviteVisorModal } from "./InviteVisorModal";
 import { IncomingViewCanvasPanels } from "./incomingView/IncomingViewCanvasPanels";
 
 export const InternalCorrespondenceIncomingView = ({
@@ -75,7 +77,6 @@ export const InternalCorrespondenceIncomingView = ({
           onTogglePanelsInToolbar={state.setPanelsInToolbar}
           attachments={item.attachments || []}
           correspondenceId={item.id}
-          canCreateAssignment={data.canCreateAssignment}
         />
       </If>
 
@@ -83,6 +84,7 @@ export const InternalCorrespondenceIncomingView = ({
       <IncomingViewHeader
         onBack={onBack}
         onOpenPreview={() => state.setShowPreview(true)}
+        onOpenDetails={() => state.setDetailsOpen(true)}
         isResolvingBody={data.isResolvingBody}
         repliedUsers={data.repliedUsers}
         forwardedUsers={data.forwardedUsers}
@@ -97,11 +99,10 @@ export const InternalCorrespondenceIncomingView = ({
         }
       />
 
-      {/* Детали письма (аккордеон) */}
-      <IncomingDetailsAccordion
+      <LetterDetailsModal
+        open={state.detailsOpen}
+        onClose={() => state.setDetailsOpen(false)}
         item={item}
-        detailsOpen={state.detailsOpen}
-        onToggleDetails={() => state.setDetailsOpen((v) => !v)}
         senderName={data.senderName}
         senderInitials={data.senderInitials}
         inboundNumber={data.inboundNumber}
@@ -151,7 +152,6 @@ export const InternalCorrespondenceIncomingView = ({
         showTaskPanel={state.showTaskPanel}
         setShowTaskPanel={state.setShowTaskPanel}
         openTask={state.openTask}
-        canCreateAssignment={data.canCreateAssignment}
         assignmentsCount={data.assignmentsCount}
         isVisorsAvailable={data.isVisorsAvailable}
         visorsOpen={state.visorsOpen}
@@ -184,11 +184,26 @@ export const InternalCorrespondenceIncomingView = ({
         />
       </If>
 
+      <CreateAssignmentModal
+        open={state.showCreateAssignment}
+        onClose={() => state.setShowCreateAssignment(false)}
+        correspondenceId={item.id}
+      />
+
+      <InviteVisorModal
+        open={state.showInviteVisor}
+        onClose={() => state.setShowInviteVisor(false)}
+        correspondenceId={item.id}
+        visors={data.visors}
+      />
+
       {/* Модалка уведомления о необходимости визирования */}
       <VisorInviteNoticeModal
         open={state.showVisorNotice}
         onClose={() => state.setShowVisorNotice(false)}
-        onInviteVisor={data.canInviteVisor ? state.openVisors : undefined}
+        onInviteVisor={
+          data.canInviteVisor ? () => state.setShowInviteVisor(true) : undefined
+        }
       />
     </div>
   );

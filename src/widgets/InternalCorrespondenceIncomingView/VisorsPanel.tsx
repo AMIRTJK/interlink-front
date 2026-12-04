@@ -3,9 +3,8 @@ import { motion } from "framer-motion";
 import { ShieldCheck, X, Trash2, Loader2 } from "lucide-react";
 import { cn, useMutationQuery } from "@shared/lib";
 import { ApiRoutes } from "@shared/api";
-import { correspondencePermissionsKey } from "@entities/correspondence";
 import { If } from "@shared/ui";
-import { VisorCandidatePicker } from "./VisorCandidatePicker";
+import { getVisorInvalidateKeys } from "./visorInvalidateKeys";
 import { IVisorUser, formatVisorDate, getVisorInitials } from "./model";
 
 interface IProps {
@@ -25,28 +24,7 @@ export const VisorsPanel: React.FC<IProps> = ({
 }) => {
   const docId = String(correspondenceId || "");
 
-  const invalidateKeys = [
-    ApiRoutes.INTERNAL_VISORS.replace(":id", docId),
-    ApiRoutes.INTERNAL_VISOR_CANDIDATES.replace(":id", docId),
-    ApiRoutes.GET_INTERNAL_BY_ID.replace(":id", docId),
-    ApiRoutes.GET_INTERNAL_INCOMING,
-    ApiRoutes.GET_INTERNAL_COUNTERS,
-    // Приглашение визирующего открывает создание поручения — контекстные
-    // права по документу после этого меняются.
-    correspondencePermissionsKey(docId),
-  ];
-
-  const { mutate: inviteVisor, isPending: isInviting } = useMutationQuery<{
-    user_id: number;
-  }>({
-    url: ApiRoutes.INTERNAL_VISORS.replace(":id", docId),
-    method: "POST",
-    messages: {
-      success: "Визирующий приглашён",
-      error: "Не удалось пригласить визирующего",
-      invalidate: invalidateKeys,
-    },
-  });
+  const invalidateKeys = getVisorInvalidateKeys(docId);
 
   const { mutate: revokeVisor, isPending: isRevoking } = useMutationQuery<{
     user_id: number;
@@ -63,8 +41,6 @@ export const VisorsPanel: React.FC<IProps> = ({
       invalidate: invalidateKeys,
     },
   });
-
-  const invitedIds = visors.map((visor) => visor.id);
 
   return (
     <motion.div
@@ -112,9 +88,8 @@ export const VisorsPanel: React.FC<IProps> = ({
 
           <If is={!isLoading && visors.length === 0}>
             <p className="text-xs text-slate-400 leading-relaxed">
-              Визирующий ещё не приглашён. Пригласите руководителя — письмо
-              появится у него во «Входящих», после чего по нему можно будет
-              создать поручение.
+              Визирующий ещё не приглашён. Пригласить можно через «Действие» →
+              «Пригласить визирующего».
             </p>
           </If>
 
@@ -158,21 +133,6 @@ export const VisorsPanel: React.FC<IProps> = ({
             </div>
           ))}
         </div>
-
-        <If is={canInvite}>
-          <VisorCandidatePicker
-            correspondenceId={correspondenceId}
-            invitedIds={invitedIds}
-            isInviting={isInviting}
-            onInvite={(user) => inviteVisor({ user_id: user.id })}
-          />
-        </If>
-
-        <If is={!canInvite}>
-          <p className="text-xs text-slate-400 leading-relaxed">
-            У вас нет прав приглашать визирующих по этому письму.
-          </p>
-        </If>
       </div>
     </motion.div>
   );

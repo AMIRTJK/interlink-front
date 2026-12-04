@@ -16,7 +16,7 @@ export const StatsCards = memo(({ stats }: IProps) => {
   const cards = [
     {
       key: "total",
-      label: "Всего задач",
+      label: "Всего заметок",
       value: stats.total,
       icon: FolderOpen,
       color: "text-zinc-500! dark:text-zinc-400! bg-zinc-100! dark:bg-th-raised!",
