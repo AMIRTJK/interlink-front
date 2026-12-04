@@ -8,6 +8,7 @@ import { EventFormFields } from "./ui/EventFormFields";
 import type { IParticipantUser } from "./ui/EventParticipantsSelect";
 import dayjs, { Dayjs } from "dayjs";
 import "./create-event-modal.css";
+import { THEME_EVENT_COLOR } from "./eventColors";
 
 interface IProps {
 	isOpen: boolean;
@@ -165,10 +166,10 @@ export const CreateTaskModal = ({
 				date: selectedDateTime.date,
 				time: selectedDateTime.time,
 				endTime: selectedDateTime.time.add(1, "hour"),
-				color: "#33BFFF",
+				color: THEME_EVENT_COLOR,
 			};
 		}
-		return { color: "#33BFFF" };
+		return { color: THEME_EVENT_COLOR };
 	}, [selectedDateTime]);
 
 	useEffect(() => {

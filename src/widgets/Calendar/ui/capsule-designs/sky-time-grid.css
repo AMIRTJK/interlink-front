@@ -1,0 +1,64 @@
+/* «Неделя» и «День»: статичные картинки под форму колонки и широкой карточки
+   (видео здесь не используется). Облака в них внизу колонки и справа карточки,
+   поэтому центрируем, а не смещаем, как у капсулы месяца. Вид без своей картинки
+   берёт картинку месяца из sky.css. Ночные готовы пока только для солнца. */
+.sky-card.sky-card--week,
+.sky-card.sky-card--day {
+  background-position: center, center;
+}
+
+html:not(.dark) .sky-card--none.sky-card--week {
+  --sky-image: url("../../assets/capsules/sky-unknown-week.webp");
+}
+
+html:not(.dark) .sky-card--none.sky-card--day {
+  --sky-image: url("../../assets/capsules/sky-unknown-day.webp");
+}
+
+html:not(.dark) .sky-card--sun.sky-card--week {
+  --sky-image: url("../../assets/capsules/sky-sun-week.webp");
+}
+
+html:not(.dark) .sky-card--sun.sky-card--day {
+  --sky-image: url("../../assets/capsules/sky-sun-day.webp");
+}
+
+html:not(.dark) .sky-card--sun-cloud.sky-card--week {
+  --sky-image: url("../../assets/capsules/sky-sun-cloud-week.webp");
+}
+
+html:not(.dark) .sky-card--sun-cloud.sky-card--day {
+  --sky-image: url("../../assets/capsules/sky-sun-cloud-day.webp");
+}
+
+html:not(.dark) .sky-card--cloud.sky-card--week {
+  --sky-image: url("../../assets/capsules/sky-cloud-week.webp");
+}
+
+html:not(.dark) .sky-card--cloud.sky-card--day {
+  --sky-image: url("../../assets/capsules/sky-cloud-day.webp");
+}
+
+html:not(.dark) .sky-card--rain.sky-card--week {
+  --sky-image: url("../../assets/capsules/sky-rain-week.webp");
+}
+
+html:not(.dark) .sky-card--rain.sky-card--day {
+  --sky-image: url("../../assets/capsules/sky-rain-day.webp");
+}
+
+html:not(.dark) .sky-card--snow.sky-card--week {
+  --sky-image: url("../../assets/capsules/sky-snow-week.webp");
+}
+
+html:not(.dark) .sky-card--snow.sky-card--day {
+  --sky-image: url("../../assets/capsules/sky-snow-day.webp");
+}
+
+.dark .sky-card--sun.sky-card--week {
+  --sky-image: url("../../assets/capsules/sky-sun-dark-week.webp");
+}
+
+.dark .sky-card--sun.sky-card--day {
+  --sky-image: url("../../assets/capsules/sky-sun-dark-day.webp");
+}

@@ -2,6 +2,7 @@ import React from "react";
 import { Form, Input, DatePicker } from "antd";
 import { CheckOutlined, TeamOutlined } from "@ant-design/icons";
 import { If } from "@shared/ui";
+import { EVENT_COLOR_OPTIONS } from "../eventColors";
 import type { FormInstance } from "antd";
 import { TimeField } from "./time-field/TimeField";
 import {
@@ -16,13 +17,6 @@ interface IEventFormFieldsProps {
 	users: IParticipantUser[];
 }
 
-const colors = [
-	{ name: "Синий", value: "#33BFFF", ring: "#33BFFF" },
-	{ name: "Красный", value: "#E62E7B", ring: "#E62E7B" },
-	{ name: "Зеленый", value: "#29CC39", ring: "#29CC39" },
-	{ name: "Оранжевый", value: "#FF6633", ring: "#FF6633" },
-	{ name: "Пурпурный", value: "#8833FF", ring: "#8833FF" },
-];
 
 export const EventFormFields = ({
 	form,
@@ -103,18 +97,19 @@ export const EventFormFields = ({
 				className="mb-3!"
 			>
 				<div className="flex! items-center! gap-3!">
-					{colors.map((c) => {
+					{EVENT_COLOR_OPTIONS.map((c) => {
 						const active = activeColor === c.value;
 						return (
 							<button
 								key={c.value}
 								type="button"
 								onClick={() => form.setFieldValue("color", c.value)}
+								aria-label={c.name}
 								className="w-9! h-9! rounded-full! flex! items-center! justify-center! cursor-pointer! transition-all! duration-200! border-none! outline-none! p-0!"
 								style={{
-									backgroundColor: c.value,
+									backgroundColor: c.swatch,
 									boxShadow: active
-										? `0 0 0 2px #fff, 0 0 0 4px ${c.ring}`
+										? `0 0 0 2px #fff, 0 0 0 4px ${c.swatch}`
 										: "none",
 									transform: active ? "scale(1.1)" : "scale(1)",
 								}}

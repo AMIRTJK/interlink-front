@@ -10,8 +10,8 @@ import {
 } from "../../lib";
 import type { IDayWeatherInfo } from "../../lib/useWeather";
 import { EventsPopover } from "../EventsPopover";
-import { SkyVideo } from "../capsule-designs/SkyVideo";
 import "../capsule-designs/sky.css";
+import "../capsule-designs/sky-time-grid.css";
 
 interface IProps {
   day: Dayjs;
@@ -35,7 +35,7 @@ const getWeatherDetails = (weather: IDayWeatherInfo, isWide: boolean): string =>
 
 /** Капсула неба на всю высоту сетки с шапкой дня — та же карточка, что в «Месяце». */
 export const SkyColumn = memo(
-  ({ day, dateStr, tasks, weather, isToday, isWide, isHovered, onHover, onHeaderClick, onEventClick }: IProps) => {
+  ({ day, dateStr, tasks, weather, isToday, isWide, onHover, onHeaderClick, onEventClick }: IProps) => {
     const skyKind = weather?.weatherType ?? "none";
     const weekdayTone = isWeekendDay(day) ? "text-[var(--cap-weekend,#fcd34d)]!" : "opacity-80!";
 
@@ -43,11 +43,10 @@ export const SkyColumn = memo(
       <div
         onMouseEnter={() => onHover(dateStr)}
         onMouseLeave={() => onHover(null)}
-        className={`sky-card sky-card--${skyKind} rounded-[1.6rem]! transition-shadow! duration-200! ${
+        className={`sky-card sky-card--${skyKind} ${isWide ? "sky-card--day" : "sky-card--week"} rounded-[1.6rem]! transition-shadow! duration-200! ${
           isToday ? "ring-2! ring-[rgb(var(--th-accent-rgb))]!" : ""
         }`}
       >
-        <SkyVideo kind={skyKind} isActive={isToday || isWide || isHovered} />
         <div
           onClick={onHeaderClick ? () => onHeaderClick(day) : undefined}
           className={`relative! z-[2]! flex! flex-col! gap-0.5! p-3! min-w-0! ${onHeaderClick ? "cursor-pointer!" : ""}`}

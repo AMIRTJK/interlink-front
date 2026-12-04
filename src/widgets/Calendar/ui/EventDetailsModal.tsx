@@ -5,6 +5,7 @@ import type { Task } from "@features/tasks";
 import dayjs from "dayjs";
 import "dayjs/locale/ru";
 import { useCalendarTheme } from "../lib/useCalendarTheme";
+import { getEventColor } from "../model";
 
 dayjs.locale("ru");
 
@@ -16,7 +17,6 @@ interface IProps {
   onDelete: (id: string) => void;
 }
 
-const getAccentColor = (color?: string): string => color || "#10B981";
 
 export const EventDetailsModal = memo(({ event, onClose, onDelete }: IProps) => {
   const [rsvpStatus, setRsvpStatus] = useState<TRsvpStatus>(null);
@@ -56,14 +56,14 @@ export const EventDetailsModal = memo(({ event, onClose, onDelete }: IProps) => 
         >
           <div
             className="h-2! w-full!"
-            style={{ backgroundColor: getAccentColor(event?.color) }}
+            style={{ backgroundColor: getEventColor(event?.color) }}
           />
 
           <div className="flex! items-start! justify-between! px-7! pt-6! pb-4!">
             <div className="flex! items-start! gap-3! flex-1! min-w-0!">
               <div
                 className="w-3! h-3! rounded-full! flex-shrink-0! mt-1.5!"
-                style={{ backgroundColor: getAccentColor(event?.color) }}
+                style={{ backgroundColor: getEventColor(event?.color) }}
               />
               <h2 className="text-lg! font-bold! text-slate-800! dark:text-zinc-100! leading-snug! break-words!">
                 {event?.title}
