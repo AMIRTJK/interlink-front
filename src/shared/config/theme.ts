@@ -251,17 +251,20 @@ export const buildThemeTokens = (
   };
 
   const accent = fill(accents.accent);
+  // В тёмном режиме даже 5% акцента заметно перекрашивают почти чёрный фон при
+  // смене темы, поэтому фон и границы там остаются нейтральными.
+  const bgTint = (ratio: number) => (isDark ? 0 : ratio);
 
   return {
     "--th-accent-rgb": toTriplet(accent),
     "--th-accent-2-rgb": toTriplet(fill(accents.accent2)),
     "--th-accent-3-rgb": toTriplet(fill(accents.accent3)),
     "--th-accent-strong-rgb": toTriplet(hexToRgb(accentText[mode])),
-    "--th-surface-rgb": toTriplet(mix(hexToRgb(neutral.surface), accent, TINT.surface)),
-    "--th-surface-2-rgb": toTriplet(mix(hexToRgb(neutral.surface2), accent, TINT.surface2)),
+    "--th-surface-rgb": toTriplet(mix(hexToRgb(neutral.surface), accent, bgTint(TINT.surface))),
+    "--th-surface-2-rgb": toTriplet(mix(hexToRgb(neutral.surface2), accent, bgTint(TINT.surface2))),
     "--th-text-rgb": toTriplet(mix(hexToRgb(neutral.text), accent, TINT.text)),
     "--th-text-muted-rgb": toTriplet(mix(hexToRgb(neutral.textMuted), accent, TINT.textMuted)),
-    "--th-border-rgb": toTriplet(mix(hexToRgb(neutral.border), accent, TINT.border)),
+    "--th-border-rgb": toTriplet(mix(hexToRgb(neutral.border), accent, bgTint(TINT.border))),
   };
 };
 
@@ -285,19 +288,16 @@ const DARK_SURFACE_BASES: Record<TDarkSurfaceLevel, TRgb> = {
   higher: [66, 76, 96],
 };
 
-const DARK_SURFACE_TINT = 0.08;
-
 /**
- * Уровни тёмной поверхности темы значениями `rgb(...)` — для antd, который не
- * читает CSS-переменные. Формула повторяет `--th-dark-*` из theme.css.
+ * Уровни тёмной поверхности значениями `rgb(...)` — для antd, который не
+ * читает CSS-переменные. Совпадают с `--th-dark-*` из theme.css и от темы не
+ * зависят: тема красит только акцентные элементы, не фон.
  */
-export const getDarkSurfaceColors = (themeKey: string): Record<TDarkSurfaceLevel, string> => {
-  const [r, g, b] = buildThemeTokens(themeKey, true)["--th-accent-rgb"].split(" ").map(Number);
-  const accent: TRgb = [r, g, b];
-  const entries = Object.entries(DARK_SURFACE_BASES).map(([level, base]) => {
-    const [cr, cg, cb] = mix(base, accent, DARK_SURFACE_TINT);
-    return [level, `rgb(${cr}, ${cg}, ${cb})`];
-  });
+export const getDarkSurfaceColors = (): Record<TDarkSurfaceLevel, string> => {
+  const entries = Object.entries(DARK_SURFACE_BASES).map(([level, [r, g, b]]) => [
+    level,
+    `rgb(${r}, ${g}, ${b})`,
+  ]);
   return Object.fromEntries(entries) as Record<TDarkSurfaceLevel, string>;
 };
 

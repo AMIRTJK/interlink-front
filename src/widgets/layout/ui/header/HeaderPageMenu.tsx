@@ -64,7 +64,7 @@ export const HeaderPageMenu = ({
       popoverPlacement={popoverPlacement}
     >
       {({ panel, openPanel, closePanel }) => {
-        if (panel === BG_PANEL) {
+        if (panel === BG_PANEL && !isDarkMode) {
           return (
             <HeaderMenuPanel title="Фон страницы" onBack={closePanel}>
               <HeaderOptionGrid
@@ -93,12 +93,15 @@ export const HeaderPageMenu = ({
 
         return (
           <>
-            <HeaderMenuItem
-              icon={<Layers {...ICON_PROPS} />}
-              label="Фон страницы"
-              hint={currentBg ? BACKGROUNDS[currentBg]?.name : undefined}
-              onClick={() => openPanel(BG_PANEL)}
-            />
+            {/* В тёмном режиме фон фиксирован (Graphite Cloud) — выбирать нечего. */}
+            {!isDarkMode && (
+              <HeaderMenuItem
+                icon={<Layers {...ICON_PROPS} />}
+                label="Фон страницы"
+                hint={currentBg ? BACKGROUNDS[currentBg]?.name : undefined}
+                onClick={() => openPanel(BG_PANEL)}
+              />
+            )}
             <HeaderMenuItem
               icon={LAYOUT_ICONS[layoutMode]}
               label="Макет страницы"

@@ -135,19 +135,22 @@ export const HeaderDesignButtons = ({
         }
       />
 
-      <HeaderPopoverButton
-        label="Фон страницы"
-        icon={<Layers {...ICON_PROPS} />}
-        tooltipPlacement={tooltipPlacement}
-        popoverPlacement={popoverPlacement}
-        content={
-          <HeaderBgPopover
-            currentBg={currentBg}
-            setCurrentBg={setCurrentBg}
-            isDarkMode={isDarkMode}
-          />
-        }
-      />
+      {/* В тёмном режиме фон фиксирован (Graphite Cloud) — выбирать нечего. */}
+      {!isDarkMode && (
+        <HeaderPopoverButton
+          label="Фон страницы"
+          icon={<Layers {...ICON_PROPS} />}
+          tooltipPlacement={tooltipPlacement}
+          popoverPlacement={popoverPlacement}
+          content={
+            <HeaderBgPopover
+              currentBg={currentBg}
+              setCurrentBg={setCurrentBg}
+              isDarkMode={isDarkMode}
+            />
+          }
+        />
+      )}
 
       <HeaderPopoverButton
         label="Макет страницы"

@@ -39,7 +39,6 @@ export interface IncomingPreviewModalProps {
   onTogglePanelsInToolbar?: (value: boolean) => void;
   correspondenceId?: string | number;
   attachments?: any[];
-  canCreateAssignment?: boolean;
 }
 
 export const GRADIENTS = [

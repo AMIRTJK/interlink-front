@@ -34,8 +34,8 @@ export const RegistryHeader = memo(({
     <div className="px-6! py-4! border-b! border-zinc-200/50! dark:border-th-high/50! flex! items-center! gap-3! flex-wrap!">
       <div className="flex-1! flex! items-center! gap-2!">
         <div>
-          <h2 className="text-xl! font-black! tracking-tight! text-zinc-900! dark:text-white! m-0!">Реестр задач</h2>
-          <p className="text-xs! font-medium! text-zinc-400! dark:text-zinc-500! mt-0.5! m-0!">Мои задачи · {taskCount}</p>
+          <h2 className="text-xl! font-black! tracking-tight! text-zinc-900! dark:text-white! m-0!">Реестр заметок</h2>
+          <p className="text-xs! font-medium! text-zinc-400! dark:text-zinc-500! mt-0.5! m-0!">Мои заметки · {taskCount}</p>
         </div>
       </div>
 
@@ -43,7 +43,7 @@ export const RegistryHeader = memo(({
         <Search className="absolute! left-3! top-1/2! -translate-y-1/2! text-zinc-400! pointer-events-none!" size={15} />
         <input
           type="text"
-          placeholder="Поиск задач..."
+          placeholder="Поиск заметок..."
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
           className="rounded-2xl! bg-zinc-100! dark:bg-th-raised! ui-glass-soft border-0! pl-9! pr-4! py-2! text-sm! focus:ring-2! focus:ring-th-accent-400! transition-all! w-64! outline-none! text-zinc-800! dark:text-zinc-100!"
@@ -55,7 +55,7 @@ export const RegistryHeader = memo(({
           type="button"
           onClick={() => setSortOpen(!sortOpen)}
           onBlur={() => setTimeout(() => setSortOpen(false), 200)}
-          className="flex! items-center! gap-2! px-4! py-2! rounded-2xl! bg-zinc-100! dark:bg-th-raised! ui-glass-soft text-sm! font-medium! text-zinc-600! dark:text-zinc-300! hover:bg-zinc-200! dark:hover:bg-th-high! transition-colors! border-0! cursor-pointer! bg-transparent!"
+          className="flex! items-center! gap-2! sm:w-44! px-4! py-2! rounded-2xl! bg-zinc-100! dark:bg-th-raised! ui-glass-soft text-sm! font-medium! text-zinc-600! dark:text-zinc-300! hover:bg-zinc-200! dark:hover:bg-th-high! transition-colors! border-0! cursor-pointer! bg-transparent!"
         >
           <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-funnel"><path d="M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z"></path></svg>
           <span className="hidden! sm:inline!">{sortLabels[sortConfig.field]}</span>
@@ -97,7 +97,7 @@ export const RegistryHeader = memo(({
         className={`flex! items-center! gap-2! bg-gradient-to-r! ${activeTheme.gradient} text-white! px-5! py-2.5! rounded-2xl! text-sm! font-semibold! shadow-lg! hover:shadow-xl! transition-all! duration-200! border-0! cursor-pointer!`}
       >
         <Plus size={16} />
-        <span className="hidden! sm:inline!">Создать задачу</span>
+        <span className="hidden! sm:inline!">Создать заметку</span>
       </button>
     </div>
   );

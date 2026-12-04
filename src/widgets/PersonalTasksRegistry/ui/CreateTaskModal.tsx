@@ -97,8 +97,8 @@ export const CreateTaskModal = ({ onClose, task, userName, onSave, isSaving, act
         <form onSubmit={handleSubmit} className="w-full flex flex-col">
           <div className={`px-6 py-5 bg-gradient-to-r ${activeTheme.gradient} text-white flex items-center justify-between`}>
             <h3 className="font-bold text-lg text-white m-0 leading-none">
-              <If is={!!task}>Редактировать задачу</If>
-              <If is={!task}>Новая задача</If>
+              <If is={!!task}>Редактировать заметку</If>
+              <If is={!task}>Новая заметка</If>
             </h3>
             <button type="button" onClick={onClose} className="p-1.5 hover:bg-white/20 rounded-full transition-colors text-white border-0 bg-transparent cursor-pointer flex items-center justify-center">
               <X size={18} />
@@ -107,13 +107,13 @@ export const CreateTaskModal = ({ onClose, task, userName, onSave, isSaving, act
 
           <div className="p-6 space-y-4 max-h-[70vh] overflow-y-auto bg-white dark:bg-th-raised">
             <div>
-              <label className="block text-xs font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1.5">Название задачи</label>
+              <label className="block text-xs font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1.5">Название заметки</label>
               <input type="text" required placeholder="Например: Разработка нового модуля" value={title} onChange={(e) => setTitle(e.target.value)} className="w-full bg-zinc-100 dark:bg-th-base border rounded-2xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-th-accent-500/20 transition-all border-zinc-200 dark:border-th-high text-slate-800 dark:text-slate-200" />
             </div>
 
             <div>
               <label className="block text-xs font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1.5">Описание</label>
-              <textarea rows={3} placeholder="Детали задачи…" value={description} onChange={(e) => setDescription(e.target.value)} className="w-full bg-zinc-100 dark:bg-th-base border border-zinc-200 dark:border-th-high rounded-2xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-th-accent-500/20 transition-all resize-none text-slate-800 dark:text-slate-200" />
+              <textarea rows={3} placeholder="Детали заметки…" value={description} onChange={(e) => setDescription(e.target.value)} className="w-full bg-zinc-100 dark:bg-th-base border border-zinc-200 dark:border-th-high rounded-2xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-th-accent-500/20 transition-all resize-none text-slate-800 dark:text-slate-200" />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
@@ -219,7 +219,7 @@ export const CreateTaskModal = ({ onClose, task, userName, onSave, isSaving, act
               </If>
               <If is={!isSaving}>
                 <If is={!!task}>Сохранить</If>
-                <If is={!task}>Создать задачу</If>
+                <If is={!task}>Создать заметку</If>
               </If>
             </button>
           </div>

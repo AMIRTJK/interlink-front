@@ -43,4 +43,13 @@ export const BACKGROUNDS: Record<string, BackgroundInfo> = {
   }
 };
 
+const DEFAULT_LIGHT_BG = BACKGROUNDS.arctic;
+// Цветные фоны на почти чёрном выглядят пятнами и спорят с цветом темы,
+// поэтому в тёмном режиме фон один; выбор пользователя хранится для светлого.
+const DARK_MODE_BG = BACKGROUNDS.graphite;
+
+/** Фон страницы с учётом режима: в тёмном всегда Graphite Cloud. */
+export const resolveBackground = (bgKey: string, isDarkMode: boolean): BackgroundInfo =>
+  isDarkMode ? DARK_MODE_BG : BACKGROUNDS[bgKey] || DEFAULT_LIGHT_BG;
+
 export type LayoutMode = "top" | "left" | "bottom" | "right";

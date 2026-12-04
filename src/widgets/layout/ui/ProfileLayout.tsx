@@ -3,7 +3,7 @@ import { Header } from "./Header";
 import { Sidebar } from "./Sidebar";
 import { BottomNav } from "./BottomNav";
 import { ChatFloatingButton } from "./ChatFloatingButton";
-import { THEMES, BACKGROUNDS } from "./designSettings";
+import { THEMES, resolveBackground } from "./designSettings";
 import { useLayoutMode } from "./useLayoutMode";
 import { useDesignSettings } from "./useDesignSettings";
 import { If } from "@shared/ui";
@@ -17,7 +17,7 @@ export const ProfileLayout = () => {
   const hideHeader = layoutMode !== "top";
 
   const activeTheme = THEMES[currentTheme] || THEMES.emerald;
-  const activeBg = BACKGROUNDS[currentBg] || BACKGROUNDS.arctic;
+  const activeBg = resolveBackground(currentBg, isDarkMode);
   const themeGradient = activeTheme.gradient;
   const { isEffectActive } = useNewYearMode();
   // Зимний фон новогоднего режима временно перекрывает выбранный, не трогая его.

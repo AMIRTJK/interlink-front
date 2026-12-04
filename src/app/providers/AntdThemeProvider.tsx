@@ -51,7 +51,7 @@ export const AntdThemeProvider = ({ children }: IProps) => {
     };
     if (!isDark) return { token: { colorPrimary }, components };
 
-    const surface = getDarkSurfaceColors(themeKey);
+    const surface = getDarkSurfaceColors();
     return {
       algorithm: antdTheme.darkAlgorithm,
       token: {
