@@ -1,5 +1,6 @@
 import React from 'react';
 import { ShieldCheck, Shield, FileText } from 'lucide-react';
+import { Avatar } from '@shared/ui';
 import { If } from '@shared/ui/If';
 import { IOrderRecord, ORDER_STATUS_LABELS } from '../../model';
 import { getStatusConfig, getExecutorInitials } from '../../lib';
@@ -12,7 +13,8 @@ export const OrderDetailSidebar = ({ record }: IProps) => {
   const statusCfg = getStatusConfig(record.status);
   const executorInitials = getExecutorInitials(record.executorName);
 
-  const sideCardCls = 'bg-white rounded-2xl shadow-sm p-4';
+  const sideCardCls =
+    'bg-white dark:bg-th-raised border border-slate-100 dark:border-th-high rounded-2xl shadow-sm p-4';
   const sideLabelCls =
     'text-[11px] uppercase tracking-wider text-slate-400 font-semibold mb-3';
 
@@ -21,10 +23,10 @@ export const OrderDetailSidebar = ({ record }: IProps) => {
       {/* Card 1 — РЕКВИЗИТЫ */}
       <div className={sideCardCls}>
         <p className={sideLabelCls}>РЕКВИЗИТЫ</p>
-        <div className="space-y-0 divide-y divide-slate-50">
+        <div className="space-y-0 divide-y divide-slate-100 dark:divide-th-high/60">
           <div className="py-2.5">
             <p className="text-[10px] text-slate-400 font-medium mb-0.5">Тип</p>
-            <p className="text-sm font-medium text-[#1E3A5F] leading-tight">
+            <p className="text-sm font-medium text-[#1E3A5F] dark:text-slate-100 leading-tight">
               {record.type}
             </p>
           </div>
@@ -36,7 +38,7 @@ export const OrderDetailSidebar = ({ record }: IProps) => {
           </div>
           <div className="py-2.5">
             <p className="text-[10px] text-slate-400 font-medium mb-0.5">Дата</p>
-            <p className="text-sm text-slate-400">{record.date || record.orderDate}</p>
+            <p className="text-sm text-slate-600 dark:text-slate-300">{record.date || record.orderDate}</p>
           </div>
           <div className="py-2.5">
             <p className="text-[10px] text-slate-400 font-medium mb-0.5">Статус</p>
@@ -54,12 +56,16 @@ export const OrderDetailSidebar = ({ record }: IProps) => {
       <div className={sideCardCls}>
         <p className={sideLabelCls}>ИСПОЛНИТЕЛЬ</p>
         <div className="flex items-center gap-3 mb-3">
-          <div
-            className="w-9 h-9 rounded-full flex items-center justify-center text-white text-sm font-bold shrink-0"
-            style={{ background: 'linear-gradient(135deg, #1E3A5F, #4A90D9)' }}
-          >
-            {executorInitials}
-          </div>
+          <Avatar
+            colleague={{
+              id: record.executorId,
+              name: record.executorName,
+              initials: executorInitials,
+              photo: record.executorPhoto,
+            }}
+            className="w-9 h-9 text-xs"
+            allowPreview={true}
+          />
           <p className="text-sm font-medium text-slate-800 leading-tight dark:text-slate-100">
             {record.executorName}
           </p>
@@ -69,11 +75,11 @@ export const OrderDetailSidebar = ({ record }: IProps) => {
             <ShieldCheck size={14} className="text-emerald-500" />
           </If>
           <If is={!record.executorSigned}>
-            <Shield size={14} className="text-slate-300" />
+            <Shield size={14} className="text-slate-300 dark:text-slate-500" />
           </If>
           <span
             className={`text-xs font-medium ${
-              record.executorSigned ? 'text-emerald-600' : 'text-slate-400'
+              record.executorSigned ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'
             }`}
           >
             {record.executorSigned ? 'ЭЦП подписан' : 'ЭЦП не подписан'}
@@ -98,7 +104,7 @@ export const OrderDetailSidebar = ({ record }: IProps) => {
                 className="flex items-center gap-2 px-2 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 transition-colors dark:bg-th-base dark:hover:bg-th-high"
               >
                 <FileText size={13} className="text-slate-400 shrink-0" />
-                <span className="text-xs text-th-accent-600 truncate flex-1 hover:underline">
+                <span className="text-xs text-th-accent-600 dark:text-th-accent-400 truncate flex-1 hover:underline">
                   {att.original_name}
                 </span>
               </a>

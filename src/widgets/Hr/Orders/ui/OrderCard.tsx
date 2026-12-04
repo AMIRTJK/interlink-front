@@ -1,5 +1,6 @@
 import React from 'react';
 import { ShieldCheck, Shield, ChevronRight } from 'lucide-react';
+import { Avatar } from '@shared/ui';
 import { IOrderRecord, ORDER_STATUS_LABELS } from '../model';
 import { getStatusConfig, getExecutorInitials } from '../lib';
 
@@ -41,12 +42,16 @@ export const OrderCard = ({ order, index, onClick }: IOrderCardProps) => {
       {/* Исполнитель */}
       <td className="px-4 py-3 hidden lg:table-cell">
         <div className="flex items-center gap-2">
-          <div
-            className="w-6 h-6 rounded-full flex items-center justify-center text-white text-[10px] font-bold shrink-0"
-            style={{ background: 'linear-gradient(135deg, #1E3A5F, #4A90D9)' }}
-          >
-            {execInitials}
-          </div>
+          <Avatar
+            colleague={{
+              id: order.executorId,
+              name: order.executorName,
+              initials: execInitials,
+              photo: order.executorPhoto,
+            }}
+            className="w-7 h-7 text-[10px]"
+            allowPreview={true}
+          />
           <span className="text-xs truncate max-w-[110px] text-slate-600 dark:text-slate-300">
             {order.executorName}
           </span>
