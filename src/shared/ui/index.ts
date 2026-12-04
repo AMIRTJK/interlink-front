@@ -25,3 +25,4 @@ export * from "./PageScrollRail";
 export * from "./ErrorBoundary";
 export * from "./Icons";
 export * from "./Avatar";
+export * from "./AssignmentResolutionModal";

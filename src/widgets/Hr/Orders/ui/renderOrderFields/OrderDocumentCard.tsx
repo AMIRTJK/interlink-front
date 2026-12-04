@@ -12,7 +12,7 @@ export const OrderDocumentCard = ({ state, methods }: IProps) => (
   <div className="flex-1 bg-white rounded-2xl p-6 shadow-sm border border-slate-100 flex flex-col dark:bg-th-raised dark:border-th-high">
     <SectionTitle num={2} title="ПРИКАЗ" />
 
-    <div className="flex-1 border border-slate-100 shadow-inner rounded-xl bg-white p-8 max-w-[794px] w-full self-center dark:border-th-high dark:bg-th-raised">
+    <div className="flex-1 border border-slate-100 shadow-inner rounded-xl bg-white p-8 max-w-[794px] w-full self-center dark:border-th-high dark:bg-th-base/70">
       <div className="text-center mb-6">
         <div className="flex items-center justify-center mb-3">
           <div className="w-16 h-16 rounded-full border-2 border-dashed border-slate-300 flex items-center justify-center bg-slate-50 text-slate-700 font-bold text-xl select-none dark:border-th-high dark:bg-th-base dark:text-slate-300">
@@ -45,7 +45,7 @@ export const OrderDocumentCard = ({ state, methods }: IProps) => (
             value={state.orderNum}
             onChange={(e) => state.setOrderNum(e.target.value)}
             placeholder="№ _______"
-            className="border-0 border-b border-gray-400 bg-transparent outline-none text-[13px] w-32 text-center"
+            className="border-0 border-b border-gray-400 dark:border-th-higher bg-transparent outline-none text-[13px] text-gray-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 w-32 text-center"
           />
         </div>
       </div>
@@ -59,7 +59,7 @@ export const OrderDocumentCard = ({ state, methods }: IProps) => (
             e.target.style.height = `${e.target.scrollHeight}px`;
           }}
           placeholder="На основании заявления кандидата..."
-          className="w-full text-[12px] text-gray-700 leading-relaxed bg-transparent border-0 outline-none focus:bg-slate-50 rounded p-2 resize-none min-h-[80px] dark:text-slate-300"
+          className="w-full text-[12px] text-gray-700 leading-relaxed bg-transparent border-0 outline-none focus:bg-slate-50 dark:focus:bg-th-raised/70 rounded p-2 resize-none min-h-[80px] dark:text-slate-200 dark:placeholder:text-slate-500"
           rows={4}
         />
       </div>
@@ -76,13 +76,13 @@ export const OrderDocumentCard = ({ state, methods }: IProps) => (
               className={inputCls}
             />
             {state.orderPoints.length > 1 && (
-              <button onClick={() => methods.removePoint(point.id)} className="p-2.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 shrink-0 mt-0.5">
+              <button onClick={() => methods.removePoint(point.id)} className="p-2.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/30 shrink-0 mt-0.5 cursor-pointer">
                 <X size={15} />
               </button>
             )}
           </div>
         ))}
-        <button onClick={methods.addPoint} className="w-full py-2.5 flex items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-200 text-slate-400 hover:text-[#1E3A5F] hover:border-[#1E3A5F] transition-all text-sm font-medium mt-2 dark:border-th-high">
+        <button onClick={methods.addPoint} className="w-full py-2.5 flex items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-200 text-slate-400 hover:text-[#1E3A5F] hover:border-[#1E3A5F] dark:border-th-high dark:hover:text-th-accent-400 dark:hover:border-th-accent-500 transition-all text-sm font-medium mt-2 cursor-pointer">
           <Plus size={16} />
           <span>Добавить пункт</span>
         </button>
@@ -93,7 +93,7 @@ export const OrderDocumentCard = ({ state, methods }: IProps) => (
           <span className="text-sm font-medium text-gray-700 dark:text-slate-300">Министр финансов</span>
           <button
             onClick={() => state.setMinisterSigned(true)}
-            className={`flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-[11px] font-bold text-white transition-all ${state.ministerSigned ? 'bg-emerald-500 shadow-emerald-500/20 shadow-md' : 'bg-[#1E3A5F] hover:bg-[#1E3A5F]/90'}`}
+            className={`flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-[11px] font-bold text-white transition-all cursor-pointer ${state.ministerSigned ? 'bg-emerald-500 shadow-emerald-500/20 shadow-md' : 'bg-[#1E3A5F] hover:bg-[#1E3A5F]/90 dark:bg-th-accent-600 dark:hover:bg-th-accent-700'}`}
           >
             {state.ministerSigned && <ShieldCheck size={14} />}
             <span>Подписать ЭЦП</span>

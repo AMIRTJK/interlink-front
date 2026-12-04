@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { ListView, BubbleView, OrgTreeChart } from './ui/views';
 import { EmptyStateIllustration } from './ui/EmptyStateIllustration';
 import { If } from '@shared/ui/If';
+import { useIsDarkMode } from '@shared/lib';
 import { useStaffing } from './useStaffing';
 import { StaffingHeaderCard } from './ui/staffingWidget/StaffingHeaderCard';
 import { StaffingTopControls } from './ui/staffingWidget/StaffingTopControls';
@@ -13,7 +14,9 @@ export interface IStaffingWidgetProps {
   dark?: boolean;
 }
 
-export const StaffingWidget = ({ dark = false }: IStaffingWidgetProps) => {
+export const StaffingWidget = ({ dark: darkProp }: IStaffingWidgetProps) => {
+  const isDarkMode = useIsDarkMode();
+  const dark = darkProp ?? isDarkMode;
   const { state, methods } = useStaffing();
 
   const [pdfFile, setPdfFile] = useState<{ name: string; url: string; size: string } | null>(null);

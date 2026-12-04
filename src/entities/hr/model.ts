@@ -223,6 +223,10 @@ export interface IHrOrderEmployee {
   id: number;
   full_name: string;
   position: string;
+  photo_url?: string | null;
+  photo_path?: string | null;
+  avatar?: string | null;
+  photo?: string | null;
 }
 
 export interface IHrOrder {

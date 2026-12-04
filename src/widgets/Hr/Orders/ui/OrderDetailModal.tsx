@@ -39,7 +39,7 @@ export const OrderDetailModal = ({
             <ArrowLeft size={17} />
           </button>
           <div className="min-w-0">
-            <h2 className="font-bold text-[#1E3A5F] text-base leading-tight truncate">
+            <h2 className="font-bold text-[#1E3A5F] dark:text-slate-100 text-base leading-tight truncate">
               <span>Приказ №</span>
               <span>{record.number}</span>
             </h2>
@@ -54,7 +54,7 @@ export const OrderDetailModal = ({
         <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={onEdit}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[#1E3A5F] text-[#1E3A5F] text-sm font-medium hover:bg-[#1E3A5F]/5 transition-colors"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[#1E3A5F] text-[#1E3A5F] dark:border-th-accent-500/60 dark:text-th-accent-300 text-sm font-medium hover:bg-[#1E3A5F]/5 dark:hover:bg-th-accent-900/30 transition-colors cursor-pointer"
           >
             <Pencil size={14} />
             <span>Редактировать</span>
@@ -156,14 +156,14 @@ export const OrderDetailModal = ({
                   <p className="text-[12px] font-medium text-gray-800 mb-1 dark:text-slate-100">
                     Министр финансов
                   </p>
-                  <div className="w-28 border-b border-gray-400 mt-5" />
+                  <div className="w-28 border-b border-gray-400 dark:border-th-higher mt-5" />
                 </div>
                 <div className="text-right flex items-center gap-2 justify-end">
                   <If is={record.ministerSigned}>
-                    <ShieldCheck size={15} className="text-emerald-600 shrink-0" />
+                    <ShieldCheck size={15} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
                   </If>
                   <If is={!record.ministerSigned}>
-                    <Shield size={15} className="text-slate-300 shrink-0" />
+                    <Shield size={15} className="text-slate-300 dark:text-slate-500 shrink-0" />
                   </If>
                   <p className="text-[12px] font-semibold text-gray-800 dark:text-slate-100">
                     {record.ministerName}

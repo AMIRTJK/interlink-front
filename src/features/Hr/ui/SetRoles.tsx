@@ -1,8 +1,8 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef } from "react";
 import { Shield, Loader2 } from "lucide-react";
 import { SetRoleDTO } from "@entities/hr";
 import { ApiRoutes } from "@shared/api";
-import { useGetQuery, useMutationQuery } from "@shared/lib";
+import { useDebouncedCallback, useGetQuery, useMutationQuery } from "@shared/lib";
 import { If } from "@shared/ui";
 import { SingleSelect } from "./setRoles/SingleSelect";
 import { SetRolesMultiSelect } from "./setRoles/SetRolesMultiSelect";
@@ -12,6 +12,12 @@ export const SetUserRole = () => {
   const [selectedUserId, setSelectedUserId] = useState("");
   const [selectedRoles, setSelectedRoles] = useState<string[]>([]);
   const [errors, setErrors] = useState({ user: false, roles: false });
+  const [userSearch, setUserSearch] = useState("");
+  const seenUsersRef = useRef<Map<string, IOption>>(new Map());
+
+  const handleUserSearch = useDebouncedCallback((q: unknown) => {
+    setUserSearch(String(q ?? "").trim());
+  }, 300);
 
   const { mutate, isPending, isAllowed } = useMutationQuery<SetRoleDTO>({
     url: ApiRoutes.SET_USER_ROLES,
@@ -21,9 +27,19 @@ export const SetUserRole = () => {
     preloadConditional: ["roles.update"],
   });
 
-  const { data: usersData } = useGetQuery({
+  const userParams = useMemo(
+    () => ({
+      ...(userSearch ? { search: userSearch } : {}),
+      per_page: 50,
+    }),
+    [userSearch],
+  );
+
+  const { data: usersData, isFetching: usersLoading } = useGetQuery({
     url: ApiRoutes.GET_USERS,
+    params: userParams,
     useToken: true,
+    options: { keepPreviousData: true },
   });
   const { data: rolesData } = useGetQuery({
     url: ApiRoutes.GET_ROLES,
@@ -33,12 +49,25 @@ export const SetUserRole = () => {
   const userOptions: IOption[] = useMemo(() => {
     const arr =
       (usersData as any)?.data?.data ?? (usersData as any)?.data ?? [];
-    return Array.isArray(arr)
-      ? arr.map((u: any) => ({
-          value: String(u.id),
-          label: u.full_name ?? `${u.last_name} ${u.first_name}`,
-        }))
-      : [];
+    if (!Array.isArray(arr)) return [];
+    const mapped = arr.map((u: any) => {
+      const label =
+        u.full_name ??
+        [u.last_name, u.first_name].filter(Boolean).join(" ");
+      const parts = String(label).trim().split(/\s+/).filter(Boolean);
+      const initials =
+        parts.length >= 2
+          ? `${parts[0][0]}${parts[1][0]}`.toUpperCase()
+          : (parts[0]?.slice(0, 2) || "").toUpperCase();
+      return {
+        value: String(u.id),
+        label,
+        photo: u.photo_url || u.photo_path || u.avatar || u.photo || null,
+        initials,
+      };
+    });
+    mapped.forEach((o) => seenUsersRef.current.set(o.value, o));
+    return mapped;
   }, [usersData]);
 
   const roleOptions: IOption[] = useMemo(() => {
@@ -60,40 +89,44 @@ export const SetUserRole = () => {
   };
 
   return (
-    <div className="w-full bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-      <div className="px-6 py-5 border-b border-slate-100 flex items-center gap-3.5">
+    <div className="w-full bg-white dark:bg-th-base rounded-2xl border border-slate-100 dark:border-th-raised shadow-sm overflow-hidden">
+      <div className="px-6 py-5 border-b border-slate-100 dark:border-th-raised flex items-center gap-3.5">
         <div className="w-10 h-10 rounded-xl bg-th-accent-50 flex items-center justify-center dark:bg-th-accent-900/35">
-          <Shield className="w-5 h-5 text-th-accent-600" />
+          <Shield className="w-5 h-5 text-th-accent-600 dark:text-th-accent-400" />
         </div>
         <div>
-          <h3 className="text-base font-semibold text-slate-900">
+          <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
             Назначить роли
           </h3>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
             Управление ролями пользователей
           </p>
         </div>
       </div>
       <div className="p-6 space-y-5">
         <div className="space-y-1.5">
-          <label className="text-sm font-medium text-slate-700">
+          <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
             Пользователь
           </label>
           <SingleSelect
             options={userOptions}
             value={selectedUserId}
+            selectedOption={seenUsersRef.current.get(selectedUserId) ?? null}
             onChange={(v) => {
               setSelectedUserId(v);
               setErrors((p) => ({ ...p, user: false }));
             }}
+            onSearch={handleUserSearch}
+            isLoading={usersLoading}
             placeholder="Выберите пользователя"
+            showAvatar
           />
           <If is={errors.user}>
             <p className="text-xs text-red-500 mt-1">Выберите пользователя</p>
           </If>
         </div>
         <div className="space-y-1.5">
-          <label className="text-sm font-medium text-slate-700">Роли</label>
+          <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Роли</label>
           <SetRolesMultiSelect
             options={roleOptions}
             value={selectedRoles}

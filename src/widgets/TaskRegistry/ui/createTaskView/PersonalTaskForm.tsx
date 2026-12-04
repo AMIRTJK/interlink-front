@@ -155,7 +155,7 @@ export function PersonalTaskForm({
                 if (e.target.value.trim()) onClearTitleError();
               }}
               className={cn(
-                "w-full px-5 py-3.5 bg-gradient-to-br from-white/95 to-[#d9e0f2]/40 dark:bg-none dark:bg-th-raised/60 dark:border-th-high/60 border border-white/90 rounded-2xl outline-none transition-colors text-xs font-semibold text-[#1e2548] dark:text-slate-100 placeholder:text-[#9aa2c8] focus:bg-white focus:border-th-accent-600/40 focus:ring-2 focus:ring-th-accent-600/15 shadow-[0_4px_16px_rgb(var(--th-accent-rgb)/0.06)]",
+                "w-full px-5 py-3.5 bg-gradient-to-br from-white/95 to-[#d9e0f2]/40 dark:bg-none dark:bg-th-raised/60 dark:border-th-high/60 border border-white/90 rounded-2xl outline-none transition-colors text-xs font-semibold text-[#1e2548] dark:text-slate-100 placeholder:text-[#9aa2c8] focus:bg-white dark:focus:bg-th-raised focus:border-th-accent-600/40 focus:ring-2 focus:ring-th-accent-600/15 shadow-[0_4px_16px_rgb(var(--th-accent-rgb)/0.06)]",
                 titleError
                   ? "border-red-500 ring-1 ring-red-200"
                   : "",
@@ -177,7 +177,7 @@ export function PersonalTaskForm({
             <textarea
               value={formDescription}
               onChange={(e) => onFormDescriptionChange(e.target.value)}
-              className="w-full h-36 px-5 py-3.5 bg-gradient-to-br from-white/95 to-[#d9e0f2]/40 dark:bg-none dark:bg-th-raised/60 dark:border-th-high/60 border border-white/90 rounded-2xl outline-none transition-colors text-xs font-semibold text-[#1e2548] dark:text-slate-100 placeholder:text-[#9aa2c8] resize-none focus:bg-white focus:border-th-accent-600/40 focus:ring-2 focus:ring-th-accent-600/15 shadow-[0_4px_16px_rgb(var(--th-accent-rgb)/0.06)]"
+              className="w-full h-36 px-5 py-3.5 bg-gradient-to-br from-white/95 to-[#d9e0f2]/40 dark:bg-none dark:bg-th-raised/60 dark:border-th-high/60 border border-white/90 rounded-2xl outline-none transition-colors text-xs font-semibold text-[#1e2548] dark:text-slate-100 placeholder:text-[#9aa2c8] resize-none focus:bg-white dark:focus:bg-th-raised focus:border-th-accent-600/40 focus:ring-2 focus:ring-th-accent-600/15 shadow-[0_4px_16px_rgb(var(--th-accent-rgb)/0.06)]"
               placeholder="Подробно опишите задачу..."
             />
           </div>
@@ -285,7 +285,7 @@ export function PersonalTaskForm({
                 value={formTags}
                 onChange={(e) => onFormTagsChange(e.target.value)}
                 placeholder="frontend, дизайн, срочно"
-                className="w-full pl-10 pr-10 py-3.5 bg-gradient-to-br from-white/95 to-[#d9e0f2]/40 dark:bg-none dark:bg-th-raised/60 dark:border-th-high/60 border border-white/90 rounded-2xl outline-none text-xs font-semibold text-[#1e2548] dark:text-slate-100 placeholder:text-[#9aa2c8] shadow-[0_4px_16px_rgb(var(--th-accent-rgb)/0.06)] focus:bg-white focus:border-th-accent-600/40 focus:ring-2 focus:ring-th-accent-600/15 transition-colors"
+                className="w-full pl-10 pr-10 py-3.5 bg-gradient-to-br from-white/95 to-[#d9e0f2]/40 dark:bg-none dark:bg-th-raised/60 dark:border-th-high/60 border border-white/90 rounded-2xl outline-none text-xs font-semibold text-[#1e2548] dark:text-slate-100 placeholder:text-[#9aa2c8] shadow-[0_4px_16px_rgb(var(--th-accent-rgb)/0.06)] focus:bg-white dark:focus:bg-th-raised focus:border-th-accent-600/40 focus:ring-2 focus:ring-th-accent-600/15 transition-colors"
               />
               {formTags ? (
                 <button

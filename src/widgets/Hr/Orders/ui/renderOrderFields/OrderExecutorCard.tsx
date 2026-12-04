@@ -1,14 +1,33 @@
+import { useRef } from 'react';
 import { X, UploadCloud, FileText, ShieldCheck } from 'lucide-react';
 import { Select } from 'antd';
-import { SectionTitle, labelCls, selectStyle } from './orderFieldsModel';
+import {
+  SectionTitle,
+  OrderUserOptionLabel,
+  labelCls,
+  selectStyle,
+  type IOrderUserOption,
+} from './orderFieldsModel';
 
 interface IProps {
   state: any;
   methods: any;
-  users: any[];
+  executors: IOrderUserOption[];
+  executorsLoading: boolean;
+  onExecutorSearch: (q: string) => void;
 }
 
-export const OrderExecutorCard = ({ state, methods, users }: IProps) => (
+export const OrderExecutorCard = ({
+  state,
+  methods,
+  executors,
+  executorsLoading,
+  onExecutorSearch,
+}: IProps) => {
+  const seenRef = useRef<Map<number, IOrderUserOption>>(new Map());
+  executors.forEach((u) => seenRef.current.set(u.id, u));
+
+  return (
   <div className="w-full lg:w-[320px] flex flex-col gap-6 shrink-0">
     <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 dark:bg-th-raised dark:border-th-high">
       <SectionTitle num={3} title="ИСПОЛНИТЕЛЬ" />
@@ -20,16 +39,24 @@ export const OrderExecutorCard = ({ state, methods, users }: IProps) => (
             onChange={(val) => state.setExecutorId(val)}
             placeholder="Выберите исполнителя"
             style={selectStyle}
-            options={users.map((u) => ({ value: u.id, label: u.name }))}
+            options={executors.map((u) => ({ value: u.id, label: u.name, user: u }))}
+            optionRender={(option) => <OrderUserOptionLabel user={option.data.user} />}
+            labelRender={(props) => {
+              const user =
+                executors.find((u) => u.id === props.value) ??
+                seenRef.current.get(Number(props.value));
+              return user ? <OrderUserOptionLabel user={user} size="sm" /> : props.label;
+            }}
             showSearch
-            filterOption={(input, option) =>
-              (option?.label as string)?.toLowerCase().includes(input.toLowerCase())
-            }
+            filterOption={false}
+            onSearch={onExecutorSearch}
+            loading={executorsLoading}
+            notFoundContent={executorsLoading ? 'Поиск...' : 'Не найдено'}
           />
         </div>
         <div>
           <label className={labelCls}>ЭЦП ИСПОЛНИТЕЛЯ</label>
-          <button className="w-full bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl py-2.5 text-[12px] font-bold flex items-center justify-center gap-2 transition-colors">
+          <button className="w-full bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl py-2.5 text-[12px] font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer">
             <ShieldCheck size={15} />
             <span>Подписать ЭЦП</span>
           </button>
@@ -39,9 +66,9 @@ export const OrderExecutorCard = ({ state, methods, users }: IProps) => (
       <div className="border-t border-slate-100 mt-6 pt-6 dark:border-th-high">
         <SectionTitle num={4} title="ЗАГРУЗИТЬ ПРИЛОЖЕНИЕ" />
         <input type="file" multiple ref={state.attachInputRef} onChange={methods.handleAttachInputChange} className="hidden" />
-        <div onClick={() => state.attachInputRef.current?.click()} className="border-2 border-dashed border-th-accent-200 bg-th-accent-50/50 hover:bg-th-accent-50 rounded-xl p-5 text-center cursor-pointer transition-colors group dark:bg-th-accent-900/35 dark:border-th-accent-800/50">
-          <UploadCloud size={28} className="text-th-accent-500 mx-auto mb-2 group-hover:scale-110 transition-transform" />
-          <p className="text-th-accent-600 font-medium text-[13px] mb-1">Нажмите для выбора файла</p>
+        <div onClick={() => state.attachInputRef.current?.click()} className="border-2 border-dashed border-th-accent-200 bg-th-accent-50/50 hover:bg-th-accent-50 rounded-xl p-5 text-center cursor-pointer transition-colors group dark:bg-th-accent-900/35 dark:hover:bg-th-accent-900/50 dark:border-th-accent-800/50">
+          <UploadCloud size={28} className="text-th-accent-500 dark:text-th-accent-400 mx-auto mb-2 group-hover:scale-110 transition-transform" />
+          <p className="text-th-accent-600 dark:text-th-accent-400 font-medium text-[13px] mb-1">Нажмите для выбора файла</p>
           <p className="text-[10px] text-th-accent-400/80 uppercase">PDF, DOC, DOCX, JPG, PNG (макс. 10 МБ)</p>
         </div>
 
@@ -65,4 +92,5 @@ export const OrderExecutorCard = ({ state, methods, users }: IProps) => (
       </div>
     </div>
   </div>
-);
+  );
+};
