@@ -22,7 +22,7 @@ export interface IOrderFiltersProps {
 
 const labelCls = 'text-[11px] uppercase tracking-wider text-slate-400 font-semibold mb-2';
 const smallInputCls =
-  'w-full pr-2 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-700 placeholder:text-slate-300 focus:outline-none focus:border-[#1E3A5F] transition-all';
+  'w-full pr-2 py-2 rounded-xl border border-slate-200 dark:border-th-high bg-slate-50 dark:bg-th-deep text-xs text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#1E3A5F] dark:focus:border-th-accent-500 transition-all';
 
 const MINISTER_OPTIONS: { key: TMinisterFilter; label: string }[] = [
   { key: 'all', label: 'Все' },
@@ -109,7 +109,7 @@ export const OrderFilters = ({
       <div className="flex items-center justify-end mt-4 pt-3 border-t border-slate-100 dark:border-th-high">
         <button
           onClick={onReset}
-          className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-slate-600 font-medium transition-colors cursor-pointer"
+          className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 font-medium transition-colors cursor-pointer"
         >
           <X size={12} />
           <span>Сбросить</span>

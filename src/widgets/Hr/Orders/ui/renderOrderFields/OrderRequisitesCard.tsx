@@ -1,18 +1,33 @@
+import { useRef } from 'react';
 import { Select, DatePicker } from 'antd';
 import dayjs from 'dayjs';
 import { ORDER_TYPES } from '../../model';
-import { SectionTitle, inputCls, labelCls, selectStyle } from './orderFieldsModel';
+import {
+  SectionTitle,
+  OrderUserOptionLabel,
+  inputCls,
+  labelCls,
+  selectStyle,
+  type IOrderUserOption,
+} from './orderFieldsModel';
 
 interface IProps {
   state: any;
   orgs: any[];
-  users: any[];
+  employees: IOrderUserOption[];
+  employeesLoading: boolean;
+  onEmployeeSearch: (q: string) => void;
 }
 
-export const OrderRequisitesCard = ({ state, orgs, users }: IProps) => {
-  const filteredEmployees = state.organizationId
-    ? users.filter((u) => u.orgId === state.organizationId)
-    : users;
+export const OrderRequisitesCard = ({
+  state,
+  orgs,
+  employees,
+  employeesLoading,
+  onEmployeeSearch,
+}: IProps) => {
+  const seenRef = useRef<Map<number, IOrderUserOption>>(new Map());
+  employees.forEach((u) => seenRef.current.set(u.id, u));
 
   return (
     <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 dark:bg-th-raised dark:border-th-high">
@@ -25,6 +40,7 @@ export const OrderRequisitesCard = ({ state, orgs, users }: IProps) => {
             onChange={(val) => {
               state.setOrganizationId(val);
               state.setEmployeeId(null);
+              onEmployeeSearch('');
             }}
             placeholder="Выберите организацию"
             style={selectStyle}
@@ -75,11 +91,19 @@ export const OrderRequisitesCard = ({ state, orgs, users }: IProps) => {
           placeholder={state.organizationId ? 'Выберите сотрудника' : 'Сначала выберите организацию'}
           disabled={!state.organizationId}
           style={selectStyle}
-          options={filteredEmployees.map((u) => ({ value: u.id, label: u.name }))}
+          options={employees.map((u) => ({ value: u.id, label: u.name, user: u }))}
+          optionRender={(option) => <OrderUserOptionLabel user={option.data.user} />}
+          labelRender={(props) => {
+            const user =
+              employees.find((u) => u.id === props.value) ??
+              seenRef.current.get(Number(props.value));
+            return user ? <OrderUserOptionLabel user={user} size="sm" /> : props.label;
+          }}
           showSearch
-          filterOption={(input, option) =>
-            (option?.label as string)?.toLowerCase().includes(input.toLowerCase())
-          }
+          filterOption={false}
+          onSearch={onEmployeeSearch}
+          loading={employeesLoading}
+          notFoundContent={employeesLoading ? 'Поиск...' : 'Не найдено'}
         />
       </div>
     </div>

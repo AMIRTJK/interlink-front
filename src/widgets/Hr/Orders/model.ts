@@ -19,8 +19,10 @@ export interface IOrderRecord {
   status: TOrderStatus;
   employeeName: string;
   employeePosition: string;
+  employeePhoto: string | null;
   executorName: string;
   executorPosition: string;
+  executorPhoto: string | null;
   attachments: IHrOrderAttachment[];
   raw: IHrOrder;
 }
@@ -34,6 +36,9 @@ const STATUS_MAP: Record<string, TOrderStatus> = {
 
 const buildName = (e?: IHrOrderEmployee) =>
   e?.full_name || "—";
+
+const extractPhoto = (e?: IHrOrderEmployee): string | null =>
+  e?.photo_url || e?.photo_path || e?.avatar || e?.photo || null;
 
 export const normalizeOrder = (o: IHrOrder): IOrderRecord => ({
   id: o.id,
@@ -52,8 +57,10 @@ export const normalizeOrder = (o: IHrOrder): IOrderRecord => ({
   status: STATUS_MAP[o.status] || (o.status as TOrderStatus),
   employeeName: buildName(o.employee),
   employeePosition: o.employee?.position || "—",
+  employeePhoto: extractPhoto(o.employee),
   executorName: buildName(o.executor),
   executorPosition: o.executor?.position || "—",
+  executorPhoto: extractPhoto(o.executor),
   attachments: o.attachments || [],
   raw: o,
 });

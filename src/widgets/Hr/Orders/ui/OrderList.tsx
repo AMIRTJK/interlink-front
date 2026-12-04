@@ -41,7 +41,7 @@ export const OrderList = ({ orders, onOrderClick }: IOrderListProps) => {
               <tr>
                 <td colSpan={10} className="text-center py-16">
                   <div className="flex flex-col items-center gap-2">
-                    <BookOpen size={36} className="text-slate-200" />
+                    <BookOpen size={36} className="text-slate-200 dark:text-slate-600" />
                     <p className="text-sm text-slate-400">Приказы не найдены</p>
                   </div>
                 </td>

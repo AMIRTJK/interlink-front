@@ -4,6 +4,10 @@ export interface ExecutorUser {
   id: number;
   full_name: string;
   phone: string;
+  photo_url?: string | null;
+  photo_path?: string | null;
+  avatar?: string | null;
+  photo?: string | null;
 }
 
 export const AVATAR_COLORS = [
