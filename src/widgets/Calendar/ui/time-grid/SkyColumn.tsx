@@ -11,6 +11,7 @@ import {
 import type { IDayWeatherInfo } from "../../lib/useWeather";
 import { EventsPopover } from "../EventsPopover";
 import "../capsule-designs/sky.css";
+import "../capsule-designs/sky-time-grid.css";
 
 interface IProps {
   day: Dayjs;

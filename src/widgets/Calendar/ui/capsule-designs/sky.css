@@ -190,20 +190,3 @@
   --cap-weekend: #fcd34d;
   color: #fff;
 }
-
-/* «Неделя» и «День»: статичные картинки под форму колонки и широкой карточки
-   (видео здесь не используется). Облака в них внизу колонки и справа карточки,
-   поэтому центрируем, а не смещаем, как у капсулы месяца.
-   Пока сделан только дождь в светлой теме — остальные виды берут картинку месяца. */
-.sky-card--week,
-.sky-card--day {
-  background-position: center, center;
-}
-
-html:not(.dark) .sky-card--rain.sky-card--week {
-  --sky-image: url("../../assets/capsules/sky-rain-week.webp");
-}
-
-html:not(.dark) .sky-card--rain.sky-card--day {
-  --sky-image: url("../../assets/capsules/sky-rain-day.webp");
-}
