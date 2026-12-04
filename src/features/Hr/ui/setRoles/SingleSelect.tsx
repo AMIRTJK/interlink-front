@@ -50,7 +50,7 @@ export const SingleSelect = ({
                 initials: selected?.initials,
               }}
               className="w-6 h-6 text-[10px]"
-              allowPreview={false}
+              allowPreview={true}
             />
           </If>
           <span className="truncate">
@@ -96,7 +96,7 @@ export const SingleSelect = ({
                         initials: o.initials,
                       }}
                       className="w-7 h-7 text-[10px]"
-                      allowPreview={false}
+                      allowPreview={true}
                     />
                   </If>
                   <span className="truncate">{o.label}</span>
