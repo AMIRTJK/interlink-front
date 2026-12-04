@@ -18,15 +18,15 @@ export const OrderCard = ({ order, index, onClick }: IOrderCardProps) => {
   return (
     <tr
       onClick={() => onClick(order)}
-      className="group border-b last:border-b-0 border-b-slate-50 border-l-2 border-transparent transition-all cursor-pointer hover:border-l-[#1E3A5F] hover:bg-slate-50 dark:hover:bg-th-high"
+      className="group border-b last:border-b-0 border-b-slate-100 dark:border-b-th-high/60 border-l-2 border-l-transparent transition-all cursor-pointer hover:border-l-[#1E3A5F] dark:hover:border-l-th-accent-500 hover:bg-slate-50 dark:hover:bg-th-high/50"
     >
       {/* № */}
       <td className="px-4 py-3">
-        <span className="font-mono text-xs text-slate-300">{index + 1}</span>
+        <span className="font-mono text-xs text-slate-400 dark:text-slate-500">{index + 1}</span>
       </td>
       {/* Вид */}
       <td className="px-4 py-3">
-        <span className="text-sm font-medium text-[#1E3A5F]">{order.type}</span>
+        <span className="text-sm font-medium text-[#1E3A5F] dark:text-slate-100">{order.type}</span>
       </td>
       {/* Номер */}
       <td className="px-4 py-3 hidden sm:table-cell">
@@ -58,7 +58,7 @@ export const OrderCard = ({ order, index, onClick }: IOrderCardProps) => {
           {order.ministerSigned ? (
             <ShieldCheck size={14} className="text-emerald-500 shrink-0" />
           ) : (
-            <Shield size={14} className="text-slate-300 shrink-0" />
+            <Shield size={14} className="text-slate-300 dark:text-slate-500 shrink-0" />
           )}
           <span className="text-xs truncate max-w-[110px] text-slate-600 dark:text-slate-300">
             {order.ministerName}
@@ -75,7 +75,9 @@ export const OrderCard = ({ order, index, onClick }: IOrderCardProps) => {
       <td className="px-4 py-3 hidden md:table-cell text-center">
         <span
           className={`inline-flex items-center justify-center min-w-[24px] h-5 px-1.5 rounded-full text-[11px] font-semibold ${
-            attachmentsCount > 0 ? 'bg-th-accent-50 text-th-accent-600' : 'bg-slate-50 text-slate-400'
+            attachmentsCount > 0
+              ? 'bg-th-accent-50 text-th-accent-600 dark:bg-th-accent-900/35 dark:text-th-accent-400'
+              : 'bg-slate-100 text-slate-500 dark:bg-th-high dark:text-slate-400'
           }`}
         >
           {attachmentsCount}
@@ -94,7 +96,7 @@ export const OrderCard = ({ order, index, onClick }: IOrderCardProps) => {
       <td className="px-4 py-3">
         <ChevronRight
           size={15}
-          className="text-slate-200 group-hover:text-[#1E3A5F] transition-opacity"
+          className="text-slate-300 dark:text-slate-600 group-hover:text-[#1E3A5F] dark:group-hover:text-slate-200 transition-colors"
         />
       </td>
     </tr>

@@ -19,7 +19,7 @@ export const CreateOrganization = () => {
   const [email, setEmail] = useState('');
   const [website, setWebsite] = useState('');
   const [address, setAddress] = useState('');
-  const [metaType, setMetaType] = useState('client');
+  const [metaType, setMetaType] = useState('');
   const [metaNote, setMetaNote] = useState('');
   const [nameError, setNameError] = useState(false);
 
@@ -40,7 +40,7 @@ export const CreateOrganization = () => {
     setEmail('');
     setWebsite('');
     setAddress('');
-    setMetaType('client');
+    setMetaType('');
     setMetaNote('');
     setNameError(false);
   };
@@ -141,7 +141,7 @@ export const CreateOrganization = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className={LABEL_CLS}>Тип</label>
-              <input className={INPUT_CLS} placeholder="client" value={metaType} onChange={(e) => setMetaType(e.target.value)} disabled={disabled} />
+              <input className={INPUT_CLS} placeholder="Тип организации" value={metaType} onChange={(e) => setMetaType(e.target.value)} disabled={disabled} />
             </div>
             <div>
               <label className={LABEL_CLS}>Заметка</label>
