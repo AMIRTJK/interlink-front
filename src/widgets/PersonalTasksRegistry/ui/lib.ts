@@ -28,17 +28,12 @@ export const calculateStats = (tasks: IPersonalTask[]) => {
 
 export const getFilteredTasks = (
   tasks: IPersonalTask[],
-  searchQuery: string,
   filterTab: TFilterTab,
   sortConfig: ISortConfig,
 ): IPersonalTask[] => {
   const now = Date.now();
   return tasks
     .filter((t) => {
-      const q = searchQuery.toLowerCase();
-      const matchesSearch =
-        t.title.toLowerCase().includes(q) ||
-        t.tags?.some((tag) => tag.toLowerCase().includes(q));
       const isOverdue = isTaskOverdueAt(t, now);
 
       const matchesTab =
@@ -49,7 +44,7 @@ export const getFilteredTasks = (
         (filterTab === "completed" && t.status === "completed") ||
         (filterTab === "overdue" && isOverdue) ||
         (filterTab === "active" && ["new", "in_progress", "review"].includes(t.status) && !isOverdue);
-      return matchesSearch && matchesTab;
+      return matchesTab;
     })
     .sort((a, b) => {
       if (sortConfig.field === "priority") {

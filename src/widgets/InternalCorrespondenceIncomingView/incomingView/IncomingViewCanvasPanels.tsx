@@ -2,7 +2,7 @@ import React from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Loader2 } from "lucide-react";
 import { cn } from "@shared/lib";
-import { If, Tooltip } from "@shared/ui";
+import { If } from "@shared/ui";
 import { DocumentCanvas } from "../DocumentCanvas";
 import { PAGE_WIDTH } from "../lib";
 import { ApproversPanel } from "../ApproversPanel";
@@ -11,7 +11,6 @@ import { VersionsPanel } from "../VersionsPanel";
 import { TaskPanel } from "../TaskPanel";
 import { VisorsPanel } from "../VisorsPanel";
 import { AttachmentsPanel } from "../AttachmentsPanel";
-import { VISOR_INVITE_HINT } from "../model";
 import { AttachedFile } from "@widgets/CreateInternalCorrespondence";
 
 interface IProps {
@@ -31,7 +30,6 @@ interface IProps {
   showTaskPanel: boolean;
   setShowTaskPanel: (val: boolean) => void;
   openTask: () => void;
-  canCreateAssignment: boolean;
   assignmentsCount: number;
   isVisorsAvailable: boolean;
   visorsOpen: boolean;
@@ -72,7 +70,6 @@ export const IncomingViewCanvasPanels: React.FC<IProps> = ({
   showTaskPanel,
   setShowTaskPanel,
   openTask,
-  canCreateAssignment,
   assignmentsCount,
   isVisorsAvailable,
   visorsOpen,
@@ -141,30 +138,19 @@ export const IncomingViewCanvasPanels: React.FC<IProps> = ({
               />
               {!panelsInToolbar && (
                 <div className="absolute z-20" style={{ left: -33, top: 10 }}>
-                  <Tooltip
-                    title={canCreateAssignment ? undefined : VISOR_INVITE_HINT}
-                  >
                     <motion.button
                       onClick={() =>
                         showTaskPanel ? setShowTaskPanel(false) : openTask()
                       }
-                      disabled={!canCreateAssignment}
-                      whileHover={
-                        canCreateAssignment ? { scale: 1.02 } : undefined
-                      }
+                      whileHover={{ scale: 1.02 }}
                       transition={{
                         type: "spring",
                         stiffness: 300,
                         damping: 24,
                       }}
                       className={cn(
-                        "bg-white border border-slate-200 border-r-0 rounded-l-xl shadow-md px-2 py-3 h-[160px] flex flex-col items-center gap-1.5 select-none transition-all duration-200",
-                        canCreateAssignment
-                          ? "cursor-pointer"
-                          : "cursor-not-allowed opacity-60",
-                        showTaskPanel
-                          ? "bg-slate-50"
-                          : canCreateAssignment && "hover:bg-slate-50"
+                        "bg-white border border-slate-200 border-r-0 rounded-l-xl shadow-md px-2 py-3 h-[160px] flex flex-col items-center gap-1.5 select-none transition-all duration-200 cursor-pointer",
+                        showTaskPanel ? "bg-slate-50" : "hover:bg-slate-50"
                       )}
                       aria-label="Поручение"
                     >
@@ -189,7 +175,6 @@ export const IncomingViewCanvasPanels: React.FC<IProps> = ({
                         Поручение
                       </span>
                     </motion.button>
-                  </Tooltip>
                 </div>
               )}
 

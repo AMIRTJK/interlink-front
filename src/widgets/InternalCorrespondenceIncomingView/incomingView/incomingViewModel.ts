@@ -43,6 +43,7 @@ export interface RegistryItem {
   creator?: {
     id?: string | number;
     full_name: string;
+    photo_url?: string | null;
     position?: string;
     department?: string;
   };
@@ -137,7 +138,7 @@ export const ACTION_MENU_ITEMS: {
     icon: ShieldCheck,
     action: "invite_visor",
   },
-  { id: "task", label: "Поручение", icon: ClipboardList, action: "create_assignment" },
+  { id: "task", label: "Создать поручение", icon: ClipboardList, action: "create_assignment" },
 ];
 
 export const NO_PERMISSION_HINT = "Действие недоступно для вашей роли в документе";

@@ -31,6 +31,8 @@ export function useIncomingViewState(data: IDataArgs) {
   const [showActionMenu, setShowActionMenu] = useState(false);
   const actionMenuRef = useRef<HTMLDivElement>(null);
   const [showTaskPanel, setShowTaskPanel] = useState(false);
+  const [showCreateAssignment, setShowCreateAssignment] = useState(false);
+  const [showInviteVisor, setShowInviteVisor] = useState(false);
   const [visorsOpen, setVisorsOpen] = useState(false);
   const [signersOpen, setSignersOpen] = useState(false);
   const [approversOpen, setApproversOpen] = useState(false);
@@ -136,11 +138,8 @@ export function useIncomingViewState(data: IDataArgs) {
     closeAllPanels();
     setVersionsOpen(true);
   };
+  // Панель только показывает поставленные поручения — открывать её можно всем.
   const openTask = () => {
-    if (!data.canCreateAssignment) {
-      if (data.canInviteVisor) openVisors();
-      return;
-    }
     closeAllPanels();
     setShowTaskPanel(true);
   };
@@ -166,7 +165,7 @@ export function useIncomingViewState(data: IDataArgs) {
       return;
     }
     if (id === "visor") {
-      openVisors();
+      setShowInviteVisor(true);
       return;
     }
     if (id === "task") {
@@ -174,7 +173,7 @@ export function useIncomingViewState(data: IDataArgs) {
         setShowVisorNotice(true);
         return;
       }
-      openTask();
+      setShowCreateAssignment(true);
       return;
     }
     navigate("/modules/correspondence/internal/outgoing/create", {
@@ -214,15 +213,7 @@ export function useIncomingViewState(data: IDataArgs) {
       dotClass: "bg-indigo-500",
       badge: data.assignmentsCount > 0 ? data.assignmentsCount : undefined,
       isOpen: showTaskPanel,
-      disabled: !data.canCreateAssignment,
-      hint: data.canCreateAssignment ? undefined : "Поручение доступно после приглашения визирующего",
-      onToggle: () => {
-        if (!data.canCreateAssignment || data.visors.length === 0) {
-          setShowVisorNotice(true);
-          return;
-        }
-        showTaskPanel ? setShowTaskPanel(false) : openTask();
-      },
+      onToggle: () => (showTaskPanel ? setShowTaskPanel(false) : openTask()),
     },
     {
       key: "versions",
@@ -262,6 +253,10 @@ export function useIncomingViewState(data: IDataArgs) {
     setShowActionMenu,
     actionMenuRef,
     showTaskPanel,
+    showCreateAssignment,
+    setShowCreateAssignment,
+    showInviteVisor,
+    setShowInviteVisor,
     setShowTaskPanel,
     visorsOpen,
     setVisorsOpen,

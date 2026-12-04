@@ -11,7 +11,7 @@ import { Navbar } from "@widgets/Navbar";
 import { useNavbar, useTabs } from "@shared/lib/hooks";
 import { useLayoutMode } from "./useLayoutMode";
 import { useDesignSettings } from "./useDesignSettings";
-import { THEMES, BACKGROUNDS } from "./designSettings";
+import { THEMES, resolveBackground } from "./designSettings";
 import { If } from "@shared/ui";
 import { NEW_YEAR_WINTER_BG, NewYearLayer, useNewYearMode } from "@features/NewYearMode";
 
@@ -44,7 +44,7 @@ export const MainLayout = () => {
   }, [isChatModule]);
 
   const activeTheme = THEMES[currentTheme] || THEMES.emerald;
-  const activeBg = BACKGROUNDS[currentBg] || BACKGROUNDS.arctic;
+  const activeBg = resolveBackground(currentBg, isDarkMode);
   const themeGradient = activeTheme.gradient;
   const { isEffectActive } = useNewYearMode();
   // Зимний фон новогоднего режима временно перекрывает выбранный, не трогая его.

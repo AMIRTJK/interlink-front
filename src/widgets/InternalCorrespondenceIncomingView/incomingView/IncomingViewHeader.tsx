@@ -1,6 +1,6 @@
 import React from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, Eye, ChevronDown, Download } from "lucide-react";
+import { ArrowLeft, Eye, ChevronDown, Download, Info } from "lucide-react";
 import { cn } from "@shared/lib";
 import { If } from "@shared/ui";
 import { UserActionCluster } from "./UserActionCluster";
@@ -9,6 +9,7 @@ import { ActionUser, TActionId } from "./incomingViewModel";
 interface IProps {
   onBack: () => void;
   onOpenPreview: () => void;
+  onOpenDetails: () => void;
   isResolvingBody: boolean;
   repliedUsers: ActionUser[];
   forwardedUsers: ActionUser[];
@@ -30,6 +31,7 @@ interface IProps {
 export const IncomingViewHeader: React.FC<IProps> = ({
   onBack,
   onOpenPreview,
+  onOpenDetails,
   isResolvingBody,
   repliedUsers,
   forwardedUsers,
@@ -65,6 +67,14 @@ export const IncomingViewHeader: React.FC<IProps> = ({
         >
           <Eye size={14} />
           <span>Просмотр</span>
+        </button>
+
+        <button
+          onClick={onOpenDetails}
+          className="flex items-center gap-2 px-3.5 py-2 bg-white border border-slate-200 text-slate-700 rounded-xl hover:bg-slate-50 transition-colors text-sm font-semibold cursor-pointer"
+        >
+          <Info size={14} />
+          <span>Детали письма</span>
         </button>
 
         {/* Действия над письмом */}
