@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { ArrowLeft, Check } from 'lucide-react';
 import { ApiRoutes } from '@shared/api';
 import { useGetQuery } from '@shared/lib';
@@ -23,6 +23,22 @@ export const OrderForm = ({
 }: IOrderFormProps) => {
   const { state, methods } = useOrderForm(initialRecord, orderCounter);
 
+  useEffect(() => {
+    const currentCount = Number(document.body.getAttribute('data-modal-count') || 0);
+    if (currentCount === 0) {
+      document.body.style.overflow = 'hidden';
+    }
+    document.body.setAttribute('data-modal-count', String(currentCount + 1));
+    return () => {
+      const nextCount = Number(document.body.getAttribute('data-modal-count') || 1) - 1;
+      document.body.setAttribute('data-modal-count', String(nextCount));
+      if (nextCount <= 0) {
+        document.body.style.overflow = '';
+        document.body.removeAttribute('data-modal-count');
+      }
+    };
+  }, []);
+
   const { data: usersData } = useGetQuery({
     url: ApiRoutes.GET_USERS,
     useToken: true,
@@ -35,11 +51,21 @@ export const OrderForm = ({
 
   const users = useMemo(() => {
     const raw = (usersData?.data?.data || usersData?.data || usersData || []) as any[];
-    return raw.map((u: any) => ({
-      id: u.id,
-      name: `${u.last_name || ''} ${u.first_name || ''} ${u.middle_name || ''}`.trim() || 'Без имени',
-      orgId: u.organization_id || u.organization?.id,
-    }));
+    return raw.map((u: any) => {
+      const name = `${u.last_name || ''} ${u.first_name || ''} ${u.middle_name || ''}`.trim() || 'Без имени';
+      const parts = name.split(/\s+/).filter(Boolean);
+      const initials =
+        parts.length >= 2
+          ? `${parts[0][0]}${parts[1][0]}`.toUpperCase()
+          : (parts[0]?.slice(0, 2) || '').toUpperCase();
+      return {
+        id: u.id,
+        name,
+        orgId: u.organization_id || u.organization?.id,
+        photo: u.photo_url || u.photo_path || u.avatar || u.photo || null,
+        initials,
+      };
+    });
   }, [usersData]);
 
   const orgs = useMemo(() => {
@@ -75,12 +101,12 @@ export const OrderForm = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[200] flex flex-col overflow-auto bg-gradient-to-br from-slate-100 to-th-accent-50">
-      {/* Sticky Header */}
-      <div className="flex items-center justify-between px-6 py-3 bg-white shadow-sm sticky top-0 z-10 shrink-0 animate-in slide-in-from-top-4 duration-300 dark:bg-th-raised">
+    <div className="fixed inset-0 z-[200] flex flex-col overflow-hidden bg-gradient-to-br from-slate-100 to-th-accent-50 dark:from-th-deep dark:to-th-base">
+      {/* Header */}
+      <div className="flex items-center justify-between px-6 py-3 bg-white border-b border-slate-200/70 shadow-sm z-10 shrink-0 animate-in slide-in-from-top-4 duration-300 dark:bg-th-raised dark:border-th-high">
         <button
           onClick={onClose}
-          className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition-colors dark:text-slate-300 dark:hover:bg-th-high dark:hover:text-white"
+          className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition-colors cursor-pointer dark:text-slate-300 dark:hover:bg-th-high dark:hover:text-white"
         >
           <ArrowLeft size={16} />
           <span>Назад</span>
@@ -91,7 +117,7 @@ export const OrderForm = ({
         <div className="flex items-center gap-2">
           <button
             onClick={handleSave}
-            className="flex items-center gap-2 px-5 py-2 rounded-xl bg-[#1E3A5F] text-white text-sm font-medium hover:bg-[#152a45] hover:shadow-md transition-all active:scale-[0.98]"
+            className="flex items-center gap-2 px-5 py-2 rounded-xl bg-[#1E3A5F] hover:bg-[#152a45] dark:bg-th-accent-600 dark:hover:bg-th-accent-700 text-white text-sm font-medium hover:shadow-md transition-all active:scale-[0.98] cursor-pointer"
           >
             <Check size={16} />
             <span>Сохранить</span>
@@ -100,9 +126,11 @@ export const OrderForm = ({
       </div>
 
       {/* Form Content */}
-      <div className="flex-1 max-w-5xl w-full mx-auto p-6 lg:p-8 shrink-0">
-        <div className="flex flex-col lg:flex-row gap-8">
-          {renderOrderFields({ state, methods, orgs, users })}
+      <div className="flex-1 overflow-y-auto min-h-0">
+        <div className="max-w-5xl w-full mx-auto p-6 lg:p-8">
+          <div className="flex flex-col lg:flex-row gap-8">
+            {renderOrderFields({ state, methods, orgs, users })}
+          </div>
         </div>
       </div>
     </div>

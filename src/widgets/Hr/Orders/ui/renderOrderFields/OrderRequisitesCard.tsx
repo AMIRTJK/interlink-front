@@ -1,12 +1,19 @@
 import { Select, DatePicker } from 'antd';
 import dayjs from 'dayjs';
 import { ORDER_TYPES } from '../../model';
-import { SectionTitle, inputCls, labelCls, selectStyle } from './orderFieldsModel';
+import {
+  SectionTitle,
+  OrderUserOptionLabel,
+  inputCls,
+  labelCls,
+  selectStyle,
+  type IOrderUserOption,
+} from './orderFieldsModel';
 
 interface IProps {
   state: any;
   orgs: any[];
-  users: any[];
+  users: IOrderUserOption[];
 }
 
 export const OrderRequisitesCard = ({ state, orgs, users }: IProps) => {
@@ -75,7 +82,12 @@ export const OrderRequisitesCard = ({ state, orgs, users }: IProps) => {
           placeholder={state.organizationId ? 'Выберите сотрудника' : 'Сначала выберите организацию'}
           disabled={!state.organizationId}
           style={selectStyle}
-          options={filteredEmployees.map((u) => ({ value: u.id, label: u.name }))}
+          options={filteredEmployees.map((u) => ({ value: u.id, label: u.name, user: u }))}
+          optionRender={(option) => <OrderUserOptionLabel user={option.data.user} />}
+          labelRender={(props) => {
+            const user = filteredEmployees.find((u) => u.id === props.value);
+            return user ? <OrderUserOptionLabel user={user} size="sm" /> : props.label;
+          }}
           showSearch
           filterOption={(input, option) =>
             (option?.label as string)?.toLowerCase().includes(input.toLowerCase())
