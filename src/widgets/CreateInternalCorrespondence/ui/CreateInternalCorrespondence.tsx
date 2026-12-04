@@ -17,7 +17,7 @@ import {
   // FileBadge,
   FileType,
 } from "lucide-react";
-import { useGetQuery, useMutationQuery, toast, tokenControl } from "@shared/lib";
+import { useGetQuery, useMutationQuery, toast, tokenControl, useCurrentUser } from "@shared/lib";
 import { ApiRoutes } from "@shared/api";
 import { CORRESPONDENCE_INVALIDATE_KEYS } from "@shared/config";
 import {
@@ -131,7 +131,7 @@ import { EditorPageSheet } from "./createInternalCorrespondence/EditorPageSheet"
 import { StampPlaceholder } from "./createInternalCorrespondence/StampPlaceholder";
 import { ScreenActionsBar } from "./createInternalCorrespondence/ScreenActionsBar";
 import { StampZoomOverlay } from "./createInternalCorrespondence/StampZoomOverlay";
-import { DocumentMetaToggle } from "./createInternalCorrespondence/documentMeta/DocumentMetaToggle";
+import { ComposeDetailsModal } from "./createInternalCorrespondence/documentMeta/ComposeDetailsModal";
 import { LetterTypeSelect } from "./createInternalCorrespondence/documentMeta/LetterTypeSelect";
 import { ImportanceSelect } from "./createInternalCorrespondence/documentMeta/ImportanceSelect";
 import { RecipientField } from "./createInternalCorrespondence/documentMeta/RecipientField";
@@ -157,7 +157,7 @@ import {
 import { useDraftMutations } from "./createInternalCorrespondence/useDraftMutations";
 
 import { PreviewModal } from "./PreviewModal";
-import { OriginalLetterPanel } from "./OriginalLetterPanel";
+import { OriginalLetterModal } from "./OriginalLetterModal";
 import { RelatedDocsAccordion } from "./RelatedDocsBlock";
 import { OriginalLetterCanvas } from "./OriginalLetterCanvas";
 import { VersionCompareCanvas } from "./VersionCompareCanvas";
@@ -353,7 +353,11 @@ export const CreateInternalCorrespondence = ({
   };
   const [showCcField, setShowCcField] = useState(false);
   const [sent, setSent] = useState(false);
-  const [formExpanded, setFormExpanded] = useState(true);
+  // Реквизиты и исходное письмо открываются модалками — форма над редактором
+  // больше не сворачивается, раскладка под ней постоянна.
+  const formExpanded = false;
+  const [showDetails, setShowDetails] = useState(false);
+  const [showOriginalLetter, setShowOriginalLetter] = useState(false);
   const [letterType, setLetterType] = useState<string | null>(null);
   const [showLetterTypeDropdown, setShowLetterTypeDropdown] = useState(false);
   const [importance, setImportance] = useState<ImportanceLevel>("normal");
@@ -457,6 +461,14 @@ export const CreateInternalCorrespondence = ({
   });
 
   const [docCreator, setDocCreator] = useState<any>(null);
+  const { user: currentUser } = useCurrentUser();
+  // Отправитель — автор сохранённого письма, а у нового письма — текущий пользователь.
+  const composeSender = docCreator || currentUser;
+  const composeSenderName: string = composeSender?.full_name || "—";
+  const composeSenderPhoto: string | null =
+    (composeSender as { photo_url?: string | null } | null)?.photo_url ?? null;
+  const composeDateRaw = initialData?.item?.doc_date || initialData?.item?.created_at;
+  const composeDate = (composeDateRaw ? new Date(composeDateRaw) : new Date()).toLocaleDateString("ru-RU");
   const [folder, setFolder] = useState<string | number>("drafts");
   const [attachedIncomingLetters, setAttachedIncomingLetters] = useState<any[]>(
     [],
@@ -2458,6 +2470,10 @@ export const CreateInternalCorrespondence = ({
             setShowPreview(true);
           }}
           onPrint={handlePrint}
+          onOpenDetails={() => setShowDetails(true)}
+          onOpenOriginal={
+            panelMode && panelSource ? () => setShowOriginalLetter(true) : undefined
+          }
           onSaveClick={onSaveClick}
           onDecline={handleDeclineClick}
           onCancelSign={() => setShowCancelSignConfirm(true)}
@@ -2482,13 +2498,14 @@ export const CreateInternalCorrespondence = ({
         />
 
         {panelMode && panelSource && (
-          <OriginalLetterPanel
+          <OriginalLetterModal
+            open={showOriginalLetter}
+            onClose={() => setShowOriginalLetter(false)}
             mode={panelMode}
             sender={
               panelSource.senderName || panelSource.creator?.full_name || "—"
             }
             date={panelSource.date || "—"}
-            status={panelSource.status || ""}
             priority={panelSource.priority}
             inboundNumber={panelSource.inboundNumber || "—"}
             subject={panelSource.subject || ""}
@@ -2510,22 +2527,14 @@ export const CreateInternalCorrespondence = ({
 
         <div className="w-full">
             <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-visible">
-              <DocumentMetaToggle
-                formExpanded={formExpanded}
-                onToggle={() => setFormExpanded((v) => !v)}
-                letterType={letterType}
-                letterTypeOptions={letterTypeOptions}
-                subject={subject}
-              />
-              <AnimatePresence>
-                {formExpanded && (
-                  <motion.div
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: "auto", opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.22 }}
-                    className="overflow-visible"
-                  >
+              <ComposeDetailsModal
+                open={showDetails}
+                onClose={() => setShowDetails(false)}
+                senderName={composeSenderName}
+                senderPhotoUrl={composeSenderPhoto}
+                regNumber={initialData?.item?.reg_number}
+                date={composeDate}
+              >
                     <div className="px-6 pt-5 pb-4 border-b border-slate-100">
                 <div className="flex items-start gap-3">
                   <label className="text-sm font-semibold text-slate-500 pt-2 w-20 flex-shrink-0">
@@ -2659,9 +2668,7 @@ export const CreateInternalCorrespondence = ({
                 fileInputRef={fileInputRef}
                 onFileChange={handleFileChange}
               />
-                  </motion.div>
-                )}
-              </AnimatePresence>
+              </ComposeDetailsModal>
 
               {/* Липкая шапка редактора: тулбар форматирования, панель разделов
                   и пагинация входящего письма прилипают к верху экрана при

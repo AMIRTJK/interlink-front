@@ -1,4 +1,4 @@
-import { ArrowLeft, Clock, Eye, Printer, Save, Send, Undo, X } from "lucide-react";
+import { ArrowLeft, Clock, Eye, Info, Mail, Printer, Save, Send, Undo, X } from "lucide-react";
 
 import { If } from "@shared/ui";
 
@@ -9,6 +9,9 @@ interface IProps {
   onBack: () => void;
   onPreview: () => void;
   onPrint: () => void;
+  onOpenDetails: () => void;
+  /** Есть только при ответе и перенаправлении. */
+  onOpenOriginal?: () => void;
   onSaveClick: () => void;
   onDecline: () => void;
   onCancelSign: () => void;
@@ -33,6 +36,8 @@ export const ScreenActionsBar = ({
   onBack,
   onPreview,
   onPrint,
+  onOpenDetails,
+  onOpenOriginal,
   onSaveClick,
   onDecline,
   onCancelSign,
@@ -65,6 +70,24 @@ export const ScreenActionsBar = ({
       </button>
     </div>
     <div className="flex items-center gap-2">
+      <button
+        onClick={onOpenDetails}
+        className="flex items-center cursor-pointer gap-2 px-4 py-2 text-sm font-medium text-slate-600 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 hover:border-slate-300 hover:text-slate-700 transition-colors"
+      >
+        <Info size={15} className="text-slate-500" />
+        <span className="hidden sm:inline">Детали письма</span>
+      </button>
+
+      <If is={!!onOpenOriginal}>
+        <button
+          onClick={onOpenOriginal}
+          className="flex items-center cursor-pointer gap-2 px-4 py-2 text-sm font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-xl hover:bg-amber-100 transition-colors dark:bg-amber-900/35 dark:text-amber-400 dark:border-amber-800/50"
+        >
+          <Mail size={15} />
+          <span className="hidden sm:inline">Исходное письмо</span>
+        </button>
+      </If>
+
       <button
         onClick={onPreview}
         className="flex items-center cursor-pointer gap-2 px-4 py-2 text-sm font-medium text-slate-600 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 hover:border-slate-300 hover:text-slate-700 transition-colors"
