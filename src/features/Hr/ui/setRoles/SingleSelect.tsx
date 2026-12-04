@@ -1,6 +1,6 @@
 import { useState, useRef, useMemo } from "react";
 import { ChevronDown, Check, Search } from "lucide-react";
-import { If } from "@shared/ui";
+import { If, Avatar } from "@shared/ui";
 import { useClickOutside, IOption } from "./setRolesModel";
 
 interface IProps {
@@ -8,6 +8,7 @@ interface IProps {
   value: string;
   onChange: (v: string) => void;
   placeholder: string;
+  showAvatar?: boolean;
 }
 
 export const SingleSelect = ({
@@ -15,6 +16,7 @@ export const SingleSelect = ({
   value,
   onChange,
   placeholder,
+  showAvatar = false,
 }: IProps) => {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
@@ -36,8 +38,24 @@ export const SingleSelect = ({
         onClick={() => setOpen(!open)}
         className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-th-raised bg-white dark:bg-th-deep text-sm flex items-center justify-between cursor-pointer hover:border-th-accent-300 dark:hover:border-th-accent-500 transition-colors"
       >
-        <span className={selected ? "text-slate-900 dark:text-slate-200" : "text-slate-400 dark:text-slate-500"}>
-          {selected ? selected.label : placeholder}
+        <span
+          className={`flex items-center gap-2.5 min-w-0 ${selected ? "text-slate-900 dark:text-slate-200" : "text-slate-400 dark:text-slate-500"}`}
+        >
+          <If is={showAvatar && Boolean(selected)}>
+            <Avatar
+              colleague={{
+                id: selected?.value,
+                name: selected?.label,
+                photo: selected?.photo,
+                initials: selected?.initials,
+              }}
+              className="w-6 h-6 text-[10px]"
+              allowPreview={false}
+            />
+          </If>
+          <span className="truncate">
+            {selected ? selected.label : placeholder}
+          </span>
         </span>
         <ChevronDown
           className={`w-4 h-4 text-slate-400 transition-transform ${open ? "rotate-180" : ""}`}
@@ -68,7 +86,21 @@ export const SingleSelect = ({
                 }}
                 className={`w-full px-3.5 py-2.5 text-sm text-left flex items-center justify-between hover:bg-slate-50 dark:hover:bg-th-high/60 cursor-pointer transition-colors ${o.value === value ? "bg-th-accent-50 text-th-accent-700 dark:bg-th-accent-900/35 dark:text-th-accent-400" : "text-slate-700 dark:text-slate-200"}`}
               >
-                <span>{o.label}</span>
+                <span className="flex items-center gap-2.5 min-w-0">
+                  <If is={showAvatar}>
+                    <Avatar
+                      colleague={{
+                        id: o.value,
+                        name: o.label,
+                        photo: o.photo,
+                        initials: o.initials,
+                      }}
+                      className="w-7 h-7 text-[10px]"
+                      allowPreview={false}
+                    />
+                  </If>
+                  <span className="truncate">{o.label}</span>
+                </span>
                 <If is={o.value === value}>
                   <Check className="w-4 h-4 text-th-accent-600 dark:text-th-accent-400" />
                 </If>

@@ -3,6 +3,8 @@ import { useEffect } from "react";
 export interface IOption {
   value: string;
   label: string;
+  photo?: string | null;
+  initials?: string;
 }
 
 export const useClickOutside = (

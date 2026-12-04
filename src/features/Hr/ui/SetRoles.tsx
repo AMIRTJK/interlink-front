@@ -34,10 +34,22 @@ export const SetUserRole = () => {
     const arr =
       (usersData as any)?.data?.data ?? (usersData as any)?.data ?? [];
     return Array.isArray(arr)
-      ? arr.map((u: any) => ({
-          value: String(u.id),
-          label: u.full_name ?? `${u.last_name} ${u.first_name}`,
-        }))
+      ? arr.map((u: any) => {
+          const label =
+            u.full_name ??
+            [u.last_name, u.first_name].filter(Boolean).join(" ");
+          const parts = String(label).trim().split(/\s+/).filter(Boolean);
+          const initials =
+            parts.length >= 2
+              ? `${parts[0][0]}${parts[1][0]}`.toUpperCase()
+              : (parts[0]?.slice(0, 2) || "").toUpperCase();
+          return {
+            value: String(u.id),
+            label,
+            photo: u.photo_url || u.photo_path || u.avatar || u.photo || null,
+            initials,
+          };
+        })
       : [];
   }, [usersData]);
 
@@ -87,6 +99,7 @@ export const SetUserRole = () => {
               setErrors((p) => ({ ...p, user: false }));
             }}
             placeholder="Выберите пользователя"
+            showAvatar
           />
           <If is={errors.user}>
             <p className="text-xs text-red-500 mt-1">Выберите пользователя</p>
