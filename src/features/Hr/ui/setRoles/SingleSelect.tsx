@@ -34,9 +34,9 @@ export const SingleSelect = ({
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm flex items-center justify-between cursor-pointer hover:border-th-accent-300 transition-colors"
+        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-th-raised bg-white dark:bg-th-deep text-sm flex items-center justify-between cursor-pointer hover:border-th-accent-300 dark:hover:border-th-accent-500 transition-colors"
       >
-        <span className={selected ? "text-slate-900" : "text-slate-400"}>
+        <span className={selected ? "text-slate-900 dark:text-slate-200" : "text-slate-400 dark:text-slate-500"}>
           {selected ? selected.label : placeholder}
         </span>
         <ChevronDown
@@ -44,15 +44,15 @@ export const SingleSelect = ({
         />
       </button>
       <If is={open}>
-        <div className="absolute top-full left-0 right-0 mt-1.5 bg-white border border-slate-200 rounded-xl shadow-xl z-50 max-h-60 overflow-hidden">
-          <div className="p-2 border-b border-slate-100">
-            <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50">
+        <div className="absolute top-full left-0 right-0 mt-1.5 bg-white dark:bg-th-raised border border-slate-200 dark:border-th-high rounded-xl shadow-xl z-50 max-h-60 overflow-hidden">
+          <div className="p-2 border-b border-slate-100 dark:border-th-high">
+            <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-th-high bg-slate-50 dark:bg-th-deep">
               <Search className="w-3.5 h-3.5 text-slate-400" />
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Поиск..."
-                className="w-full bg-transparent text-xs outline-none placeholder:text-slate-400"
+                className="w-full bg-transparent text-xs text-slate-800 dark:text-slate-200 outline-none placeholder:text-slate-400 dark:placeholder:text-slate-500"
               />
             </div>
           </div>
@@ -66,11 +66,11 @@ export const SingleSelect = ({
                   setOpen(false);
                   setSearch("");
                 }}
-                className={`w-full px-3.5 py-2.5 text-sm text-left flex items-center justify-between hover:bg-slate-50 cursor-pointer transition-colors ${o.value === value ? "bg-th-accent-50 text-th-accent-700 dark:bg-th-accent-900/35 dark:text-th-accent-400" : "text-slate-700"}`}
+                className={`w-full px-3.5 py-2.5 text-sm text-left flex items-center justify-between hover:bg-slate-50 dark:hover:bg-th-high/60 cursor-pointer transition-colors ${o.value === value ? "bg-th-accent-50 text-th-accent-700 dark:bg-th-accent-900/35 dark:text-th-accent-400" : "text-slate-700 dark:text-slate-200"}`}
               >
                 <span>{o.label}</span>
                 <If is={o.value === value}>
-                  <Check className="w-4 h-4 text-th-accent-600" />
+                  <Check className="w-4 h-4 text-th-accent-600 dark:text-th-accent-400" />
                 </If>
               </button>
             ))}

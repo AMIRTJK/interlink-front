@@ -6,9 +6,9 @@ import { useMutationQuery } from '@shared/lib';
 import { If } from '@shared/ui';
 
 const INPUT_CLS =
-  'w-full px-3.5 py-2.5 rounded-xl border text-sm bg-white border-slate-200 text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-th-accent-500/20 focus:border-th-accent-500 transition-all disabled:opacity-50 disabled:cursor-not-allowed';
+  'w-full px-3.5 py-2.5 rounded-xl border text-sm bg-white dark:bg-th-deep border-slate-200 dark:border-th-raised text-gray-800 dark:text-slate-200 placeholder:text-gray-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-th-accent-500/20 focus:border-th-accent-500 transition-all disabled:opacity-50 disabled:cursor-not-allowed';
 
-const LABEL_CLS = 'block text-xs font-semibold text-gray-500 mb-1.5';
+const LABEL_CLS = 'block text-xs font-semibold text-gray-500 dark:text-slate-400 mb-1.5';
 
 export const CreateOrganization = () => {
   const [name, setName] = useState('');
@@ -69,22 +69,22 @@ export const CreateOrganization = () => {
   const disabled = !isAllowed;
 
   return (
-    <div className="w-full bg-white rounded-2xl border border-slate-100 shadow-sm">
-      <div className="px-6 pt-6 pb-4 border-b border-slate-100">
+    <div className="w-full bg-white dark:bg-th-base rounded-2xl border border-slate-100 dark:border-th-raised shadow-sm">
+      <div className="px-6 pt-6 pb-4 border-b border-slate-100 dark:border-th-raised">
         <div className="flex items-center gap-3">
           <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-th-accent-50 dark:bg-th-accent-900/35">
-            <Building2 className="w-5 h-5 text-th-accent-600" />
+            <Building2 className="w-5 h-5 text-th-accent-600 dark:text-th-accent-400" />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-gray-900">Создать организацию</h2>
-            <p className="text-sm text-gray-400">Заполните данные новой организации</p>
+            <h2 className="text-lg font-bold text-gray-900 dark:text-slate-100">Создать организацию</h2>
+            <p className="text-sm text-gray-400 dark:text-slate-400">Заполните данные новой организации</p>
           </div>
         </div>
       </div>
 
       <form onSubmit={handleSubmit} className="p-6 space-y-6">
         <fieldset className="space-y-4">
-          <p className="text-sm font-semibold text-gray-700">Основная информация</p>
+          <p className="text-sm font-semibold text-gray-700 dark:text-slate-200">Основная информация</p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className={LABEL_CLS}>Название *</label>
@@ -115,7 +115,7 @@ export const CreateOrganization = () => {
         </fieldset>
 
         <fieldset className="space-y-4">
-          <p className="text-sm font-semibold text-gray-700">Контактные данные</p>
+          <p className="text-sm font-semibold text-gray-700 dark:text-slate-200">Контактные данные</p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className={LABEL_CLS}>Телефон</label>
@@ -137,7 +137,7 @@ export const CreateOrganization = () => {
         </fieldset>
 
         <fieldset className="space-y-4">
-          <p className="text-sm font-semibold text-gray-700">Дополнительно</p>
+          <p className="text-sm font-semibold text-gray-700 dark:text-slate-200">Дополнительно</p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className={LABEL_CLS}>Тип</label>
