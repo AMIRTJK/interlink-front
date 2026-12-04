@@ -84,7 +84,7 @@ export const AssignmentResolutionModal = ({
           <span className="text-[10px] font-bold uppercase tracking-wider text-blue-700 dark:text-th-accent-400 mb-1.5">
             Руководитель
           </span>
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-3.5">
             <Avatar
               colleague={{
                 id: leader.id,
@@ -92,10 +92,10 @@ export const AssignmentResolutionModal = ({
                 photo: leader.photo,
                 initials: leaderInitials,
               }}
-              className="w-9 h-9 text-xs"
+              className="w-14 h-14 text-base"
               allowPreview={true}
             />
-            <span className="text-sm font-semibold text-slate-900 dark:text-slate-100 leading-snug">
+            <span className="text-base font-semibold text-slate-900 dark:text-slate-100 leading-snug">
               {leader.fullName}
             </span>
           </div>
