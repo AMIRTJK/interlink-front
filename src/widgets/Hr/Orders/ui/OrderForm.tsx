@@ -1,10 +1,11 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, Check } from 'lucide-react';
 import { ApiRoutes } from '@shared/api';
-import { useGetQuery } from '@shared/lib';
+import { useDebouncedCallback, useGetQuery } from '@shared/lib';
 import { IOrderRecord } from '../model';
 import { useOrderForm } from './useOrderForm';
 import { renderOrderFields } from './renderOrderFields';
+import { mapOrderUsers } from './renderOrderFields/orderFieldsModel';
 
 export interface IOrderFormProps {
   initialRecord: IOrderRecord | null;
@@ -39,9 +40,51 @@ export const OrderForm = ({
     };
   }, []);
 
-  const { data: usersData } = useGetQuery({
+  const [employeeSearch, setEmployeeSearch] = useState('');
+  const [executorSearch, setExecutorSearch] = useState('');
+
+  const handleEmployeeSearch = useDebouncedCallback((q: unknown) => {
+    setEmployeeSearch(String(q ?? '').trim());
+  }, 300);
+
+  const handleExecutorSearch = useDebouncedCallback((q: unknown) => {
+    setExecutorSearch(String(q ?? '').trim());
+  }, 300);
+
+  const employeeParams = useMemo(
+    () => ({
+      ...(employeeSearch ? { search: employeeSearch } : {}),
+      ...(state.organizationId ? { organization_id: state.organizationId } : {}),
+      per_page: 50,
+    }),
+    [employeeSearch, state.organizationId],
+  );
+
+  const executorParams = useMemo(
+    () => ({
+      ...(executorSearch ? { search: executorSearch } : {}),
+      per_page: 50,
+    }),
+    [executorSearch],
+  );
+
+  const { data: employeesData, isFetching: employeesLoading } = useGetQuery({
     url: ApiRoutes.GET_USERS,
+    params: employeeParams,
     useToken: true,
+    options: {
+      keepPreviousData: true,
+      enabled: Boolean(state.organizationId),
+    },
+  });
+
+  const { data: executorsData, isFetching: executorsLoading } = useGetQuery({
+    url: ApiRoutes.GET_USERS,
+    params: executorParams,
+    useToken: true,
+    options: {
+      keepPreviousData: true,
+    },
   });
 
   const { data: orgsData } = useGetQuery({
@@ -49,24 +92,8 @@ export const OrderForm = ({
     useToken: true,
   });
 
-  const users = useMemo(() => {
-    const raw = (usersData?.data?.data || usersData?.data || usersData || []) as any[];
-    return raw.map((u: any) => {
-      const name = `${u.last_name || ''} ${u.first_name || ''} ${u.middle_name || ''}`.trim() || 'Без имени';
-      const parts = name.split(/\s+/).filter(Boolean);
-      const initials =
-        parts.length >= 2
-          ? `${parts[0][0]}${parts[1][0]}`.toUpperCase()
-          : (parts[0]?.slice(0, 2) || '').toUpperCase();
-      return {
-        id: u.id,
-        name,
-        orgId: u.organization_id || u.organization?.id,
-        photo: u.photo_url || u.photo_path || u.avatar || u.photo || null,
-        initials,
-      };
-    });
-  }, [usersData]);
+  const employees = useMemo(() => mapOrderUsers(employeesData), [employeesData]);
+  const executors = useMemo(() => mapOrderUsers(executorsData), [executorsData]);
 
   const orgs = useMemo(() => {
     const raw = (orgsData?.data?.data || orgsData?.data || orgsData || []) as any[];
@@ -129,7 +156,17 @@ export const OrderForm = ({
       <div className="flex-1 overflow-y-auto min-h-0">
         <div className="max-w-5xl w-full mx-auto p-6 lg:p-8">
           <div className="flex flex-col lg:flex-row gap-8">
-            {renderOrderFields({ state, methods, orgs, users })}
+            {renderOrderFields({
+              state,
+              methods,
+              orgs,
+              employees,
+              employeesLoading,
+              onEmployeeSearch: handleEmployeeSearch,
+              executors,
+              executorsLoading,
+              onExecutorSearch: handleExecutorSearch,
+            })}
           </div>
         </div>
       </div>

@@ -1,8 +1,8 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef } from "react";
 import { Shield, Loader2 } from "lucide-react";
 import { SetRoleDTO } from "@entities/hr";
 import { ApiRoutes } from "@shared/api";
-import { useGetQuery, useMutationQuery } from "@shared/lib";
+import { useDebouncedCallback, useGetQuery, useMutationQuery } from "@shared/lib";
 import { If } from "@shared/ui";
 import { SingleSelect } from "./setRoles/SingleSelect";
 import { SetRolesMultiSelect } from "./setRoles/SetRolesMultiSelect";
@@ -12,6 +12,12 @@ export const SetUserRole = () => {
   const [selectedUserId, setSelectedUserId] = useState("");
   const [selectedRoles, setSelectedRoles] = useState<string[]>([]);
   const [errors, setErrors] = useState({ user: false, roles: false });
+  const [userSearch, setUserSearch] = useState("");
+  const seenUsersRef = useRef<Map<string, IOption>>(new Map());
+
+  const handleUserSearch = useDebouncedCallback((q: unknown) => {
+    setUserSearch(String(q ?? "").trim());
+  }, 300);
 
   const { mutate, isPending, isAllowed } = useMutationQuery<SetRoleDTO>({
     url: ApiRoutes.SET_USER_ROLES,
@@ -21,9 +27,19 @@ export const SetUserRole = () => {
     preloadConditional: ["roles.update"],
   });
 
-  const { data: usersData } = useGetQuery({
+  const userParams = useMemo(
+    () => ({
+      ...(userSearch ? { search: userSearch } : {}),
+      per_page: 50,
+    }),
+    [userSearch],
+  );
+
+  const { data: usersData, isFetching: usersLoading } = useGetQuery({
     url: ApiRoutes.GET_USERS,
+    params: userParams,
     useToken: true,
+    options: { keepPreviousData: true },
   });
   const { data: rolesData } = useGetQuery({
     url: ApiRoutes.GET_ROLES,
@@ -33,24 +49,25 @@ export const SetUserRole = () => {
   const userOptions: IOption[] = useMemo(() => {
     const arr =
       (usersData as any)?.data?.data ?? (usersData as any)?.data ?? [];
-    return Array.isArray(arr)
-      ? arr.map((u: any) => {
-          const label =
-            u.full_name ??
-            [u.last_name, u.first_name].filter(Boolean).join(" ");
-          const parts = String(label).trim().split(/\s+/).filter(Boolean);
-          const initials =
-            parts.length >= 2
-              ? `${parts[0][0]}${parts[1][0]}`.toUpperCase()
-              : (parts[0]?.slice(0, 2) || "").toUpperCase();
-          return {
-            value: String(u.id),
-            label,
-            photo: u.photo_url || u.photo_path || u.avatar || u.photo || null,
-            initials,
-          };
-        })
-      : [];
+    if (!Array.isArray(arr)) return [];
+    const mapped = arr.map((u: any) => {
+      const label =
+        u.full_name ??
+        [u.last_name, u.first_name].filter(Boolean).join(" ");
+      const parts = String(label).trim().split(/\s+/).filter(Boolean);
+      const initials =
+        parts.length >= 2
+          ? `${parts[0][0]}${parts[1][0]}`.toUpperCase()
+          : (parts[0]?.slice(0, 2) || "").toUpperCase();
+      return {
+        value: String(u.id),
+        label,
+        photo: u.photo_url || u.photo_path || u.avatar || u.photo || null,
+        initials,
+      };
+    });
+    mapped.forEach((o) => seenUsersRef.current.set(o.value, o));
+    return mapped;
   }, [usersData]);
 
   const roleOptions: IOption[] = useMemo(() => {
@@ -94,10 +111,13 @@ export const SetUserRole = () => {
           <SingleSelect
             options={userOptions}
             value={selectedUserId}
+            selectedOption={seenUsersRef.current.get(selectedUserId) ?? null}
             onChange={(v) => {
               setSelectedUserId(v);
               setErrors((p) => ({ ...p, user: false }));
             }}
+            onSearch={handleUserSearch}
+            isLoading={usersLoading}
             placeholder="Выберите пользователя"
             showAvatar
           />

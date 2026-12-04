@@ -16,11 +16,40 @@ export interface IOrderUserOption {
   initials?: string;
 }
 
+export const mapOrderUsers = (data: unknown): IOrderUserOption[] => {
+  const d = data as any;
+  const raw = (d?.data?.data || d?.data || d || []) as any[];
+  if (!Array.isArray(raw)) return [];
+  return raw.map((u: any) => {
+    const name =
+      `${u.last_name || ''} ${u.first_name || ''} ${u.middle_name || ''}`.trim() ||
+      u.full_name ||
+      'Без имени';
+    const parts = name.split(/\s+/).filter(Boolean);
+    const initials =
+      parts.length >= 2
+        ? `${parts[0][0]}${parts[1][0]}`.toUpperCase()
+        : (parts[0]?.slice(0, 2) || '').toUpperCase();
+    return {
+      id: u.id,
+      name,
+      orgId: u.organization_id || u.organization?.id,
+      photo: u.photo_url || u.photo_path || u.avatar || u.photo || null,
+      initials,
+    };
+  });
+};
+
 export interface IOrderFieldsProps {
   state: any;
   methods: any;
   orgs: any[];
-  users: IOrderUserOption[];
+  employees: IOrderUserOption[];
+  employeesLoading: boolean;
+  onEmployeeSearch: (q: string) => void;
+  executors: IOrderUserOption[];
+  executorsLoading: boolean;
+  onExecutorSearch: (q: string) => void;
 }
 
 export const OrderUserOptionLabel = ({

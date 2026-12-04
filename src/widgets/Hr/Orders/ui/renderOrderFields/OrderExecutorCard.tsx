@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { X, UploadCloud, FileText, ShieldCheck } from 'lucide-react';
 import { Select } from 'antd';
 import {
@@ -11,10 +12,22 @@ import {
 interface IProps {
   state: any;
   methods: any;
-  users: IOrderUserOption[];
+  executors: IOrderUserOption[];
+  executorsLoading: boolean;
+  onExecutorSearch: (q: string) => void;
 }
 
-export const OrderExecutorCard = ({ state, methods, users }: IProps) => (
+export const OrderExecutorCard = ({
+  state,
+  methods,
+  executors,
+  executorsLoading,
+  onExecutorSearch,
+}: IProps) => {
+  const seenRef = useRef<Map<number, IOrderUserOption>>(new Map());
+  executors.forEach((u) => seenRef.current.set(u.id, u));
+
+  return (
   <div className="w-full lg:w-[320px] flex flex-col gap-6 shrink-0">
     <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 dark:bg-th-raised dark:border-th-high">
       <SectionTitle num={3} title="ИСПОЛНИТЕЛЬ" />
@@ -26,16 +39,19 @@ export const OrderExecutorCard = ({ state, methods, users }: IProps) => (
             onChange={(val) => state.setExecutorId(val)}
             placeholder="Выберите исполнителя"
             style={selectStyle}
-            options={users.map((u) => ({ value: u.id, label: u.name, user: u }))}
+            options={executors.map((u) => ({ value: u.id, label: u.name, user: u }))}
             optionRender={(option) => <OrderUserOptionLabel user={option.data.user} />}
             labelRender={(props) => {
-              const user = users.find((u) => u.id === props.value);
+              const user =
+                executors.find((u) => u.id === props.value) ??
+                seenRef.current.get(Number(props.value));
               return user ? <OrderUserOptionLabel user={user} size="sm" /> : props.label;
             }}
             showSearch
-            filterOption={(input, option) =>
-              (option?.label as string)?.toLowerCase().includes(input.toLowerCase())
-            }
+            filterOption={false}
+            onSearch={onExecutorSearch}
+            loading={executorsLoading}
+            notFoundContent={executorsLoading ? 'Поиск...' : 'Не найдено'}
           />
         </div>
         <div>
@@ -76,4 +92,5 @@ export const OrderExecutorCard = ({ state, methods, users }: IProps) => (
       </div>
     </div>
   </div>
-);
+  );
+};

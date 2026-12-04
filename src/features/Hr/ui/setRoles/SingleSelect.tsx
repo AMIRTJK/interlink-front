@@ -1,5 +1,5 @@
 import { useState, useRef, useMemo } from "react";
-import { ChevronDown, Check, Search } from "lucide-react";
+import { ChevronDown, Check, Search, Loader2 } from "lucide-react";
 import { If, Avatar } from "@shared/ui";
 import { useClickOutside, IOption } from "./setRolesModel";
 
@@ -9,6 +9,9 @@ interface IProps {
   onChange: (v: string) => void;
   placeholder: string;
   showAvatar?: boolean;
+  onSearch?: (q: string) => void;
+  isLoading?: boolean;
+  selectedOption?: IOption | null;
 }
 
 export const SingleSelect = ({
@@ -17,6 +20,9 @@ export const SingleSelect = ({
   onChange,
   placeholder,
   showAvatar = false,
+  onSearch,
+  isLoading = false,
+  selectedOption,
 }: IProps) => {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
@@ -24,12 +30,14 @@ export const SingleSelect = ({
   useClickOutside(ref, () => setOpen(false));
   const filtered = useMemo(
     () =>
-      options.filter((o) =>
-        o.label.toLowerCase().includes(search.toLowerCase()),
-      ),
-    [options, search],
+      onSearch
+        ? options
+        : options.filter((o) =>
+            o.label.toLowerCase().includes(search.toLowerCase()),
+          ),
+    [options, search, onSearch],
   );
-  const selected = options.find((o) => o.value === value);
+  const selected = options.find((o) => o.value === value) ?? selectedOption ?? undefined;
 
   return (
     <div ref={ref} className="relative">
@@ -68,13 +76,24 @@ export const SingleSelect = ({
               <Search className="w-3.5 h-3.5 text-slate-400" />
               <input
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  onSearch?.(e.target.value);
+                }}
                 placeholder="Поиск..."
                 className="w-full bg-transparent text-xs text-slate-800 dark:text-slate-200 outline-none placeholder:text-slate-400 dark:placeholder:text-slate-500"
               />
+              <If is={isLoading}>
+                <Loader2 className="w-3.5 h-3.5 text-slate-400 animate-spin shrink-0" />
+              </If>
             </div>
           </div>
           <div className="overflow-y-auto max-h-44">
+            <If is={!isLoading && filtered.length === 0}>
+              <div className="px-3.5 py-4 text-xs text-center text-slate-400 dark:text-slate-500">
+                Ничего не найдено
+              </div>
+            </If>
             {filtered.map((o) => (
               <button
                 type="button"
@@ -83,6 +102,7 @@ export const SingleSelect = ({
                   onChange(o.value);
                   setOpen(false);
                   setSearch("");
+                  onSearch?.("");
                 }}
                 className={`w-full px-3.5 py-2.5 text-sm text-left flex items-center justify-between hover:bg-slate-50 dark:hover:bg-th-high/60 cursor-pointer transition-colors ${o.value === value ? "bg-th-accent-50 text-th-accent-700 dark:bg-th-accent-900/35 dark:text-th-accent-400" : "text-slate-700 dark:text-slate-200"}`}
               >
