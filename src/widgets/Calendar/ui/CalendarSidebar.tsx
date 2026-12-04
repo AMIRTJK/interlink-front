@@ -1,10 +1,16 @@
-import { useMemo, memo } from "react";
+import { useMemo, useState, memo } from "react";
 import dayjs, { Dayjs } from "dayjs";
 import "dayjs/locale/ru";
 import { Plus, ChevronLeft, ChevronRight } from "lucide-react";
 import type { Task } from "@features/tasks";
-import { getEventColorStyle } from "../model";
-import { formatEventTime } from "../lib";
+import { If } from "@shared/ui";
+import { UpcomingEventsList } from "./upcoming/UpcomingEventsList";
+import { UpcomingEventsModal } from "./upcoming/UpcomingEventsModal";
+import {
+  UPCOMING_SIDEBAR_LIMIT,
+  getUpcomingTasks,
+  groupUpcomingByDate,
+} from "./upcoming/upcomingEvents";
 import "./event.css";
 
 dayjs.locale("ru");
@@ -41,31 +47,18 @@ export const CalendarSidebar = memo(({
     return Array.from({ length: 42 }, (_, i) => gridStart.add(i, "day"));
   }, [gridStart]);
 
-  // Group real server tasks by date for the upcoming section
-  const upcomingGroups = useMemo(() => {
-    const todayStr = dayjs().format("YYYY-MM-DD");
-    const futureTasks = (tasks || [])
-      .filter((t) => t.date >= todayStr)
-      .sort((a, b) => {
-        const dDiff = a.date.localeCompare(b.date);
-        if (dDiff !== 0) return dDiff;
-        return (a.time || "").localeCompare(b.time || "");
-      });
+  const [isUpcomingModalOpen, setIsUpcomingModalOpen] = useState(false);
 
-    const groups: { dateLabel: string; items: Task[] }[] = [];
-    const map: Record<string, Task[]> = {};
-
-    futureTasks.forEach((t) => {
-      if (!map[t.date]) {
-        map[t.date] = [];
-        const label = dayjs(t.date).locale("ru").format("dddd, D MMMM").toUpperCase();
-        groups.push({ dateLabel: label, items: map[t.date] });
-      }
-      map[t.date].push(t);
-    });
-
-    return groups.slice(0, 4);
-  }, [tasks]);
+  const upcomingTasks = useMemo(
+    () => getUpcomingTasks(tasks, dayjs().format("YYYY-MM-DD")),
+    [tasks],
+  );
+  const sidebarGroups = useMemo(
+    () => groupUpcomingByDate(upcomingTasks.slice(0, UPCOMING_SIDEBAR_LIMIT)),
+    [upcomingTasks],
+  );
+  const allGroups = useMemo(() => groupUpcomingByDate(upcomingTasks), [upcomingTasks]);
+  const hiddenCount = upcomingTasks.length - UPCOMING_SIDEBAR_LIMIT;
 
   return (
     <aside className="w-full! lg:w-[270px]! flex-shrink-0! flex! flex-col! gap-4! p-0.5!">
@@ -151,36 +144,26 @@ export const CalendarSidebar = memo(({
           ПРЕДСТОЯЩИЕ СОБЫТИЯ
         </h4>
 
-        {upcomingGroups.length > 0 ? (
-          upcomingGroups.map((group) => (
-            <div key={group.dateLabel} className="flex! flex-col! gap-2!">
-              <span className="text-xs! font-medium! tracking-wide! text-slate-400! uppercase! px-1!">
-                {group.dateLabel}
-              </span>
-
-              {group.items.map((item) => (
-                  <div
-                    key={item.id}
-                    onClick={() => onEventClick(item)}
-                    style={getEventColorStyle(item.color)}
-                    className="cal-event p-3! rounded-2xl! cursor-pointer! flex! flex-col! gap-1!"
-                  >
-                    <div className="flex! items-center! gap-2!">
-                      <span className="cal-event__dot" />
-                      <span className="font-semibold! text-sm! truncate!">
-                        {item.title}
-                      </span>
-                    </div>
-                    {item.time && (
-                      <span className="text-xs! font-medium! opacity-80! pl-4!">
-                        {formatEventTime(item)}
-                        {item.description ? ` • ${item.description}` : ""}
-                      </span>
-                    )}
-                  </div>
-              ))}
-            </div>
-          ))
+        {sidebarGroups.length > 0 ? (
+          <>
+            <UpcomingEventsList groups={sidebarGroups} onEventClick={onEventClick} />
+            <If is={hiddenCount > 0}>
+              <button
+                type="button"
+                onClick={() => setIsUpcomingModalOpen(true)}
+                className="w-full! py-2.5! rounded-2xl! bg-slate-50! dark:bg-th-base/40! border! border-zinc-200! dark:border-th-high/50! text-sm! font-semibold! text-th-accent-600! dark:text-th-accent-400! hover:bg-slate-100! dark:hover:bg-th-raised! transition-colors! cursor-pointer!"
+              >
+                Показать все ({upcomingTasks.length})
+              </button>
+            </If>
+            <UpcomingEventsModal
+              open={isUpcomingModalOpen}
+              onClose={() => setIsUpcomingModalOpen(false)}
+              groups={allGroups}
+              total={upcomingTasks.length}
+              onEventClick={onEventClick}
+            />
+          </>
         ) : (
           <div className="p-4! rounded-2xl! bg-slate-50! dark:bg-th-base/40! border! border-zinc-200! dark:border-th-high/50! text-center! text-sm! font-medium! text-slate-400!">
             Нет запланированных событий

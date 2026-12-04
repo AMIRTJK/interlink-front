@@ -1,10 +1,10 @@
 import type { CSSProperties } from "react";
+import { THEME_EVENT_COLOR, THEME_EVENT_COLOR_CSS } from "@features/Calendar";
 
 export type ViewMode = "day" | "week" | "month";
 export type WeatherType = "sun" | "cloud" | "snow" | "sun-cloud" | "rain";
 
 const EVENT_HEX_COLOR_RE = /^#[0-9a-f]{3,8}$/i;
-const DEFAULT_EVENT_COLOR = "#10b981";
 
 // Форма события шлёт hex; у старых событий цвет записан названием.
 const NAMED_EVENT_COLORS: Record<string, string> = {
@@ -25,9 +25,11 @@ const NAMED_EVENT_COLORS: Record<string, string> = {
 
 export const getEventColor = (color?: string): string => {
   const value = (color ?? "").trim().toLowerCase();
+  // Событие без цвета или с «Цветом темы» следует выбранной теме.
+  if (!value || value === THEME_EVENT_COLOR.toLowerCase()) return THEME_EVENT_COLOR_CSS;
   if (EVENT_HEX_COLOR_RE.test(value)) return value;
   const name = Object.keys(NAMED_EVENT_COLORS).find((key) => value.includes(key));
-  return name ? NAMED_EVENT_COLORS[name] : DEFAULT_EVENT_COLOR;
+  return name ? NAMED_EVENT_COLORS[name] : THEME_EVENT_COLOR_CSS;
 };
 
 /** Цвет события для классов `cal-event` и `cal-event-line` (event.css). */
