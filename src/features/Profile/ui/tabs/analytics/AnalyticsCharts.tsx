@@ -1,4 +1,5 @@
-import React, { memo } from "react";
+import React, { memo, useCallback } from "react";
+import type { MouseHandlerDataParam } from "recharts";
 import {
 	BarChart,
 	Bar,
@@ -14,9 +15,12 @@ import {
 	LabelList,
 } from "recharts";
 import { ChartType } from "./AnalyticsChartSwitcher";
+import { resolveChartIndex } from "./chartClickLib";
 import type { ICategoricalDatum, IProgressDatum, IMonthlyDatum } from "./lib";
 
 const axisTick = { fontSize: 11, fill: "#9ca3af" } as const;
+// Константа, а не литерал в JSX: иначе каждый рендер пересоздаёт style графика.
+const CLICKABLE_STYLE = { cursor: "pointer" } as const;
 
 type TooltipPayloadItem = {
 	value?: number;
@@ -92,12 +96,32 @@ interface ICategoricalChartProps {
 	data: ICategoricalDatum[];
 	stroke: string;
 	gradId: string;
+	// Клик по столбцу, точке области или сегменту: индекс в data.
+	onSelectIndex?: (index: number) => void;
 }
 
-export const CategoricalChart = memo(({ type, data, stroke, gradId }: ICategoricalChartProps) => {
+export const CategoricalChart = memo(({ type, data, stroke, gradId, onSelectIndex }: ICategoricalChartProps) => {
+	const handleChartClick = useCallback(
+		(state: MouseHandlerDataParam) => {
+			if (!onSelectIndex) return;
+			const index = resolveChartIndex(state.activeTooltipIndex);
+			if (index !== null && data[index]) onSelectIndex(index);
+		},
+		[data, onSelectIndex],
+	);
+
+	const handleSliceClick = useCallback(
+		(_slice: unknown, index: number) => {
+			if (onSelectIndex && data[index]) onSelectIndex(index);
+		},
+		[data, onSelectIndex],
+	);
+
+	const clickableStyle = onSelectIndex ? CLICKABLE_STYLE : undefined;
+
 	if (type === "area") {
 		return (
-			<AreaChart data={data} margin={{ top: 4, right: 4, left: 0, bottom: 4 }}>
+			<AreaChart data={data} margin={{ top: 4, right: 4, left: 0, bottom: 4 }} onClick={handleChartClick} style={clickableStyle}>
 				<defs>
 					<linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
 						<stop offset="5%" stopColor={stroke} stopOpacity={0.3} />
@@ -114,9 +138,9 @@ export const CategoricalChart = memo(({ type, data, stroke, gradId }: ICategoric
 	if (type === "pie") {
 		return (
 			<PieChart>
-				<Pie data={data} cx="50%" cy="50%" innerRadius={55} outerRadius={95} paddingAngle={3} dataKey="value">
+				<Pie data={data} cx="50%" cy="50%" innerRadius={55} outerRadius={95} paddingAngle={3} dataKey="value" onClick={handleSliceClick}>
 					{data.map((entry, i) => (
-						<Cell key={`pie-${gradId}-${i}`} fill={entry.fill} />
+						<Cell key={`pie-${gradId}-${i}`} fill={entry.fill} style={clickableStyle} />
 					))}
 				</Pie>
 				<Tooltip content={<CustomChartTooltip unit="tasks" />} />
@@ -124,7 +148,7 @@ export const CategoricalChart = memo(({ type, data, stroke, gradId }: ICategoric
 		);
 	}
 	return (
-		<BarChart data={data} barSize={36} margin={{ top: 4, right: 4, left: 0, bottom: 4 }}>
+		<BarChart data={data} barSize={36} margin={{ top: 4, right: 4, left: 0, bottom: 4 }} onClick={handleChartClick} style={clickableStyle}>
 			<XAxis dataKey="name" axisLine={false} tickLine={false} tick={axisTick} />
 			<YAxis axisLine={false} tickLine={false} tick={axisTick} allowDecimals={false} width={24} />
 			<Tooltip content={<CustomChartTooltip unit="tasks" />} cursor={{ fill: "rgba(148, 163, 184, 0.08)" }} />
@@ -203,6 +227,8 @@ interface ICalendarChartProps {
 	pieData?: ICalendarPieDatum[];
 	activeMonth?: string | null;
 	onHoverMonth?: (month: string | null) => void;
+	// Клик по столбцу, точке области или сегменту: номер месяца 1-12.
+	onSelectMonth?: (monthNumber: number) => void;
 }
 
 export const CALENDAR_PIE_COLORS = [
@@ -215,11 +241,24 @@ export const CALENDAR_PIE_COLORS = [
 ] as const;
 
 export const CalendarEventsChart = memo(
-	({ type, data, pieData, activeMonth, onHoverMonth }: ICalendarChartProps) => {
+	({ type, data, pieData, activeMonth, onHoverMonth, onSelectMonth }: ICalendarChartProps) => {
 		const stroke = "#38bdf8";
+
+		const handleChartClick = useCallback(
+			(state: MouseHandlerDataParam) => {
+				if (!onSelectMonth) return;
+				const index = resolveChartIndex(state.activeTooltipIndex);
+				const entry = index === null ? undefined : data[index];
+				if (entry) onSelectMonth(entry.monthNumber);
+			},
+			[data, onSelectMonth],
+		);
+
+		const clickableStyle = onSelectMonth ? CLICKABLE_STYLE : undefined;
+
 		if (type === "bar") {
 			return (
-				<BarChart data={data} barSize={36} margin={{ top: 4, right: 4, left: 0, bottom: 4 }}>
+				<BarChart data={data} barSize={36} margin={{ top: 4, right: 4, left: 0, bottom: 4 }} onClick={handleChartClick} style={clickableStyle}>
 					<XAxis dataKey="month" axisLine={false} tickLine={false} tick={axisTick} />
 					<YAxis axisLine={false} tickLine={false} tick={axisTick} allowDecimals={false} width={24} />
 					<Tooltip content={<CustomChartTooltip unit="events" />} cursor={{ fill: "rgba(148, 163, 184, 0.08)" }} />
@@ -255,6 +294,10 @@ export const CalendarEventsChart = memo(
 							const item = slices[idx];
 							if (item && onHoverMonth) onHoverMonth(item.month);
 						}}
+						onClick={(_data, idx) => {
+							const item = slices[idx];
+							if (item && onSelectMonth) onSelectMonth(item.monthNumber);
+						}}
 					>
 						{slices.map((entry) => {
 							const isDimmed = Boolean(activeMonth && activeMonth !== entry.month);
@@ -273,7 +316,7 @@ export const CalendarEventsChart = memo(
 			);
 		}
 		return (
-			<AreaChart data={data} margin={{ top: 4, right: 4, left: 0, bottom: 4 }}>
+			<AreaChart data={data} margin={{ top: 4, right: 4, left: 0, bottom: 4 }} onClick={handleChartClick} style={clickableStyle}>
 				<defs>
 					<linearGradient id="calEventsAreaGrad" x1="0" y1="0" x2="0" y2="1">
 						<stop offset="5%" stopColor={stroke} stopOpacity={0.35} />

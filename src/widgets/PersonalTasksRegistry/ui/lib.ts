@@ -1,5 +1,5 @@
 import type { IPersonalTask, TFilterTab, ISortConfig } from "../model/types";
-import { getDueTimestamp } from "../lib/helpers";
+import { getDueTimestamp, isTaskOverdue } from "../lib/helpers";
 
 export const getUserName = (rawUser: any): string => {
   if (!rawUser) return "Сотрудник";
@@ -7,16 +7,7 @@ export const getUserName = (rawUser: any): string => {
   return nameParts.length > 0 ? nameParts.join(" ") : rawUser.full_name || "Сотрудник";
 };
 
-const isTaskOverdueAt = (t: IPersonalTask, now: number): boolean =>
-  t.status !== "completed" &&
-  (t.status === "overdue" ||
-    Boolean(t.is_overdue) ||
-    (Boolean(t.due_date) && getDueTimestamp(t.due_date) < now));
-
 export const calculateStats = (tasks: IPersonalTask[]) => {
-  const now = Date.now();
-  const isTaskOverdue = (t: IPersonalTask) => isTaskOverdueAt(t, now);
-
   const overdue = tasks.filter(isTaskOverdue).length;
   const completed = tasks.filter((t) => t.status === "completed").length;
   const newCount = tasks.filter((t) => t.status === "new" && !isTaskOverdue(t)).length;
@@ -31,10 +22,9 @@ export const getFilteredTasks = (
   filterTab: TFilterTab,
   sortConfig: ISortConfig,
 ): IPersonalTask[] => {
-  const now = Date.now();
   return tasks
     .filter((t) => {
-      const isOverdue = isTaskOverdueAt(t, now);
+      const isOverdue = isTaskOverdue(t);
 
       const matchesTab =
         filterTab === "all" ||

@@ -27,6 +27,8 @@ export const ApiRoutes = {
   GET_ANALYTICS: "/api/v1/analytics",
   DELETE_TASK_BY_ID: "/api/v1/tasks/",
   UPDATE_EVENT: "/api/v1/events",
+  GET_EVENT_BY_ID: "/api/v1/events/:id",
+  EVENT_RESPONSE: "/api/v1/events/:id/response",
 
   // ==================== TASKS MODULE (/modules/tasks) ====================
   // Общие задачи модуля /tasks (не связаны с /personal-tasks).
@@ -244,6 +246,8 @@ export const ApiRoutes = {
   // Аналитика только по личным задачам и встречам текущего авторизованного пользователя.
   // Query-параметры: year (год календарной статистики), limit (кол-во задач в блоке прогресса).
   PERSONAL_ANALYTICS: "/api/v1/personal-analytics",
+  PERSONAL_ANALYTICS_TASKS: "/api/v1/personal-analytics/tasks",
+  PERSONAL_ANALYTICS_EVENTS: "/api/v1/personal-analytics/events",
 
   // ==================== NOTIFICATIONS (личный кабинет) ====================
   // Данные возвращаются только для текущего авторизованного пользователя

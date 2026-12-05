@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { X, Clock, SquarePen } from "lucide-react";
 import { If } from "@shared/ui/If";
 import type { IPersonalTask } from "../model/types";
-import { formatDueDate, getCountdown, getTaskProgress } from "../lib/helpers";
+import { formatDueDate, getCountdown, getTaskProgress, isTaskOverdue } from "../lib/helpers";
 
 interface IProps {
   onClose: () => void;
@@ -35,6 +35,9 @@ export const TaskDetailsModal = ({ onClose, task, userName, onEditClick, activeT
   const sBadge = STATUS_BADGES[task.status] || STATUS_BADGES.new;
   const countMeta = getCountdown(task.due_date);
   const progress = getTaskProgress(task);
+  const isOverdue = isTaskOverdue(task);
+  // Срок на сегодня бэкенд просрочкой не считает, хотя локальный отсчёт уже закончился.
+  const dueText = countMeta.type === "overdue" ? "Срок сегодня" : countMeta.text;
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-hidden">
@@ -100,7 +103,7 @@ export const TaskDetailsModal = ({ onClose, task, userName, onEditClick, activeT
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <h4 className="text-[10px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider mb-1.5 m-0">Срок</h4>
-                  <span className={`text-sm font-semibold ${countMeta.type === "overdue" ? "text-rose-600 dark:text-rose-400" : "text-zinc-700 dark:text-zinc-200"}`}>{formatDueDate(task.due_date)}</span>
+                  <span className={`text-sm font-semibold ${isOverdue ? "text-rose-600 dark:text-rose-400" : "text-zinc-700 dark:text-zinc-200"}`}>{formatDueDate(task.due_date)}</span>
                 </div>
                 <div>
                   <h4 className="text-[10px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider mb-1 m-0">Приоритет</h4>
@@ -112,9 +115,9 @@ export const TaskDetailsModal = ({ onClose, task, userName, onEditClick, activeT
                 </div>
                 <div>
                   <h4 className="text-[10px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider mb-1 m-0">Время до срока</h4>
-                  <If is={!!countMeta.text}>
-                    <span className={`inline-flex items-center gap-1 text-sm font-bold tabular-nums font-mono ${countMeta.type === "overdue" ? "text-rose-600 dark:text-rose-400" : "text-zinc-700 dark:text-zinc-200"}`}>
-                      <Clock size={13} className={countMeta.type === "overdue" ? "text-rose-500 animate-pulse" : ""} /> {countMeta.text}
+                  <If is={isOverdue || !!dueText}>
+                    <span className={`inline-flex items-center gap-1 text-sm font-bold tabular-nums font-mono ${isOverdue ? "text-rose-600 dark:text-rose-400" : "text-zinc-700 dark:text-zinc-200"}`}>
+                      <Clock size={13} className={isOverdue ? "text-rose-500 animate-pulse" : ""} /> {isOverdue ? "Просрочено" : dueText}
                     </span>
                   </If>
                 </div>

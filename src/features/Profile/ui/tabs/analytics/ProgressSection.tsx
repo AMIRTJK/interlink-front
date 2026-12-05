@@ -15,11 +15,13 @@ interface IProps {
 
 export const ProgressSection = memo(
 	({ chartType, onChartTypeChange, data, avgProgress }: IProps) => {
-		const computedAvg =
+		// `summary.avg_progress` с бэкенда — среднее арифметическое, значение может быть дробным.
+		const rawAvg =
 			avgProgress ??
 			(data.length > 0
-				? Math.round(data.reduce((sum, d) => sum + d.progress, 0) / data.length)
+				? data.reduce((sum, d) => sum + d.progress, 0) / data.length
 				: 0);
+		const computedAvg = Math.round(rawAvg);
 
 		return (
 			<motion.div

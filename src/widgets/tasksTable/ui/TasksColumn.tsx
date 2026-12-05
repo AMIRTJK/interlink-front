@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ITaskItem } from "../model";
 import { StatusIcon } from "./StatusIcon";
 import { TaskCard } from "./TaskCard";
+import { getTaskBaseStatus } from "../lib/utils";
 import { useGetQuery } from "@shared/lib";
 import { UseSkeleton } from "@shared/ui/Skeleton/ui";
 import "../style.css";
@@ -52,7 +53,8 @@ export const TasksColumn = ({
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 3;
 
-  const columnTasks = tasks.filter((task) => task.status === status);
+  // У просроченной задачи статус приходит как "overdue", поэтому колонку выбираем по base_status.
+  const columnTasks = tasks.filter((task) => getTaskBaseStatus(task) === status);
 
   const startIndex = (currentPage - 1) * pageSize;
   const currentTasks = columnTasks.slice(startIndex, startIndex + pageSize);
