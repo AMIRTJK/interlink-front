@@ -1,26 +1,32 @@
-import { months } from "../model";
+import { ITaskItem, months } from "../model";
 
-export const getTaskProgressColor = (
-  startedAt: string | null,
-  plannedAt: string | null
-): string => {
-  if (!startedAt || !plannedAt) return "#E5E7EB";
+const PROGRESS_COLOR = {
+  neutral: "#E5E7EB",
+  warning: "#FFAC33",
+  overdue: "#E12B2B",
+} as const;
 
-  const start = new Date(startedAt).getTime();
-  const end = new Date(plannedAt).getTime();
-  const now = new Date().getTime();
+/** Просрочку считает бэкенд (`is_overdue` / `status: "overdue"`). */
+export const isTaskOverdue = (task: Pick<ITaskItem, "status" | "is_overdue">): boolean =>
+  task.status === "overdue" || Boolean(task.is_overdue);
 
-  if (now <= start) return "#E5E7EB";
+/** Исходный статус просроченной задачи приходит в `base_status`. */
+export const getTaskBaseStatus = (task: Pick<ITaskItem, "status" | "base_status">): string =>
+  task.status === "overdue" && task.base_status ? task.base_status : task.status;
 
-  if (now >= end) return "#E12B2B";
+export const getTaskProgressColor = (task: ITaskItem): string => {
+  if (isTaskOverdue(task)) return PROGRESS_COLOR.overdue;
+  if (!task.started_at || !task.planned_at) return PROGRESS_COLOR.neutral;
+
+  const start = new Date(task.started_at).getTime();
+  const end = new Date(task.planned_at).getTime();
+  const now = Date.now();
+
+  if (now <= start) return PROGRESS_COLOR.neutral;
 
   const midPoint = start + (end - start) / 2;
 
-  if (now >= midPoint) {
-    return "#FFAC33";
-  }
-
-  return "#E5E7EB";
+  return now >= midPoint ? PROGRESS_COLOR.warning : PROGRESS_COLOR.neutral;
 };
 
 export const formatDate = (dateString: string | null) => {

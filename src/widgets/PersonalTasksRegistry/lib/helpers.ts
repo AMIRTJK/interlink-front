@@ -48,12 +48,32 @@ export const getPriorityMeta = (p: TPriority) => {
   return PRIORITY_OPTIONS.find((o) => o.value === p) || PRIORITY_OPTIONS[1];
 };
 
+/**
+ * Прогресс считает бэкенд (0 / 50 / 80 / 100 по статусу либо заданный вручную),
+ * здесь только приводим значение к виду для вывода.
+ */
 export const getTaskProgress = (
   task: Pick<IPersonalTask, "progress">,
 ): number => {
   const value = Number(task.progress);
-  return Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : 0;
+  return Number.isFinite(value) ? Math.round(Math.min(100, Math.max(0, value))) : 0;
 };
+
+/**
+ * Просрочку считает бэкенд: у просроченной задачи приходит `is_overdue: true`
+ * и `status: "overdue"`, исходный статус — в `base_status`.
+ */
+export const isTaskOverdue = (
+  task: Pick<IPersonalTask, "status" | "base_status" | "is_overdue">,
+): boolean =>
+  task.status !== "completed" &&
+  task.base_status !== "completed" &&
+  (task.status === "overdue" || Boolean(task.is_overdue));
+
+export const getTaskBaseStatus = (
+  task: Pick<IPersonalTask, "status" | "base_status">,
+): TTaskStatus =>
+  task.status === "overdue" && task.base_status ? task.base_status : task.status;
 
 export const getStatusMeta = (s: TTaskStatus) => {
   return STATUS_OPTIONS.find((o) => o.value === s) || STATUS_OPTIONS[0];

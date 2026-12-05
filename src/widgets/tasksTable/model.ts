@@ -11,7 +11,10 @@ export interface ITaskItem {
   created_by: number;
   title: string;
   description: string;
+  /** У просроченной задачи бэкенд отдаёт `"overdue"`, исходный статус — в `base_status`. */
   status: string;
+  base_status?: string;
+  is_overdue?: boolean;
   planned_at: string | null;
   started_at: string | null;
   completed_at: string | null;

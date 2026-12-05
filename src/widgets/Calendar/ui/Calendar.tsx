@@ -7,7 +7,7 @@ import { WeekView } from "./WeekView";
 import { DayView } from "./DayView";
 import { CreateTaskModal } from "@features/Calendar";
 import { EventDetailsModal } from "./EventDetailsModal";
-import type { Task } from "@features/tasks";
+import type { ICalendarEvent } from "@shared/lib/hooks/useCalendarEvents";
 import { useCalendarEvents } from "@shared/lib/hooks/useCalendarEvents";
 import { useCalendarView } from "@shared/lib/hooks/useCalendarView";
 import { useMutationQuery } from "@shared/lib";
@@ -23,14 +23,14 @@ export const Calendar = memo(() => {
   } = useCalendarView({ currentDate, onDateChange: setCurrentDate });
 
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedEvent, setSelectedEvent] = useState<Task | null>(null);
+  const [selectedEvent, setSelectedEvent] = useState<ICalendarEvent | null>(null);
   const [selectedDateTime, setSelectedDateTime] = useState<{
     date: Dayjs;
     time: Dayjs;
   } | null>(null);
 
   // Use only real tasks from the server (no mock data)
-  const allTasks: Task[] = serverTasks || [];
+  const allTasks: ICalendarEvent[] = serverTasks || [];
 
   const { mutate: deleteEvent } = useMutationQuery<string>({
     method: "DELETE",
@@ -49,7 +49,7 @@ export const Calendar = memo(() => {
     [deleteEvent]
   );
 
-  const handleEventClick = useCallback((task: Task) => {
+  const handleEventClick = useCallback((task: ICalendarEvent) => {
     setSelectedEvent(task);
   }, []);
 

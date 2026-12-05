@@ -6,6 +6,7 @@ import { useMutationQuery } from "@shared/lib";
 import type { ITaskItem, ITasksResponse } from "./model";
 import { TasksColumn } from "./ui/TasksColumn";
 import { TasksFilters } from "./ui/TasksFilters";
+import { getTaskBaseStatus, isTaskOverdue } from "./lib/utils";
 import { UseSkeleton } from "@shared/ui/Skeleton/ui";
 import "./style.css";
 
@@ -81,19 +82,23 @@ export const TasksTable = ({ onAddTask, onTaskClick }: IProps) => {
     const taskIndex = localTasks.findIndex((t) => t.id.toString() === taskId);
     if (taskIndex === -1) return;
     
-    const updatedTasks = [...localTasks];
-    const oldStatus = updatedTasks[taskIndex].status;
-    
+    const originalTask = localTasks[taskIndex];
+    const oldStatus = getTaskBaseStatus(originalTask);
+
     if (oldStatus === newStatus) return;
 
-    updatedTasks[taskIndex] = { ...updatedTasks[taskIndex], status: newStatus };
+    const updatedTasks = [...localTasks];
+    // Признак просрочки остаётся за бэкендом: меняем только исходный статус задачи.
+    updatedTasks[taskIndex] = isTaskOverdue(originalTask)
+      ? { ...originalTask, base_status: newStatus }
+      : { ...originalTask, status: newStatus, base_status: newStatus };
     setLocalTasks(updatedTasks);
 
     try {
       await updateTaskStatus({ id: taskId, status: newStatus });
     } catch (error) {
-       const revertedTasks = [...localTasks]; 
-       revertedTasks[taskIndex] = { ...revertedTasks[taskIndex], status: oldStatus };
+       const revertedTasks = [...localTasks];
+       revertedTasks[taskIndex] = originalTask;
        setLocalTasks(revertedTasks);
        console.error(error);
     }

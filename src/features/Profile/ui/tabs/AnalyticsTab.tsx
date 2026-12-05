@@ -1,24 +1,30 @@
-import { useState, useCallback, memo } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { ResponsiveContainer } from "recharts";
-import { ChartEmptyState, Loader, EmptyState, If } from "@shared/ui";
+import { useState, useCallback, memo, Suspense } from "react";
+import { motion } from "framer-motion";
+import { Loader, EmptyState, If } from "@shared/ui";
 import { usePersonalAnalytics } from "./analytics/usePersonalAnalytics";
 import { AnalyticsKpiCards } from "./analytics/AnalyticsKpiCards";
-import { AnalyticsChartSwitcher, ChartType } from "./analytics/AnalyticsChartSwitcher";
-import { CategoricalChart } from "./analytics/AnalyticsCharts";
+import { ChartType } from "./analytics/AnalyticsChartSwitcher";
 import { ProgressSection } from "./analytics/ProgressSection";
 import { CalendarEventsSection } from "./analytics/CalendarEventsSection";
-import type { ICategoricalDatum } from "./analytics/lib";
-
-const hasValues = (data: ICategoricalDatum[]) => data.some((d) => d.value > 0);
+import { CategoricalSection } from "./analytics/ui/CategoricalSection";
+import { AnalyticsDetailsModal } from "./analytics/lazyDetailsModal";
+import type { TAnalyticsDetailsTarget } from "./analytics/detailsModel";
+import {
+	toTaskPriority,
+	toTaskStatus,
+	type ICategoricalDatum,
+	type PersonalTaskStatus,
+} from "./analytics/lib";
 
 export const AnalyticsTab = memo(() => {
 	const [statusChartType, setStatusChartType] = useState<ChartType>("bar");
 	const [priorityChartType, setPriorityChartType] = useState<ChartType>("bar");
 	const [progressChartType, setProgressChartType] = useState<ChartType>("bar");
 	const [calEventsChartType, setCalEventsChartType] = useState<ChartType>("area");
+	const [detailsTarget, setDetailsTarget] = useState<TAnalyticsDetailsTarget | null>(null);
 
 	const {
+		year,
 		summary,
 		statusData,
 		priorityData,
@@ -33,6 +39,29 @@ export const AnalyticsTab = memo(() => {
 	const handlePriorityChartChange = useCallback((v: ChartType) => setPriorityChartType(v), []);
 	const handleProgressChartChange = useCallback((v: ChartType) => setProgressChartType(v), []);
 	const handleCalEventsChartChange = useCallback((v: ChartType) => setCalEventsChartType(v), []);
+
+	const handleStatusSelect = useCallback((datum: ICategoricalDatum) => {
+		const status = toTaskStatus(datum.key);
+		if (status) setDetailsTarget({ kind: "tasks", status });
+	}, []);
+
+	const handlePrioritySelect = useCallback((datum: ICategoricalDatum) => {
+		const priority = toTaskPriority(datum.key);
+		if (priority) setDetailsTarget({ kind: "tasks", priority });
+	}, []);
+
+	const handleKpiStatusSelect = useCallback((status: PersonalTaskStatus) => {
+		setDetailsTarget({ kind: "tasks", status });
+	}, []);
+
+	const handleMonthSelect = useCallback(
+		(monthNumber: number) => {
+			setDetailsTarget({ kind: "events", month: monthNumber, year });
+		},
+		[year],
+	);
+
+	const handleDetailsClose = useCallback(() => setDetailsTarget(null), []);
 
 	return (
 		<div>
@@ -59,76 +88,30 @@ export const AnalyticsTab = memo(() => {
 					animate={{ opacity: 1 }}
 					className="flex! flex-col! gap-5! pb-6!"
 				>
-					<AnalyticsKpiCards summary={summary!} />
+					<AnalyticsKpiCards summary={summary!} onSelectStatus={handleKpiStatusSelect} />
 
 					<div className="grid! grid-cols-1! lg:grid-cols-2! gap-4!">
-						<motion.div
-							initial={{ opacity: 0 }}
-							animate={{ opacity: 1 }}
-							transition={{ duration: 0.2 }}
-							className="rounded-3xl! bg-white/70! dark:bg-th-raised/90! backdrop-blur-sm! ui-glass ui-glass--forced border! border-zinc-200! dark:border-th-high/50! p-5!"
-						>
-							<div className="flex! items-center! justify-between! mb-4!">
-								<h3 className="text-sm! font-bold! text-zinc-700! dark:text-zinc-200!">
-									Статус задач
-								</h3>
-								<AnalyticsChartSwitcher current={statusChartType} onChange={handleStatusChartChange} />
-							</div>
-							<AnimatePresence mode="wait">
-								<motion.div key={statusChartType} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
-									{hasValues(statusData) ? (
-										<ResponsiveContainer width="100%" height={220}>
-											<CategoricalChart type={statusChartType} data={statusData} stroke="var(--th-accent-500)" gradId="mainStatusGrad" />
-										</ResponsiveContainer>
-									) : (
-										<ChartEmptyState text="Нет задач для отображения статусов" />
-									)}
-								</motion.div>
-							</AnimatePresence>
-							<div className="flex! flex-wrap! gap-2! mt-2!">
-								{statusData.map((d) => (
-									<div key={d.name} className="flex! items-center! gap-1.5!">
-										<span className="w-2! h-2! rounded-full! flex-shrink-0!" style={{ background: d.fill }} />
-										<span className="text-[10px]! text-zinc-500! dark:text-zinc-400!">{d.name}</span>
-										<span className="text-[10px]! font-bold! text-zinc-700! dark:text-zinc-200!">{d.value}</span>
-									</div>
-								))}
-							</div>
-						</motion.div>
+						<CategoricalSection
+							title="Статус задач"
+							data={statusData}
+							chartType={statusChartType}
+							onChartTypeChange={handleStatusChartChange}
+							stroke="var(--th-accent-500)"
+							gradId="mainStatusGrad"
+							emptyText="Нет задач для отображения статусов"
+							onSelect={handleStatusSelect}
+						/>
 
-						<motion.div
-							initial={{ opacity: 0 }}
-							animate={{ opacity: 1 }}
-							transition={{ duration: 0.2 }}
-							className="rounded-3xl! bg-white/70! dark:bg-th-raised/90! backdrop-blur-sm! ui-glass ui-glass--forced border! border-zinc-200! dark:border-th-high/50! p-5!"
-						>
-							<div className="flex! items-center! justify-between! mb-4!">
-								<h3 className="text-sm! font-bold! text-zinc-700! dark:text-zinc-200!">
-									Приоритет задач
-								</h3>
-								<AnalyticsChartSwitcher current={priorityChartType} onChange={handlePriorityChartChange} />
-							</div>
-							<AnimatePresence mode="wait">
-								<motion.div key={priorityChartType} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
-									{hasValues(priorityData) ? (
-										<ResponsiveContainer width="100%" height={220}>
-											<CategoricalChart type={priorityChartType} data={priorityData} stroke="#f97316" gradId="mainPriorityGrad" />
-										</ResponsiveContainer>
-									) : (
-										<ChartEmptyState text="Нет задач для отображения приоритетов" />
-									)}
-								</motion.div>
-							</AnimatePresence>
-							<div className="flex! flex-wrap! gap-2! mt-2!">
-								{priorityData.map((d) => (
-									<div key={d.name} className="flex! items-center! gap-1.5!">
-										<span className="w-2! h-2! rounded-full! flex-shrink-0!" style={{ background: d.fill }} />
-										<span className="text-[10px]! text-zinc-500! dark:text-zinc-400!">{d.name}</span>
-										<span className="text-[10px]! font-bold! text-zinc-700! dark:text-zinc-200!">{d.value}</span>
-									</div>
-								))}
-							</div>
-						</motion.div>
+						<CategoricalSection
+							title="Приоритет задач"
+							data={priorityData}
+							chartType={priorityChartType}
+							onChartTypeChange={handlePriorityChartChange}
+							stroke="#f97316"
+							gradId="mainPriorityGrad"
+							emptyText="Нет задач для отображения приоритетов"
+							onSelect={handlePrioritySelect}
+						/>
 					</div>
 
 					<ProgressSection
@@ -142,8 +125,15 @@ export const AnalyticsTab = memo(() => {
 						chartType={calEventsChartType}
 						onChartTypeChange={handleCalEventsChartChange}
 						data={calEventsData}
+						onSelectMonth={handleMonthSelect}
 					/>
 				</motion.div>
+			</If>
+
+			<If is={detailsTarget !== null}>
+				<Suspense fallback={null}>
+					<AnalyticsDetailsModal target={detailsTarget} onClose={handleDetailsClose} />
+				</Suspense>
 			</If>
 		</div>
 	);

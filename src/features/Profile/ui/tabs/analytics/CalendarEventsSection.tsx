@@ -15,10 +15,12 @@ interface IProps {
 	chartType: ChartType;
 	onChartTypeChange: (v: ChartType) => void;
 	data: IMonthlyDatum[];
+	// Клик по месяцу (график или строка легенды) открывает список его событий.
+	onSelectMonth?: (monthNumber: number) => void;
 }
 
 export const CalendarEventsSection = memo(
-	({ chartType, onChartTypeChange, data }: IProps) => {
+	({ chartType, onChartTypeChange, data, onSelectMonth }: IProps) => {
 		const [hoveredMonth, setHoveredMonth] = useState<string | null>(null);
 
 		const { total, activeMonths } = useMemo(() => {
@@ -91,6 +93,7 @@ export const CalendarEventsSection = memo(
 										pieData={activeMonths}
 										activeMonth={hoveredMonth}
 										onHoverMonth={setHoveredMonth}
+										onSelectMonth={onSelectMonth}
 									/>
 									<div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
 										<span className="text-2xl font-extrabold tracking-tight text-zinc-800 dark:text-slate-100 leading-none tabular-nums">
@@ -112,11 +115,15 @@ export const CalendarEventsSection = memo(
 										const isDimmed = Boolean(hoveredMonth && !isActive);
 
 										return (
-											<div
+											<button
 												key={entry.month}
+												type="button"
+												aria-label={`Показать события: ${entry.fullMonth}`}
 												onMouseEnter={() => setHoveredMonth(entry.month)}
+												onClick={() => onSelectMonth?.(entry.monthNumber)}
 												className={cn(
-													"flex flex-col gap-1.5 px-3 py-2 rounded-xl border transition-[background-color,border-color,opacity] duration-150 cursor-default",
+													"w-full text-left flex flex-col gap-1.5 px-3 py-2 rounded-xl border transition-[background-color,border-color,opacity] duration-150",
+													onSelectMonth ? "cursor-pointer" : "cursor-default",
 													isActive
 														? "bg-zinc-100/90 dark:bg-th-high/45 border-zinc-300/80 dark:border-th-higher/60"
 														: "bg-zinc-50/70 dark:bg-th-base/45 border-zinc-200/60 dark:border-th-high/35 hover:bg-zinc-100/80 dark:hover:bg-th-high/35",
@@ -148,14 +155,18 @@ export const CalendarEventsSection = memo(
 														style={{ width: `${pct}%`, backgroundColor: entry.color }}
 													/>
 												</div>
-											</div>
+											</button>
 										);
 									})}
 								</div>
 							</div>
 						) : (
 							<ResponsiveContainer width="100%" height={220}>
-								<CalendarEventsChart type={chartType} data={data} />
+								<CalendarEventsChart
+									type={chartType}
+									data={data}
+									onSelectMonth={onSelectMonth}
+								/>
 							</ResponsiveContainer>
 						)}
 					</motion.div>

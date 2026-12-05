@@ -1,41 +1,52 @@
-import { useState, useEffect, memo } from "react";
-import { X, Clock, Calendar, Trash2, Check, XCircle, AlignLeft, Users } from "lucide-react";
+import { useEffect, memo } from "react";
+import {
+  X,
+  Clock,
+  Calendar,
+  Trash2,
+  Check,
+  XCircle,
+  AlignLeft,
+  Users,
+  Loader2,
+} from "lucide-react";
 import { If, Avatar, Tooltip } from "@shared/ui";
-import type { Task } from "@features/tasks";
+import type { ICalendarEvent } from "@shared/lib/hooks/useCalendarEvents";
 import dayjs from "dayjs";
 import "dayjs/locale/ru";
 import { useCalendarTheme } from "../lib/useCalendarTheme";
+import { useEventRsvp } from "../lib/useEventRsvp";
 import { getEventColor } from "../model";
 
 dayjs.locale("ru");
 
-type TRsvpStatus = "accepted" | "declined" | null;
-
 interface IProps {
-  event: Task | null;
+  event: ICalendarEvent | null;
   onClose: () => void;
   onDelete: (id: string) => void;
 }
 
 
 export const EventDetailsModal = memo(({ event, onClose, onDelete }: IProps) => {
-  const [rsvpStatus, setRsvpStatus] = useState<TRsvpStatus>(null);
   const { theme } = useCalendarTheme();
+  const {
+    rsvpStatus,
+    canRespond,
+    canDelete,
+    isSubmitting,
+    pendingResponse,
+    submit,
+  } = useEventRsvp(event);
 
   useEffect(() => {
-    if (event) {
-      document.body.style.overflow = "hidden";
-      setRsvpStatus(null);
-    } else {
-      document.body.style.overflow = "";
-    }
+    document.body.style.overflow = event ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
     };
   }, [event]);
 
-  const handleAccept = () => setRsvpStatus("accepted");
-  const handleDecline = () => setRsvpStatus("declined");
+  const handleAccept = () => submit("accepted");
+  const handleDecline = () => submit("declined");
 
   const handleDelete = () => {
     if (event) {
@@ -189,44 +200,64 @@ export const EventDetailsModal = memo(({ event, onClose, onDelete }: IProps) => 
             </If>
           </div>
 
-          <div className="flex! items-center! justify-between! px-7! py-4! border-t! border-zinc-200! dark:border-th-high/50!">
-            <button
-              type="button"
-              onClick={handleDelete}
-              className="flex! items-center! gap-1.5! text-rose-500! hover:text-rose-600! dark:hover:text-rose-400! text-sm! font-semibold! transition-colors! cursor-pointer!"
-            >
-              <Trash2 size={15} />
-              <span>Удалить</span>
-            </button>
+          <If is={canDelete || canRespond}>
+            <div className="flex! items-center! justify-between! px-7! py-4! border-t! border-zinc-200! dark:border-th-high/50!">
+              <div>
+                <If is={canDelete}>
+                  <button
+                    type="button"
+                    onClick={handleDelete}
+                    className="flex! items-center! gap-1.5! text-rose-500! hover:text-rose-600! dark:hover:text-rose-400! text-sm! font-semibold! transition-colors! cursor-pointer!"
+                  >
+                    <Trash2 size={15} />
+                    <span>Удалить</span>
+                  </button>
+                </If>
+              </div>
 
-            <div className="flex! items-center! gap-2!">
-              <button
-                type="button"
-                onClick={handleDecline}
-                className={`flex! items-center! gap-1.5! px-4! py-2! rounded-full! text-sm! font-semibold! border! transition-all! cursor-pointer! ${
-                  rsvpStatus === "declined"
-                    ? "bg-rose-500! border-rose-500! text-white!"
-                    : "border-zinc-200! dark:border-th-high/50! text-slate-600! dark:text-zinc-400! hover:bg-rose-50! dark:hover:bg-rose-950/20! hover:border-rose-300! hover:text-rose-500!"
-                }`}
-              >
-                <XCircle size={15} />
-                <span>Отклонить</span>
-              </button>
+              <If is={canRespond}>
+                <div className="flex! items-center! gap-2!">
+                  <button
+                    type="button"
+                    onClick={handleDecline}
+                    disabled={isSubmitting}
+                    className={`flex! items-center! gap-1.5! px-4! py-2! rounded-full! text-sm! font-semibold! border! transition-all! cursor-pointer! disabled:opacity-60! disabled:cursor-not-allowed! ${
+                      rsvpStatus === "declined"
+                        ? "bg-rose-500! border-rose-500! text-white!"
+                        : "border-zinc-200! dark:border-th-high/50! text-slate-600! dark:text-zinc-400! hover:bg-rose-50! dark:hover:bg-rose-950/20! hover:border-rose-300! hover:text-rose-500!"
+                    }`}
+                  >
+                    <If is={pendingResponse === "declined"}>
+                      <Loader2 size={15} className="animate-spin!" />
+                    </If>
+                    <If is={pendingResponse !== "declined"}>
+                      <XCircle size={15} />
+                    </If>
+                    <span>Отклонить</span>
+                  </button>
 
-              <button
-                type="button"
-                onClick={handleAccept}
-                className={`flex! items-center! gap-1.5! px-4! py-2! rounded-full! text-sm! font-semibold! border! transition-all! cursor-pointer! ${
-                  rsvpStatus === "accepted"
-                    ? `bg-gradient-to-r! ${theme.gradient} border-transparent! text-white!`
-                    : "border-zinc-200! dark:border-th-high/50! text-slate-600! dark:text-zinc-400! hover:bg-emerald-50! dark:hover:bg-emerald-950/20! hover:border-emerald-300! hover:text-emerald-600!"
-                }`}
-              >
-                <Check size={15} />
-                <span>Принять</span>
-              </button>
+                  <button
+                    type="button"
+                    onClick={handleAccept}
+                    disabled={isSubmitting}
+                    className={`flex! items-center! gap-1.5! px-4! py-2! rounded-full! text-sm! font-semibold! border! transition-all! cursor-pointer! disabled:opacity-60! disabled:cursor-not-allowed! ${
+                      rsvpStatus === "accepted"
+                        ? `bg-gradient-to-r! ${theme.gradient} border-transparent! text-white!`
+                        : "border-zinc-200! dark:border-th-high/50! text-slate-600! dark:text-zinc-400! hover:bg-emerald-50! dark:hover:bg-emerald-950/20! hover:border-emerald-300! hover:text-emerald-600!"
+                    }`}
+                  >
+                    <If is={pendingResponse === "accepted"}>
+                      <Loader2 size={15} className="animate-spin!" />
+                    </If>
+                    <If is={pendingResponse !== "accepted"}>
+                      <Check size={15} />
+                    </If>
+                    <span>Принять</span>
+                  </button>
+                </div>
+              </If>
             </div>
-          </div>
+          </If>
         </div>
       </div>
     </If>

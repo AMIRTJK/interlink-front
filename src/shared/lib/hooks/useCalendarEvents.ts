@@ -4,7 +4,52 @@ import { ApiRoutes } from "@shared/api";
 import { useGetQuery } from "@shared/lib";
 import type { Task, EventResponse } from "@features/tasks";
 
-const mapEventToTask = (event: EventResponse): Task => {
+/** Ответ участника на событие: бэкенд отдаёт его в `participants[].pivot.response`. */
+export type TEventParticipantResponse = "pending" | "accepted" | "declined";
+
+export interface ICalendarEventParticipant {
+  id: string;
+  name: string;
+  avatar?: string;
+  photo?: string;
+  initials?: string;
+  response?: TEventParticipantResponse;
+  respondedAt?: string;
+}
+
+/** Событие календаря: `Task` плюс автор и ответы участников из `GET /events`. */
+export interface ICalendarEvent extends Omit<Task, "participants"> {
+  creatorId?: string;
+  participants?: ICalendarEventParticipant[];
+}
+
+type TRawParticipant = EventResponse["participants"][number] & {
+  pivot?: { response?: string | null; responded_at?: string | null } | null;
+};
+
+type TRawEvent = Omit<EventResponse, "participants"> & {
+  creator?: { id: number } | null;
+  creator_id?: number | null;
+  participants?: TRawParticipant[];
+};
+
+const PARTICIPANT_RESPONSES: TEventParticipantResponse[] = [
+  "pending",
+  "accepted",
+  "declined",
+];
+
+const toParticipantResponse = (
+  value?: string | null
+): TEventParticipantResponse | undefined =>
+  PARTICIPANT_RESPONSES.find((item) => item === value);
+
+const toCreatorId = (event: TRawEvent): string | undefined => {
+  const raw = event.creator?.id ?? event.creator_id;
+  return raw === null || raw === undefined ? undefined : String(raw);
+};
+
+const mapEventToTask = (event: TRawEvent): ICalendarEvent => {
   const datePart = event.start_at.split("T")[0];
   const timePart = event.start_at.split("T")[1].substring(0, 5);
   const endTimePart = event.end_at
@@ -20,6 +65,7 @@ const mapEventToTask = (event: EventResponse): Task => {
     endTime: endTimePart,
     category: "work",
     color: event.color,
+    creatorId: toCreatorId(event),
     participants: (event.participants || []).map((p) => {
       const name = p.full_name || "Без имени";
       const photo = p.photo_url || p.photo_path || undefined;
@@ -38,6 +84,8 @@ const mapEventToTask = (event: EventResponse): Task => {
         avatar: photo,
         photo,
         initials,
+        response: toParticipantResponse(p.pivot?.response),
+        respondedAt: p.pivot?.responded_at ?? undefined,
       };
     }),
   };
@@ -64,7 +112,7 @@ export const useCalendarEvents = () => {
 
   const { data, isLoading, refetch } = useGetQuery<
     typeof dateParams,
-    { data: EventResponse[] }
+    { data: TRawEvent[] }
   >({
     url: ApiRoutes.GET_EVENTS,
     params: dateParams,

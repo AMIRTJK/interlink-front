@@ -10,6 +10,7 @@ export interface IPersonalTask {
   base_status?: TTaskStatus;
   priority: TPriority;
   progress?: number;
+  progress_is_manual?: boolean;
   due_date: string;
   dueDate?: string;
   tags: string[];
@@ -24,7 +25,8 @@ export interface IPersonalTaskForm {
   status: TTaskStatus;
   base_status?: TTaskStatus;
   priority: TPriority;
-  progress?: number;
+  /** `null` возвращает задачу к автоматическому расчёту прогресса по статусу. */
+  progress?: number | null;
   due_date: string;
   tags: string[];
 }

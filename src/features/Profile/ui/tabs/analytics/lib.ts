@@ -71,6 +71,8 @@ export interface IPersonalAnalyticsResponse {
 // type-алиасы (не interface): у них есть неявная индексная сигнатура, поэтому
 // они присваиваются к типу data recharts (ChartDataInput).
 export type ICategoricalDatum = {
+  // key нужен детализации: по нему строится фильтр запроса списка задач.
+  key: PersonalTaskStatus | PersonalTaskPriority;
   name: string;
   value: number;
   fill: string;
@@ -90,6 +92,8 @@ export type IProgressDatum = {
 export type IMonthlyDatum = {
   month: string;
   fullMonth: string;
+  // Номер месяца 1-12: его ждёт запрос списка событий месяца.
+  monthNumber: number;
   count: number;
 };
 
@@ -128,6 +132,7 @@ export const mapStatusBreakdown = (
 ): ICategoricalDatum[] => {
   const counts = new Map(items.map((i) => [i.status, i.count]));
   return STATUS_META.map((m) => ({
+    key: m.key,
     name: m.name,
     value: counts.get(m.key) ?? 0,
     fill: m.fill,
@@ -139,6 +144,7 @@ export const mapPriorityBreakdown = (
 ): ICategoricalDatum[] => {
   const counts = new Map(items.map((i) => [i.priority, i.count]));
   return PRIORITY_META.map((m) => ({
+    key: m.key,
     name: m.name,
     value: counts.get(m.key) ?? 0,
     fill: m.fill,
@@ -170,5 +176,24 @@ export const mapEventsByMonth = (
   items.map((e) => ({
     month: MONTH_LABELS_SHORT[e.month - 1] ?? String(e.month),
     fullMonth: MONTH_LABELS_FULL[e.month - 1] ?? String(e.month),
+    monthNumber: e.month,
     count: e.count,
   }));
+
+/* ===================== Доступ к справочникам статусов/приоритетов ===================== */
+export const getStatusMeta = (status: PersonalTaskStatus) =>
+  STATUS_META.find((m) => m.key === status);
+
+export const getPriorityMeta = (priority: PersonalTaskPriority) =>
+  PRIORITY_META.find((m) => m.key === priority);
+
+// Сужение строки из графика до доменного union без приведения типов.
+export const toTaskStatus = (
+  value: string,
+): PersonalTaskStatus | undefined =>
+  STATUS_META.find((m) => m.key === value)?.key;
+
+export const toTaskPriority = (
+  value: string,
+): PersonalTaskPriority | undefined =>
+  PRIORITY_META.find((m) => m.key === value)?.key;

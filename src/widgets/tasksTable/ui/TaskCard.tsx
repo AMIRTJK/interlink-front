@@ -1,5 +1,5 @@
 import { ITaskItem } from "../model";
-import { getTaskProgressColor, formatDate } from "../lib/utils";
+import { getTaskProgressColor, getTaskBaseStatus, formatDate } from "../lib/utils";
 import { StatusIcon } from "./StatusIcon";
 import { DeleteOutlined, EditOutlined, UserOutlined, CheckCircleOutlined, ReloadOutlined } from "@ant-design/icons";
 import { PopConfirm } from "@shared/ui";
@@ -41,7 +41,9 @@ export const TaskCard = ({
     },
   });
 
-  const borderColor = getTaskProgressColor(task.started_at, task.planned_at);
+  const borderColor = getTaskProgressColor(task);
+  const baseStatus = getTaskBaseStatus(task);
+  const isCompleted = baseStatus === TASK_STATUS.COMPLETED;
   return (
     <div
       draggable
@@ -54,7 +56,7 @@ export const TaskCard = ({
       }}
     >
       <div className="task-card-header relative">
-        <StatusIcon status={task.status} className="mt-[3px]!" />
+        <StatusIcon status={baseStatus} className="mt-[3px]!" />
         <div className="task-card-content flex justify-between items-start">
             <div className="task__text-content flex-1">
               <p className="task-title pr-6">{task.title}</p>
@@ -94,17 +96,17 @@ export const TaskCard = ({
               </div>
             </div>
             <div className="task-card-actions flex flex-col items-center gap-1" onClick={(e) => e.stopPropagation()}>
-              <Tooltip title={task.status === TASK_STATUS.COMPLETED ? "Возобновить" : "Завершить"}>
+              <Tooltip title={isCompleted ? "Возобновить" : "Завершить"}>
                 <Button
                   type="text"
                   size="small"
                   onClick={(e) => {
                     e.stopPropagation();
-                    const newStatus = task.status === TASK_STATUS.COMPLETED ? TASK_STATUS.PENDING : TASK_STATUS.COMPLETED;
+                    const newStatus = isCompleted ? TASK_STATUS.PENDING : TASK_STATUS.COMPLETED;
                     updateStatus({ status: newStatus });
                   }}
                   icon={
-                    task.status === TASK_STATUS.COMPLETED ? (
+                    isCompleted ? (
                       <ReloadOutlined className="text-gray-400! hover:text-orange-500! transition-all! duration-300!" />
                     ) : (
                       <CheckCircleOutlined className="text-gray-300! hover:text-green-500! transition-all! duration-300!" />
