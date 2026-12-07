@@ -1,0 +1,107 @@
+/*
+ * Меню действий строки реестра («…»). Повторяет меню «Действие» просмотра
+ * письма: непрозрачная карточка, строки во всю ширину, иконка + текст.
+ * Селекторы с `.ant-dropdown` — чтобы перебить стили antd без !important;
+ * у danger-пункта antd на ховере заливает фон красным, поэтому его hover
+ * переопределён с тем же :not(...), что у antd.
+ * Вертикального отступа у карточки нет: иначе подсветка пункта не доходит до
+ * края, и сверху и снизу остаются полосы фона другого цвета.
+ */
+.registry-row-menu.ant-dropdown .ant-dropdown-menu {
+  min-width: 224px;
+  padding: 0;
+  background: #fff;
+  border: 1px solid #f1f5f9;
+  border-radius: 16px;
+  box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+  overflow: hidden;
+}
+
+.registry-row-menu.ant-dropdown .ant-dropdown-menu .ant-dropdown-menu-item {
+  gap: 12px;
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: #334155;
+  transition: background-color 0.15s ease;
+}
+
+.registry-row-menu.ant-dropdown
+  .ant-dropdown-menu
+  .ant-dropdown-menu-item
+  .ant-dropdown-menu-item-icon {
+  margin: 0;
+  color: #94a3b8;
+}
+
+.registry-row-menu.ant-dropdown
+  .ant-dropdown-menu
+  .ant-dropdown-menu-item:not(.ant-dropdown-menu-item-disabled):hover {
+  background: #f8fafc;
+}
+
+.registry-row-menu.ant-dropdown
+  .ant-dropdown-menu
+  .ant-dropdown-menu-item-danger,
+.registry-row-menu.ant-dropdown
+  .ant-dropdown-menu
+  .ant-dropdown-menu-item-danger
+  .ant-dropdown-menu-item-icon {
+  color: #dc2626;
+}
+
+.registry-row-menu.ant-dropdown
+  .ant-dropdown-menu
+  .ant-dropdown-menu-item-danger:not(.ant-dropdown-menu-item-disabled):hover {
+  color: #dc2626;
+  background: #fef2f2;
+}
+
+.registry-row-menu.ant-dropdown .ant-dropdown-menu .ant-dropdown-menu-item-divider {
+  margin: 0;
+  background: #f1f5f9;
+}
+
+/* Тёмная тема: поверхность — уровни th-*, текст — светлые slate. */
+.dark .registry-row-menu.ant-dropdown .ant-dropdown-menu {
+  background: var(--th-dark-raised);
+  border-color: color-mix(in srgb, var(--th-dark-high) 50%, transparent);
+  box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.6);
+}
+
+.dark .registry-row-menu.ant-dropdown .ant-dropdown-menu .ant-dropdown-menu-item {
+  color: #e2e8f0;
+}
+
+.dark
+  .registry-row-menu.ant-dropdown
+  .ant-dropdown-menu
+  .ant-dropdown-menu-item:not(.ant-dropdown-menu-item-disabled):hover {
+  background: var(--th-dark-high);
+}
+
+.dark
+  .registry-row-menu.ant-dropdown
+  .ant-dropdown-menu
+  .ant-dropdown-menu-item-danger,
+.dark
+  .registry-row-menu.ant-dropdown
+  .ant-dropdown-menu
+  .ant-dropdown-menu-item-danger
+  .ant-dropdown-menu-item-icon {
+  color: #f87171;
+}
+
+.dark
+  .registry-row-menu.ant-dropdown
+  .ant-dropdown-menu
+  .ant-dropdown-menu-item-danger:not(.ant-dropdown-menu-item-disabled):hover {
+  color: #f87171;
+  background: rgb(239 68 68 / 0.12);
+}
+
+.dark .registry-row-menu.ant-dropdown .ant-dropdown-menu .ant-dropdown-menu-item-divider {
+  background: var(--th-dark-high);
+}

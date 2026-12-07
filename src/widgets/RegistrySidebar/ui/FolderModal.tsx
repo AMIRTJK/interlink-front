@@ -1,14 +1,5 @@
-import {
-  Modal,
-  Form,
-  Input,
-  FormInstance,
-  Button,
-  ConfigProvider,
-  theme,
-} from "antd";
-import { CloseOutlined } from "@ant-design/icons";
-import { useIsDarkMode } from "@shared/lib";
+import { Modal, Form, Input, FormInstance } from "antd";
+import { FolderPlus, FolderPen } from "lucide-react";
 
 interface IProps {
   isOpen: boolean;
@@ -19,101 +10,98 @@ interface IProps {
   onFinish: (values: { name: string; prefix?: string }) => void;
 }
 
+const FOLDER_MODAL_Z_INDEX = 2000;
+
+const INPUT_CLASS = "h-10! rounded-xl! text-sm!";
+
+const LABEL_CLASS =
+  "text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400";
+
 export const FolderModal = ({
   isOpen,
   isEditing,
-  parentId,
   form,
   onCancel,
   onFinish,
 }: IProps) => {
-  const isDark = useIsDarkMode();
-  const getTitle = () => {
-    if (isEditing) return "Редактировать папку";
-    if (parentId) return "Создать папку";
-    return "Создать папку";
-  };
+  const Icon = isEditing ? FolderPen : FolderPlus;
+
+  const title = (
+    <div className="flex items-center gap-3">
+      <span className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 bg-th-accent-50 text-th-accent-600 dark:bg-th-accent-900/35 dark:text-th-accent-300">
+        <Icon size={20} />
+      </span>
+      <span className="flex flex-col min-w-0">
+        <span className="text-base font-semibold text-slate-900 dark:text-slate-100 leading-tight">
+          {isEditing ? "Редактировать папку" : "Создать папку"}
+        </span>
+        <span className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-0.5">
+          {isEditing
+            ? "Измените название или префикс папки"
+            : "Папка появится в боковой панели реестра"}
+        </span>
+      </span>
+    </div>
+  );
 
   return (
-    <ConfigProvider
-      theme={{
-        algorithm: isDark ? theme.darkAlgorithm : theme.defaultAlgorithm,
-      }}
+    <Modal
+      title={title}
+      open={isOpen}
+      onCancel={onCancel}
+      footer={null}
+      centered
+      width={420}
+      zIndex={FOLDER_MODAL_Z_INDEX}
     >
-      <Modal
-        title={
-          <span className="text-[19px] font-semibold text-[#2d3748] dark:text-slate-100">
-            {getTitle()}
-          </span>
-        }
-        open={isOpen}
-        onCancel={onCancel}
-        footer={null}
-        centered
-        className="create__folder-content"
-        closeIcon={
-          <span className="text-gray-400 dark:text-slate-500 hover:text-gray-500 dark:hover:text-slate-300 transition-all duration-300 hover:rotate-90 inline-flex items-center justify-center">
-            <CloseOutlined className="text-base" />
-          </span>
-        }
-        styles={{
-          mask: {
-            backdropFilter: "blur(3px)",
-            backgroundColor: "rgba(0, 0, 0, 0.25)",
-          },
-          body: {
-            padding: 0,
-          },
-        }}
-        width={380}
-        zIndex={2000}
+      <Form
+        form={form}
+        onFinish={onFinish}
+        layout="vertical"
+        autoComplete="off"
+        requiredMark={false}
+        className="pt-4"
       >
-        <Form
-          form={form}
-          onFinish={onFinish}
-          layout="vertical"
-          autoComplete="off"
-          className="pt-6"
+        <Form.Item
+          name="name"
+          label={<span className={LABEL_CLASS}>Название</span>}
+          rules={[{ required: true, message: "Введите название" }]}
+          className="mb-4"
         >
-          <Form.Item
-            name="name"
-            rules={[{ required: true, message: "Введите название" }]}
-            className="mb-5"
-          >
-            <Input
-              placeholder="Введите название"
-              className="h-[46px]! px-4! text-[15px]! bg-white! dark:bg-th-raised! border border-gray-200! dark:border-th-higher! rounded-[22px]! placeholder:text-gray-400! dark:placeholder:text-slate-500! focus:border-th-accent-400! focus:ring-1! focus:ring-th-accent-200! transition-all!"
-            />
-          </Form.Item>
+          <Input placeholder="Введите название" className={INPUT_CLASS} />
+        </Form.Item>
 
-          <Form.Item
-            name="prefix"
-            rules={[{ required: false }]}
-            className="mb-8"
-          >
-            <Input
-              placeholder="Введите префикс"
-              className="h-[46px]! px-4! text-[15px]! bg-white! dark:bg-th-raised! border border-gray-200! dark:border-th-higher! rounded-[22px]! placeholder:text-gray-400! dark:placeholder:text-slate-500! focus:border-th-accent-400! focus:ring-1! focus:ring-th-accent-200! transition-all!"
-            />
-          </Form.Item>
+        <Form.Item
+          name="prefix"
+          label={
+            <span className={LABEL_CLASS}>
+              Префикс{" "}
+              <span className="normal-case tracking-normal font-normal text-slate-400 dark:text-slate-500">
+                — необязательно
+              </span>
+            </span>
+          }
+          className="mb-6"
+        >
+          <Input placeholder="Введите префикс" className={INPUT_CLASS} />
+        </Form.Item>
 
-          <div className="flex gap-3 pt-2">
-            <Button
-              onClick={onCancel}
-              className="flex-1! h-[50px]! text-[15px]! font-semibold! bg-white! dark:bg-th-raised! border border-gray-200! dark:border-th-higher! text-[#4a5568]! dark:text-slate-300! rounded-[25px]! hover:bg-gray-50! dark:hover:bg-th-high! transition-all! shadow-sm!"
-            >
-              Отмена
-            </Button>
-            <Button
-              type="primary"
-              htmlType="submit"
-              className="flex-1! h-[50px]! text-[15px]! font-semibold! bg-linear-to-r! from-[#7c3aed]! to-[#a855f7]! border-none! text-white! rounded-[25px]! hover:opacity-95! transition-all! shadow-lg! shadow-purple-400/40!"
-            >
-              {isEditing ? "Сохранить" : "Создать"}
-            </Button>
-          </div>
-        </Form>
-      </Modal>
-    </ConfigProvider>
+        <div className="flex items-center justify-end gap-2">
+          <button
+            type="button"
+            onClick={onCancel}
+            className="px-4 py-2 rounded-xl text-sm font-semibold border border-slate-200 text-slate-700 hover:bg-slate-50 dark:border-th-high dark:text-slate-200 dark:hover:bg-th-high transition-colors cursor-pointer"
+          >
+            Отмена
+          </button>
+          <button
+            type="submit"
+            className="px-4 py-2 rounded-xl text-sm font-semibold bg-th-accent-600 hover:bg-th-accent-700 text-white shadow-sm transition-colors cursor-pointer"
+          >
+            {isEditing ? "Сохранить" : "Создать"}
+          </button>
+        </div>
+      </Form>
+    </Modal>
   );
 };
