@@ -1,4 +1,4 @@
-import { useEffect, memo } from "react";
+import { useEffect, useState, useCallback, memo } from "react";
 import {
   X,
   Clock,
@@ -7,16 +7,22 @@ import {
   Check,
   XCircle,
   AlignLeft,
-  Users,
   Loader2,
 } from "lucide-react";
-import { If, Avatar, Tooltip } from "@shared/ui";
+import { If } from "@shared/ui";
 import type { ICalendarEvent } from "@shared/lib/hooks/useCalendarEvents";
 import dayjs from "dayjs";
 import "dayjs/locale/ru";
-import { useCalendarTheme } from "../lib/useCalendarTheme";
+import { EventParticipants } from "./EventParticipants";
+import { EventRsvpConfirmModal } from "./EventRsvpConfirmModal";
 import { useEventRsvp } from "../lib/useEventRsvp";
+import type { TEventRsvp } from "../api/useEventResponse";
 import { getEventColor } from "../model";
+
+const RSVP_BUTTON_BASE =
+  "flex! items-center! gap-1.5! px-4! py-2! rounded-full! text-sm! font-semibold! border! transition-colors! disabled:cursor-not-allowed!";
+const RSVP_BUTTON_LOCKED =
+  "border-zinc-200! dark:border-th-high/50! text-slate-400! dark:text-slate-500! opacity-50!";
 
 dayjs.locale("ru");
 
@@ -28,7 +34,6 @@ interface IProps {
 
 
 export const EventDetailsModal = memo(({ event, onClose, onDelete }: IProps) => {
-  const { theme } = useCalendarTheme();
   const {
     rsvpStatus,
     canRespond,
@@ -45,8 +50,16 @@ export const EventDetailsModal = memo(({ event, onClose, onDelete }: IProps) => 
     };
   }, [event]);
 
-  const handleAccept = () => submit("accepted");
-  const handleDecline = () => submit("declined");
+  const [confirmResponse, setConfirmResponse] = useState<TEventRsvp | null>(null);
+  const isLocked = isSubmitting || rsvpStatus !== null;
+
+  const handleAccept = () => setConfirmResponse("accepted");
+  const handleDecline = () => setConfirmResponse("declined");
+  const handleConfirmCancel = useCallback(() => setConfirmResponse(null), []);
+  const handleConfirm = (response: TEventRsvp) => {
+    setConfirmResponse(null);
+    submit(response);
+  };
 
   const handleDelete = () => {
     if (event) {
@@ -116,69 +129,7 @@ export const EventDetailsModal = memo(({ event, onClose, onDelete }: IProps) => 
               </div>
             </If>
 
-            <If is={!!event?.participants?.length}>
-              <div className="flex! items-start! gap-3! text-sm! text-slate-500! dark:text-zinc-400!">
-                <Users size={15} className="flex-shrink-0! text-slate-400! mt-1!" />
-                <div className="flex! flex-wrap! items-center! gap-1.5!">
-                  {(event?.participants || []).slice(0, 3).map((p) => (
-                    <div
-                      key={p.id}
-                      className="inline-flex! items-center! gap-1.5! pl-1! pr-2.5! py-0.5! bg-slate-100! dark:bg-th-raised! text-slate-700! dark:text-zinc-200! text-xs! font-medium! rounded-full! border! border-zinc-200! dark:border-th-high/50!"
-                    >
-                      <Avatar
-                        colleague={{
-                          id: p.id,
-                          name: p.name,
-                          photo: p.photo || p.avatar,
-                          initials: p.initials,
-                        }}
-                        className="w-5! h-5! text-[9px]!"
-                        allowPreview={true}
-                      />
-                      <span className="max-w-[120px]! truncate!">{p.name}</span>
-                    </div>
-                  ))}
-
-                  <If is={(event?.participants?.length || 0) > 3}>
-                    <Tooltip
-                      title={
-                        <div className="flex! flex-col! gap-1.5! p-1! max-h-40! overflow-y-auto! min-w-[160px]!">
-                          <div className="text-xs! font-semibold! text-slate-400! mb-1! border-b! border-th-high/50! pb-1!">
-                            Остальные участники ({(event?.participants?.length || 0) - 3})
-                          </div>
-                          {(event?.participants || []).slice(3).map((p) => (
-                            <div key={p.id} className="flex! items-center! gap-2! py-0.5!">
-                              <Avatar
-                                colleague={{
-                                  id: p.id,
-                                  name: p.name,
-                                  photo: p.photo || p.avatar,
-                                  initials: p.initials,
-                                }}
-                                className="w-5! h-5! text-[9px]!"
-                                allowPreview={false}
-                              />
-                              <span className="text-xs! text-slate-100! font-medium! truncate!">
-                                {p.name}
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-                      }
-                      placement="bottom"
-                      color="#1e293b"
-                    >
-                      <button
-                        type="button"
-                        className="inline-flex! items-center! justify-center! px-2! py-0.5! bg-slate-200/80! dark:bg-th-high/80! hover:bg-slate-300! dark:hover:bg-th-higher! text-slate-700! dark:text-zinc-200! text-xs! font-semibold! rounded-full! border! border-slate-300/60! dark:border-th-higher/60! transition-colors! cursor-pointer!"
-                      >
-                        +{(event?.participants?.length || 0) - 3}
-                      </button>
-                    </Tooltip>
-                  </If>
-                </div>
-              </div>
-            </If>
+            <EventParticipants event={event} />
 
             <If is={rsvpStatus !== null}>
               <div
@@ -220,11 +171,11 @@ export const EventDetailsModal = memo(({ event, onClose, onDelete }: IProps) => 
                   <button
                     type="button"
                     onClick={handleDecline}
-                    disabled={isSubmitting}
-                    className={`flex! items-center! gap-1.5! px-4! py-2! rounded-full! text-sm! font-semibold! border! transition-all! cursor-pointer! disabled:opacity-60! disabled:cursor-not-allowed! ${
-                      rsvpStatus === "declined"
-                        ? "bg-rose-500! border-rose-500! text-white!"
-                        : "border-zinc-200! dark:border-th-high/50! text-slate-600! dark:text-zinc-400! hover:bg-rose-50! dark:hover:bg-rose-950/20! hover:border-rose-300! hover:text-rose-500!"
+                    disabled={isLocked}
+                    className={`${RSVP_BUTTON_BASE} ${
+                      isLocked
+                        ? RSVP_BUTTON_LOCKED
+                        :"cursor-pointer! border-zinc-200! dark:border-th-high/50! text-slate-600! dark:text-slate-400! hover:bg-rose-50! dark:hover:bg-rose-950/20! hover:border-rose-300! hover:text-rose-500!"
                     }`}
                   >
                     <If is={pendingResponse === "declined"}>
@@ -239,11 +190,11 @@ export const EventDetailsModal = memo(({ event, onClose, onDelete }: IProps) => 
                   <button
                     type="button"
                     onClick={handleAccept}
-                    disabled={isSubmitting}
-                    className={`flex! items-center! gap-1.5! px-4! py-2! rounded-full! text-sm! font-semibold! border! transition-all! cursor-pointer! disabled:opacity-60! disabled:cursor-not-allowed! ${
-                      rsvpStatus === "accepted"
-                        ? `bg-gradient-to-r! ${theme.gradient} border-transparent! text-white!`
-                        : "border-zinc-200! dark:border-th-high/50! text-slate-600! dark:text-zinc-400! hover:bg-emerald-50! dark:hover:bg-emerald-950/20! hover:border-emerald-300! hover:text-emerald-600!"
+                    disabled={isLocked}
+                    className={`${RSVP_BUTTON_BASE} ${
+                      isLocked
+                        ? RSVP_BUTTON_LOCKED
+                        : "cursor-pointer! border-zinc-200! dark:border-th-high/50! text-slate-600! dark:text-slate-400! hover:bg-emerald-50! dark:hover:bg-emerald-950/20! hover:border-emerald-300! hover:text-emerald-600!"
                     }`}
                   >
                     <If is={pendingResponse === "accepted"}>
@@ -260,6 +211,13 @@ export const EventDetailsModal = memo(({ event, onClose, onDelete }: IProps) => 
           </If>
         </div>
       </div>
+
+      <EventRsvpConfirmModal
+        response={confirmResponse}
+        eventTitle={event?.title}
+        onCancel={handleConfirmCancel}
+        onConfirm={handleConfirm}
+      />
     </If>
   );
 });

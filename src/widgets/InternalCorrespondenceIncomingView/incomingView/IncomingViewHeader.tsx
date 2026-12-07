@@ -44,7 +44,10 @@ export const IncomingViewHeader: React.FC<IProps> = ({
   onDownloadPdf,
 }) => {
   return (
-    <div className="flex-shrink-0 flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-white relative z-[100]">
+    // Шапка создаёт свой контекст наложения, поэтому z-index меню «Действие»
+    // сравнивается не с цилиндрами, а вот этот — с их группой (zIndex 500 в
+    // IncomingViewCanvasPanels). Ниже 500 меню уходит под цилиндры.
+    <div className="flex-shrink-0 flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-white relative z-[600]">
       <div className="flex items-center gap-3">
         <button
           onClick={onBack}

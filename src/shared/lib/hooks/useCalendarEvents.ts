@@ -20,15 +20,26 @@ export interface ICalendarEventParticipant {
 /** Событие календаря: `Task` плюс автор и ответы участников из `GET /events`. */
 export interface ICalendarEvent extends Omit<Task, "participants"> {
   creatorId?: string;
+  creator?: ICalendarEventParticipant;
   participants?: ICalendarEventParticipant[];
 }
+
+type TRawPerson = {
+  id: number | string;
+  full_name?: string | null;
+  first_name?: string | null;
+  last_name?: string | null;
+  photo_url?: string | null;
+  photo_path?: string | null;
+  pivot?: { response?: string | null; responded_at?: string | null } | null;
+};
 
 type TRawParticipant = EventResponse["participants"][number] & {
   pivot?: { response?: string | null; responded_at?: string | null } | null;
 };
 
 type TRawEvent = Omit<EventResponse, "participants"> & {
-  creator?: { id: number } | null;
+  creator?: TRawPerson | null;
   creator_id?: number | null;
   participants?: TRawParticipant[];
 };
@@ -49,6 +60,33 @@ const toCreatorId = (event: TRawEvent): string | undefined => {
   return raw === null || raw === undefined ? undefined : String(raw);
 };
 
+/** Автор и участник приходят одинаковой формой — различает их только `pivot`. */
+const mapPerson = (person: TRawPerson): ICalendarEventParticipant => {
+  const name =
+    person.full_name ||
+    [person.first_name, person.last_name].filter(Boolean).join(" ") ||
+    "Без имени";
+  const photo = person.photo_url || person.photo_path || undefined;
+  const initials = (
+    name
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((part) => part[0])
+      .slice(0, 2)
+      .join("") || "?"
+  ).toUpperCase();
+
+  return {
+    id: String(person.id),
+    name,
+    avatar: photo,
+    photo,
+    initials,
+    response: toParticipantResponse(person.pivot?.response),
+    respondedAt: person.pivot?.responded_at ?? undefined,
+  };
+};
+
 const mapEventToTask = (event: TRawEvent): ICalendarEvent => {
   const datePart = event.start_at.split("T")[0];
   const timePart = event.start_at.split("T")[1].substring(0, 5);
@@ -66,28 +104,8 @@ const mapEventToTask = (event: TRawEvent): ICalendarEvent => {
     category: "work",
     color: event.color,
     creatorId: toCreatorId(event),
-    participants: (event.participants || []).map((p) => {
-      const name = p.full_name || "Без имени";
-      const photo = p.photo_url || p.photo_path || undefined;
-      const initials = (
-        name
-          .split(/\s+/)
-          .filter(Boolean)
-          .map((part) => part[0])
-          .slice(0, 2)
-          .join("") || "?"
-      ).toUpperCase();
-
-      return {
-        id: String(p.id),
-        name,
-        avatar: photo,
-        photo,
-        initials,
-        response: toParticipantResponse(p.pivot?.response),
-        respondedAt: p.pivot?.responded_at ?? undefined,
-      };
-    }),
+    creator: event.creator ? mapPerson(event.creator) : undefined,
+    participants: (event.participants || []).map(mapPerson),
   };
 };
 

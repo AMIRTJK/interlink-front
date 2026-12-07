@@ -7,6 +7,7 @@ import React, {
   useMemo,
 } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useLocation } from "react-router-dom";
 import {
   Send,
@@ -21,8 +22,17 @@ import { useGetQuery, useMutationQuery, toast, tokenControl, useCurrentUser } fr
 import { ApiRoutes } from "@shared/api";
 import { CORRESPONDENCE_INVALIDATE_KEYS } from "@shared/config";
 import {
+  SIGN_VERSION_CONFLICT_MESSAGE,
+  SIGN_VERSION_CONFLICT_STATUS,
+  SIGN_VERSION_REJECTED_MESSAGE,
   buildApprovalVersionWarning,
+  buildRequestErrorMessage,
   extractApprovalVersionSummary,
+  extractServerErrorMessage,
+  getResponseStatus,
+  isPermissionBlockedError,
+  isSignVersionError,
+  resolveSelectedSignVersionId,
 } from "@entities/correspondence";
 import { If } from "@shared/ui";
 import { message } from "antd";
@@ -681,6 +691,8 @@ export const CreateInternalCorrespondence = ({
   // но не сбрасывать выбранную вручную старую версию при обычном рефетче.
   const autoLoadedLatestRef = useRef<string | number | null>(null);
 
+  const queryClient = useQueryClient();
+
   // Запрос списка версий документа
   const { data: versionsResponse, refetch: refetchVersions } = useGetQuery({
     url: id ? ApiRoutes.GET_INTERNAL_VERSIONS.replace(":id", String(id)) : "",
@@ -1116,6 +1128,7 @@ export const CreateInternalCorrespondence = ({
   // Динамическая роль пользователя в этом документе: она не зависит от
   // глобального RBAC и решает, какие действия над письмом ему показывать.
   const userContext = useCorrespondenceUserContext(id, { source: initialData });
+  const refetchUserContext = userContext.refetch;
   const canEditDocument = userContext.can("edit");
   const canSendDocument = userContext.can("send");
   const canSignDocument = userContext.can("sign");
@@ -1137,13 +1150,22 @@ export const CreateInternalCorrespondence = ({
   };
 
   const handleConfirmDecline = async (reasonText: string) => {
+    if (signVersionId == null) {
+      toast.error("Не удалось определить версию документа. Обновите страницу.");
+      return;
+    }
+
     setIsDeclining(true);
     try {
-      const payloadData = await signaturesPayloadAsync({ action: "sign" });
+      const payloadData = await signaturesPayloadAsync({
+        action: "sign",
+        version_id: signVersionId,
+      });
       if (payloadData?.signature_id && payloadData?.nonce) {
         signaturesConfirm({
           signature_id: payloadData.signature_id,
           nonce: payloadData.nonce,
+          version_id: signVersionId,
           status: "declined",
           reason: reasonText,
           method: "simple",
@@ -1152,8 +1174,9 @@ export const CreateInternalCorrespondence = ({
       } else {
         toast.error("Не удалось получить параметры для отклонения");
       }
-    } catch (error: any) {
-      toast.error(error?.message || "Ошибка при отклонении документа");
+    } catch (error) {
+      // Сообщение уже показал onError мутации payload.
+      console.error("Ошибка при отклонении документа:", error);
     } finally {
       setIsDeclining(false);
     }
@@ -1177,6 +1200,68 @@ export const CreateInternalCorrespondence = ({
     });
   };
 
+  // Версия, на которую ставится подпись, — та, которую подписант видит в
+  // холсте. Сервер её проверяет, поэтому подставлять последнюю нельзя.
+  const signVersionId = activeVersion?.id ?? null;
+
+  // Сервер ответил, что выбранная версия изменилась (409) или не подошла (422):
+  // обновляем документ, версии и права, открываем актуальную версию и ждём
+  // нового нажатия «Подписать» — переподписывать за подписанта нельзя.
+  const handleSignatureVersionError = useCallback(
+    (error: unknown): boolean => {
+      if (!isSignVersionError(error)) return false;
+
+      const isConflict =
+        getResponseStatus(error) === SIGN_VERSION_CONFLICT_STATUS;
+      // Список версий ещё старый, поэтому id актуальной берём из ответа, если
+      // он там есть; иначе переключение доедет после рефетча.
+      const actualVersionId = resolveSelectedSignVersionId(error, allVersions);
+      if (isConflict && actualVersionId != null) {
+        setActiveVersionId(actualVersionId);
+      }
+
+      refetchVersions();
+      refetchWorkflow();
+      refetchUserContext();
+      queryClient.invalidateQueries({
+        queryKey: [
+          ApiRoutes.GET_INTERNAL_BY_ID?.replace(":id", String(id || "")),
+        ],
+      });
+
+      setFinalSigner((prev) => (prev ? { ...prev, dsLoading: false } : null));
+      toast.error(
+        isConflict
+          ? SIGN_VERSION_CONFLICT_MESSAGE
+          : extractServerErrorMessage(error) || SIGN_VERSION_REJECTED_MESSAGE,
+      );
+      return true;
+    },
+    [
+      allVersions,
+      refetchVersions,
+      refetchWorkflow,
+      refetchUserContext,
+      queryClient,
+      id,
+    ],
+  );
+
+  const handleSignatureRequestError = useCallback(
+    (error: unknown) => {
+      if (handleSignatureVersionError(error)) return;
+      setFinalSigner((prev) => (prev ? { ...prev, dsLoading: false } : null));
+      if (isPermissionBlockedError(error)) return;
+      toast.error(
+        buildRequestErrorMessage(
+          error,
+          "Не удалось выполнить действие с подписью",
+        ),
+      );
+    },
+    [handleSignatureVersionError],
+  );
+
   const { mutateAsync: signaturesPayloadAsync } = useMutationQuery<any>({
     url: ApiRoutes.INTERNAL_SIGNATURES_PAYLOAD?.replace(
       ":id",
@@ -1185,6 +1270,10 @@ export const CreateInternalCorrespondence = ({
     method: "POST",
     messages: {
       suppressSuccessToast: true,
+      suppressErrorToast: true,
+    },
+    queryOptions: {
+      onError: handleSignatureRequestError,
     },
   });
 
@@ -1228,6 +1317,7 @@ export const CreateInternalCorrespondence = ({
     method: "POST",
     messages: {
       suppressSuccessToast: true,
+      suppressErrorToast: true,
       invalidate: [
         ApiRoutes.INTERNAL_GET_WORKFLOW?.replace(":id", String(id || "")),
         correspondencePermissionsKey(String(id || "")),
@@ -1235,6 +1325,7 @@ export const CreateInternalCorrespondence = ({
       ],
     },
     queryOptions: {
+      onError: handleSignatureRequestError,
       onSuccess: (_data, variables) => {
         if (variables?.status === "declined") {
           toast.success("Документ успешно отклонен");
@@ -1938,6 +2029,10 @@ export const CreateInternalCorrespondence = ({
     // Подписать можно только версию, выбранную «Для подписи». Иначе ЭЦП ушла бы
     // на одну версию, а штамп остался бы на открытой в редакторе другой версии.
     if (!isActiveVersionForSign) return;
+    if (signVersionId == null) {
+      toast.error("Не удалось определить версию документа. Обновите страницу.");
+      return;
+    }
 
     if (!stampVisible) {
       setStampVisible(true);
@@ -1946,11 +2041,16 @@ export const CreateInternalCorrespondence = ({
     setFinalSigner((prev) => (prev ? { ...prev, dsLoading: true } : null));
 
     try {
-      const payloadData = await signaturesPayloadAsync({ action: "sign" });
+      const payloadData = await signaturesPayloadAsync({
+        action: "sign",
+        version_id: signVersionId,
+      });
       if (payloadData?.signature_id && payloadData?.nonce) {
         signaturesConfirm({
           signature_id: payloadData.signature_id,
           nonce: payloadData.nonce,
+          version_id: signVersionId,
+          status: "signed",
           method: "simple",
         });
       } else {
