@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { MoreHorizontal, CornerUpLeft, Activity } from "lucide-react";
-import { If, Tooltip } from "@shared/ui";
+import { ActionsMenu, If, Tooltip } from "@shared/ui";
 import { cn } from "@shared/lib";
 import { getLetterTypeName } from "@widgets/RegistryTable/lib/getCorrespondenceLinkTypeLabel";
 import { PeopleViewer } from "../PeopleViewer";
@@ -8,7 +8,6 @@ import { HighlightOverlay } from "./HighlightOverlay";
 import { getLinkTypeInfo, getLetterStatusBadge } from "./letterStatus";
 import { getBadgeStyles } from "./badgeStyles";
 import { UnreadDot } from "./UnreadDot";
-import { RowActionsMenu } from "./RowActionsMenu";
 import { isLetterUnread, getSubjectTone, UNREAD_BORDER_CLASS } from "./unreadLetter";
 
 // --- LIST VIEW (UPDATED WITH fieldConfig) ---
@@ -239,14 +238,14 @@ export const DocumentListItem = ({
             {/* Action Menu List View */}
             {actionItems.length > 0 && (
               <div onClick={(e) => e.stopPropagation()}>
-                <RowActionsMenu items={actionItems}>
+                <ActionsMenu items={actionItems}>
                   <button
                     aria-label="Действия с письмом"
                     className="p-1.5 hover:bg-gray-100 dark:hover:bg-th-high rounded-md text-gray-500 dark:text-slate-400 transition-colors"
                   >
                     <MoreHorizontal size={16} />
                   </button>
-                </RowActionsMenu>
+                </ActionsMenu>
               </div>
             )}
           </div>

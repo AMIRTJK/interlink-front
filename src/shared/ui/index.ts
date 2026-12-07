@@ -25,4 +25,5 @@ export * from "./PageScrollRail";
 export * from "./ErrorBoundary";
 export * from "./Icons";
 export * from "./Avatar";
+export * from "./ActionsMenu";
 export * from "./AssignmentResolutionModal";

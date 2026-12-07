@@ -21,7 +21,6 @@ export const ROUTES = {
 } as const;
 
 export const CSS_CLASSES = {
-  DROPDOWN_OVERLAY: "custom-registry-dropdown",
   DRAG_OVER: "folder-drag-over",
 } as const;
 
