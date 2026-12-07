@@ -1,7 +1,7 @@
 import React from "react";
-import { Button, Dropdown, MenuProps } from "antd";
-import { MoreOutlined } from "@ant-design/icons";
-import { CSS_CLASSES } from "./constants";
+import { MenuProps } from "antd";
+import { MoreVertical } from "lucide-react";
+import { ActionsMenu } from "@shared/ui";
 
 interface IProps {
   menuActions: MenuProps["items"];
@@ -14,19 +14,15 @@ export const FolderActions: React.FC<IProps> = ({ menuActions, collapsed }) => {
   }
 
   return (
-    <Dropdown
-      menu={{ items: menuActions }}
-      trigger={["click"]}
-      placement="bottomRight"
-      overlayClassName={CSS_CLASSES.DROPDOWN_OVERLAY}
-    >
-      <Button
-        type="text"
-        size="small"
-        icon={<MoreOutlined />}
+    <ActionsMenu items={menuActions}>
+      <button
+        type="button"
+        aria-label="Действия с папкой"
         onClick={(e) => e.stopPropagation()}
-        className="hover:bg-black/5 transition-colors"
-      />
-    </Dropdown>
+        className="p-1 rounded-md text-current opacity-70 hover:opacity-100 hover:bg-black/5 dark:hover:bg-white/10 transition-[opacity,background-color] cursor-pointer"
+      >
+        <MoreVertical size={16} />
+      </button>
+    </ActionsMenu>
   );
 };

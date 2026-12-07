@@ -1,6 +1,5 @@
 import { MenuProps } from "antd";
-import { PlusOutlined, EditOutlined } from "@ant-design/icons";
-import trashIcon from "../../../assets/icons/trash-icon.svg";
+import { FolderPlus, Pencil, Trash2 } from "lucide-react";
 import { MAX_FOLDER_DEPTH } from "./constants";
 
 interface IProps {
@@ -11,6 +10,8 @@ interface IProps {
   handleAddClick: (parentId: number | null) => void;
   deleteFolder: (data: { id: number }) => void;
 }
+
+const MENU_ICON_SIZE = 16;
 
 /**
  * Сборка экшенов меню папки
@@ -25,11 +26,10 @@ export const createFolderMenuActions = ({
 }: IProps): MenuProps["items"] => {
   const menuActions: MenuProps["items"] = [];
 
-// Редактирование
   menuActions.push({
     key: "edit",
     label: "Редактировать",
-    icon: <EditOutlined className="text-[#0037AF]!" />,
+    icon: <Pencil size={MENU_ICON_SIZE} />,
     onClick: (e) => {
       e.domEvent.stopPropagation();
       handleEditClick(folderId, folderName);
@@ -40,7 +40,7 @@ export const createFolderMenuActions = ({
     menuActions.push({
       key: "create-sub",
       label: "Создать папку",
-      icon: <PlusOutlined className="text-[#0037AF]!" />,
+      icon: <FolderPlus size={MENU_ICON_SIZE} />,
       onClick: (e) => {
         e.domEvent.stopPropagation();
         handleAddClick(folderId);
@@ -48,12 +48,13 @@ export const createFolderMenuActions = ({
     });
   }
 
-// Удаление
+  menuActions.push({ type: "divider" });
+
   menuActions.push({
     key: "delete",
     label: "Удалить",
     danger: true,
-    icon: <img src={trashIcon} className="w-5 h-5" />,
+    icon: <Trash2 size={MENU_ICON_SIZE} />,
     onClick: (e) => {
       e.domEvent.stopPropagation();
       deleteFolder({ id: folderId });

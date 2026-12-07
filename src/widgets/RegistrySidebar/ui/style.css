@@ -568,26 +568,6 @@
   box-shadow: 0 0 8px rgba(20, 184, 166, 0.4);
 }
 
-.custom-registry-dropdown {
-  background-color: rgba(255, 255, 255, 0.9) !important;
-  backdrop-filter: blur(10px);
-  border-radius: 12px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08) !important;
-  overflow: hidden;
-  border: 1px solid rgba(0, 0, 0, 0.05);
-}
-.custom-registry-dropdown .ant-dropdown-menu {
-  background: transparent !important;
-  padding: 4px !important;
-  box-shadow: none !important;
-}
-.custom-registry-dropdown .ant-dropdown-menu-item {
-  border-radius: 8px;
-  margin-bottom: 2px;
-}
-.custom-registry-dropdown .ant-dropdown-menu-item:hover {
-  background-color: rgba(0, 0, 0, 0.04) !important;
-}
 
 /* === Drag & Drop */
 
@@ -729,14 +709,7 @@
 /* Создание папки */
 
 
-.custom-registry-dropdown .ant-dropdown-menu-item-danger {
-  color: #ff4d4f !important;
-}
 
-.custom-registry-dropdown .ant-dropdown-menu-item-danger:hover {
-  color: #ff4d4f !important;
-  background-color: #fff1f0 !important;
-}
 /* === Sidebar Tree Premium Guide Lines === */
 
 .sidebar-tree-guide::before {

@@ -5,6 +5,11 @@ import { useGetQuery } from "@shared/lib";
 import { useQueryClient } from "@tanstack/react-query";
 import { ApiRoutes } from "@shared/api";
 import { buildMenuTree } from "../lib/buildMenuTree";
+import {
+  buildPathWithoutFolder,
+  getOpenFolderId,
+  isFolderInside,
+} from "../lib/folderPathUtils";
 import { useSidebarFolderMutations } from "./moduleSidebar/useSidebarFolderMutations";
 import {
   buildSidebarDefinitions,
@@ -45,11 +50,28 @@ export const useModuleSidebar = () => {
     params: {},
   });
 
+  const folders = useMemo(() => {
+    const apiData = foldersData?.data;
+    if (apiData && typeof apiData === "object" && !Array.isArray(apiData)) {
+      return apiData.custom_flat || [];
+    }
+    return Array.isArray(apiData) ? apiData : [];
+  }, [foldersData]);
+
+  // Удалили папку, которая открыта (или внутри которой открыта вложенная), —
+  // уходим с её страницы, иначе остаётся список несуществующей папки.
+  const handleFolderDeleted = (deletedId: number) => {
+    const openId = getOpenFolderId(pathname, search);
+    if (openId == null || !isFolderInside(openId, deletedId, folders)) return;
+    navigate(buildPathWithoutFolder(pathname, search), { replace: true });
+  };
+
   const { createFolder, updateFolder, deleteFolder } = useSidebarFolderMutations({
     isInternal,
     form,
     onCloseModal: () => setIsModalOpen(false),
     refetchFolders,
+    onFolderDeleted: handleFolderDeleted,
   });
 
   const handleAddClick = useCallback(
@@ -92,14 +114,6 @@ export const useModuleSidebar = () => {
     [editingFolderId, parentId, updateFolder, createFolder, isInternal],
   );
 
-  const folders = useMemo(() => {
-    const apiData = foldersData?.data;
-    if (apiData && typeof apiData === "object" && !Array.isArray(apiData)) {
-      return apiData.custom_flat || [];
-    }
-    return Array.isArray(apiData) ? apiData : [];
-  }, [foldersData]);
-
   const definitions = useMemo(
     () =>
       buildSidebarDefinitions({
@@ -139,16 +153,8 @@ export const useModuleSidebar = () => {
   );
 
   const activeKey = useMemo(() => {
-    const folderPathMatch = pathname.match(/\/internal\/folder\/(\d+)/);
-    if (folderPathMatch) {
-      return `folder-${folderPathMatch[1]}`;
-    }
-    const urlParams = new URLSearchParams(search);
-    const folderIdParam = urlParams.get("folder_id");
-    if (folderIdParam) {
-      return `folder-${folderIdParam}`;
-    }
-    return pathname;
+    const openFolderId = getOpenFolderId(pathname, search);
+    return openFolderId == null ? pathname : `folder-${openFolderId}`;
   }, [pathname, search]);
 
   return {
