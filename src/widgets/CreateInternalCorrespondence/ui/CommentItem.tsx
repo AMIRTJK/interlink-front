@@ -35,7 +35,7 @@ export const CommentItem = React.memo(({ comment, isOwn }: IProps) => {
         "flex gap-2.5 items-start p-3 rounded-xl border transition-colors",
         isOwn
           ? "bg-th-accent-50/60 hover:bg-th-accent-50 border-th-accent-100 dark:bg-th-accent-900/35 dark:border-th-accent-800/50"
-          : "bg-slate-50/70 hover:bg-slate-50 border-slate-100",
+          : "bg-slate-50/70 hover:bg-slate-50 border-slate-100 dark:bg-th-base/70 dark:hover:bg-th-high dark:border-th-high",
       )}
     >
       <If is={hasPhoto}>
@@ -61,7 +61,7 @@ export const CommentItem = React.memo(({ comment, isOwn }: IProps) => {
       </If>
       <div className="flex-1 min-w-0">
         <div className="flex items-center justify-between gap-1 mb-1">
-          <span className="text-xs font-semibold text-slate-800 truncate">
+          <span className="text-xs font-semibold text-slate-800 truncate dark:text-slate-100">
             {authorName}
           </span>
           <span className="text-[10px] text-slate-400 font-medium flex-shrink-0">
@@ -73,7 +73,7 @@ export const CommentItem = React.memo(({ comment, isOwn }: IProps) => {
             {comment.user?.position}
           </p>
         </If>
-        <p className="text-xs text-slate-600 leading-relaxed break-words whitespace-pre-wrap">
+        <p className="text-xs text-slate-600 leading-relaxed break-words whitespace-pre-wrap dark:text-slate-300">
           {comment.text}
         </p>
       </div>

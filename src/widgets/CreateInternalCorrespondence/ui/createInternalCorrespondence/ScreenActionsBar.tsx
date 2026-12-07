@@ -60,7 +60,7 @@ export const ScreenActionsBar = ({
     <div className="flex items-center gap-3">
       <button
         onClick={onBack}
-        className="flex items-center gap-1.5 cursor-pointer text-sm font-semibold text-slate-500 hover:text-th-accent-600 transition-colors group"
+        className="flex items-center gap-1.5 cursor-pointer text-sm font-semibold text-slate-500 hover:text-th-accent-600 transition-colors group dark:text-slate-400"
       >
         <ArrowLeft
           size={16}
@@ -72,9 +72,9 @@ export const ScreenActionsBar = ({
     <div className="flex items-center gap-2">
       <button
         onClick={onOpenDetails}
-        className="flex items-center cursor-pointer gap-2 px-4 py-2 text-sm font-medium text-slate-600 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 hover:border-slate-300 hover:text-slate-700 transition-colors"
+        className="flex items-center cursor-pointer gap-2 px-4 py-2 text-sm font-medium text-slate-600 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 hover:border-slate-300 hover:text-slate-700 transition-colors dark:text-slate-300 dark:bg-th-raised dark:border-th-high dark:hover:bg-th-high dark:hover:border-th-higher dark:hover:text-slate-200"
       >
-        <Info size={15} className="text-slate-500" />
+        <Info size={15} className="text-slate-500 dark:text-slate-400" />
         <span className="hidden sm:inline">Детали письма</span>
       </button>
 
@@ -90,17 +90,17 @@ export const ScreenActionsBar = ({
 
       <button
         onClick={onPreview}
-        className="flex items-center cursor-pointer gap-2 px-4 py-2 text-sm font-medium text-slate-600 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 hover:border-slate-300 hover:text-slate-700 transition-colors"
+        className="flex items-center cursor-pointer gap-2 px-4 py-2 text-sm font-medium text-slate-600 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 hover:border-slate-300 hover:text-slate-700 transition-colors dark:text-slate-300 dark:bg-th-raised dark:border-th-high dark:hover:bg-th-high dark:hover:border-th-higher dark:hover:text-slate-200"
       >
-        <Eye size={15} className="text-slate-500" />
+        <Eye size={15} className="text-slate-500 dark:text-slate-400" />
         <span className="hidden sm:inline">Предварительный просмотр</span>
       </button>
 
       <button
         onClick={onPrint}
-        className="flex items-center cursor-pointer gap-2 px-4 py-2 text-sm font-medium text-slate-600 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 hover:border-slate-300 hover:text-slate-700 transition-colors"
+        className="flex items-center cursor-pointer gap-2 px-4 py-2 text-sm font-medium text-slate-600 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 hover:border-slate-300 hover:text-slate-700 transition-colors dark:text-slate-300 dark:bg-th-raised dark:border-th-high dark:hover:bg-th-high dark:hover:border-th-higher dark:hover:text-slate-200"
       >
-        <Printer size={15} className="text-slate-500" />
+        <Printer size={15} className="text-slate-500 dark:text-slate-400" />
         <span className="hidden sm:inline">Печать</span>
       </button>
 
@@ -123,8 +123,8 @@ export const ScreenActionsBar = ({
               !isOldVersionSelected &&
               !isSigned &&
               !isAlreadySent
-              ? "bg-white border-th-accent-200 text-th-accent-600 hover:bg-th-accent-50"
-              : "bg-slate-50 border-slate-200 text-slate-400 cursor-not-allowed",
+              ? "bg-white border-th-accent-200 text-th-accent-600 hover:bg-th-accent-50 dark:bg-th-raised"
+              : "bg-slate-50 border-slate-200 text-slate-400 cursor-not-allowed dark:bg-th-base dark:border-th-high",
           )}
         >
           {isSaving ? (
@@ -140,7 +140,7 @@ export const ScreenActionsBar = ({
         <button
           type="button"
           onClick={onDecline}
-          className="flex items-center gap-2 cursor-pointer px-4 py-2 text-sm font-semibold transition-all border border-red-200 text-red-600 bg-white hover:bg-red-50 rounded-xl"
+          className="flex items-center gap-2 cursor-pointer px-4 py-2 text-sm font-semibold transition-all border border-red-200 text-red-600 bg-white hover:bg-red-50 rounded-xl dark:bg-th-raised"
         >
           <X size={15} className="text-red-500" />
           <span>Отклонить</span>
@@ -151,7 +151,7 @@ export const ScreenActionsBar = ({
         <button
           type="button"
           onClick={onCancelSign}
-          className="flex items-center gap-2 cursor-pointer px-4 py-2 text-sm font-semibold transition-all border border-red-200 text-red-600 bg-white hover:bg-red-50 rounded-xl"
+          className="flex items-center gap-2 cursor-pointer px-4 py-2 text-sm font-semibold transition-all border border-red-200 text-red-600 bg-white hover:bg-red-50 rounded-xl dark:bg-th-raised"
         >
           <Undo size={15} />
           <span>Отменить подпись</span>
@@ -176,7 +176,7 @@ export const ScreenActionsBar = ({
               !isSending &&
               !isAlreadySent
               ? "bg-th-accent-600 text-white hover:bg-th-accent-700 shadow-th-accent-100 active:scale-95"
-              : "bg-slate-200 text-slate-400 cursor-not-allowed shadow-none",
+              : "bg-slate-200 text-slate-400 cursor-not-allowed shadow-none dark:bg-th-higher",
           )}
         >
           {isSending ? (

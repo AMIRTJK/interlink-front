@@ -24,27 +24,27 @@ export const VersionsPanel = ({
     <>
       {!hideTab && (
         <div
-          className="absolute z-20"
-          style={{ left: -33, top: 190 }}
+          className="absolute z-20 left-0 -translate-x-full"
+          style={{ top: 190 }}
         >
           <motion.button
             onClick={isOpen ? onClose : onOpen}
             whileHover={{ scale: 1.02 }}
             transition={{ type: "spring", stiffness: 300, damping: 24 }}
             className={cn(
-              "bg-white border border-slate-200 border-r-0 rounded-l-xl shadow-md px-2 py-3 h-[160px] cursor-pointer flex flex-col items-center gap-1.5 select-none transition-all duration-200",
-              isOpen ? "bg-slate-50" : "hover:bg-slate-50",
+              "bg-white border border-slate-200 border-r-0 rounded-l-xl shadow-md px-2 py-3 h-[160px] cursor-pointer flex flex-col items-center gap-1.5 select-none transition-all duration-200 dark:bg-th-raised dark:border-th-high",
+              isOpen ? "bg-slate-50 dark:bg-th-base" : "hover:bg-slate-50 dark:hover:bg-th-high",
             )}
             aria-label="История версий"
           >
             <span className="w-2.5 h-2.5 rounded-full flex-shrink-0 bg-amber-500" />
             <span
+              className="text-slate-600 dark:text-slate-300"
               style={{
                 writingMode: "vertical-rl",
                 textOrientation: "mixed",
                 fontSize: 11,
                 fontWeight: 600,
-                color: "#475569",
                 letterSpacing: "0.08em",
               }}
             >
@@ -61,25 +61,25 @@ export const VersionsPanel = ({
             animate={{ x: 0, opacity: 1 }}
             exit={{ x: 12, opacity: 0 }}
             transition={{ type: "spring", stiffness: 320, damping: 28 }}
-            className="absolute top-0 w-[320px] h-[520px] bg-white rounded-2xl border border-slate-200 shadow-2xl z-[500] flex flex-col"
+            className="absolute top-0 w-[320px] h-[520px] bg-white rounded-2xl border border-slate-200 shadow-2xl z-[500] flex flex-col dark:bg-th-raised dark:border-th-high"
 
             style={{
               right: "calc(100% + 12px)",
             }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between flex-shrink-0">
+            <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between flex-shrink-0 dark:border-th-high">
               <div className="flex items-center">
-                <span className="font-semibold text-sm text-slate-800">
+                <span className="font-semibold text-sm text-slate-800 dark:text-slate-100">
                   Версии документа
                 </span>
-                <span className="bg-slate-100 text-slate-600 text-xs rounded-full px-2 py-0.5 ml-2 font-medium">
+                <span className="bg-slate-100 text-slate-600 text-xs rounded-full px-2 py-0.5 ml-2 font-medium dark:bg-th-high dark:text-slate-300">
                   {versions.length}
                 </span>
               </div>
               <button
                 onClick={onClose}
-                className="hover:bg-slate-100 rounded-lg p-1 transition-colors text-slate-400 hover:text-slate-700"
+                className="hover:bg-slate-100 rounded-lg p-1 transition-colors text-slate-400 hover:text-slate-700 dark:hover:bg-th-high dark:hover:text-slate-200"
                 aria-label="Закрыть панель версий"
               >
                 <X size={15} />
@@ -118,14 +118,14 @@ export const VersionsPanel = ({
                       "rounded-xl p-3 flex flex-col gap-1.5 border transition-all cursor-pointer",
                       isActive
                         ? "bg-th-accent-50/50 border-th-accent-200 shadow-sm dark:bg-th-accent-900/35 dark:border-th-accent-800/50"
-                        : "bg-slate-50 border-slate-100 hover:bg-slate-100/75 hover:border-slate-200",
+                        : "bg-slate-50 border-slate-100 hover:bg-slate-100/75 hover:border-slate-200 dark:bg-th-base dark:border-th-high dark:hover:bg-th-high/75 dark:hover:border-th-high",
                     )}
                   >
                     <div className="flex items-center justify-between">
                       <span
                         className={cn(
                           "text-xs font-bold",
-                          isActive ? "text-th-accent-700" : "text-slate-700",
+                          isActive ? "text-th-accent-700" : "text-slate-700 dark:text-slate-200",
                         )}
                       >
                         Версия {v.versionNumber || v.version || idx + 1}
@@ -137,7 +137,7 @@ export const VersionsPanel = ({
                       )}
                     </div>
 
-                    <p className="text-[11px] text-slate-500 leading-snug">
+                    <p className="text-[11px] text-slate-500 leading-snug dark:text-slate-400">
                       {authorName}
                     </p>
 

@@ -20,7 +20,7 @@ const formatMoment = (date: string) => {
 
 const EntryLine = ({ entry }: { entry: IAuthorshipEntry }) => (
   <div className="flex flex-col">
-    <span className="text-[11px] font-semibold text-slate-700">
+    <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-200">
       {entry.authorName}
     </span>
     <span className="text-[10px] text-slate-400">
@@ -49,7 +49,7 @@ export const AuthorshipPopover = ({ fragment, x, y }: IProps) => {
 
   return (
     <div
-      className="fixed z-[900] pointer-events-none w-[300px] rounded-xl border border-slate-200 bg-white shadow-2xl px-3.5 py-3 font-sans"
+      className="fixed z-[900] pointer-events-none w-[300px] rounded-xl border border-slate-200 bg-white shadow-2xl px-3.5 py-3 font-sans dark:border-th-high dark:bg-th-raised"
       style={{ left, top: y - 12, transform: "translate(-50%, -100%)" }}
       role="tooltip"
     >
@@ -59,10 +59,10 @@ export const AuthorshipPopover = ({ fragment, x, y }: IProps) => {
           style={{ backgroundColor: color.dot }}
         />
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-bold text-slate-900 truncate">
+          <p className="text-xs font-bold text-slate-900 truncate dark:text-slate-100">
             {fragment.current.authorName}
           </p>
-          <p className="text-[10px] text-slate-500 truncate">
+          <p className="text-[10px] text-slate-500 truncate dark:text-slate-400">
             {fragment.current.authorPosition}
           </p>
           <p className="text-[10px] text-slate-400 mt-1">
@@ -75,7 +75,7 @@ export const AuthorshipPopover = ({ fragment, x, y }: IProps) => {
       </div>
 
       <If is={fragment.history.length > 0}>
-        <div className="mt-2.5 pt-2.5 border-t border-slate-100 flex flex-col gap-1.5">
+        <div className="mt-2.5 pt-2.5 border-t border-slate-100 flex flex-col gap-1.5 dark:border-th-high">
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
             Ранее в этом месте
           </span>

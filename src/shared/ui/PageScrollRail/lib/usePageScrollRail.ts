@@ -1,12 +1,12 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import {
   ACTIVE_HIDE_DELAY_MS,
-  APP_ROOT_ID,
   MIN_THUMB_PX,
   REDUCED_MOTION_QUERY,
   STREAK_FULL_SPEED_PX,
   STREAK_RESET_MS,
 } from "../model";
+import { createElementSource, createWindowSource } from "./scrollSource";
 
 interface IDragState {
   pointerId: number;
@@ -15,11 +15,11 @@ interface IDragState {
 }
 
 /**
- * Связывает рельс с прокруткой окна. Положение пишем прямо в style внутри rAF,
+ * Связывает рельс с прокруткой окна или переданного контейнера. Положение пишем прямо в style внутри rAF,
  * а не через setState: событие scroll приходит десятки раз в секунду, и
  * ререндер на каждое — лишняя работа для элемента, у которого меняется только transform.
  */
-export const usePageScrollRail = () => {
+export const usePageScrollRail = (scrollerRef?: RefObject<HTMLElement | null>) => {
   const railRef = useRef<HTMLDivElement>(null);
   const thumbRef = useRef<HTMLDivElement>(null);
   const streakRef = useRef<HTMLDivElement>(null);
@@ -28,22 +28,24 @@ export const usePageScrollRail = () => {
     const rail = railRef.current;
     const thumb = thumbRef.current;
     const streak = streakRef.current;
-    const appRoot = document.getElementById(APP_ROOT_ID);
-    if (!rail || !thumb || !streak || !appRoot) return;
+    const scroller = scrollerRef?.current;
+    const source = scroller ? createElementSource(scroller) : createWindowSource();
+    if (!rail || !thumb || !streak || !source || (scrollerRef && !scroller)) return;
 
-    const doc = document.documentElement;
     const motionQuery = window.matchMedia(REDUCED_MOTION_QUERY);
     let frame = 0;
     let activeTimer = 0;
     let streakTimer = 0;
-    let lastScrollY = window.scrollY;
+    let lastScrollY = source.getScrollTop();
     let thumbHeight = 0;
     let drag: IDragState | null = null;
 
     const getMetrics = () => {
-      const maxScroll = doc.scrollHeight - window.innerHeight;
+      const viewport = source.getViewportHeight();
+      const content = source.getContentHeight();
+      const maxScroll = content - viewport;
       const railHeight = rail.clientHeight;
-      const proportional = railHeight * (window.innerHeight / doc.scrollHeight);
+      const proportional = railHeight * (viewport / content);
       const height = Math.min(railHeight, Math.max(MIN_THUMB_PX, proportional));
       return { maxScroll, height, travel: railHeight - height };
     };
@@ -55,7 +57,7 @@ export const usePageScrollRail = () => {
       rail.dataset.scrollable = String(isScrollable);
       if (!isScrollable) return;
 
-      const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      const progress = Math.min(1, Math.max(0, source.getScrollTop() / maxScroll));
       if (height !== thumbHeight) {
         thumbHeight = height;
         thumb.style.height = `${height}px`;
@@ -76,7 +78,7 @@ export const usePageScrollRail = () => {
     };
 
     const handleScroll = () => {
-      const scrollY = window.scrollY;
+      const scrollY = source.getScrollTop();
       const delta = scrollY - lastScrollY;
       lastScrollY = scrollY;
 
@@ -101,7 +103,7 @@ export const usePageScrollRail = () => {
       event.preventDefault();
 
       if (event.target instanceof Node && thumb.contains(event.target)) {
-        drag = { pointerId: event.pointerId, startY: event.clientY, startScroll: window.scrollY };
+        drag = { pointerId: event.pointerId, startY: event.clientY, startScroll: source.getScrollTop() };
         rail.setPointerCapture(event.pointerId);
         rail.dataset.dragging = "true";
         activate();
@@ -109,7 +111,7 @@ export const usePageScrollRail = () => {
       }
 
       const offset = event.clientY - rail.getBoundingClientRect().top - thumbHeight / 2;
-      window.scrollTo({
+      source.scrollTo({
         top: (offset / travel) * maxScroll,
         behavior: motionQuery.matches ? "auto" : "smooth",
       });
@@ -119,7 +121,7 @@ export const usePageScrollRail = () => {
       if (!drag || event.pointerId !== drag.pointerId) return;
       const { maxScroll, travel } = getMetrics();
       if (travel <= 0) return;
-      window.scrollTo({ top: drag.startScroll + (event.clientY - drag.startY) * (maxScroll / travel) });
+      source.scrollTo({ top: drag.startScroll + (event.clientY - drag.startY) * (maxScroll / travel) });
     };
 
     const handlePointerUp = (event: PointerEvent) => {
@@ -130,21 +132,22 @@ export const usePageScrollRail = () => {
       activate();
     };
 
-    // Высота документа меняется вместе с контентом, а у html/body она 100% и
-    // не меняется, поэтому следим за обёртками внутри #root. Они пересоздаются
-    // при смене лэйаута, отсюда MutationObserver.
+    // Высота контента меняется вместе с детьми корня (у html/body она 100% и
+    // не меняется), поэтому следим за ними. Дети пересоздаются при смене
+    // лэйаута, отсюда MutationObserver.
     const resizeObserver = new ResizeObserver(scheduleRender);
     const observeAppChildren = () => {
       resizeObserver.disconnect();
       resizeObserver.observe(rail);
-      Array.from(appRoot.children).forEach((child) => resizeObserver.observe(child));
+      if (scroller) resizeObserver.observe(scroller);
+      Array.from(source.contentRoot.children).forEach((child) => resizeObserver.observe(child));
       scheduleRender();
     };
     const mutationObserver = new MutationObserver(observeAppChildren);
-    mutationObserver.observe(appRoot, { childList: true });
+    mutationObserver.observe(source.contentRoot, { childList: true });
     observeAppChildren();
 
-    window.addEventListener("scroll", handleScroll, { passive: true });
+    source.eventTarget.addEventListener("scroll", handleScroll, { passive: true });
     window.addEventListener("resize", scheduleRender);
     rail.addEventListener("pointerdown", handlePointerDown);
     rail.addEventListener("pointermove", handlePointerMove);
@@ -157,14 +160,14 @@ export const usePageScrollRail = () => {
       window.clearTimeout(streakTimer);
       resizeObserver.disconnect();
       mutationObserver.disconnect();
-      window.removeEventListener("scroll", handleScroll);
+      source.eventTarget.removeEventListener("scroll", handleScroll);
       window.removeEventListener("resize", scheduleRender);
       rail.removeEventListener("pointerdown", handlePointerDown);
       rail.removeEventListener("pointermove", handlePointerMove);
       rail.removeEventListener("pointerup", handlePointerUp);
       rail.removeEventListener("pointercancel", handlePointerUp);
     };
-  }, []);
+  }, [scrollerRef]);
 
   return { railRef, thumbRef, streakRef };
 };

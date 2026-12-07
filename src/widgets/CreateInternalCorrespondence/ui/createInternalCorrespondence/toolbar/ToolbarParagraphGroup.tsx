@@ -25,7 +25,7 @@ export const ToolbarParagraphGroup = ({
   openParagraphDialog,
 }: IProps) => (
   <>
-    <div className="w-px h-5 bg-slate-200 mx-1 flex-shrink-0" />
+    <div className="w-px h-5 bg-slate-200 mx-1 flex-shrink-0 dark:bg-th-higher" />
     <TBtn
       disabled={isReadOnly}
       active={activeFmt.justifyLeft}
@@ -82,7 +82,7 @@ export const ToolbarParagraphGroup = ({
     >
       <Pilcrow size={14} />
     </TBtn>
-    <div className="w-px h-5 bg-slate-200 mx-1 flex-shrink-0" />
+    <div className="w-px h-5 bg-slate-200 mx-1 flex-shrink-0 dark:bg-th-higher" />
     <TBtn
       disabled={isReadOnly}
       active={activeFmt.insertUnorderedList}

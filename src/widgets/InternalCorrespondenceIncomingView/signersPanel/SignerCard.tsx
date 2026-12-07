@@ -20,7 +20,7 @@ export const SignerCard: React.FC<IProps> = ({ signer, idx }) => {
         duration: 0.22,
         ease: "easeOut",
       }}
-      className="bg-slate-50 rounded-xl p-3 flex flex-col gap-2 border border-slate-100"
+      className="bg-slate-50 rounded-xl p-3 flex flex-col gap-2 border border-slate-100 dark:bg-th-base dark:border-th-high"
     >
       <div className="flex items-center gap-2.5">
         <div
@@ -32,7 +32,7 @@ export const SignerCard: React.FC<IProps> = ({ signer, idx }) => {
           {signer.initials}
         </div>
         <div className="flex-1 min-w-0">
-          <p className="font-medium text-[13px] text-slate-800 leading-tight break-words">
+          <p className="font-medium text-[13px] text-slate-800 leading-tight break-words dark:text-slate-100">
             {signer.name}
           </p>
         </div>

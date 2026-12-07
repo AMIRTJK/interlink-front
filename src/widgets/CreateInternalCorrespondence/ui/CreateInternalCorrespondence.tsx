@@ -34,7 +34,7 @@ import {
   isSignVersionError,
   resolveSelectedSignVersionId,
 } from "@entities/correspondence";
-import { If } from "@shared/ui";
+import { If, PageScrollRail } from "@shared/ui";
 import { message } from "antd";
 import { ConfirmationModal } from "./ConfirmationModal";
 import { RecipientSelectModal } from "./RecipientSelectModal";
@@ -2153,7 +2153,7 @@ export const CreateInternalCorrespondence = ({
         name: r.name,
         role: r.org,
         initials: r.initials,
-        color: "bg-slate-100 text-slate-700",
+        color: "bg-slate-100 text-slate-700 dark:bg-th-high dark:text-slate-200",
         approved: false,
         approving: false,
         comment: "",
@@ -2429,19 +2429,19 @@ export const CreateInternalCorrespondence = ({
 
   if (sent) {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center bg-[#F8FAFC] p-10 h-screen w-full">
+      <div className="flex-1 flex flex-col items-center justify-center bg-[#F8FAFC] dark:bg-th-base p-10 h-screen w-full">
         <motion.div
           initial={{ scale: 0.8, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
-          className="bg-white rounded-2xl shadow-lg border border-slate-100 p-12 flex flex-col items-center gap-4 max-w-sm w-full text-center"
+          className="bg-white rounded-2xl shadow-lg border border-slate-100 p-12 flex flex-col items-center gap-4 max-w-sm w-full text-center dark:bg-th-raised dark:border-th-high"
         >
           <div className="w-16 h-16 rounded-full bg-emerald-500 flex items-center justify-center">
             <Check size={32} className="text-white" />
           </div>
-          <h2 className="text-xl font-bold text-slate-900">
+          <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">
             Письмо отправлено
           </h2>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-slate-500 dark:text-slate-400">
             Ваше письмо было успешно подписано и отправлено получателям.
           </p>
           <button
@@ -2472,7 +2472,7 @@ export const CreateInternalCorrespondence = ({
           initial={{ opacity: 0, y: -6 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -6 }}
-          className="absolute left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-xl shadow-xl z-[999] overflow-y-auto max-h-60"
+          className="absolute left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-xl shadow-xl z-[999] overflow-y-auto max-h-60 dark:bg-th-raised dark:border-th-high"
         >
           {loadingUsers ? (
             <div className="p-4 text-sm text-center text-slate-400">
@@ -2497,10 +2497,10 @@ export const CreateInternalCorrespondence = ({
                   {r.initials}
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-slate-900">
+                  <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                     {r.name}
                   </p>
-                  <p className="text-xs text-slate-500">{r.org}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{r.org}</p>
                 </div>
               </button>
             ))
@@ -2517,8 +2517,9 @@ export const CreateInternalCorrespondence = ({
   return (
     <div
       ref={rootScrollRef}
-      className="flex-1 overflow-y-auto bg-[#F8FAFC] h-screen w-full flex flex-col"
+      className="ui-scroll-rail-host flex-1 overflow-y-auto bg-[#F8FAFC] dark:bg-th-base h-screen w-full flex flex-col"
     >
+      <PageScrollRail scrollerRef={rootScrollRef} />
       {showPreview && (
         <PreviewModal
           subject={subject}
@@ -2547,10 +2548,10 @@ export const CreateInternalCorrespondence = ({
         onClose={() => setZoomedStampSrc(null)}
       />
 
-      <header className="bg-white border-b border-slate-200 px-6 py-4 z-10 flex-shrink-0">
+      <header className="bg-white border-b border-slate-200 px-6 py-4 z-10 flex-shrink-0 dark:bg-th-raised dark:border-th-high">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <h1 className="text-xl font-bold text-slate-900">
+            <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">
               Создание письма
             </h1>
             <span className="px-2.5 py-0.5 bg-th-accent-50 text-th-accent-600 text-xs font-semibold rounded-full border border-th-accent-100 dark:bg-th-accent-900/35 dark:text-th-accent-400 dark:border-th-accent-800/50">
@@ -2626,7 +2627,7 @@ export const CreateInternalCorrespondence = ({
         />
 
         <div className="w-full">
-            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-visible">
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-visible dark:bg-th-raised dark:border-th-high">
               <ComposeDetailsModal
                 open={showDetails}
                 onClose={() => setShowDetails(false)}
@@ -2635,9 +2636,9 @@ export const CreateInternalCorrespondence = ({
                 regNumber={initialData?.item?.reg_number}
                 date={composeDate}
               >
-                    <div className="px-6 pt-5 pb-4 border-b border-slate-100">
+                    <div className="px-6 pt-5 pb-4 border-b border-slate-100 dark:border-th-high">
                 <div className="flex items-start gap-3">
-                  <label className="text-sm font-semibold text-slate-500 pt-2 w-20 flex-shrink-0">
+                  <label className="text-sm font-semibold text-slate-500 pt-2 w-20 flex-shrink-0 dark:text-slate-400">
                     Тип
                   </label>
                   <LetterTypeSelect
@@ -2659,7 +2660,7 @@ export const CreateInternalCorrespondence = ({
               </div>
 
               <RecipientField
-                wrapperClassName="px-6 pt-5 pb-4 border-b border-slate-100 overflow-visible z-20"
+                wrapperClassName="px-6 pt-5 pb-4 border-b border-slate-100 overflow-visible z-20 dark:border-th-high"
                 label="Кому"
                 placeholder="Поиск получателя..."
                 onPickFromRegistry={handleOpenRecipientModal}
@@ -2705,7 +2706,7 @@ export const CreateInternalCorrespondence = ({
               <AnimatePresence>
                 {showCcField && (
                   <RecipientField
-                    wrapperClassName="px-6 pb-4 border-b border-slate-100 overflow-visible z-10"
+                    wrapperClassName="px-6 pb-4 border-b border-slate-100 overflow-visible z-10 dark:border-th-high"
                     label="Копия"
                     placeholder="Поиск получателя копии..."
                     onPickFromRegistry={handleOpenRecipientModal}
@@ -2743,15 +2744,15 @@ export const CreateInternalCorrespondence = ({
                 )}
               </AnimatePresence>
 
-              <div className="px-6 py-4 border-b border-slate-100">
+              <div className="px-6 py-4 border-b border-slate-100 dark:border-th-high">
                 <div className="flex items-center gap-3">
-                  <label className="text-sm font-semibold text-slate-500 w-20 flex-shrink-0">
+                  <label className="text-sm font-semibold text-slate-500 w-20 flex-shrink-0 dark:text-slate-400">
                     Тема
                   </label>
                   <input
                     type="text"
                     placeholder="Укажите тему письма..."
-                    className="flex-1 text-sm text-slate-800 placeholder-slate-400 bg-transparent border-0 outline-none focus:outline-none"
+                    className="flex-1 text-sm text-slate-800 placeholder-slate-400 bg-transparent border-0 outline-none focus:outline-none dark:text-slate-100"
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
                   />
@@ -2774,8 +2775,8 @@ export const CreateInternalCorrespondence = ({
                   и пагинация входящего письма прилипают к верху экрана при
                   прокрутке — форматирование и разделы всегда под рукой. Общий
                   sticky-контейнер, чтобы полосы не накладывались друг на друга. */}
-              <div ref={stickyHeaderRef} data-sticky-editor-header className="sticky top-0 z-[70] bg-white">
-              <div className="px-3 py-2 border-b border-slate-100 bg-slate-50/60 flex flex-wrap items-center gap-0.5">
+              <div ref={stickyHeaderRef} data-sticky-editor-header className="sticky top-0 z-[70] rounded-t-2xl bg-white dark:bg-th-raised">
+              <div className="px-3 py-2 rounded-t-2xl border-b border-slate-100 bg-slate-50/60 flex flex-wrap items-center gap-0.5 dark:border-th-high dark:bg-th-base/60">
                 <ToolbarFormatGroup
                   isReadOnly={isReadOnly}
                   canUndo={canUndo}
@@ -2886,7 +2887,7 @@ export const CreateInternalCorrespondence = ({
               </div>
 
               <div
-                className="bg-[#E8EAED] overflow-auto rounded-b-2xl relative"
+                className="bg-[#E8EAED] dark:bg-th-deep overflow-auto rounded-b-2xl relative"
                 style={{ minHeight: 420 }}
                 {...(!isReadOnly
                   ? {

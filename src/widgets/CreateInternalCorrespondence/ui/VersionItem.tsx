@@ -61,7 +61,7 @@ export const VersionItem = ({
             ? "bg-rose-50/40 border-rose-200 hover:bg-rose-50 hover:border-rose-300 dark:bg-rose-900/35 dark:border-rose-800/50"
             : isCurrentActive
               ? "bg-th-accent-50/50 border-th-accent-500 shadow-sm dark:bg-th-accent-900/35"
-              : "bg-slate-50/40 border-slate-100 hover:bg-slate-50 hover:border-slate-200",
+              : "bg-slate-50/40 border-slate-100 hover:bg-slate-50 hover:border-slate-200 dark:bg-th-base/40 dark:border-th-high dark:hover:bg-th-high dark:hover:border-th-high",
       )}
     >
       <div className="flex items-start justify-between gap-3 w-full">
@@ -72,7 +72,7 @@ export const VersionItem = ({
               ? "bg-emerald-500 text-white"
               : isRevoked
                 ? "bg-rose-100 text-rose-600 border-rose-200 dark:bg-rose-900/35 dark:text-rose-400 dark:border-rose-800/50"
-                : "bg-slate-200 text-slate-600",
+                : "bg-slate-200 text-slate-600 dark:bg-th-higher dark:text-slate-300",
           )}
         >
           <If is={isSignedVersion}>
@@ -97,7 +97,7 @@ export const VersionItem = ({
                     ? "text-rose-700"
                     : isCurrentActive
                       ? "text-th-accent-600"
-                      : "text-slate-700",
+                      : "text-slate-700 dark:text-slate-200",
               )}
             >
               Версия {version.versionNumber}
@@ -126,7 +126,7 @@ export const VersionItem = ({
             </If>
           </div>
 
-          <p className="text-[11px] text-slate-600 font-medium mt-0.5 truncate">
+          <p className="text-[11px] text-slate-600 font-medium mt-0.5 truncate dark:text-slate-300">
             {version.author.name}
           </p>
           <p className="text-[10px] text-slate-400 truncate">
@@ -142,14 +142,14 @@ export const VersionItem = ({
             <input
               type="checkbox"
               id={`version-sign-${version.id}`}
-              className="w-3.5 h-3.5 text-th-accent-600 border-slate-300 rounded focus:ring-th-accent-500 cursor-pointer"
+              className="w-3.5 h-3.5 text-th-accent-600 border-slate-300 rounded focus:ring-th-accent-500 cursor-pointer dark:border-th-higher"
               checked={version.is_selected}
               disabled={isSelectingVersion || isSigned}
               onChange={() => onSetVersionForSign(version.id)}
             />
             <label
               htmlFor={`version-sign-${version.id}`}
-              className="text-[10px] text-slate-400 select-none cursor-pointer group-hover:text-slate-500"
+              className="text-[10px] text-slate-400 select-none cursor-pointer group-hover:text-slate-500 dark:group-hover:text-slate-400"
             >
               Выбрать
             </label>
@@ -158,7 +158,7 @@ export const VersionItem = ({
       </div>
 
       <If is={Boolean(canApprove && onApproveVersion && !isRevoked)}>
-        <div className="flex items-center justify-end pt-2 border-t border-slate-100/80 w-full">
+        <div className="flex items-center justify-end pt-2 border-t border-slate-100/80 w-full dark:border-th-high/80">
           <button
             type="button"
             onClick={(e) => {
@@ -169,8 +169,8 @@ export const VersionItem = ({
             className={cn(
               "flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all border cursor-pointer",
               isApproving
-                ? "bg-slate-100 text-slate-400 border-slate-200 cursor-wait"
-                : "bg-white border-slate-200 text-slate-700 hover:bg-emerald-50 hover:border-emerald-200 hover:text-emerald-700 shadow-sm",
+                ? "bg-slate-100 text-slate-400 border-slate-200 cursor-wait dark:bg-th-high dark:border-th-high"
+                : "bg-white border-slate-200 text-slate-700 hover:bg-emerald-50 hover:border-emerald-200 hover:text-emerald-700 shadow-sm dark:bg-th-raised dark:border-th-high dark:text-slate-200",
             )}
           >
             <If is={isApproving}>

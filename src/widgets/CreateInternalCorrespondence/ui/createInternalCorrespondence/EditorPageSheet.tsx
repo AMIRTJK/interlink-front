@@ -22,6 +22,7 @@ export const EditorPageSheet = ({
   setPageToDelete,
 }: IProps) => (
   <div
+    className="ui-doc-paper"
     style={{
       position: "absolute",
       top: index * pageStride,
@@ -62,8 +63,8 @@ export const EditorPageSheet = ({
         onMouseDown={(e) => e.stopPropagation()}
       >
         {pageToDelete === index ? (
-          <div className="flex items-center gap-1.5 bg-white border border-rose-200 rounded-xl px-2 py-1.5 shadow-lg">
-            <span className="text-xs text-slate-600 whitespace-nowrap">
+          <div className="flex items-center gap-1.5 bg-white border border-rose-200 rounded-xl px-2 py-1.5 shadow-lg dark:bg-th-raised">
+            <span className="text-xs text-slate-600 whitespace-nowrap dark:text-slate-300">
               Удалить страницу {index + 1}?
             </span>
             <button
@@ -76,7 +77,7 @@ export const EditorPageSheet = ({
             <button
               type="button"
               onClick={() => setPageToDelete(null)}
-              className="px-2 py-1 text-xs font-semibold text-slate-500 bg-slate-100 rounded-lg hover:bg-slate-200 transition-colors"
+              className="px-2 py-1 text-xs font-semibold text-slate-500 bg-slate-100 rounded-lg hover:bg-slate-200 transition-colors dark:text-slate-400 dark:bg-th-high dark:hover:bg-th-higher"
             >
               Отмена
             </button>
@@ -86,7 +87,7 @@ export const EditorPageSheet = ({
             type="button"
             title={`Удалить страницу ${index + 1}`}
             onClick={() => setPageToDelete(index)}
-            className="flex items-center justify-center w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-400 hover:text-rose-500 hover:border-rose-200 shadow-sm transition-colors"
+            className="flex items-center justify-center w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-400 hover:text-rose-500 hover:border-rose-200 shadow-sm transition-colors dark:bg-th-raised dark:border-th-high"
           >
             <Trash2 size={14} />
           </button>

@@ -37,7 +37,7 @@ export const ApproverItem = ({
         "rounded-xl border transition-all overflow-hidden flex flex-col",
         approver.approved
           ? "border-emerald-100 bg-emerald-50/40 dark:bg-emerald-900/35 dark:border-emerald-800/50"
-          : "border-slate-100 bg-slate-50/40",
+          : "border-slate-100 bg-slate-50/40 dark:border-th-high dark:bg-th-base/40",
       )}
     >
       <div className="flex items-center gap-2.5 px-3 py-2.5">
@@ -53,10 +53,10 @@ export const ApproverItem = ({
           {approver.initials}
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-xs font-semibold text-slate-900 break-words">
+          <p className="text-xs font-semibold text-slate-900 break-words dark:text-slate-100">
             {approver.name}
           </p>
-          <p className="text-[10px] text-slate-500 break-words">
+          <p className="text-[10px] text-slate-500 break-words dark:text-slate-400">
             {approver.role}
           </p>
           <If is={Boolean(approver.approved && approver.versionLabel)}>
@@ -79,7 +79,7 @@ export const ApproverItem = ({
       </div>
 
       <If is={!approver.isInvited && !!docId}>
-        <div className="flex items-center justify-end gap-1.5 px-3 pb-2.5 pt-1.5 border-t border-slate-100/60 flex-shrink-0">
+        <div className="flex items-center justify-end gap-1.5 px-3 pb-2.5 pt-1.5 border-t border-slate-100/60 flex-shrink-0 dark:border-th-high/60">
           <button
             onClick={() =>
               inviteApprover({
@@ -99,7 +99,7 @@ export const ApproverItem = ({
       </If>
 
       <If is={Boolean(approver.note || (approver.approved && approver.comment))}>
-        <div className="px-3 py-2 bg-amber-50/70 border-t border-amber-100/80 text-[11px] text-slate-700 dark:bg-amber-900/35 dark:border-amber-800/50">
+        <div className="px-3 py-2 bg-amber-50/70 border-t border-amber-100/80 text-[11px] text-slate-700 dark:bg-amber-900/35 dark:border-amber-800/50 dark:text-slate-200">
           <span className="font-semibold block text-[10px] text-amber-800 mb-0.5">
             💬 Комментарий:
           </span>

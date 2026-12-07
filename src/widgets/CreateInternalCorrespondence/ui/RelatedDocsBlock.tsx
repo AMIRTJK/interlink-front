@@ -59,24 +59,24 @@ export const RelatedDocsAccordion: React.FC<IProps> = ({
     <div
       className={cn(
         variant === "fullWidth"
-          ? "flex-shrink-0 flex flex-col bg-white border-b border-slate-200"
-          : "mb-5 rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden",
+          ? "flex-shrink-0 flex flex-col bg-white border-b border-slate-200 dark:bg-th-raised dark:border-th-high"
+          : "mb-5 rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden dark:border-th-high dark:bg-th-raised",
       )}
     >
       <div
         onClick={() => setIsExpanded((v) => !v)}
         className={cn(
-          "flex items-center justify-between cursor-pointer hover:bg-slate-50 select-none transition-colors",
+          "flex items-center justify-between cursor-pointer hover:bg-slate-50 select-none transition-colors dark:hover:bg-th-high",
           variant === "fullWidth"
             ? "px-6 h-12"
-            : "px-6 py-3.5 border-b border-slate-100",
+            : "px-6 py-3.5 border-b border-slate-100 dark:border-th-high",
         )}
       >
         <div className="flex items-center gap-3">
           <div className="w-7 h-7 rounded-lg bg-th-accent-50 text-th-accent-600 flex items-center justify-center flex-shrink-0 dark:bg-th-accent-900/35 dark:text-th-accent-400">
             <Link2 size={16} />
           </div>
-          <span className="text-xs font-bold text-slate-800 uppercase tracking-wider">
+          <span className="text-xs font-bold text-slate-800 uppercase tracking-wider dark:text-slate-100">
             Связанные документы
           </span>
           <span className="px-2 py-0.5 rounded-full bg-th-accent-50 text-th-accent-600 text-xs font-bold border border-th-accent-100 dark:bg-th-accent-900/35 dark:text-th-accent-400 dark:border-th-accent-800/50">
@@ -109,8 +109,8 @@ export const RelatedDocsAccordion: React.FC<IProps> = ({
           >
             <div
               className={cn(
-                "p-4 bg-slate-50/40",
-                variant === "fullWidth" && "px-6 border-t border-slate-100",
+                "p-4 bg-slate-50/40 dark:bg-th-base/40",
+                variant === "fullWidth" && "px-6 border-t border-slate-100 dark:border-th-high",
               )}
             >
               <div className="flex items-center gap-3 overflow-x-auto py-1 px-1 scrollbar-thin scrollbar-thumb-slate-200">
@@ -137,10 +137,10 @@ export const RelatedDocsAccordion: React.FC<IProps> = ({
                           handleNavigate(item.id, item.kind);
                         }}
                         className={cn(
-                          "flex items-center gap-3 p-3.5 rounded-2xl border flex-shrink-0 cursor-pointer transition-all shadow-2xs select-none min-w-[280px] bg-white",
+                          "flex items-center gap-3 p-3.5 rounded-2xl border flex-shrink-0 cursor-pointer transition-all shadow-2xs select-none min-w-[280px] bg-white dark:bg-th-raised",
                           item.isCurrent
                             ? "border-th-accent-400 ring-2 ring-th-accent-100 shadow-sm"
-                            : "border-slate-200 hover:border-th-accent-400 hover:bg-th-accent-50/30",
+                            : "border-slate-200 hover:border-th-accent-400 hover:bg-th-accent-50/30 dark:border-th-high",
                         )}
                       >
                         <UserAvatar
@@ -148,10 +148,10 @@ export const RelatedDocsAccordion: React.FC<IProps> = ({
                           name={item.creator?.full_name}
                         />
                         <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-xs font-bold text-slate-800 truncate">
+                          <span className="text-xs font-bold text-slate-800 truncate dark:text-slate-100">
                             {item.creator?.full_name || item.typeLabel}
                           </span>
-                          <span className="text-[11px] text-slate-500 truncate leading-tight">
+                          <span className="text-[11px] text-slate-500 truncate leading-tight dark:text-slate-400">
                             {item.creator?.position || "Сотрудник"}
                           </span>
                           <div className="flex items-center gap-1 mt-0.5 text-[10px] text-slate-400 font-mono">

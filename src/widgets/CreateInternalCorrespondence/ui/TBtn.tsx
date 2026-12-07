@@ -24,7 +24,7 @@ export const TBtn = ({
         ? "text-slate-300 cursor-not-allowed"
         : active
           ? "bg-th-accent-100 text-th-accent-700 dark:bg-th-accent-900/35 dark:text-th-accent-400"
-          : "hover:bg-slate-100 text-slate-500 hover:text-slate-800",
+          : "hover:bg-slate-100 text-slate-500 hover:text-slate-800 dark:hover:bg-th-high dark:text-slate-400 dark:hover:text-slate-100",
     )}
   >
     {children}

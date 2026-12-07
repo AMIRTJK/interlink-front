@@ -13,6 +13,8 @@
    выгрузка PDF). Тот же файл подключают iframe печати и PDF — правило
    живёт в одном месте, поэтому оформление во всех режимах совпадает. */
 @import "../../shared/styles/document-body.css";
+/* Тёмный лист на экране; в печать и PDF не подключается. */
+@import "../../shared/styles/document-dark.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 

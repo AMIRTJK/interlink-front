@@ -52,14 +52,14 @@ export const TaskItemCard = ({ item }: { item: IAssignmentData }) => {
   const status = STATUS_MAP[statusKey] || STATUS_MAP.pending;
 
   return (
-    <div className="p-3.5 bg-slate-50/80 rounded-2xl border border-slate-200/80 space-y-2.5 text-xs font-sans">
-      <div className="flex items-center justify-between gap-2 border-b border-slate-200/60 pb-2">
+    <div className="p-3.5 bg-slate-50/80 rounded-2xl border border-slate-200/80 space-y-2.5 text-xs font-sans dark:bg-th-base/80 dark:border-th-high/80">
+      <div className="flex items-center justify-between gap-2 border-b border-slate-200/60 pb-2 dark:border-th-high/60">
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="w-8 h-8 rounded-full bg-th-accent-500 text-white font-bold flex items-center justify-center text-[11px] flex-shrink-0 shadow-sm">
             {getInitials(user.full_name)}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="font-bold text-slate-800 truncate text-xs">
+            <p className="font-bold text-slate-800 truncate text-xs dark:text-slate-100">
               {user.full_name || "Не указан"}
             </p>
             <If is={!!user.position}>
@@ -79,14 +79,14 @@ export const TaskItemCard = ({ item }: { item: IAssignmentData }) => {
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
             Текст поручения
           </span>
-          <p className="text-xs text-slate-800 leading-relaxed font-medium">
+          <p className="text-xs text-slate-800 leading-relaxed font-medium dark:text-slate-100">
             {item.text}
           </p>
         </div>
       </If>
 
       <If is={!!item.due_at}>
-        <div className="flex items-center gap-1.5 text-slate-600 text-[11px]">
+        <div className="flex items-center gap-1.5 text-slate-600 text-[11px] dark:text-slate-300">
           <Clock size={13} className="text-th-accent-500 flex-shrink-0" />
           <span className="font-semibold">Срок:</span>
           <span>{new Date(item.due_at!).toLocaleDateString("ru-RU")}</span>
@@ -100,7 +100,7 @@ export const TaskItemCard = ({ item }: { item: IAssignmentData }) => {
         </div>
       </If>
 
-      <div className="pt-1 flex items-center justify-between text-[10px] text-slate-400 border-t border-slate-100">
+      <div className="pt-1 flex items-center justify-between text-[10px] text-slate-400 border-t border-slate-100 dark:border-th-high">
         <span>Статус:</span>
         <span className={cn("px-2 py-0.5 rounded-md font-semibold", status.bg, status.text)}>
           {status.label}

@@ -29,8 +29,8 @@ export const PreviewHeaderToolbar: React.FC<IProps> = ({
   return (
     <div
       style={{
-        background: "white",
-        borderBottom: "1px solid #e2e8f0",
+        background: "var(--icvp-surface)",
+        borderBottom: "1px solid var(--icvp-border)",
         padding: "12px 24px",
         display: "flex",
         alignItems: "center",
@@ -51,7 +51,7 @@ export const PreviewHeaderToolbar: React.FC<IProps> = ({
           style={{
             fontWeight: 700,
             fontSize: 14,
-            color: "#1e293b",
+            color: "var(--icvp-text)",
             overflow: "hidden",
             textOverflow: "ellipsis",
             whiteSpace: "nowrap",
@@ -63,9 +63,9 @@ export const PreviewHeaderToolbar: React.FC<IProps> = ({
           style={{
             fontFamily: "monospace",
             fontSize: 11,
-            background: "#f1f5f9",
-            border: "1px solid #e2e8f0",
-            color: "#475569",
+            background: "var(--icvp-bg-muted)",
+            border: "1px solid var(--icvp-border)",
+            color: "var(--icvp-text-3)",
             padding: "2px 10px",
             borderRadius: 20,
             flexShrink: 0,
@@ -82,10 +82,10 @@ export const PreviewHeaderToolbar: React.FC<IProps> = ({
             width: 30,
             height: 30,
             borderRadius: 8,
-            border: "1px solid #e2e8f0",
-            background: "white",
+            border: "1px solid var(--icvp-border)",
+            background: "var(--icvp-surface)",
             cursor: "pointer",
-            color: "#64748b",
+            color: "var(--icvp-text-4)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -103,7 +103,7 @@ export const PreviewHeaderToolbar: React.FC<IProps> = ({
           style={{
             fontFamily: "monospace",
             fontSize: 12,
-            color: "#475569",
+            color: "var(--icvp-text-3)",
             width: 44,
             textAlign: "center",
             background: "transparent",
@@ -112,7 +112,7 @@ export const PreviewHeaderToolbar: React.FC<IProps> = ({
             borderRadius: 4,
             padding: "2px 0",
           }}
-          className="focus:bg-slate-50 focus:ring-1 focus:ring-slate-200 transition-colors"
+          className="focus:bg-slate-50 focus:ring-1 focus:ring-slate-200 transition-colors dark:focus:bg-th-high dark:focus:ring-th-high"
         />
         <button
           type="button"
@@ -121,10 +121,10 @@ export const PreviewHeaderToolbar: React.FC<IProps> = ({
             width: 30,
             height: 30,
             borderRadius: 8,
-            border: "1px solid #e2e8f0",
-            background: "white",
+            border: "1px solid var(--icvp-border)",
+            background: "var(--icvp-surface)",
             cursor: "pointer",
-            color: "#64748b",
+            color: "var(--icvp-text-4)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -136,7 +136,7 @@ export const PreviewHeaderToolbar: React.FC<IProps> = ({
           style={{
             width: 1,
             height: 18,
-            background: "#e2e8f0",
+            background: "var(--icvp-bg-strong)",
             margin: "0 4px",
           }}
         />
@@ -148,9 +148,9 @@ export const PreviewHeaderToolbar: React.FC<IProps> = ({
             height: 36,
             borderRadius: 10,
             border: "none",
-            background: "#f1f5f9",
+            background: "var(--icvp-bg-muted)",
             cursor: "pointer",
-            color: "#64748b",
+            color: "var(--icvp-text-4)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",

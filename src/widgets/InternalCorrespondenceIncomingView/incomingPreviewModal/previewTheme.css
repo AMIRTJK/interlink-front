@@ -1,0 +1,43 @@
+/* Окно предпросмотра свёрстано инлайн-стилями, где dark:-классы недоступны,
+   поэтому тёмная тема переключается переменными. Лист документа остаётся белым. */
+.icv-preview {
+  --icvp-window: #f1f5f9;
+  --icvp-canvas: #e2e8f0;
+  --icvp-surface: #ffffff;
+  --icvp-bg-subtle: #f8fafc;
+  --icvp-bg-muted: #f1f5f9;
+  --icvp-bg-strong: #e2e8f0;
+  --icvp-border: #e2e8f0;
+  --icvp-border-strong: #cbd5e1;
+  --icvp-success-border: #bbf7d0;
+  --icvp-warning-border: #fde68a;
+  --icvp-text: #1e293b;
+  --icvp-text-2: #334155;
+  --icvp-text-3: #475569;
+  --icvp-text-4: #64748b;
+  --icvp-success-bg: #f0fdf4;
+  --icvp-success-text: #15803d;
+  --icvp-warning-bg: #fffbeb;
+  --icvp-warning-text: #92400e;
+}
+
+.dark .icv-preview {
+  --icvp-window: var(--th-dark-base);
+  --icvp-canvas: var(--th-dark-deep);
+  --icvp-surface: var(--th-dark-raised);
+  --icvp-bg-subtle: var(--th-dark-base);
+  --icvp-bg-muted: var(--th-dark-high);
+  --icvp-bg-strong: var(--th-dark-higher);
+  --icvp-border: var(--th-dark-high);
+  --icvp-border-strong: var(--th-dark-higher);
+  --icvp-success-border: rgb(34 197 94 / 0.3);
+  --icvp-warning-border: rgb(245 158 11 / 0.3);
+  --icvp-text: #f1f5f9;
+  --icvp-text-2: #e2e8f0;
+  --icvp-text-3: #cbd5e1;
+  --icvp-text-4: #94a3b8;
+  --icvp-success-bg: rgb(34 197 94 / 0.12);
+  --icvp-success-text: #4ade80;
+  --icvp-warning-bg: rgb(245 158 11 / 0.12);
+  --icvp-warning-text: #fbbf24;
+}

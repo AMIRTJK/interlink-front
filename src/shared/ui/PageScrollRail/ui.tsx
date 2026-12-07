@@ -1,5 +1,14 @@
+import type { RefObject } from "react";
 import { usePageScrollRail } from "./lib/usePageScrollRail";
 import "./style.css";
+
+interface IProps {
+  /**
+   * Контейнер с собственной прокруткой. Без него рельс следит за окном.
+   * Контейнеру нужен класс ui-scroll-rail-host — он прячет нативную полосу.
+   */
+  scrollerRef?: RefObject<HTMLElement | null>;
+}
 
 /**
  * Полоса прокрутки страницы поверх контента. Нативная полоса у корня скрыта
@@ -7,8 +16,8 @@ import "./style.css";
  * сдвигались при переключении. Рельс скрыт от скринридеров — прокрутка
  * с клавиатуры и колесом остаётся нативной.
  */
-export const PageScrollRail = () => {
-  const { railRef, thumbRef, streakRef } = usePageScrollRail();
+export const PageScrollRail = ({ scrollerRef }: IProps = {}) => {
+  const { railRef, thumbRef, streakRef } = usePageScrollRail(scrollerRef);
 
   return (
     <div

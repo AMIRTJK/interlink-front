@@ -101,7 +101,7 @@ export const LetterDetailsModal = ({
           <span
             className={cn(
               "w-fit px-3 py-1 rounded-full text-sm font-medium border",
-              priority?.className || "bg-slate-50! text-slate-600! border-slate-200!",
+              priority?.className || "bg-slate-50! text-slate-600! border-slate-200! dark:bg-th-base! dark:text-slate-300! dark:border-th-high!",
             )}
           >
             {priority?.label || "Низкая важность"}

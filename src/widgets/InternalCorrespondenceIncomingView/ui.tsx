@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { If, VisorInviteNoticeModal } from "@shared/ui";
+import { If, PageScrollRail, VisorInviteNoticeModal } from "@shared/ui";
 import { downloadDocumentPdf } from "./lib";
 import { EditorToolbar } from "./EditorToolbar";
 import { IncomingPreviewModal } from "./IncomingPreviewModal";
@@ -55,8 +55,9 @@ export const InternalCorrespondenceIncomingView = ({
   return (
     <div
       ref={state.rootScrollRef}
-      className="flex-1 overflow-y-auto bg-[#F8FAFC] h-screen w-full flex flex-col"
+      className="ui-scroll-rail-host flex-1 overflow-y-auto bg-[#F8FAFC] dark:bg-th-base h-screen w-full flex flex-col"
     >
+      <PageScrollRail scrollerRef={state.rootScrollRef} />
       {/* Просмотр: полноэкранное модальное окно */}
       <If is={state.showPreview}>
         <IncomingPreviewModal
@@ -126,7 +127,7 @@ export const InternalCorrespondenceIncomingView = ({
       </If>
 
       {/* Тулбар просмотра и панели разделов */}
-      <div ref={state.stickyHeaderRef} className="sticky top-0 z-[70] bg-white">
+      <div ref={state.stickyHeaderRef} className="sticky top-0 z-[70] bg-white dark:bg-th-raised">
         <EditorToolbar
           panelsInToolbar={state.panelsInToolbar}
           onTogglePanelsInToolbar={state.setPanelsInToolbar}

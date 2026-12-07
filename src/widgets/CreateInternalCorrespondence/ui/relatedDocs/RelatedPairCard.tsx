@@ -40,13 +40,13 @@ export const RelatedPairCard: React.FC<IProps> = ({
   return (
     <div
       className={cn(
-        "flex flex-col p-4 rounded-2xl border flex-shrink-0 transition-all shadow-2xs select-none min-w-[460px] max-w-[560px] bg-white",
+        "flex flex-col p-4 rounded-2xl border flex-shrink-0 transition-all shadow-2xs select-none min-w-[460px] max-w-[560px] bg-white dark:bg-th-raised",
         isPairCurrent
           ? "border-th-accent-400 ring-2 ring-th-accent-100 shadow-sm"
-          : "border-slate-200 hover:border-th-accent-300 hover:shadow-xs",
+          : "border-slate-200 hover:border-th-accent-300 hover:shadow-xs dark:border-th-high",
       )}
     >
-      <div className="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-slate-100 text-[11px]">
+      <div className="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-slate-100 text-[11px] dark:border-th-high">
         <div className="flex items-center gap-2">
           <span className="px-2.5 py-0.5 rounded-full bg-th-accent-50 text-th-accent-600 font-semibold text-[10px] border border-th-accent-100 dark:bg-th-accent-900/35 dark:text-th-accent-400 dark:border-th-accent-800/50">
             {rel.link_label || "Ответное письмо"}

@@ -21,10 +21,10 @@ export const PreviewActiveApproverPopover: React.FC<IProps> = ({
         left: "50%",
         transform: "translateX(-50%)",
         zIndex: 10,
-        background: "white",
+        background: "var(--icvp-surface)",
         borderRadius: 16,
         boxShadow: "0 8px 32px rgba(0,0,0,0.15)",
-        border: "1px solid #e2e8f0",
+        border: "1px solid var(--icvp-border)",
         padding: 16,
         width: 260,
       }}
@@ -75,7 +75,7 @@ export const PreviewActiveApproverPopover: React.FC<IProps> = ({
             style={{
               fontWeight: 600,
               fontSize: 13,
-              color: "#1e293b",
+              color: "var(--icvp-text)",
               margin: 0,
             }}
           >
@@ -84,8 +84,8 @@ export const PreviewActiveApproverPopover: React.FC<IProps> = ({
           <span
             style={{
               fontSize: 10,
-              background: "#f1f5f9",
-              color: "#475569",
+              background: "var(--icvp-bg-muted)",
+              color: "var(--icvp-text-3)",
               borderRadius: 20,
               padding: "2px 8px",
             }}
@@ -97,8 +97,8 @@ export const PreviewActiveApproverPopover: React.FC<IProps> = ({
       {activeApprover.signed ? (
         <div
           style={{
-            background: "#f0fdf4",
-            border: "1px solid #bbf7d0",
+            background: "var(--icvp-success-bg)",
+            border: "1px solid var(--icvp-success-border)",
             borderRadius: 10,
             padding: "10px 12px",
             display: "flex",
@@ -111,7 +111,7 @@ export const PreviewActiveApproverPopover: React.FC<IProps> = ({
               style={{
                 fontSize: 9,
                 fontWeight: 700,
-                color: "#15803d",
+                color: "var(--icvp-success-text)",
                 textTransform: "uppercase",
                 letterSpacing: "0.1em",
                 margin: "0 0 2px",
@@ -123,13 +123,13 @@ export const PreviewActiveApproverPopover: React.FC<IProps> = ({
               style={{
                 fontSize: 11,
                 fontWeight: 600,
-                color: "#1e293b",
+                color: "var(--icvp-text)",
                 margin: "0 0 2px",
               }}
             >
               {activeApprover.name}
             </p>
-            <p style={{ fontSize: 9, color: "#64748b", margin: "0 0 2px" }}>
+            <p style={{ fontSize: 9, color: "var(--icvp-text-4)", margin: "0 0 2px" }}>
               {activeApprover.date}
             </p>
             <p
@@ -147,8 +147,8 @@ export const PreviewActiveApproverPopover: React.FC<IProps> = ({
       ) : (
         <div
           style={{
-            background: "#fffbeb",
-            border: "1px solid #fde68a",
+            background: "var(--icvp-warning-bg)",
+            border: "1px solid var(--icvp-warning-border)",
             borderRadius: 10,
             padding: "10px 12px",
             display: "flex",
@@ -161,7 +161,7 @@ export const PreviewActiveApproverPopover: React.FC<IProps> = ({
             style={{
               fontSize: 12,
               fontWeight: 500,
-              color: "#92400e",
+              color: "var(--icvp-warning-text)",
               margin: 0,
             }}
           >

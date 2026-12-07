@@ -65,7 +65,7 @@ export const ToolbarFormatGroup = ({
     >
       <Redo size={14} />
     </TBtn>
-    <div className="w-px h-5 bg-slate-200 mx-1 flex-shrink-0" />
+    <div className="w-px h-5 bg-slate-200 mx-1 flex-shrink-0 dark:bg-th-higher" />
     <TBtn
       disabled={isReadOnly}
       active={activeFmt.h1}
@@ -88,7 +88,7 @@ export const ToolbarFormatGroup = ({
     >
       <Heading2 size={14} />
     </TBtn>
-    <div className="w-px h-5 bg-slate-200 mx-1 flex-shrink-0" />
+    <div className="w-px h-5 bg-slate-200 mx-1 flex-shrink-0 dark:bg-th-higher" />
     <div className="relative flex-shrink-0">
       <button
         onMouseDown={(e) => {
@@ -100,8 +100,8 @@ export const ToolbarFormatGroup = ({
         className={cn(
           "flex items-center gap-1 px-2 py-1 rounded text-xs font-mono font-medium transition-colors border",
           isReadOnly
-            ? "text-slate-300 border-slate-100 bg-slate-50 cursor-not-allowed"
-            : "text-slate-600 hover:bg-slate-100 border-slate-200 bg-white",
+            ? "text-slate-300 border-slate-100 bg-slate-50 cursor-not-allowed dark:border-th-high dark:bg-th-base"
+            : "text-slate-600 hover:bg-slate-100 border-slate-200 bg-white dark:text-slate-300 dark:hover:bg-th-high dark:border-th-high dark:bg-th-raised",
         )}
       >
         <span>{fontSize ? `${fontSize}px` : "—"}</span>
@@ -119,14 +119,14 @@ export const ToolbarFormatGroup = ({
             initial={{ opacity: 0, y: -4 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
-            className="absolute left-0 top-full mt-1 bg-white border border-slate-200 rounded-xl shadow-xl z-50 overflow-hidden py-1 min-w-[72px]"
+            className="absolute left-0 top-full mt-1 bg-white border border-slate-200 rounded-xl shadow-xl z-50 overflow-hidden py-1 min-w-[72px] dark:bg-th-raised dark:border-th-high"
           >
             {FONT_SIZES.map((s) => (
               <button
                 key={s}
                 onMouseDown={() => handleFontSize(s)}
                 className={cn(
-                  "w-full px-3 py-1.5 text-xs font-mono text-left hover:bg-slate-50 transition-colors",
+                  "w-full px-3 py-1.5 text-xs font-mono text-left hover:bg-slate-50 transition-colors dark:hover:bg-th-high",
                   fontSize === s &&
                     "bg-th-accent-50 text-th-accent-700 font-bold dark:bg-th-accent-900/35 dark:text-th-accent-400",
                 )}
@@ -138,7 +138,7 @@ export const ToolbarFormatGroup = ({
         )}
       </AnimatePresence>
     </div>
-    <div className="w-px h-5 bg-slate-200 mx-1 flex-shrink-0" />
+    <div className="w-px h-5 bg-slate-200 mx-1 flex-shrink-0 dark:bg-th-higher" />
     <TBtn
       disabled={isReadOnly}
       active={activeFmt.bold}

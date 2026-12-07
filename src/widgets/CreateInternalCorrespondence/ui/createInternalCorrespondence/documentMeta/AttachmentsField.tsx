@@ -29,10 +29,10 @@ export const AttachmentsField = ({
   fileInputRef,
   onFileChange,
 }: IProps) => (
-  <div className="px-6 py-4 border-b border-slate-100">
+  <div className="px-6 py-4 border-b border-slate-100 dark:border-th-high">
     <div className="flex items-start gap-3">
       <div className="flex items-center gap-2 pt-1.5 w-24 flex-shrink-0">
-        <label className="text-sm font-semibold text-slate-500">
+        <label className="text-sm font-semibold text-slate-500 dark:text-slate-400">
           Вложения
         </label>
         <If is={attachments.length > 0}>
@@ -52,7 +52,7 @@ export const AttachmentsField = ({
             >
               <FileTextIcon className="w-4 h-4 text-amber-500 flex-shrink-0 group-hover:scale-105 transition-transform" />
               <div className="min-w-0 flex-1">
-                <p className="font-semibold text-slate-800 truncate max-w-[140px] group-hover:text-th-accent-600 transition-colors">
+                <p className="font-semibold text-slate-800 truncate max-w-[140px] group-hover:text-th-accent-600 transition-colors dark:text-slate-100">
                   {file.name}
                 </p>
                 <p className="text-[10px] text-slate-400">
