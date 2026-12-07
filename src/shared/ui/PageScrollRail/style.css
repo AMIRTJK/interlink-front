@@ -1,3 +1,12 @@
+/* Экран с собственной прокруткой: нативную полосу прячем, её заменяет рельс. */
+.ui-scroll-rail-host {
+  scrollbar-width: none;
+}
+
+.ui-scroll-rail-host::-webkit-scrollbar {
+  display: none;
+}
+
 /* Под модалками antd (z 1000), над содержимым страницы. */
 .ui-scroll-rail {
   position: fixed;
