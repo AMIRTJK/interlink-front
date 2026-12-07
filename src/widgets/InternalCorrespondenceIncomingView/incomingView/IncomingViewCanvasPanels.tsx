@@ -94,7 +94,7 @@ export const IncomingViewCanvasPanels: React.FC<IProps> = ({
 }) => {
   return (
     <div className="flex flex-1 w-full relative">
-      <div className="flex-1 overflow-x-auto bg-[#E8EAED] flex items-start justify-center py-8 px-8">
+      <div className="flex-1 overflow-x-auto bg-[#E8EAED] dark:bg-th-deep flex items-start justify-center py-8 px-8">
         {isResolvingBody ? (
           <div className="flex flex-col items-center gap-2 text-slate-400 py-20">
             <Loader2 size={22} className="animate-spin text-th-accent-500" />
@@ -137,7 +137,7 @@ export const IncomingViewCanvasPanels: React.FC<IProps> = ({
                 activeVersionId={activeVersionId}
               />
               {!panelsInToolbar && (
-                <div className="absolute z-20" style={{ left: -33, top: 10 }}>
+                <div className="absolute z-20 left-0 -translate-x-full" style={{ top: 10 }}>
                     <motion.button
                       onClick={() =>
                         showTaskPanel ? setShowTaskPanel(false) : openTask()
@@ -149,8 +149,8 @@ export const IncomingViewCanvasPanels: React.FC<IProps> = ({
                         damping: 24,
                       }}
                       className={cn(
-                        "bg-white border border-slate-200 border-r-0 rounded-l-xl shadow-md px-2 py-3 h-[160px] flex flex-col items-center gap-1.5 select-none transition-all duration-200 cursor-pointer",
-                        showTaskPanel ? "bg-slate-50" : "hover:bg-slate-50"
+                        "bg-white border border-slate-200 border-r-0 rounded-l-xl shadow-md px-2 py-3 h-[160px] flex flex-col items-center gap-1.5 select-none transition-all duration-200 cursor-pointer dark:bg-th-raised dark:border-th-high",
+                        showTaskPanel ? "bg-slate-50 dark:bg-th-base" : "hover:bg-slate-50 dark:hover:bg-th-high"
                       )}
                       aria-label="Поручение"
                     >
@@ -163,12 +163,12 @@ export const IncomingViewCanvasPanels: React.FC<IProps> = ({
                         </If>
                       </div>
                       <span
+                        className="text-slate-600 dark:text-slate-300"
                         style={{
                           writingMode: "vertical-rl",
                           textOrientation: "mixed",
                           fontSize: 11,
                           fontWeight: 600,
-                          color: "#475569",
                           letterSpacing: "0.08em",
                         }}
                       >

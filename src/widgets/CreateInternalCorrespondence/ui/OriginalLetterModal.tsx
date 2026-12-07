@@ -29,7 +29,7 @@ const PRIORITY_STYLE: Record<string, { label: string; className: string }> = {
   },
   low: {
     label: "Низкая важность",
-    className: "bg-slate-50! text-slate-600! border-slate-200!",
+    className: "bg-slate-50! text-slate-600! border-slate-200! dark:bg-th-base! dark:text-slate-300! dark:border-th-high!",
   },
 };
 
@@ -126,7 +126,7 @@ export const OriginalLetterModal = ({
               type="button"
               onClick={onClose}
               aria-label="Закрыть"
-              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-amber-100 dark:hover:bg-amber-900/35 transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-amber-100 dark:hover:bg-amber-900/35 transition-colors cursor-pointer dark:hover:text-slate-300"
             >
               <X size={16} />
             </button>
@@ -161,7 +161,7 @@ export const OriginalLetterModal = ({
         <span
           className={cn(
             "w-fit px-3 py-1 rounded-full text-sm font-medium border",
-            priorityInfo?.className || "bg-slate-50! text-slate-600! border-slate-200!",
+            priorityInfo?.className || "bg-slate-50! text-slate-600! border-slate-200! dark:bg-th-base! dark:text-slate-300! dark:border-th-high!",
           )}
         >
           {priorityInfo?.label || "Низкая важность"}

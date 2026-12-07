@@ -33,6 +33,7 @@ import { PreviewActiveApproverPopover } from "./incomingPreviewModal/PreviewActi
 import { PreviewThumbnailsSidebar } from "./incomingPreviewModal/PreviewThumbnailsSidebar";
 import { PreviewFullApproversDrawer } from "./incomingPreviewModal/PreviewFullApproversDrawer";
 import { PreviewStatusBar } from "./incomingPreviewModal/PreviewStatusBar";
+import "./incomingPreviewModal/previewTheme.css";
 
 export const IncomingPreviewModal: React.FC<IncomingPreviewModalProps> = (props) => {
   const {
@@ -68,13 +69,14 @@ export const IncomingPreviewModal: React.FC<IncomingPreviewModalProps> = (props)
 
       {/* Окно */}
       <div
+        className="icv-preview"
         style={{
           position: "absolute",
           top: 16,
           left: 16,
           right: 16,
           bottom: 16,
-          background: "#f1f5f9",
+          background: "var(--icvp-bg-muted)",
           borderRadius: 20,
           overflow: "hidden",
           display: "flex",
@@ -150,7 +152,7 @@ export const IncomingPreviewModal: React.FC<IncomingPreviewModalProps> = (props)
               alignItems: "center",
               padding: "32px 48px",
               gap: 24,
-              background: "#e2e8f0",
+              background: "var(--icvp-canvas)",
               position: "relative",
             }}
           >
@@ -200,7 +202,7 @@ export const IncomingPreviewModal: React.FC<IncomingPreviewModalProps> = (props)
                       activeVersionId={activeVersionId}
                     />
                     <If is={!panelsInToolbar}>
-                      <div className="absolute z-20" style={{ left: -33, top: 10 }}>
+                      <div className="absolute z-20 left-0 -translate-x-full" style={{ top: 10 }}>
                         <motion.button
                           onClick={() =>
                             state.showTaskPanel
@@ -214,8 +216,8 @@ export const IncomingPreviewModal: React.FC<IncomingPreviewModalProps> = (props)
                             damping: 24,
                           }}
                           className={cn(
-                            "bg-white border border-slate-200 border-r-0 rounded-l-xl shadow-md px-2 py-3 h-[160px] flex flex-col items-center gap-1.5 select-none transition-all duration-200 cursor-pointer",
-                            state.showTaskPanel ? "bg-slate-50" : "hover:bg-slate-50"
+                            "bg-white border border-slate-200 border-r-0 rounded-l-xl shadow-md px-2 py-3 h-[160px] flex flex-col items-center gap-1.5 select-none transition-all duration-200 cursor-pointer dark:bg-th-raised dark:border-th-high",
+                            state.showTaskPanel ? "bg-slate-50 dark:bg-th-base" : "hover:bg-slate-50 dark:hover:bg-th-high"
                           )}
                           aria-label="Поручение"
                         >
@@ -226,7 +228,7 @@ export const IncomingPreviewModal: React.FC<IncomingPreviewModalProps> = (props)
                               textOrientation: "mixed",
                               fontSize: 11,
                               fontWeight: 600,
-                              color: "#475569",
+                              color: "var(--icvp-text-3)",
                               letterSpacing: "0.08em",
                             }}
                           >
@@ -277,6 +279,7 @@ export const IncomingPreviewModal: React.FC<IncomingPreviewModalProps> = (props)
                   }}
                 >
                   <div
+                    className="ui-doc-paper"
                     style={{
                       position: "relative",
                       width: PAGE_WIDTH,

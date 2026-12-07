@@ -14,7 +14,7 @@ export const AuthorshipLegend = ({ authors }: IProps) => (
           className="w-2.5 h-2.5 rounded-full shrink-0"
           style={{ backgroundColor: authorshipColorOf(author.colorIndex).dot }}
         />
-        <span className="text-[11px] font-medium text-slate-600 truncate max-w-[160px]">
+        <span className="text-[11px] font-medium text-slate-600 truncate max-w-[160px] dark:text-slate-300">
           {author.name}
         </span>
       </span>

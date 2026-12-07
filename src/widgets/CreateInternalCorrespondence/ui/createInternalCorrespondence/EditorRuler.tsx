@@ -111,7 +111,7 @@ export const EditorRuler = ({
   return (
     <div
       ref={containerRef}
-      className="select-none"
+      className="select-none ui-doc-paper"
       style={{
         position: "sticky",
         top: 8,

@@ -31,7 +31,7 @@ export const LetterTypeSelect = ({
         "w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-sm font-medium transition-all",
         letterType
           ? "bg-th-accent-50 border-th-accent-200 text-th-accent-800 dark:bg-th-accent-900/35 dark:text-th-accent-400 dark:border-th-accent-800/50"
-          : "bg-slate-50 border-slate-200 text-slate-400 hover:border-slate-300 hover:text-slate-600",
+          : "bg-slate-50 border-slate-200 text-slate-400 hover:border-slate-300 hover:text-slate-600 dark:bg-th-base dark:border-th-high dark:hover:border-th-higher dark:hover:text-slate-300",
       )}
     >
       <div className="flex items-center gap-2">
@@ -75,7 +75,7 @@ export const LetterTypeSelect = ({
           initial={{ opacity: 0, y: -6 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -6 }}
-          className="absolute left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-lg shadow-xl z-[80] overflow-y-auto max-h-[180px] py-1"
+          className="absolute left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-lg shadow-xl z-[80] overflow-y-auto max-h-[180px] py-1 dark:bg-th-raised dark:border-th-high"
         >
           {letterTypeOptions.map((opt) => (
             <button
@@ -85,15 +85,15 @@ export const LetterTypeSelect = ({
                 setShowLetterTypeDropdown(false);
               }}
               className={cn(
-                "w-full flex items-center justify-between px-3 py-2.5 text-left transition-colors hover:bg-slate-50",
-                letterType === opt.value && "bg-slate-50",
+                "w-full flex items-center justify-between px-3 py-2.5 text-left transition-colors hover:bg-slate-50 dark:hover:bg-th-high",
+                letterType === opt.value && "bg-slate-50 dark:bg-th-base",
               )}
             >
               <div>
-                <p className="text-sm font-semibold text-slate-900">
+                <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                   {opt.label}
                 </p>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   {opt.desc}
                 </p>
               </div>

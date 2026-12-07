@@ -47,16 +47,16 @@ export const IncomingViewHeader: React.FC<IProps> = ({
     // Шапка создаёт свой контекст наложения, поэтому z-index меню «Действие»
     // сравнивается не с цилиндрами, а вот этот — с их группой (zIndex 500 в
     // IncomingViewCanvasPanels). Ниже 500 меню уходит под цилиндры.
-    <div className="flex-shrink-0 flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-white relative z-[600]">
+    <div className="flex-shrink-0 flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-white relative z-[600] dark:border-th-high dark:bg-th-raised">
       <div className="flex items-center gap-3">
         <button
           onClick={onBack}
-          className="p-2 hover:bg-slate-100 text-slate-500 hover:text-slate-800 rounded-xl transition-colors cursor-pointer"
+          className="p-2 hover:bg-slate-100 text-slate-500 hover:text-slate-800 rounded-xl transition-colors cursor-pointer dark:hover:bg-th-high dark:text-slate-400 dark:hover:text-slate-100"
         >
           <ArrowLeft size={18} />
         </button>
         <div>
-          <p className="text-base font-bold text-slate-900 leading-tight">
+          <p className="text-base font-bold text-slate-900 leading-tight dark:text-slate-100">
             Просмотр входящего письма
           </p>
         </div>
@@ -66,7 +66,7 @@ export const IncomingViewHeader: React.FC<IProps> = ({
         <button
           onClick={onOpenPreview}
           disabled={isResolvingBody}
-          className="flex items-center gap-2 px-3.5 py-2 bg-white border border-slate-200 text-slate-700 rounded-xl hover:bg-slate-50 transition-colors text-sm font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+          className="flex items-center gap-2 px-3.5 py-2 bg-white border border-slate-200 text-slate-700 rounded-xl hover:bg-slate-50 transition-colors text-sm font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed dark:bg-th-raised dark:border-th-high dark:text-slate-200 dark:hover:bg-th-high"
         >
           <Eye size={14} />
           <span>Просмотр</span>
@@ -74,7 +74,7 @@ export const IncomingViewHeader: React.FC<IProps> = ({
 
         <button
           onClick={onOpenDetails}
-          className="flex items-center gap-2 px-3.5 py-2 bg-white border border-slate-200 text-slate-700 rounded-xl hover:bg-slate-50 transition-colors text-sm font-semibold cursor-pointer"
+          className="flex items-center gap-2 px-3.5 py-2 bg-white border border-slate-200 text-slate-700 rounded-xl hover:bg-slate-50 transition-colors text-sm font-semibold cursor-pointer dark:bg-th-raised dark:border-th-high dark:text-slate-200 dark:hover:bg-th-high"
         >
           <Info size={14} />
           <span>Детали письма</span>
@@ -120,7 +120,7 @@ export const IncomingViewHeader: React.FC<IProps> = ({
                 exit={{ opacity: 0, scale: 0.92 }}
                 transition={{ type: "spring", stiffness: 280, damping: 22 }}
                 style={{ transformOrigin: "top right" }}
-                className="absolute right-0 top-full mt-2 bg-white rounded-2xl shadow-2xl border border-slate-100 w-64 py-2 overflow-hidden z-[1000]"
+                className="absolute right-0 top-full mt-2 bg-white rounded-2xl shadow-2xl border border-slate-100 w-64 py-2 overflow-hidden z-[1000] dark:bg-th-raised dark:border-th-high"
               >
                 {visibleActionItems.map((menuItem, idx) => (
                   <motion.button
@@ -134,7 +134,7 @@ export const IncomingViewHeader: React.FC<IProps> = ({
                       "w-full px-4 py-2.5 text-sm flex items-center gap-3 transition-colors text-left",
                       menuItem.disabled
                         ? "text-slate-300 cursor-not-allowed"
-                        : "text-slate-700 hover:bg-slate-50 cursor-pointer"
+                        : "text-slate-700 hover:bg-slate-50 cursor-pointer dark:text-slate-200 dark:hover:bg-th-high"
                     )}
                   >
                     <menuItem.icon
@@ -163,7 +163,7 @@ export const IncomingViewHeader: React.FC<IProps> = ({
         <button
           onClick={onDownloadPdf}
           disabled={isResolvingBody}
-          className="flex items-center gap-2 px-3.5 py-2 bg-white border border-slate-200 text-slate-700 rounded-xl hover:bg-slate-50 transition-colors text-sm font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+          className="flex items-center gap-2 px-3.5 py-2 bg-white border border-slate-200 text-slate-700 rounded-xl hover:bg-slate-50 transition-colors text-sm font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed dark:bg-th-raised dark:border-th-high dark:text-slate-200 dark:hover:bg-th-high"
         >
           <Download size={14} />
           <span>Скачать PDF</span>

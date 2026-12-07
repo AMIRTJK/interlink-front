@@ -14,10 +14,10 @@ export const SignersPanelHistory: React.FC<IProps> = ({ historyEvents }) => {
   const [showHistory, setShowHistory] = useState(false);
 
   return (
-    <div className="px-4 py-3 border-t border-slate-100 flex-shrink-0">
+    <div className="px-4 py-3 border-t border-slate-100 flex-shrink-0 dark:border-th-high">
       <button
         onClick={() => setShowHistory((v) => !v)}
-        className="w-full text-left flex items-center justify-between text-[11px] font-semibold text-slate-500 hover:text-slate-800 transition-colors py-1"
+        className="w-full text-left flex items-center justify-between text-[11px] font-semibold text-slate-500 hover:text-slate-800 transition-colors py-1 dark:text-slate-400 dark:hover:text-slate-100"
       >
         <span>История согласования</span>
         <motion.span
@@ -53,9 +53,9 @@ export const SignersPanelHistory: React.FC<IProps> = ({ historyEvents }) => {
             <div className="pt-2 flex flex-col gap-2">
               {historyEvents.map((event, idx) => (
                 <div key={idx} className="flex items-start gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-slate-300 mt-1.5 flex-shrink-0" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-slate-300 mt-1.5 flex-shrink-0 dark:bg-th-higher" />
                   <div className="flex-1 min-w-0">
-                    <p className="text-[10px] text-slate-600 leading-tight">
+                    <p className="text-[10px] text-slate-600 leading-tight dark:text-slate-300">
                       {event.label}
                     </p>
                     <p className="text-[10px] text-slate-400">{event.date}</p>

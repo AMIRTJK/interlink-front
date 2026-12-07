@@ -46,6 +46,7 @@ export const VersionCompareCanvas = ({
         sheets.map((pageHtml, index) => (
           <div
             key={index}
+            className="ui-doc-paper"
             style={{
               position: "absolute",
               top: index * PAGE_STRIDE,
@@ -104,6 +105,7 @@ export const VersionCompareCanvas = ({
         ))
       ) : (
         <div
+          className="ui-doc-paper"
           style={{
             position: "absolute",
             top: 0,

@@ -80,7 +80,7 @@ export const ApprovalConfirmModal: React.FC<IApprovalConfirmModalProps> = ({
           <div>
             <label
               className={`block text-xs font-semibold mb-1.5 ${
-                isDarkMode ? "text-slate-300" : "text-slate-700"
+                isDarkMode ? "text-slate-300" : "text-slate-700 dark:text-slate-200"
               }`}
             >
               Комментарий к согласованию (опционально):

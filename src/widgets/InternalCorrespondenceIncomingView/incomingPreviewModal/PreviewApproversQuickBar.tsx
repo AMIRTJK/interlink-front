@@ -24,8 +24,8 @@ export const PreviewApproversQuickBar: React.FC<IProps> = ({
   return (
     <div
       style={{
-        background: "white",
-        borderBottom: "1px solid #f1f5f9",
+        background: "var(--icvp-surface)",
+        borderBottom: "1px solid var(--icvp-border)",
         padding: "8px 24px",
         display: "flex",
         alignItems: "center",
@@ -56,8 +56,8 @@ export const PreviewApproversQuickBar: React.FC<IProps> = ({
                 display: "flex",
                 alignItems: "center",
                 gap: 6,
-                background: "#f8fafc",
-                border: "1px solid #e2e8f0",
+                background: "var(--icvp-bg-subtle)",
+                border: "1px solid var(--icvp-border)",
                 borderRadius: 20,
                 padding: "3px 10px 3px 4px",
                 cursor: "pointer",
@@ -79,7 +79,7 @@ export const PreviewApproversQuickBar: React.FC<IProps> = ({
               >
                 {a.initials}
               </div>
-              <span style={{ fontSize: 11, fontWeight: 500, color: "#334155" }}>
+              <span style={{ fontSize: 11, fontWeight: 500, color: "var(--icvp-text-2)" }}>
                 {a.shortName}
               </span>
               <div
@@ -98,7 +98,7 @@ export const PreviewApproversQuickBar: React.FC<IProps> = ({
               style={{
                 width: 1,
                 height: 18,
-                background: "#e2e8f0",
+                background: "var(--icvp-bg-strong)",
                 margin: "0 6px",
               }}
             />
@@ -128,8 +128,8 @@ export const PreviewApproversQuickBar: React.FC<IProps> = ({
                 display: "flex",
                 alignItems: "center",
                 gap: 6,
-                background: "#f8fafc",
-                border: "1px solid #e2e8f0",
+                background: "var(--icvp-bg-subtle)",
+                border: "1px solid var(--icvp-border)",
                 borderRadius: 20,
                 padding: "3px 10px 3px 4px",
                 cursor: "pointer",
@@ -151,7 +151,7 @@ export const PreviewApproversQuickBar: React.FC<IProps> = ({
               >
                 {a.initials}
               </div>
-              <span style={{ fontSize: 11, fontWeight: 500, color: "#334155" }}>
+              <span style={{ fontSize: 11, fontWeight: 500, color: "var(--icvp-text-2)" }}>
                 {a.shortName}
               </span>
               <div
@@ -170,8 +170,8 @@ export const PreviewApproversQuickBar: React.FC<IProps> = ({
               style={{
                 fontSize: 11,
                 fontWeight: 600,
-                color: "#64748b",
-                background: "#f1f5f9",
+                color: "var(--icvp-text-4)",
+                background: "var(--icvp-bg-muted)",
                 padding: "2px 8px",
                 borderRadius: 12,
               }}
@@ -186,9 +186,9 @@ export const PreviewApproversQuickBar: React.FC<IProps> = ({
         style={{
           marginLeft: "auto",
           fontSize: 11,
-          background: "#f0fdf4",
+          background: "var(--icvp-success-bg)",
           color: "#16a34a",
-          border: "1px solid #bbf7d0",
+          border: "1px solid var(--icvp-success-border)",
           borderRadius: 20,
           padding: "2px 10px",
           flexShrink: 0,

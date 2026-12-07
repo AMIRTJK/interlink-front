@@ -40,8 +40,8 @@ export const PreviewFullApproversDrawer: React.FC<IProps> = ({
         top: 0,
         height: "100%",
         width: 300,
-        background: "white",
-        borderLeft: "1px solid #e2e8f0",
+        background: "var(--icvp-surface)",
+        borderLeft: "1px solid var(--icvp-border)",
         boxShadow: "-4px 0 24px rgba(0,0,0,0.08)",
         display: "flex",
         flexDirection: "column",
@@ -51,7 +51,7 @@ export const PreviewFullApproversDrawer: React.FC<IProps> = ({
       <div
         style={{
           padding: "16px 20px",
-          borderBottom: "1px solid #f1f5f9",
+          borderBottom: "1px solid var(--icvp-border)",
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
@@ -61,7 +61,7 @@ export const PreviewFullApproversDrawer: React.FC<IProps> = ({
           style={{
             fontWeight: 600,
             fontSize: 14,
-            color: "#1e293b",
+            color: "var(--icvp-text)",
             display: "flex",
             alignItems: "center",
             gap: 8,
@@ -77,7 +77,7 @@ export const PreviewFullApproversDrawer: React.FC<IProps> = ({
             border: "none",
             background: "transparent",
             cursor: "pointer",
-            color: "#64748b",
+            color: "var(--icvp-text-4)",
             display: "flex",
           }}
         >
@@ -87,12 +87,12 @@ export const PreviewFullApproversDrawer: React.FC<IProps> = ({
       <div
         style={{
           padding: "12px 20px 4px",
-          borderBottom: "1px solid #f1f5f9",
+          borderBottom: "1px solid var(--icvp-border)",
         }}
       >
         <div
           style={{
-            background: "#e2e8f0",
+            background: "var(--icvp-bg-strong)",
             borderRadius: 8,
             height: 6,
             overflow: "hidden",
@@ -125,7 +125,7 @@ export const PreviewFullApproversDrawer: React.FC<IProps> = ({
             display: "flex",
             gap: 4,
             marginBottom: 12,
-            background: "#f1f5f9",
+            background: "var(--icvp-bg-muted)",
             padding: 2,
             borderRadius: 8,
           }}
@@ -150,8 +150,8 @@ export const PreviewFullApproversDrawer: React.FC<IProps> = ({
                   borderRadius: 6,
                   border: "none",
                   cursor: "pointer",
-                  background: isActive ? "white" : "transparent",
-                  color: isActive ? "#1e293b" : "#64748b",
+                  background: isActive ? "var(--icvp-surface)" : "transparent",
+                  color: isActive ? "var(--icvp-text)" : "var(--icvp-text-4)",
                   boxShadow: isActive ? "0 1px 3px rgba(0,0,0,0.1)" : "none",
                   transition: "all 0.15s",
                 }}
@@ -171,7 +171,7 @@ export const PreviewFullApproversDrawer: React.FC<IProps> = ({
               width: "100%",
               fontSize: 12,
               padding: "6px 10px 6px 10px",
-              border: "1px solid #cbd5e1",
+              border: "1px solid var(--icvp-border-strong)",
               borderRadius: 8,
               outline: "none",
               boxSizing: "border-box",
@@ -214,7 +214,7 @@ export const PreviewFullApproversDrawer: React.FC<IProps> = ({
               style={{
                 fontSize: 10,
                 fontWeight: 700,
-                color: "#64748b",
+                color: "var(--icvp-text-4)",
                 textTransform: "uppercase",
                 letterSpacing: "0.08em",
                 margin: "0 0 8px 4px",
@@ -227,8 +227,8 @@ export const PreviewFullApproversDrawer: React.FC<IProps> = ({
                 <div
                   key={`sig-card-${i}`}
                   style={{
-                    background: "#f8fafc",
-                    border: "1px solid #e2e8f0",
+                    background: "var(--icvp-bg-subtle)",
+                    border: "1px solid var(--icvp-border)",
                     borderRadius: 12,
                     padding: 12,
                   }}
@@ -262,13 +262,13 @@ export const PreviewFullApproversDrawer: React.FC<IProps> = ({
                         style={{
                           fontWeight: 600,
                           fontSize: 12,
-                          color: "#1e293b",
+                          color: "var(--icvp-text)",
                           margin: 0,
                         }}
                       >
                         {a.name}
                       </p>
-                      <p style={{ fontSize: 10, color: "#64748b", margin: 0 }}>
+                      <p style={{ fontSize: 10, color: "var(--icvp-text-4)", margin: 0 }}>
                         {a.role}
                       </p>
                     </div>
@@ -276,8 +276,8 @@ export const PreviewFullApproversDrawer: React.FC<IProps> = ({
                   <If is={a.signed}>
                     <div
                       style={{
-                        background: "#f0fdf4",
-                        border: "1px solid #bbf7d0",
+                        background: "var(--icvp-success-bg)",
+                        border: "1px solid var(--icvp-success-border)",
                         borderRadius: 8,
                         padding: "8px 10px",
                         fontSize: 10,
@@ -285,7 +285,7 @@ export const PreviewFullApproversDrawer: React.FC<IProps> = ({
                     >
                       <p
                         style={{
-                          color: "#15803d",
+                          color: "var(--icvp-success-text)",
                           fontWeight: 700,
                           margin: "0 0 2px",
                           textTransform: "uppercase",
@@ -297,14 +297,14 @@ export const PreviewFullApproversDrawer: React.FC<IProps> = ({
                       </p>
                       <p
                         style={{
-                          color: "#1e293b",
+                          color: "var(--icvp-text)",
                           fontWeight: 600,
                           margin: "0 0 2px",
                         }}
                       >
                         {a.name}
                       </p>
-                      <p style={{ color: "#64748b", margin: "0 0 2px" }}>
+                      <p style={{ color: "var(--icvp-text-4)", margin: "0 0 2px" }}>
                         {a.date}
                       </p>
                       <p
@@ -322,8 +322,8 @@ export const PreviewFullApproversDrawer: React.FC<IProps> = ({
                   <If is={!a.signed}>
                     <div
                       style={{
-                        background: "#fffbeb",
-                        border: "1px solid #fde68a",
+                        background: "var(--icvp-warning-bg)",
+                        border: "1px solid var(--icvp-warning-border)",
                         borderRadius: 8,
                         padding: "8px 10px",
                         display: "flex",
@@ -335,7 +335,7 @@ export const PreviewFullApproversDrawer: React.FC<IProps> = ({
                       <span
                         style={{
                           fontSize: 11,
-                          color: "#92400e",
+                          color: "var(--icvp-warning-text)",
                           fontWeight: 500,
                         }}
                       >
@@ -350,7 +350,7 @@ export const PreviewFullApproversDrawer: React.FC<IProps> = ({
         </If>
 
         <If is={filteredSigners.length > 0 && filteredApprovers.length > 0}>
-          <div style={{ height: 1, background: "#f1f5f9", margin: "4px 0" }} />
+          <div style={{ height: 1, background: "var(--icvp-bg-muted)", margin: "4px 0" }} />
         </If>
 
         <If is={filteredApprovers.length > 0}>
@@ -359,7 +359,7 @@ export const PreviewFullApproversDrawer: React.FC<IProps> = ({
               style={{
                 fontSize: 10,
                 fontWeight: 700,
-                color: "#64748b",
+                color: "var(--icvp-text-4)",
                 textTransform: "uppercase",
                 letterSpacing: "0.08em",
                 margin: "0 0 8px 4px",
@@ -372,8 +372,8 @@ export const PreviewFullApproversDrawer: React.FC<IProps> = ({
                 <div
                   key={`app-card-${i}`}
                   style={{
-                    background: "#f8fafc",
-                    border: "1px solid #e2e8f0",
+                    background: "var(--icvp-bg-subtle)",
+                    border: "1px solid var(--icvp-border)",
                     borderRadius: 12,
                     padding: 12,
                   }}
@@ -407,13 +407,13 @@ export const PreviewFullApproversDrawer: React.FC<IProps> = ({
                         style={{
                           fontWeight: 600,
                           fontSize: 12,
-                          color: "#1e293b",
+                          color: "var(--icvp-text)",
                           margin: 0,
                         }}
                       >
                         {a.name}
                       </p>
-                      <p style={{ fontSize: 10, color: "#64748b", margin: 0 }}>
+                      <p style={{ fontSize: 10, color: "var(--icvp-text-4)", margin: 0 }}>
                         {a.role}
                       </p>
                     </div>
@@ -421,8 +421,8 @@ export const PreviewFullApproversDrawer: React.FC<IProps> = ({
                   <If is={a.signed}>
                     <div
                       style={{
-                        background: "#f0fdf4",
-                        border: "1px solid #bbf7d0",
+                        background: "var(--icvp-success-bg)",
+                        border: "1px solid var(--icvp-success-border)",
                         borderRadius: 8,
                         padding: "8px 10px",
                         fontSize: 10,
@@ -430,7 +430,7 @@ export const PreviewFullApproversDrawer: React.FC<IProps> = ({
                     >
                       <p
                         style={{
-                          color: "#15803d",
+                          color: "var(--icvp-success-text)",
                           fontWeight: 700,
                           margin: "0 0 2px",
                           textTransform: "uppercase",
@@ -442,14 +442,14 @@ export const PreviewFullApproversDrawer: React.FC<IProps> = ({
                       </p>
                       <p
                         style={{
-                          color: "#1e293b",
+                          color: "var(--icvp-text)",
                           fontWeight: 600,
                           margin: "0 0 2px",
                         }}
                       >
                         {a.name}
                       </p>
-                      <p style={{ color: "#64748b", margin: "0 0 2px" }}>
+                      <p style={{ color: "var(--icvp-text-4)", margin: "0 0 2px" }}>
                         {a.date}
                       </p>
                       <p
@@ -467,8 +467,8 @@ export const PreviewFullApproversDrawer: React.FC<IProps> = ({
                   <If is={!a.signed}>
                     <div
                       style={{
-                        background: "#fffbeb",
-                        border: "1px solid #fde68a",
+                        background: "var(--icvp-warning-bg)",
+                        border: "1px solid var(--icvp-warning-border)",
                         borderRadius: 8,
                         padding: "8px 10px",
                         display: "flex",
@@ -480,7 +480,7 @@ export const PreviewFullApproversDrawer: React.FC<IProps> = ({
                       <span
                         style={{
                           fontSize: 11,
-                          color: "#92400e",
+                          color: "var(--icvp-warning-text)",
                           fontWeight: 500,
                         }}
                       >

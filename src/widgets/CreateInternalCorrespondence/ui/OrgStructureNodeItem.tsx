@@ -29,8 +29,8 @@ export const OrgStructureNodeItem = ({
         className={cn(
           "w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg transition-all text-left",
           isLeaf
-            ? "hover:bg-th-accent-50 cursor-pointer border border-slate-200"
-            : "hover:bg-slate-50",
+            ? "hover:bg-th-accent-50 cursor-pointer border border-slate-200 dark:border-th-high"
+            : "hover:bg-slate-50 dark:hover:bg-th-high",
         )}
         style={{ marginLeft: `${depth * 16}px` }}
       >
@@ -60,10 +60,10 @@ export const OrgStructureNodeItem = ({
           {node.initials}
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-semibold text-slate-900 truncate">
+          <p className="text-sm font-semibold text-slate-900 truncate dark:text-slate-100">
             {node.name}
           </p>
-          <p className="text-[11px] text-slate-500 truncate">{node.position}</p>
+          <p className="text-[11px] text-slate-500 truncate dark:text-slate-400">{node.position}</p>
         </div>
       </motion.button>
       {hasChildren && isExpanded && (

@@ -57,7 +57,7 @@ export const TaskFormFields: React.FC<IProps> = ({
           onChange={(e) => setTaskText(e.target.value)}
           placeholder="Опишите задачу..."
           rows={3}
-          className="w-full rounded-xl border border-slate-200 focus:border-th-accent-400 focus:ring-2 focus:ring-th-accent-100 px-3 py-2 text-sm text-slate-800 placeholder-slate-400 outline-none resize-none transition-all"
+          className="w-full rounded-xl border border-slate-200 focus:border-th-accent-400 focus:ring-2 focus:ring-th-accent-100 px-3 py-2 text-sm text-slate-800 placeholder-slate-400 outline-none resize-none transition-all dark:border-th-high dark:text-slate-100"
         />
       </div>
 
@@ -74,7 +74,7 @@ export const TaskFormFields: React.FC<IProps> = ({
             type="date"
             value={deadline}
             onChange={(e) => setDeadline(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 focus:border-th-accent-400 focus:ring-2 focus:ring-th-accent-100 text-sm text-slate-800 outline-none transition-all"
+            className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 focus:border-th-accent-400 focus:ring-2 focus:ring-th-accent-100 text-sm text-slate-800 outline-none transition-all dark:border-th-high dark:text-slate-100"
           />
         </div>
       </div>
@@ -83,14 +83,14 @@ export const TaskFormFields: React.FC<IProps> = ({
         <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 block">
           Приоритет
         </label>
-        <div className="flex rounded-xl overflow-hidden border border-slate-200">
+        <div className="flex rounded-xl overflow-hidden border border-slate-200 dark:border-th-high">
           {priorityKeys.map((p) => (
             <button
               key={p}
               type="button"
               onClick={() => setPriority(p)}
               className={cn(
-                "flex-1 py-1.5 text-xs font-semibold transition-all border-r last:border-r-0 border-slate-200 cursor-pointer",
+                "flex-1 py-1.5 text-xs font-semibold transition-all border-r last:border-r-0 border-slate-200 cursor-pointer dark:border-th-high",
                 priority === p
                   ? priorityConfig[p].activeClass
                   : priorityConfig[p].inactiveClass
@@ -111,7 +111,7 @@ export const TaskFormFields: React.FC<IProps> = ({
           onChange={(e) => setNote(e.target.value)}
           placeholder="Дополнительные сведения..."
           rows={2}
-          className="w-full rounded-xl border border-slate-200 focus:border-th-accent-400 focus:ring-2 focus:ring-th-accent-100 px-3 py-2 text-sm text-slate-800 placeholder-slate-400 outline-none resize-none transition-all"
+          className="w-full rounded-xl border border-slate-200 focus:border-th-accent-400 focus:ring-2 focus:ring-th-accent-100 px-3 py-2 text-sm text-slate-800 placeholder-slate-400 outline-none resize-none transition-all dark:border-th-high dark:text-slate-100"
         />
       </div>
     </div>

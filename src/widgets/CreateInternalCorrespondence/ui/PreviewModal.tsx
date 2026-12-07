@@ -627,7 +627,7 @@ export const PreviewModal = ({
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.15 }}
-                  className="bg-white shadow-2xl border border-slate-300 w-full h-full"
+                  className="ui-doc-paper bg-white shadow-2xl border border-slate-300 w-full h-full"
                   style={{
                     padding: usingProvidedPages
                       ? 0

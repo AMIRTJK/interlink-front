@@ -53,7 +53,7 @@ export const OriginalLetterCanvas = ({
       // Кастомный тонкий скроллбар: прозрачный трек с отступами от углов, чтобы
       // не перекрывать скругление листа, и узкий «пилюльный» ползунок — визуально
       // отличается от системного скроллбара страницы.
-      className="bg-white border border-slate-300/40 shadow-xl shrink-0 [&::-webkit-scrollbar]:w-[7px] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-track]:my-4 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-300/70 [&::-webkit-scrollbar-thumb:hover]:bg-slate-400/80"
+      className="ui-doc-paper bg-white border border-slate-300/40 shadow-xl shrink-0 [&::-webkit-scrollbar]:w-[7px] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-track]:my-4 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-300/70 [&::-webkit-scrollbar-thumb:hover]:bg-slate-400/80"
       style={{
         width: PAGE_WIDTH,
         // 88px = верхний отступ под закреплённой панелью пагинации (64) +

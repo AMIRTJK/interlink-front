@@ -36,7 +36,7 @@ export const RecipientField = ({
   <div className={wrapperClassName}>
     <div className="flex items-start gap-3">
       <div className="w-20 flex-shrink-0 flex flex-col gap-1">
-        <label className="text-sm font-semibold text-slate-500 pt-2">
+        <label className="text-sm font-semibold text-slate-500 pt-2 dark:text-slate-400">
           {label}
         </label>
         <button
@@ -70,7 +70,7 @@ export const RecipientField = ({
           ))}
         </div>
         <input
-          className="w-full text-sm text-slate-700 bg-transparent border-0 outline-none"
+          className="w-full text-sm text-slate-700 bg-transparent border-0 outline-none dark:text-slate-200"
           placeholder={placeholder}
           value={search}
           onChange={onSearchChange}

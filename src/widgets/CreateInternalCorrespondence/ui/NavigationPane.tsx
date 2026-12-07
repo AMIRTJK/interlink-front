@@ -392,22 +392,22 @@ export const NavigationPane: React.FC<IProps> = ({
     // Максимум высоты приходит от родителя (--icc-nav-max-h) и равен видимой
     // части экрана; списки вкладок прокручиваются внутри за счёт flex-1.
     <div
-      className="w-[264px] bg-white rounded-2xl border border-slate-200 shadow-xl flex flex-col overflow-hidden font-sans"
+      className="w-[264px] bg-white rounded-2xl border border-slate-200 shadow-xl flex flex-col overflow-hidden font-sans dark:bg-th-raised dark:border-th-high"
       style={{ maxHeight: "var(--icc-nav-max-h, 70vh)" }}
     >
-      <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between flex-shrink-0">
-        <span className="font-semibold text-sm text-slate-800">Навигация</span>
+      <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between flex-shrink-0 dark:border-th-high">
+        <span className="font-semibold text-sm text-slate-800 dark:text-slate-100">Навигация</span>
         <button
           type="button"
           onClick={onClose}
-          className="hover:bg-slate-100 rounded-lg p-1 transition-colors text-slate-400 hover:text-slate-700 cursor-pointer"
+          className="hover:bg-slate-100 rounded-lg p-1 transition-colors text-slate-400 hover:text-slate-700 cursor-pointer dark:hover:bg-th-high dark:hover:text-slate-200"
           aria-label="Закрыть область навигации"
         >
           <X size={15} />
         </button>
       </div>
 
-      <div className="px-3 py-2.5 border-b border-slate-100 flex-shrink-0">
+      <div className="px-3 py-2.5 border-b border-slate-100 flex-shrink-0 dark:border-th-high">
         <div className="relative flex items-center">
           <Search
             size={14}
@@ -426,7 +426,7 @@ export const NavigationPane: React.FC<IProps> = ({
               stepHit(e.shiftKey ? -1 : 1);
             }}
             placeholder="Поиск в документе"
-            className="w-full pl-8 pr-16 py-1.5 text-xs rounded-lg border border-slate-200 bg-slate-50/60 focus:bg-white focus:border-th-accent-400 focus:outline-none transition-colors"
+            className="w-full pl-8 pr-16 py-1.5 text-xs rounded-lg border border-slate-200 bg-slate-50/60 focus:bg-white focus:border-th-accent-400 focus:outline-none transition-colors dark:border-th-high dark:bg-th-base/60 dark:focus:bg-th-raised"
           />
           <div className="absolute right-1 flex items-center gap-0.5">
             {query.trim() !== "" && (
@@ -434,7 +434,7 @@ export const NavigationPane: React.FC<IProps> = ({
                 type="button"
                 onClick={() => setQuery("")}
                 title="Очистить"
-                className="p-1 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+                className="p-1 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer dark:hover:text-slate-200 dark:hover:bg-th-high"
               >
                 <X size={12} />
               </button>
@@ -444,7 +444,7 @@ export const NavigationPane: React.FC<IProps> = ({
               onClick={() => stepHit(-1)}
               disabled={!hits.length}
               title="Предыдущее совпадение"
-              className="p-1 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+              className="p-1 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer dark:hover:text-slate-200 dark:hover:bg-th-high"
             >
               <ChevronUp size={12} />
             </button>
@@ -453,14 +453,14 @@ export const NavigationPane: React.FC<IProps> = ({
               onClick={() => stepHit(1)}
               disabled={!hits.length}
               title="Следующее совпадение"
-              className="p-1 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+              className="p-1 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer dark:hover:text-slate-200 dark:hover:bg-th-high"
             >
               <ChevronDown size={12} />
             </button>
           </div>
         </div>
         {query.trim() !== "" && (
-          <div className="mt-1.5 px-0.5 text-[11px] text-slate-500">
+          <div className="mt-1.5 px-0.5 text-[11px] text-slate-500 dark:text-slate-400">
             {hits.length
               ? `Совпадение ${activeHit + 1} из ${hits.length}`
               : "Совпадений нет"}
@@ -478,7 +478,7 @@ export const NavigationPane: React.FC<IProps> = ({
               "flex-1 flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer",
               tab === t.key
                 ? "bg-th-raised text-white"
-                : "text-slate-500 hover:bg-slate-100",
+                : "text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-th-high",
             )}
           >
             <span>{t.label}</span>
@@ -488,7 +488,7 @@ export const NavigationPane: React.FC<IProps> = ({
                   "rounded-full px-1.5 text-[9px] font-bold",
                   tab === t.key
                     ? "bg-white/20 text-white"
-                    : "bg-slate-100 text-slate-500",
+                    : "bg-slate-100 text-slate-500 dark:bg-th-high dark:text-slate-400",
                 )}
               >
                 {t.count}
@@ -517,7 +517,7 @@ export const NavigationPane: React.FC<IProps> = ({
                       "group flex items-start gap-0.5 rounded-lg transition-colors",
                       activeHeading === i
                         ? "bg-th-accent-50 dark:bg-th-accent-900/35"
-                        : "hover:bg-slate-100/80",
+                        : "hover:bg-slate-100/80 dark:hover:bg-th-high/80",
                     )}
                     style={{ paddingLeft: (h.level - 1) * 12 }}
                   >
@@ -525,7 +525,7 @@ export const NavigationPane: React.FC<IProps> = ({
                       type="button"
                       onClick={() => toggleCollapsed(i)}
                       className={cn(
-                        "mt-1 p-0.5 rounded text-slate-400 hover:text-slate-700 transition-transform cursor-pointer flex-shrink-0",
+                        "mt-1 p-0.5 rounded text-slate-400 hover:text-slate-700 transition-transform cursor-pointer flex-shrink-0 dark:hover:text-slate-200",
                         !hasChildren(i) && "invisible",
                         !collapsed.has(i) && "rotate-90",
                       )}
@@ -541,7 +541,7 @@ export const NavigationPane: React.FC<IProps> = ({
                         "flex-1 text-left py-1 pr-2 text-xs leading-snug cursor-pointer truncate",
                         activeHeading === i
                           ? "text-th-accent-700 font-semibold"
-                          : "text-slate-600",
+                          : "text-slate-600 dark:text-slate-300",
                         h.level === 1 && "font-semibold",
                       )}
                     >
@@ -565,7 +565,7 @@ export const NavigationPane: React.FC<IProps> = ({
               >
                 <div
                   className={cn(
-                    "relative overflow-hidden bg-white border rounded-md transition-all",
+                    "ui-doc-paper relative overflow-hidden bg-white border rounded-md transition-all",
                     currentPage === i
                       ? "border-th-accent-500 ring-2 ring-th-accent-200"
                       : "border-slate-200 group-hover:border-slate-400",
@@ -577,6 +577,7 @@ export const NavigationPane: React.FC<IProps> = ({
                 >
                   <div
                     aria-hidden="true"
+                    className="ui-doc-ink"
                     style={{
                       position: "absolute",
                       top: 0,
@@ -626,12 +627,12 @@ export const NavigationPane: React.FC<IProps> = ({
                   className={cn(
                     "w-full text-left px-2.5 py-2 rounded-lg text-[11px] leading-snug transition-colors cursor-pointer",
                     activeHit === i
-                      ? "bg-th-accent-50 text-slate-700 dark:bg-th-accent-900/35"
-                      : "text-slate-500 hover:bg-slate-100/80",
+                      ? "bg-th-accent-50 text-slate-700 dark:bg-th-accent-900/35 dark:text-slate-200"
+                      : "text-slate-500 hover:bg-slate-100/80 dark:text-slate-400 dark:hover:bg-th-high/80",
                   )}
                 >
                   <span className="text-slate-400">{hit.before}</span>
-                  <span className="bg-amber-200 text-slate-900 font-semibold rounded-sm px-0.5">
+                  <span className="bg-amber-200 text-slate-900 font-semibold rounded-sm px-0.5 dark:text-slate-100">
                     {hit.match}
                   </span>
                   <span className="text-slate-400">{hit.after}</span>

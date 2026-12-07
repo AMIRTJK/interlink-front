@@ -19,7 +19,7 @@ export const UserAvatar: React.FC<IProps> = ({
         src={photoUrl}
         alt={name || ""}
         className={cn(
-          "w-9 h-9 rounded-full object-cover shrink-0 border border-slate-200 shadow-2xs",
+          "w-9 h-9 rounded-full object-cover shrink-0 border border-slate-200 shadow-2xs dark:border-th-high",
           className,
         )}
       />

@@ -13,8 +13,8 @@ export const PreviewStatusBar: React.FC<IProps> = ({
   return (
     <div
       style={{
-        background: "white",
-        borderTop: "1px solid #f1f5f9",
+        background: "var(--icvp-surface)",
+        borderTop: "1px solid var(--icvp-border)",
         padding: "7px 24px",
         display: "flex",
         justifyContent: "space-between",

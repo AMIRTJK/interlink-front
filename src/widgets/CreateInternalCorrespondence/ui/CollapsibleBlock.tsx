@@ -13,10 +13,10 @@ export const CollapsibleBlock = ({
 }) => {
   const [isOpen, setIsOpen] = useState(defaultOpen);
   return (
-    <div className="bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden">
+    <div className="bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden dark:bg-th-raised dark:border-th-high">
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full flex items-center justify-between px-4 py-3.5 border-b border-slate-100 hover:bg-slate-50 transition-colors"
+        className="w-full flex items-center justify-between px-4 py-3.5 border-b border-slate-100 hover:bg-slate-50 transition-colors dark:border-th-high dark:hover:bg-th-high"
       >
         <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
           {title}

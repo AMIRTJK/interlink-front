@@ -24,7 +24,7 @@ export const ToolbarPageGroup = ({
   handleImportWord,
 }: IProps) => (
   <>
-    <div className="w-px h-5 bg-slate-200 mx-1 flex-shrink-0" />
+    <div className="w-px h-5 bg-slate-200 mx-1 flex-shrink-0 dark:bg-th-higher" />
     <button
       onMouseDown={(e) => {
         e.preventDefault();
@@ -35,8 +35,8 @@ export const ToolbarPageGroup = ({
       className={cn(
         "flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-semibold transition-colors border flex-shrink-0",
         isReadOnly
-          ? "bg-slate-50 border-slate-100 text-slate-300 cursor-not-allowed"
-          : "bg-white border-slate-200 text-slate-600 hover:bg-slate-100",
+          ? "bg-slate-50 border-slate-100 text-slate-300 cursor-not-allowed dark:bg-th-base dark:border-th-high"
+          : "bg-white border-slate-200 text-slate-600 hover:bg-slate-100 dark:bg-th-raised dark:border-th-high dark:text-slate-300 dark:hover:bg-th-high",
       )}
     >
       <FilePlus2 size={14} />
@@ -53,7 +53,7 @@ export const ToolbarPageGroup = ({
         "flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-semibold transition-colors border flex-shrink-0",
         orientation === "landscape"
           ? "bg-th-accent-50 border-th-accent-200 text-th-accent-700 dark:bg-th-accent-900/35 dark:text-th-accent-400 dark:border-th-accent-800/50"
-          : "bg-white border-slate-200 text-slate-600 hover:bg-slate-100",
+          : "bg-white border-slate-200 text-slate-600 hover:bg-slate-100 dark:bg-th-raised dark:border-th-high dark:text-slate-300 dark:hover:bg-th-high",
       )}
     >
       <Monitor size={16} />
@@ -61,7 +61,7 @@ export const ToolbarPageGroup = ({
         {orientation === "portrait" ? "Книжный" : "Альбомный"}
       </span>
     </button>
-    <div className="w-px h-5 bg-slate-200 mx-1 flex-shrink-0" />
+    <div className="w-px h-5 bg-slate-200 mx-1 flex-shrink-0 dark:bg-th-higher" />
     {!isReadOnly && (
       <>
         <button
@@ -70,7 +70,7 @@ export const ToolbarPageGroup = ({
             if (!importingWord) wordInputRef.current?.click();
           }}
           disabled={importingWord}
-          className="flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-semibold transition-colors border flex-shrink-0 bg-white border-slate-200 text-slate-600 hover:bg-slate-100 disabled:opacity-60 disabled:cursor-not-allowed"
+          className="flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-semibold transition-colors border flex-shrink-0 bg-white border-slate-200 text-slate-600 hover:bg-slate-100 disabled:opacity-60 disabled:cursor-not-allowed dark:bg-th-raised dark:border-th-high dark:text-slate-300 dark:hover:bg-th-high"
         >
           <FileType size={14} />
           <span>

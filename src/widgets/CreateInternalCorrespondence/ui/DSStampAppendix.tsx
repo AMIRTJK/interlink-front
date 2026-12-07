@@ -37,16 +37,16 @@ export const DSStampAppendix = ({
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.97, y: 16 }}
         transition={{ duration: 0.26, ease: [0.32, 0.72, 0, 1] }}
-        className="fixed inset-4 z-[100001] bg-white rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-slate-200"
+        className="fixed inset-4 z-[100001] bg-white rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-slate-200 dark:bg-th-raised dark:border-th-high"
         onClick={(e) => e.stopPropagation()}
       >
-      <div className="flex-shrink-0 flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-white">
+      <div className="flex-shrink-0 flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-white dark:border-th-high dark:bg-th-raised">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-xl bg-th-accent-600 flex items-center justify-center flex-shrink-0">
             <Shield size={17} className="text-white" />
           </div>
           <div>
-            <p className="text-base font-bold text-slate-900 leading-tight">
+            <p className="text-base font-bold text-slate-900 leading-tight dark:text-slate-100">
               Приложение №1
             </p>
             <p className="text-xs text-slate-400 font-medium">
@@ -56,23 +56,23 @@ export const DSStampAppendix = ({
         </div>
         <button
           onClick={onClose}
-          className="flex items-center gap-2 px-3.5 py-2 bg-white border border-slate-200 text-slate-700 rounded-xl hover:bg-slate-50 transition-colors text-sm font-semibold"
+          className="flex items-center gap-2 px-3.5 py-2 bg-white border border-slate-200 text-slate-700 rounded-xl hover:bg-slate-50 transition-colors text-sm font-semibold dark:bg-th-raised dark:border-th-high dark:text-slate-200 dark:hover:bg-th-high"
         >
           <X size={14} />
           <span>Закрыть</span>
         </button>
       </div>
-      <div className="flex-1 overflow-auto p-6 flex items-center justify-center bg-[#F8FAFC]">
+      <div className="flex-1 overflow-auto p-6 flex items-center justify-center bg-[#F8FAFC] dark:bg-th-base">
         <motion.div
           initial={{ opacity: 0, y: 12, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.24, ease: "easeOut" }}
           className="w-full max-w-md"
         >
-          <p className="text-sm font-semibold text-slate-600 mb-4 text-center">
+          <p className="text-sm font-semibold text-slate-600 mb-4 text-center dark:text-slate-300">
             Приложение № 1 к письму
           </p>
-          <div className="bg-white rounded-xl border border-slate-200 p-6">
+          <div className="bg-white rounded-xl border border-slate-200 p-6 dark:bg-th-raised dark:border-th-high">
             <div className="text-center mb-6">
               <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">
                 Электронная подпись
@@ -91,7 +91,7 @@ export const DSStampAppendix = ({
                 <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest mb-1">
                   Подписано
                 </p>
-                <p className="text-sm font-semibold text-slate-900">
+                <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                   {signerName}
                 </p>
               </div>
@@ -100,7 +100,7 @@ export const DSStampAppendix = ({
                   <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest mb-1">
                     Дата подписи
                   </p>
-                  <p className="text-sm font-semibold text-slate-900">
+                  <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                     {signedAt}
                   </p>
                 </div>
@@ -108,7 +108,7 @@ export const DSStampAppendix = ({
                   <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest mb-1">
                     Номер сертификата
                   </p>
-                  <p className="text-xs font-mono text-slate-700">
+                  <p className="text-xs font-mono text-slate-700 dark:text-slate-200">
                     {certSerial}
                   </p>
                 </div>
@@ -117,10 +117,10 @@ export const DSStampAppendix = ({
                 <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest mb-1">
                   Действителен
                 </p>
-                <p className="text-sm text-slate-700">{validUntil}</p>
+                <p className="text-sm text-slate-700 dark:text-slate-200">{validUntil}</p>
               </div>
             </div>
-            <div className="pt-4 border-t border-slate-100">
+            <div className="pt-4 border-t border-slate-100 dark:border-th-high">
               <DSStamp
                 name={signerName}
                 certSerial={certSerial}

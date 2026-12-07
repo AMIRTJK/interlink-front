@@ -66,7 +66,7 @@ export const DocumentCanvas = ({
         {sheets.map((pageHtml, index) => (
           <div
             key={index}
-            className="bg-white border border-slate-300/40 shadow-xl"
+            className="ui-doc-paper bg-white border border-slate-300/40 shadow-xl"
             style={{
               position: "relative",
               width: PAGE_WIDTH,

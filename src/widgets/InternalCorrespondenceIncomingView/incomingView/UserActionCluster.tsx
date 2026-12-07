@@ -18,7 +18,7 @@ export const UserActionCluster: React.FC<IProps> = ({
   if (!users || users.length === 0) return null;
   return (
     <div className="relative group">
-      <button className="flex items-center gap-2 px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-default">
+      <button className="flex items-center gap-2 px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-default dark:bg-th-raised dark:border-th-high dark:text-slate-200 dark:hover:bg-th-high">
         <div className="flex -space-x-2">
           {users.slice(0, 3).map((au) => {
             const u = au.user || {};
@@ -40,7 +40,7 @@ export const UserActionCluster: React.FC<IProps> = ({
           {label}: {users.length}
         </span>
       </button>
-      <div className="invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-all duration-200 absolute right-0 top-full mt-2 w-80 bg-white rounded-2xl shadow-2xl border border-slate-100 p-2 z-[1000] max-h-80 overflow-y-auto">
+      <div className="invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-all duration-200 absolute right-0 top-full mt-2 w-80 bg-white rounded-2xl shadow-2xl border border-slate-100 p-2 z-[1000] max-h-80 overflow-y-auto dark:bg-th-raised dark:border-th-high">
         <div className="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
           {label} ({users.length})
         </div>
@@ -56,7 +56,7 @@ export const UserActionCluster: React.FC<IProps> = ({
                   "flex items-center gap-3 px-3 py-2 rounded-xl transition-colors",
                   isAck
                     ? "bg-emerald-50/70 border border-emerald-100/80 dark:bg-emerald-900/35 dark:border-emerald-800/50"
-                    : "hover:bg-slate-50"
+                    : "hover:bg-slate-50 dark:hover:bg-th-high"
                 )}
               >
                 <div className="relative flex-shrink-0">
@@ -75,7 +75,7 @@ export const UserActionCluster: React.FC<IProps> = ({
                   </If>
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-semibold text-slate-800 truncate">
+                  <p className="text-xs font-semibold text-slate-800 truncate dark:text-slate-100">
                     {u.full_name || "Без имени"}
                   </p>
                   <p className="text-[10px] text-slate-400 truncate">

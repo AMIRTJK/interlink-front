@@ -145,7 +145,7 @@ export const SelectBox = <T extends string>({
           disabled
             ? "cursor-not-allowed border-slate-100 bg-slate-50 text-slate-300 dark:border-th-raised dark:bg-th-raised/60 dark:text-zinc-600"
             : cn(
-                "cursor-pointer border-slate-200 bg-white text-slate-700 hover:border-slate-300 dark:border-th-high dark:bg-th-raised dark:text-zinc-100",
+                "cursor-pointer border-slate-200 bg-white text-slate-700 hover:border-slate-300 dark:border-th-high dark:bg-th-raised dark:text-zinc-100 dark:hover:border-th-higher",
                 isOpen && "border-th-accent-400 dark:border-th-accent-500",
               ),
         )}

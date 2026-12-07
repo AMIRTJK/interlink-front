@@ -25,7 +25,7 @@ export const StampZoomOverlay = ({ src, onClose }: IProps) => {
           exit={{ opacity: 0 }}
         >
           <motion.div
-            className="relative w-full max-w-3xl rounded-2xl bg-white p-5 shadow-2xl"
+            className="relative w-full max-w-3xl rounded-2xl bg-white p-5 shadow-2xl dark:bg-th-raised"
             onClick={(e) => e.stopPropagation()}
             initial={{ opacity: 0, scale: 0.96, y: 8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -35,7 +35,7 @@ export const StampZoomOverlay = ({ src, onClose }: IProps) => {
             <div className="mb-4 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Shield size={16} className="text-emerald-500" />
-                <span className="text-sm font-semibold text-slate-800">
+                <span className="text-sm font-semibold text-slate-800 dark:text-slate-100">
                   Электронная подпись
                 </span>
               </div>
@@ -43,7 +43,7 @@ export const StampZoomOverlay = ({ src, onClose }: IProps) => {
                 type="button"
                 onClick={onClose}
                 aria-label="Закрыть"
-                className="rounded-lg p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
+                className="rounded-lg p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 cursor-pointer dark:hover:bg-th-high dark:hover:text-slate-200"
               >
                 <X size={18} />
               </button>

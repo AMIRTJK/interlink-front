@@ -40,23 +40,23 @@ export const AttachmentsPanel: React.FC<IProps> = ({
   return (
     <>
       <If is={!hideTab}>
-        <div className="absolute z-20 left-[-36px] top-[370px]">
+        <div className="absolute z-20 left-0 -translate-x-full top-[370px]">
           <motion.button
             onClick={isOpen ? onClose : onOpen}
             className={cn(
-              "bg-white border border-slate-200 border-r-0 rounded-l-xl shadow-md px-2 py-3 h-[160px] cursor-pointer flex flex-col items-center gap-1.5 select-none transition-all duration-200",
-              isOpen ? "bg-slate-50" : "hover:bg-slate-50",
+              "bg-white border border-slate-200 border-r-0 rounded-l-xl shadow-md px-2 py-3 h-[160px] cursor-pointer flex flex-col items-center gap-1.5 select-none transition-all duration-200 dark:bg-th-raised dark:border-th-high",
+              isOpen ? "bg-slate-50 dark:bg-th-base" : "hover:bg-slate-50 dark:hover:bg-th-high",
             )}
             aria-label="Вложения"
           >
             <span className="w-2.5 h-2.5 rounded-full flex-shrink-0 bg-th-accent-500" />
             <span
+              className="text-slate-600 dark:text-slate-300"
               style={{
                 writingMode: "vertical-rl",
                 textOrientation: "mixed",
                 fontSize: 11,
                 fontWeight: 600,
-                color: "#475569",
                 letterSpacing: "0.08em",
               }}
             >
@@ -88,33 +88,33 @@ export const AttachmentsPanel: React.FC<IProps> = ({
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96 }}
               transition={{ type: "spring", stiffness: 320, damping: 28 }}
-              className="w-80 bg-white rounded-2xl border border-slate-200 shadow-2xl flex flex-col"
+              className="w-80 bg-white rounded-2xl border border-slate-200 shadow-2xl flex flex-col dark:bg-th-raised dark:border-th-high"
               style={{
                 maxHeight: "var(--icc-panel-max-h, 70vh)",
               }}
               onClick={(e) => e.stopPropagation()}
             >
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between flex-shrink-0">
+            <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between flex-shrink-0 dark:border-th-high">
               <div className="flex items-center">
-                <span className="font-semibold text-sm text-slate-800">
+                <span className="font-semibold text-sm text-slate-800 dark:text-slate-100">
                   Вложения
                 </span>
-                <span className="bg-slate-100 text-slate-600 text-xs rounded-full px-2 py-0.5 ml-2 font-medium">
+                <span className="bg-slate-100 text-slate-600 text-xs rounded-full px-2 py-0.5 ml-2 font-medium dark:bg-th-high dark:text-slate-300">
                   {attachments.length}
                 </span>
               </div>
               <button
                 type="button"
                 onClick={onClose}
-                className="hover:bg-slate-100 rounded-lg p-1 transition-colors text-slate-400 hover:text-slate-700 cursor-pointer"
+                className="hover:bg-slate-100 rounded-lg p-1 transition-colors text-slate-400 hover:text-slate-700 cursor-pointer dark:hover:bg-th-high dark:hover:text-slate-200"
                 aria-label="Закрыть панель вложений"
               >
                 <X size={15} />
               </button>
             </div>
 
-            <div className="px-5 py-3 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
-              <span className="text-xs text-slate-500 font-medium">
+            <div className="px-5 py-3 border-b border-slate-100 flex justify-between items-center bg-slate-50/50 dark:border-th-high dark:bg-th-base/50">
+              <span className="text-xs text-slate-500 font-medium dark:text-slate-400">
                 Файлы документа
               </span>
               <If is={!isReadOnly && !!onUpload}>
@@ -140,7 +140,7 @@ export const AttachmentsPanel: React.FC<IProps> = ({
 
             <div className="flex-1 overflow-y-auto px-4 py-3 flex flex-col gap-2.5 min-h-0">
               <If is={attachments.length === 0}>
-                <div className="py-8 border border-dashed border-slate-200 rounded-xl flex flex-col items-center justify-center gap-1.5 text-slate-400 text-xs">
+                <div className="py-8 border border-dashed border-slate-200 rounded-xl flex flex-col items-center justify-center gap-1.5 text-slate-400 text-xs dark:border-th-high">
                   <Paperclip size={15} />
                   <span>Нет прикреплённых файлов</span>
                 </div>
@@ -150,7 +150,7 @@ export const AttachmentsPanel: React.FC<IProps> = ({
                   <div
                     key={file.id}
                     onClick={() => onPreview(file)}
-                    className="rounded-xl border border-slate-100 bg-slate-50/40 p-3 cursor-pointer hover:bg-slate-100/70 hover:border-slate-200 transition-all group"
+                    className="rounded-xl border border-slate-100 bg-slate-50/40 p-3 cursor-pointer hover:bg-slate-100/70 hover:border-slate-200 transition-all group dark:border-th-high dark:bg-th-base/40 dark:hover:bg-th-high/70 dark:hover:border-th-high"
                   >
                     <div className="flex items-center gap-2.5">
                       <span className="text-xs font-bold text-slate-300 w-4 flex-shrink-0">
@@ -162,7 +162,7 @@ export const AttachmentsPanel: React.FC<IProps> = ({
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-1.5">
                           <p
-                            className="text-xs font-semibold text-slate-900 truncate group-hover:text-th-accent-600 transition-colors"
+                            className="text-xs font-semibold text-slate-900 truncate group-hover:text-th-accent-600 transition-colors dark:text-slate-100"
                             title={file.name}
                           >
                             {file.name}

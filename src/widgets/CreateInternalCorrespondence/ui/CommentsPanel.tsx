@@ -55,12 +55,12 @@ export const CommentsPanel: React.FC<ICommentsPanelProps> = ({
   return (
     <>
       {!hideTab && (
-        <div className="absolute z-20 right-[-36px] top-[370px]">
+        <div className="absolute z-20 right-0 translate-x-full top-[370px]">
           <motion.button
             onClick={isOpen ? onClose : onOpen}
             className={cn(
-              "bg-white border border-slate-200 border-l-0 rounded-r-xl shadow-md px-2 py-3 h-[160px] cursor-pointer flex flex-col items-center gap-1.5 select-none transition-all duration-200",
-              isOpen ? "bg-slate-50" : "hover:bg-slate-50",
+              "bg-white border border-slate-200 border-l-0 rounded-r-xl shadow-md px-2 py-3 h-[160px] cursor-pointer flex flex-col items-center gap-1.5 select-none transition-all duration-200 dark:bg-th-raised dark:border-th-high",
+              isOpen ? "bg-slate-50 dark:bg-th-base" : "hover:bg-slate-50 dark:hover:bg-th-high",
             )}
             aria-label="Комментарии"
           >
@@ -69,12 +69,12 @@ export const CommentsPanel: React.FC<ICommentsPanelProps> = ({
               style={{ backgroundColor: "oklch(0.65 0.2 240)" }}
             />
             <span
+              className="text-slate-600 dark:text-slate-300"
               style={{
                 writingMode: "vertical-rl",
                 textOrientation: "mixed",
                 fontSize: 11,
                 fontWeight: 600,
-                color: "#475569",
                 letterSpacing: "0.08em",
               }}
             >
@@ -106,17 +106,17 @@ export const CommentsPanel: React.FC<ICommentsPanelProps> = ({
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96 }}
               transition={{ type: "spring", stiffness: 320, damping: 28 }}
-              className="w-80 bg-white rounded-2xl border border-slate-200 shadow-2xl flex flex-col overflow-hidden"
+              className="w-80 bg-white rounded-2xl border border-slate-200 shadow-2xl flex flex-col overflow-hidden dark:bg-th-raised dark:border-th-high"
               style={{
                 maxHeight: "var(--icc-panel-max-h, 70vh)",
               }}
               onClick={(e) => e.stopPropagation()}
             >
               {/* Panel Header */}
-              <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between flex-shrink-0 bg-slate-50/50">
+              <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between flex-shrink-0 bg-slate-50/50 dark:border-th-high dark:bg-th-base/50">
                 <div className="flex items-center gap-2">
                   <MessageSquare size={16} className="text-th-accent-500" />
-                  <span className="font-semibold text-sm text-slate-800">
+                  <span className="font-semibold text-sm text-slate-800 dark:text-slate-100">
                     Комментарии
                   </span>
                   <span className="bg-th-accent-100 text-th-accent-700 text-xs rounded-full px-2 py-0.5 font-bold dark:bg-th-accent-900/35 dark:text-th-accent-400">
@@ -125,7 +125,7 @@ export const CommentsPanel: React.FC<ICommentsPanelProps> = ({
                 </div>
                 <button
                   onClick={onClose}
-                  className="hover:bg-slate-200/60 rounded-lg p-1 transition-colors text-slate-400 hover:text-slate-700 cursor-pointer"
+                  className="hover:bg-slate-200/60 rounded-lg p-1 transition-colors text-slate-400 hover:text-slate-700 cursor-pointer dark:hover:bg-th-higher/60 dark:hover:text-slate-200"
                   aria-label="Закрыть панель комментариев"
                 >
                   <X size={15} />
@@ -141,7 +141,7 @@ export const CommentsPanel: React.FC<ICommentsPanelProps> = ({
                   <Loader height={140} minHeight={140} />
                 </If>
                 <If is={!isLoading && isError}>
-                  <div className="py-8 border border-dashed border-rose-200 rounded-xl flex flex-col items-center justify-center gap-2 text-slate-500 text-xs text-center px-4">
+                  <div className="py-8 border border-dashed border-rose-200 rounded-xl flex flex-col items-center justify-center gap-2 text-slate-500 text-xs text-center px-4 dark:text-slate-400">
                     <span>Не удалось загрузить комментарии</span>
                     <button
                       type="button"
@@ -155,7 +155,7 @@ export const CommentsPanel: React.FC<ICommentsPanelProps> = ({
                   </div>
                 </If>
                 <If is={!isLoading && !isError && comments.length === 0}>
-                  <div className="py-8 border border-dashed border-slate-200 rounded-xl flex flex-col items-center justify-center gap-1.5 text-slate-400 text-xs text-center px-4">
+                  <div className="py-8 border border-dashed border-slate-200 rounded-xl flex flex-col items-center justify-center gap-1.5 text-slate-400 text-xs text-center px-4 dark:border-th-high">
                     <MessageSquare size={20} className="text-slate-300" />
                     <span>Пока нет комментариев</span>
                     <span className="text-[11px] text-slate-400">
@@ -180,7 +180,7 @@ export const CommentsPanel: React.FC<ICommentsPanelProps> = ({
               {/* Add Comment Input Form */}
               <form
                 onSubmit={handleSendComment}
-                className="p-3 border-t border-slate-100 bg-white flex flex-col gap-2 flex-shrink-0"
+                className="p-3 border-t border-slate-100 bg-white flex flex-col gap-2 flex-shrink-0 dark:border-th-high dark:bg-th-raised"
               >
                 <div className="relative flex items-center">
                   <textarea
@@ -196,7 +196,7 @@ export const CommentsPanel: React.FC<ICommentsPanelProps> = ({
                       }
                     }}
                     placeholder="Напишите комментарий..."
-                    className="w-full text-xs p-2.5 pr-10 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-th-accent-100 focus:border-th-accent-400 resize-none transition-all placeholder:text-slate-400 disabled:opacity-60"
+                    className="w-full text-xs p-2.5 pr-10 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-th-accent-100 focus:border-th-accent-400 resize-none transition-all placeholder:text-slate-400 disabled:opacity-60 dark:bg-th-base dark:border-th-high"
                   />
                   <button
                     type="submit"
@@ -205,7 +205,7 @@ export const CommentsPanel: React.FC<ICommentsPanelProps> = ({
                       "absolute right-2 bottom-2.5 p-1.5 rounded-lg transition-all cursor-pointer",
                       !isSendDisabled
                         ? "bg-th-accent-600 text-white shadow-sm hover:bg-th-accent-700"
-                        : "bg-slate-100 text-slate-300 cursor-not-allowed",
+                        : "bg-slate-100 text-slate-300 cursor-not-allowed dark:bg-th-high",
                     )}
                     aria-label="Отправить комментарий"
                   >

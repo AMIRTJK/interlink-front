@@ -78,23 +78,23 @@ export const VersionsPanel = ({
   return (
     <>
       {!hideTab && (
-        <div className="absolute z-20 left-[-36px] top-[190px]">
+        <div className="absolute z-20 left-0 -translate-x-full top-[190px]">
           <motion.button
             onClick={isOpen ? onClose : onOpen}
             className={cn(
-              "bg-white border border-slate-200 border-r-0 rounded-l-xl shadow-md px-2 py-3 h-[160px] cursor-pointer flex flex-col items-center gap-1.5 select-none transition-all duration-200",
-              isOpen ? "bg-slate-50" : "hover:bg-slate-50",
+              "bg-white border border-slate-200 border-r-0 rounded-l-xl shadow-md px-2 py-3 h-[160px] cursor-pointer flex flex-col items-center gap-1.5 select-none transition-all duration-200 dark:bg-th-raised dark:border-th-high",
+              isOpen ? "bg-slate-50 dark:bg-th-base" : "hover:bg-slate-50 dark:hover:bg-th-high",
             )}
             aria-label="История версий"
           >
             <span className="w-2.5 h-2.5 rounded-full flex-shrink-0 bg-amber-500" />
             <span
+              className="text-slate-600 dark:text-slate-300"
               style={{
                 writingMode: "vertical-rl",
                 textOrientation: "mixed",
                 fontSize: 11,
                 fontWeight: 600,
-                color: "#475569",
                 letterSpacing: "0.08em",
               }}
             >
@@ -121,29 +121,29 @@ export const VersionsPanel = ({
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96 }}
               transition={{ type: "spring", stiffness: 320, damping: 28 }}
-              className="w-[320px] h-[520px] bg-white rounded-2xl border border-slate-200 shadow-2xl flex flex-col"
+              className="w-[320px] h-[520px] bg-white rounded-2xl border border-slate-200 shadow-2xl flex flex-col dark:bg-th-raised dark:border-th-high"
               onClick={(e) => e.stopPropagation()}
             >
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between flex-shrink-0">
+            <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between flex-shrink-0 dark:border-th-high">
               <div className="flex items-center">
-                <span className="font-semibold text-sm text-slate-800">
+                <span className="font-semibold text-sm text-slate-800 dark:text-slate-100">
                   История версий
                 </span>
-                <span className="bg-slate-100 text-slate-600 text-xs rounded-full px-2 py-0.5 ml-2 font-medium">
+                <span className="bg-slate-100 text-slate-600 text-xs rounded-full px-2 py-0.5 ml-2 font-medium dark:bg-th-high dark:text-slate-300">
                   {versions.length}
                 </span>
               </div>
               <button
                 onClick={onClose}
-                className="hover:bg-slate-100 rounded-lg p-1 transition-colors text-slate-400 hover:text-slate-700 cursor-pointer"
+                className="hover:bg-slate-100 rounded-lg p-1 transition-colors text-slate-400 hover:text-slate-700 cursor-pointer dark:hover:bg-th-high dark:hover:text-slate-200"
                 aria-label="Закрыть панель версий"
               >
                 <X size={15} />
               </button>
             </div>
 
-            <div className="px-5 py-3 border-b border-slate-100 flex justify-between items-center z-40 relative">
-              <span className="text-xs text-slate-500 font-medium">
+            <div className="px-5 py-3 border-b border-slate-100 flex justify-between items-center z-40 relative dark:border-th-high">
+              <span className="text-xs text-slate-500 font-medium dark:text-slate-400">
                 Версии документа
               </span>
               <If is={versionAuthors.length > 0}>
@@ -155,7 +155,7 @@ export const VersionsPanel = ({
                       "w-30 flex items-center justify-between gap-2 px-2 py-1 rounded-lg border text-[11px] font-semibold transition-all cursor-pointer text-left",
                       selectedAuthorId
                         ? "bg-amber-50 border-amber-200 text-amber-800 dark:bg-amber-900/35 dark:text-amber-400 dark:border-amber-800/50"
-                        : "bg-slate-50 border-slate-200 text-slate-600 hover:border-slate-300",
+                        : "bg-slate-50 border-slate-200 text-slate-600 hover:border-slate-300 dark:bg-th-base dark:border-th-high dark:text-slate-300 dark:hover:border-th-higher",
                     )}
                   >
                     <div className="flex items-center gap-1 min-w-0 flex-1">
@@ -187,7 +187,7 @@ export const VersionsPanel = ({
                         initial={{ opacity: 0, y: -6, scale: 0.97 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: -6, scale: 0.97 }}
-                        className="absolute right-0 top-full mt-1 bg-white border border-slate-200 rounded-xl shadow-xl z-50 overflow-hidden w-56 py-1"
+                        className="absolute right-0 top-full mt-1 bg-white border border-slate-200 rounded-xl shadow-xl z-50 overflow-hidden w-56 py-1 dark:bg-th-raised dark:border-th-high"
                       >
                         <button
                           type="button"
@@ -197,10 +197,10 @@ export const VersionsPanel = ({
                             setShowAuthorDropdown(false);
                           }}
                           className={cn(
-                            "w-full flex items-center justify-between px-3 py-2 text-left text-xs transition-colors hover:bg-slate-50 font-medium cursor-pointer",
+                            "w-full flex items-center justify-between px-3 py-2 text-left text-xs transition-colors hover:bg-slate-50 font-medium cursor-pointer dark:hover:bg-th-high",
                             !selectedAuthorId
-                              ? "bg-slate-50 text-th-accent-600 font-bold"
-                              : "text-slate-700",
+                              ? "bg-slate-50 text-th-accent-600 font-bold dark:bg-th-base"
+                              : "text-slate-700 dark:text-slate-200",
                           )}
                         >
                           <span>Все авторы</span>
@@ -221,15 +221,15 @@ export const VersionsPanel = ({
                                 setShowAuthorDropdown(false);
                               }}
                               className={cn(
-                                "w-full flex items-center justify-between px-3 py-2 text-left text-xs transition-colors hover:bg-slate-50 cursor-pointer",
+                                "w-full flex items-center justify-between px-3 py-2 text-left text-xs transition-colors hover:bg-slate-50 cursor-pointer dark:hover:bg-th-high",
                                 isSelected
-                                  ? "bg-slate-50 text-th-accent-600 font-bold"
-                                  : "text-slate-600",
+                                  ? "bg-slate-50 text-th-accent-600 font-bold dark:bg-th-base"
+                                  : "text-slate-600 dark:text-slate-300",
                               )}
                             >
                               <span className="truncate pr-2">{auth.name}</span>
                               <div className="flex items-center gap-1.5 flex-shrink-0">
-                                <span className="px-1.5 py-0.5 bg-slate-100 text-slate-500 text-[10px] rounded-md font-mono">
+                                <span className="px-1.5 py-0.5 bg-slate-100 text-slate-500 text-[10px] rounded-md font-mono dark:bg-th-high dark:text-slate-400">
                                   {auth.count}
                                 </span>
                                 <If is={isSelected}>

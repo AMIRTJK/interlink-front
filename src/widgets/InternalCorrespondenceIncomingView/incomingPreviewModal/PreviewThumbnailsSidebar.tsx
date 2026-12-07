@@ -15,8 +15,8 @@ export const PreviewThumbnailsSidebar: React.FC<IProps> = ({
     <div
       style={{
         width: 88,
-        background: "white",
-        borderRight: "1px solid #e2e8f0",
+        background: "var(--icvp-surface)",
+        borderRight: "1px solid var(--icvp-border)",
         padding: "16px 0",
         display: "flex",
         flexDirection: "column",
@@ -38,7 +38,7 @@ export const PreviewThumbnailsSidebar: React.FC<IProps> = ({
             border:
               currentPage === idx
                 ? "2px solid var(--th-accent-500)"
-                : "2px solid #e2e8f0",
+                : "2px solid var(--icvp-border)",
             borderRadius: 4,
             cursor: "pointer",
             display: "flex",

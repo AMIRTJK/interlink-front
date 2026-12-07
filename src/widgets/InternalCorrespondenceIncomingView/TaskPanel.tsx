@@ -32,17 +32,17 @@ export const TaskPanel: React.FC<IProps> = ({ onClose, correspondenceId }) => {
       animate={{ x: 0, opacity: 1 }}
       exit={{ x: 12, opacity: 0 }}
       transition={{ type: "spring", stiffness: 320, damping: 28 }}
-      className="absolute w-84 bg-white shadow-2xl rounded-2xl border border-slate-200 z-[500] flex flex-col overflow-hidden"
+      className="absolute w-84 bg-white shadow-2xl rounded-2xl border border-slate-200 z-[500] flex flex-col overflow-hidden dark:bg-th-raised dark:border-th-high"
       style={{
         right: "calc(100% + 12px)",
         top: 10,
         maxHeight: "var(--icc-panel-max-h, calc(100vh - 140px))",
       }}
     >
-      <div className="flex-shrink-0 flex items-center justify-between px-5 py-4 border-b border-slate-100">
+      <div className="flex-shrink-0 flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-th-high">
         <div className="flex items-center gap-2">
           <ClipboardList size={16} className="text-th-accent-500" />
-          <span className="text-sm font-bold text-slate-900">
+          <span className="text-sm font-bold text-slate-900 dark:text-slate-100">
             {`Поручения (${assignmentsList.length})`}
           </span>
         </div>
@@ -50,7 +50,7 @@ export const TaskPanel: React.FC<IProps> = ({ onClose, correspondenceId }) => {
           <button
             type="button"
             onClick={onClose}
-            className="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
+            className="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer dark:hover:text-slate-300 dark:hover:bg-th-high"
           >
             <X size={15} />
           </button>
