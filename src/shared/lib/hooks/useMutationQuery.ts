@@ -38,6 +38,12 @@ interface IUseMutationQueryOptions<TRequest = TBaseRequest, TData = any, TSecond
     success?: string;
     suppressSuccessToast?: boolean;
     error?: string;
+    /**
+     * Не показывать тост с ошибкой: вызывающий код сам решает, что сказать
+     * пользователю. Нужно там, где по коду ответа текст и действие разные
+     * (например, 409 «версия изменилась» вместо серверного сообщения).
+     */
+    suppressErrorToast?: boolean;
     invalidate?: string[];
     onSuccessCb?: (data: any) => void;
     onErrorCb?: () => void;
@@ -200,7 +206,10 @@ export const useMutationQuery = <
     },
 
     onError: (error: AxiosError, variables, context) => {
-      if (error.message !== "У вас недостаточно прав для выполнения этой операции") {
+      if (
+        !messages?.suppressErrorToast &&
+        error.message !== "У вас недостаточно прав для выполнения этой операции"
+      ) {
         const errorData = error.response?.data as IApiResponse<any> | undefined;
         const message = errorData?.message || error.message || messages?.error || "Произошла ошибка";
         toast.error(message);

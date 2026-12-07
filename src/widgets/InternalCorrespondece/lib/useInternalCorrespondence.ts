@@ -4,6 +4,7 @@ import { useRef, useState, useMemo, useEffect } from "react";
 import { Form } from "antd";
 import { useNavigate, useParams } from "react-router";
 import {
+  toast,
   tokenControl,
   useGetQuery,
   useModalState,
@@ -11,7 +12,17 @@ import {
 } from "@shared/lib";
 import { CORRESPONDENCE_INVALIDATE_KEYS, AppRoutes } from "@shared/config";
 import { ApiRoutes } from "@shared/api";
-import { CreateInternalRequest } from "@entities/correspondence";
+import {
+  CreateInternalRequest,
+  SIGN_VERSION_CONFLICT_MESSAGE,
+  SIGN_VERSION_CONFLICT_STATUS,
+  SIGN_VERSION_REJECTED_MESSAGE,
+  buildRequestErrorMessage,
+  extractServerErrorMessage,
+  getResponseStatus,
+  isPermissionBlockedError,
+  isSignVersionError,
+} from "@entities/correspondence";
 import { mergeSignedDuplicateVersions } from "@widgets/CreateInternalCorrespondence/ui/createInternalCorrespondence/versionsLib";
 import { generateMockWorkflow } from "./index";
 import { useApprovalVersions } from "./useApprovalVersions";
@@ -68,7 +79,7 @@ export const useInternalCorrespondence = ({
     return generateMockWorkflow(rawWorkflowData);
   }, [rawWorkflowData]);
 
-  const { data: versionsResponse } = useGetQuery({
+  const { data: versionsResponse, refetch: refetchVersions } = useGetQuery({
     url: id ? ApiRoutes.GET_INTERNAL_VERSIONS.replace(":id", id) : "",
     useToken: true,
     options: { enabled: !!id },
@@ -124,6 +135,42 @@ export const useInternalCorrespondence = ({
     return preloadData.some((p: any) => p.name === "signatures.payload");
   }, [preloadData]);
 
+  // Сервер проверяет версию, на которую ставится подпись: 409 — для подписи
+  // выбрана другая версия, 422 — версия не подошла. Открываем актуальную и
+  // ждём нового нажатия: переподписывать за подписанта нельзя. Функция не
+  // мемоизируется — она читает состояние, объявленное ниже по файлу.
+  const handleSignatureVersionError = (error: unknown): boolean => {
+    if (!isSignVersionError(error)) return false;
+
+    const isConflict =
+      getResponseStatus(error) === SIGN_VERSION_CONFLICT_STATUS;
+    if (isConflict) {
+      // Просто сменить id мало: холст заполняется один раз при инициализации.
+      // Снимаем флаг, и эффект положит в него версию из обновлённого списка.
+      isVersionContentInit.current = false;
+    }
+
+    refetchVersions();
+    refetchWorkflow();
+    toast.error(
+      isConflict
+        ? SIGN_VERSION_CONFLICT_MESSAGE
+        : extractServerErrorMessage(error) || SIGN_VERSION_REJECTED_MESSAGE,
+    );
+    return true;
+  };
+
+  const handleSignatureRequestError = (error: unknown) => {
+    if (handleSignatureVersionError(error)) return;
+    if (isPermissionBlockedError(error)) return;
+    toast.error(
+      buildRequestErrorMessage(
+        error,
+        "Не удалось выполнить действие с подписью",
+      ),
+    );
+  };
+
   const { mutate: signaturesConfirm, isPending: isConfirming } =
     useMutationQuery<any>({
       url: ApiRoutes.INTERNAL_SIGNATURES_CONFIRM.replace(
@@ -132,11 +179,15 @@ export const useInternalCorrespondence = ({
       ),
       method: "POST",
       messages: {
+        suppressErrorToast: true,
         invalidate: [
           ApiRoutes.INTERNAL_GET_WORKFLOW.replace(":id", String(id || "")),
           ApiRoutes.GET_INTERNAL_VERSIONS.replace(":id", String(id || "")),
           ...CORRESPONDENCE_INVALIDATE_KEYS,
         ],
+      },
+      queryOptions: {
+        onError: handleSignatureRequestError,
       },
       preload: true,
       preloadConditional: ["signatures.confirm"],
@@ -166,6 +217,12 @@ export const useInternalCorrespondence = ({
         String(id || ""),
       ),
       method: "POST",
+      messages: {
+        suppressErrorToast: true,
+      },
+      queryOptions: {
+        onError: handleSignatureRequestError,
+      },
       preload: true,
       preloadConditional: ["signatures.payload"],
     });
@@ -185,13 +242,24 @@ export const useInternalCorrespondence = ({
   const creator = initialData?.item?.creator;
 
   const handleSign = async () => {
+    // Подпись ставится на версию, открытую у подписанта: её проверяет сервер.
+    if (activeVersionId == null) {
+      toast.error("Не удалось определить версию документа. Обновите страницу.");
+      return;
+    }
+
     try {
-      const payloadData = await signaturesPayloadAsync({ action: "sign" });
+      const payloadData = await signaturesPayloadAsync({
+        action: "sign",
+        version_id: activeVersionId,
+      });
 
       if (payloadData?.signature_id && payloadData?.nonce) {
         signaturesConfirm({
           signature_id: payloadData.signature_id,
           nonce: payloadData.nonce,
+          version_id: activeVersionId,
+          status: "signed",
           method: "simple",
         });
       } else {
