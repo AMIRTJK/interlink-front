@@ -1,5 +1,4 @@
 import { motion } from "framer-motion";
-import { Dropdown } from "antd";
 import { MoreHorizontal, FileType } from "lucide-react";
 import { If, Tooltip } from "@shared/ui";
 import { cn } from "@shared/lib";
@@ -8,6 +7,7 @@ import { HighlightOverlay } from "./HighlightOverlay";
 import { getLinkTypeInfo } from "./letterStatus";
 import { getBadgeStyles } from "./badgeStyles";
 import { UnreadDot } from "./UnreadDot";
+import { RowActionsMenu } from "./RowActionsMenu";
 import { isLetterUnread, getSubjectTone, UNREAD_BORDER_CLASS } from "./unreadLetter";
 
 // --- CARD VIEW (UPDATED WITH fieldConfig) ---
@@ -70,16 +70,14 @@ export const DocumentCard = ({
           {/* Actions Dropdown */}
           {actionItems.length > 0 && (
             <div onClick={(e) => e.stopPropagation()}>
-              <Dropdown
-                menu={{ items: actionItems }}
-                trigger={["click"]}
-                placement="bottomRight"
-                overlayClassName="custom-registry-dropdown"
-              >
-                <button className="p-1 hover:bg-white/20 rounded-md text-white transition-colors">
+              <RowActionsMenu items={actionItems}>
+                <button
+                  aria-label="Действия с письмом"
+                  className="p-1 hover:bg-white/20 rounded-md text-white transition-colors"
+                >
                   <MoreHorizontal size={16} />
                 </button>
-              </Dropdown>
+              </RowActionsMenu>
             </div>
           )}
         </div>

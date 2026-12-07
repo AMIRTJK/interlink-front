@@ -1,21 +1,42 @@
 import React, { useState } from "react";
-import { Modal, Tree, Input, Empty, ConfigProvider, theme } from "antd";
-import { motion, AnimatePresence } from "framer-motion";
-import { Search, Folder, FolderOpen, ChevronRight } from "lucide-react";
-import { useMutationQuery, useIsDarkMode } from "@shared/lib";
+import { Modal } from "antd";
+import { Folder, Loader2, Search, X } from "lucide-react";
+import { useMutationQuery } from "@shared/lib";
 import { ApiRoutes } from "@shared/api";
 import { CORRESPONDENCE_INVALIDATE_KEYS } from "@shared/config";
+import { If } from "@shared/ui";
 import { IFolder, IMoveToFolderModalProps } from "../model";
-import { useFolderTree, TFolderTreeNode } from "../lib/useFolderTree";
+import { useFolderTree } from "../lib/useFolderTree";
+import { FolderPickerList } from "./moveToFolderModal/FolderPickerList";
 
 /**
- * Модальное окно для перемещения документа в папку
- * Реализовано согласно правилам GEMINI.md:
- * - Русский язык (правила 2, 3, 4)
- * - Декомпозиция (правило 37)
- * - Типизация (правило 26)
- * - FSD архитектура
+ * У двух API разный контракт: внешняя корреспонденция ждёт одно поле
+ * `folder`, внутренняя — `folder_id` для своей папки или `system_folder`
+ * (slug) для системной, иначе отвечает 422.
  */
+const buildFolderTarget = (folder: IFolder, isInternal: boolean) => {
+  if (!isInternal) return { folder: folder.slug || String(folder.id) };
+  if (folder.slug) return { system_folder: folder.slug };
+  return { folder_id: folder.id };
+};
+
+const ModalTitle = () => (
+  <div className="flex items-center gap-3">
+    <span className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 bg-th-accent-50 text-th-accent-600 dark:bg-th-accent-900/35 dark:text-th-accent-300">
+      <Folder size={20} />
+    </span>
+    <span className="flex flex-col min-w-0">
+      <span className="text-base font-semibold text-slate-900 dark:text-slate-100 leading-tight">
+        Перемещение документа
+      </span>
+      <span className="text-xs font-normal text-slate-500 dark:text-slate-400 mt-0.5">
+        Выберите целевую папку для перемещения документа
+      </span>
+    </span>
+  </div>
+);
+
+/** Модальное окно перемещения письма в папку. */
 export const MoveToFolderModal: React.FC<IMoveToFolderModalProps> = ({
   isOpen,
   onClose,
@@ -23,178 +44,115 @@ export const MoveToFolderModal: React.FC<IMoveToFolderModalProps> = ({
   folders,
   isInternal = true,
 }) => {
-  // --- Состояние ---
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedFolder, setSelectedFolder] = useState<IFolder | null>(null);
-  const isDark = useIsDarkMode();
 
-  // --- Логика сервера ---
+  const handleClose = () => {
+    setSelectedFolder(null);
+    setSearchQuery("");
+    onClose();
+  };
+
   const { mutate: moveDocument, isPending } = useMutationQuery({
     url: (data: {
       id: number | string;
-      folder: string;
+      folder: IFolder;
       reg_seq: number | null;
     }) =>
       isInternal
         ? ApiRoutes.INTERNAL_MOVE_FOLDER.replace(":id", String(data.id))
         : ApiRoutes.FOLDER_CORRESPONDENCE.replace(":id", String(data.id)),
     method: "PATCH",
-    transformBody: (data) => ({
-      folder: data.folder,
-      reg_seq: data.reg_seq,
+    transformBody: ({ folder, reg_seq }) => ({
+      ...buildFolderTarget(folder, isInternal),
+      reg_seq,
     }),
     messages: {
       success: "Документ успешно перемещен",
       invalidate: CORRESPONDENCE_INVALIDATE_KEYS,
-      onSuccessCb: () => {
-        onClose();
-        setSelectedFolder(null);
-        setSearchQuery("");
-      },
+      onSuccessCb: handleClose,
     },
   });
 
-  // --- Подготовка дерева данных (хук) ---
   const treeData = useFolderTree(folders, searchQuery);
 
-  // --- Обработчики ---
+  const handleSelect = (folder: IFolder) => {
+    setSelectedFolder((current) => (current?.id === folder.id ? null : folder));
+  };
+
   const handleMove = () => {
-    if (selectedFolder && documentId !== null) {
-      moveDocument({
-        id: documentId,
-        folder: selectedFolder.slug || String(selectedFolder.id),
-        reg_seq: null, // Автоматический режим — сервер сам назначит номер
-      });
-    }
+    if (!selectedFolder || documentId === null) return;
+    moveDocument({
+      id: documentId,
+      folder: selectedFolder,
+      reg_seq: null, // Автоматический режим — сервер сам назначит номер
+    });
   };
 
-  // --- Динамический рендер иконок ---
-  const renderFolderIcon = (props: {
-    key?: string | number;
-    expanded?: boolean;
-  }) => {
-    const isSelected = selectedFolder?.id === Number(props.key);
-    const Icon = props.expanded ? FolderOpen : Folder;
-
-    return (
-      <Icon
-        size={16}
-        className={`${isSelected ? "text-th-accent-500" : "text-gray-400 dark:text-slate-500"} transition-colors duration-200`}
-      />
-    );
-  };
-
-  // --- Вспомогательные рендеры (правило 37) ---
-  const renderHeader = () => (
-    <div className="flex items-center gap-2 pb-2">
-      <div className="p-2 bg-th-accent-50 dark:bg-th-accent-950/40 rounded-lg text-th-accent-600 dark:text-th-accent-300">
-        <Folder size={20} />
-      </div>
-      <div>
-        <h3 className="font-bold text-gray-900 dark:text-slate-100 leading-none text-base">
-          Перемещение документа
-        </h3>
-        <p className="text-[11px] text-gray-400 dark:text-slate-500 font-normal mt-1">
-          Выберите целевую папку для перемещения документа
-        </p>
-      </div>
+  const footer = (
+    <div className="flex items-center justify-end gap-2 pt-2">
+      <button
+        type="button"
+        onClick={handleClose}
+        className="px-4 py-2 rounded-xl text-sm font-semibold border border-slate-200 text-slate-700 hover:bg-slate-50 dark:border-th-high dark:text-slate-200 dark:hover:bg-th-high transition-colors cursor-pointer"
+      >
+        Отменить
+      </button>
+      <button
+        type="button"
+        onClick={handleMove}
+        disabled={!selectedFolder || isPending}
+        className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-th-accent-600 hover:bg-th-accent-700 text-white shadow-sm transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-th-accent-600"
+      >
+        <If is={isPending}>
+          <Loader2 size={14} className="animate-spin" />
+        </If>
+        Переместить документ
+      </button>
     </div>
   );
 
   return (
-    <ConfigProvider
-      theme={{
-        algorithm: isDark ? theme.darkAlgorithm : theme.defaultAlgorithm,
-      }}
+    <Modal
+      open={isOpen}
+      onCancel={handleClose}
+      title={<ModalTitle />}
+      footer={footer}
+      centered
+      width={480}
     >
-      <Modal
-        open={isOpen}
-        onCancel={onClose}
-        onOk={handleMove}
-        confirmLoading={isPending}
-        okButtonProps={{
-          disabled: !selectedFolder,
-          className: "premium-ok-button",
-        }}
-        cancelButtonProps={{
-          className: "premium-cancel-button",
-        }}
-        okText="Переместить документ"
-        cancelText="Отменить"
-        title={renderHeader()}
-        centered
-        width={520}
-        className="premium-modal"
-        modalRender={(modal) => (
-          <AnimatePresence>
-            {isOpen && (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.9, y: 20 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.9, y: 20 }}
-                transition={{ type: "spring", damping: 25, stiffness: 400 }}
-              >
-                {modal}
-              </motion.div>
-            )}
-          </AnimatePresence>
-        )}
-      >
-        <div className="space-y-5 pt-3">
-          {/* Поиск и дерево папок */}
-          <div className="space-y-3">
-            <div className="relative group">
-              <Search
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-slate-500 group-focus-within:text-th-accent-500 transition-colors"
-                size={16}
-              />
-              <Input
-                placeholder="Поиск целевой папки..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 h-10 bg-gray-50/50 dark:bg-th-raised/50 border-gray-100 dark:border-th-higher hover:border-th-accent-200 focus:border-th-accent-500 transition-all rounded-xl"
-                allowClear
-              />
-            </div>
-
-            <div className="max-h-[450px] overflow-y-auto pr-1 custom-scrollbar min-h-[150px] bg-gray-50/40 dark:bg-th-base/30 rounded-2xl p-3 border border-dashed border-gray-200/60 dark:border-th-high transition-all">
-              {treeData.length > 0 ? (
-                <Tree
-                  showIcon
-                  showLine={{ showLeafIcon: false }}
-                  blockNode
-                  defaultExpandAll
-                  treeData={treeData}
-                  icon={renderFolderIcon}
-                  selectedKeys={selectedFolder ? [selectedFolder.id] : []}
-                  onSelect={(_, info) => {
-                    const node = info.node as unknown as TFolderTreeNode;
-                    setSelectedFolder(info.selected ? node.folder : null);
-                  }}
-                  switcherIcon={
-                    <ChevronRight
-                      size={14}
-                      className="text-gray-400 dark:text-slate-500"
-                    />
-                  }
-                  className="folder-tree-premium"
-                />
-              ) : (
-                <div className="py-8">
-                  <Empty
-                    description={
-                      <span className="text-gray-400 dark:text-slate-500 text-xs">
-                        Папки не найдены
-                      </span>
-                    }
-                    image={Empty.PRESENTED_IMAGE_SIMPLE}
-                  />
-                </div>
-              )}
-            </div>
-          </div>
+      <div className="flex flex-col gap-3 pt-3">
+        <div className="flex items-center gap-2 border border-slate-200 dark:border-th-high bg-white dark:bg-th-base rounded-xl px-3 py-2 focus-within:border-th-accent-400 focus-within:ring-2 focus-within:ring-th-accent-500/20 transition-all">
+          <Search size={15} className="text-slate-400 flex-shrink-0" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Поиск целевой папки..."
+            aria-label="Поиск целевой папки"
+            className="flex-1 min-w-0 text-sm bg-transparent outline-none text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500"
+          />
+          <If is={searchQuery.length > 0}>
+            <button
+              type="button"
+              aria-label="Очистить поиск"
+              onClick={() => setSearchQuery("")}
+              className="p-0.5 rounded-md text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer"
+            >
+              <X size={14} />
+            </button>
+          </If>
         </div>
-      </Modal>
-    </ConfigProvider>
+
+        <div className="max-h-80 min-h-[160px] overflow-y-auto pr-0.5">
+          <FolderPickerList
+            nodes={treeData}
+            selectedId={selectedFolder?.id ?? null}
+            hasSearch={searchQuery.length > 0}
+            onSelect={handleSelect}
+          />
+        </div>
+      </div>
+    </Modal>
   );
 };
