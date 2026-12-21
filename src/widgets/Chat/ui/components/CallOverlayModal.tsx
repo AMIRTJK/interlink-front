@@ -1,6 +1,7 @@
 import React from "react";
 import { motion } from "framer-motion";
-import { Video, VideoOff, Mic, MicOff, Volume2, PhoneOff, X } from "lucide-react";
+import { Video, VideoOff, Mic, MicOff, Volume2, PhoneOff, User, X } from "lucide-react";
+import { Tooltip } from "@shared/ui";
 import { Contact } from "../../model";
 import { Translations } from "../../lib/translations";
 import { formatDuration } from "../../lib/chatHelpers";
@@ -96,11 +97,9 @@ export const CallOverlayModal: React.FC<CallOverlayModalProps> = ({
           }}
         >
           {!isVideoOff ? (
-            <img
-              src="https://i.pravatar.cc/150?img=5"
-              alt="You"
-              className="w-full h-full object-cover"
-            />
+            <div className="w-full h-full flex items-center justify-center">
+              <User className="w-10 h-10 text-[var(--th-on-accent-muted)]" />
+            </div>
           ) : (
             <div className="w-full h-full flex items-center justify-center">
               <VideoOff className="w-8 h-8 text-[var(--th-on-accent-faint)]" />
@@ -123,67 +122,89 @@ export const CallOverlayModal: React.FC<CallOverlayModalProps> = ({
               <span> · {formatDuration(callDuration)}</span>
             </p>
           </div>
-          <button
-            onClick={onClose}
-            className="w-10 h-10 rounded-full flex items-center justify-center transition-all duration-200 ease-in-out hover:scale-110"
-            style={{
-              background: "rgb(var(--th-on-accent-rgb) / 0.12)",
-              border: "1px solid rgb(var(--th-on-accent-rgb) / 0.2)",
-            }}
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <Tooltip title="Закрыть">
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Закрыть"
+              className="w-10 h-10 rounded-full flex items-center justify-center transition-all duration-200 ease-in-out hover:scale-110"
+              style={{
+                background: "rgb(var(--th-on-accent-rgb) / 0.12)",
+                border: "1px solid rgb(var(--th-on-accent-rgb) / 0.2)",
+              }}
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </Tooltip>
         </div>
       </div>
       <div className="absolute bottom-0 left-0 right-0 p-8">
         <div className="flex items-center justify-center gap-4">
-          <button
-            onClick={onToggleMute}
-            className="w-14 h-14 rounded-full flex items-center justify-center transition-all duration-200 ease-in-out hover:scale-110 text-[var(--th-on-accent)]"
-            style={{
-              background: isMuted
-                ? "rgb(var(--th-on-accent-rgb) / 0.9)"
-                : "rgb(var(--th-on-accent-rgb) / 0.15)",
-              border: "1px solid rgb(var(--th-on-accent-rgb) / 0.25)",
-              color: isMuted ? "rgb(var(--th-accent-rgb))" : "var(--th-on-accent)",
-            }}
-          >
-            {isMuted ? <MicOff className="w-6 h-6" /> : <Mic className="w-6 h-6" />}
-          </button>
-          {callState === "video" && (
+          <Tooltip title={isMuted ? "Включить микрофон" : "Выключить микрофон"}>
             <button
-              onClick={onToggleVideo}
-              className="w-14 h-14 rounded-full flex items-center justify-center transition-all duration-200 ease-in-out hover:scale-110"
+              type="button"
+              onClick={onToggleMute}
+              aria-label={isMuted ? "Включить микрофон" : "Выключить микрофон"}
+              aria-pressed={isMuted}
+              className="w-14 h-14 rounded-full flex items-center justify-center transition-all duration-200 ease-in-out hover:scale-110 text-[var(--th-on-accent)]"
               style={{
-                background: isVideoOff
+                background: isMuted
                   ? "rgb(var(--th-on-accent-rgb) / 0.9)"
                   : "rgb(var(--th-on-accent-rgb) / 0.15)",
                 border: "1px solid rgb(var(--th-on-accent-rgb) / 0.25)",
-                color: isVideoOff ? "rgb(var(--th-accent-rgb))" : "var(--th-on-accent)",
+                color: isMuted ? "rgb(var(--th-accent-rgb))" : "var(--th-on-accent)",
               }}
             >
-              {isVideoOff ? (
-                <VideoOff className="w-6 h-6" />
-              ) : (
-                <Video className="w-6 h-6" />
-              )}
+              {isMuted ? <MicOff className="w-6 h-6" /> : <Mic className="w-6 h-6" />}
             </button>
+          </Tooltip>
+          {callState === "video" && (
+            <Tooltip title={isVideoOff ? "Включить камеру" : "Выключить камеру"}>
+              <button
+                type="button"
+                onClick={onToggleVideo}
+                aria-label={isVideoOff ? "Включить камеру" : "Выключить камеру"}
+                aria-pressed={isVideoOff}
+                className="w-14 h-14 rounded-full flex items-center justify-center transition-all duration-200 ease-in-out hover:scale-110"
+                style={{
+                  background: isVideoOff
+                    ? "rgb(var(--th-on-accent-rgb) / 0.9)"
+                    : "rgb(var(--th-on-accent-rgb) / 0.15)",
+                  border: "1px solid rgb(var(--th-on-accent-rgb) / 0.25)",
+                  color: isVideoOff ? "rgb(var(--th-accent-rgb))" : "var(--th-on-accent)",
+                }}
+              >
+                {isVideoOff ? (
+                  <VideoOff className="w-6 h-6" />
+                ) : (
+                  <Video className="w-6 h-6" />
+                )}
+              </button>
+            </Tooltip>
           )}
-          <button
-            className="w-14 h-14 rounded-full text-[var(--th-on-accent)] flex items-center justify-center transition-all duration-200 ease-in-out hover:scale-110"
-            style={{
-              background: "rgb(var(--th-on-accent-rgb) / 0.15)",
-              border: "1px solid rgb(var(--th-on-accent-rgb) / 0.25)",
-            }}
-          >
-            <Volume2 className="w-6 h-6" />
-          </button>
-          <button
-            onClick={onEndCall}
-            className="w-16 h-14 rounded-full bg-[rgb(var(--th-danger-rgb))] hover:bg-[rgb(var(--th-danger-rgb)/0.85)] text-[var(--th-on-accent)] flex items-center justify-center transition-all duration-200 ease-in-out hover:scale-105 shadow-lg"
-          >
-            <PhoneOff className="w-6 h-6" />
-          </button>
+          <Tooltip title="Динамик">
+            <button
+              type="button"
+              aria-label="Динамик"
+              className="w-14 h-14 rounded-full text-[var(--th-on-accent)] flex items-center justify-center transition-all duration-200 ease-in-out hover:scale-110"
+              style={{
+                background: "rgb(var(--th-on-accent-rgb) / 0.15)",
+                border: "1px solid rgb(var(--th-on-accent-rgb) / 0.25)",
+              }}
+            >
+              <Volume2 className="w-6 h-6" />
+            </button>
+          </Tooltip>
+          <Tooltip title="Завершить звонок">
+            <button
+              type="button"
+              onClick={onEndCall}
+              aria-label="Завершить звонок"
+              className="w-16 h-14 rounded-full bg-[rgb(var(--th-danger-rgb))] hover:bg-[rgb(var(--th-danger-rgb)/0.85)] text-[var(--th-on-accent)] flex items-center justify-center transition-all duration-200 ease-in-out hover:scale-105 shadow-lg"
+            >
+              <PhoneOff className="w-6 h-6" />
+            </button>
+          </Tooltip>
         </div>
       </div>
     </motion.div>

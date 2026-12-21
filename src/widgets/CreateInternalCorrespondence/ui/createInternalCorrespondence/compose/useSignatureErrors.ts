@@ -80,6 +80,8 @@ export const useSignatureErrors = ({
       refetchUserContext,
       queryClient,
       id,
+      setActiveVersionId,
+      setFinalSigner,
     ],
   );
 
@@ -95,7 +97,7 @@ export const useSignatureErrors = ({
         ),
       );
     },
-    [handleSignatureVersionError],
+    [handleSignatureVersionError, setFinalSigner],
   );
 
   return { handleSignatureRequestError };

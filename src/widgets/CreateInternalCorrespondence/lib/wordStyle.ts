@@ -41,9 +41,9 @@ const convertPtToPx = (value: string): string =>
 const isUiBackground = (rawVal: string): boolean => {
   const v = rawVal.trim().toLowerCase();
   if (v === "transparent" || v === "white" || v === "none") return true;
-  let r = -1;
-  let g = -1;
-  let b = -1;
+  let r: number;
+  let g: number;
+  let b: number;
   let a = 1;
   const rgb = v.match(
     /^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+)\s*)?\)$/,

@@ -2,7 +2,7 @@ import React, { useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
 import { cn } from "@shared/lib";
-import { normalizeSignatures } from "@widgets/CreateInternalCorrespondence/ui/createInternalCorrespondence/documentPrefillMappers";
+import { normalizeSignatures } from "@widgets/CreateInternalCorrespondence";
 import {
   DocSignerItem,
   GRADIENTS,
@@ -56,12 +56,15 @@ export const SignersPanel = ({
       gradientTo: grad.to,
       signed: isSigned,
       signedAt: signedDateStr,
+      signedAtRaw: sig.signed_at || sig.updated_at || null,
+      certSerial: sig.cert_serial || sig.certificate_serial || null,
+      validUntil: sig.cert_valid_until || sig.valid_until || null,
     };
   });
 
   const historyEvents = normalizedSignatures
     .filter((sig: any) => sig.status === "signed")
-    .map((sig: any) => {
+    .map((sig: any, idx: number) => {
       const name = (sig.user || sig.approver)?.full_name || "Сотрудник";
       const dateVal = sig.signed_at || sig.updated_at;
       let dateStr = "";
@@ -71,6 +74,7 @@ export const SignersPanel = ({
         dateStr = `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
       }
       return {
+        id: String(sig.id ?? `${name}-${dateStr}-${idx}`),
         label: `${name} подписал(а)`,
         date: dateStr,
       };

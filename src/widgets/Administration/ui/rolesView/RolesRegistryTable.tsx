@@ -3,6 +3,7 @@ import { Pencil, Trash2 } from "lucide-react";
 import { T, getRoleColor, thStyle } from "../../theme/tokens";
 import type { RoleCard } from "../../model";
 import { countTotalPerms } from "./rolesViewModel";
+import { Tooltip } from "@shared/ui";
 
 interface IProps {
   roleCards: RoleCard[];
@@ -178,44 +179,48 @@ export function RolesRegistryTable({
                       gap: 6,
                     }}
                   >
-                    <button
-                      onClick={() => onCardClick(card.id)}
-                      title="Редактировать"
-                      style={{
-                        width: 28,
-                        height: 28,
-                        borderRadius: 6,
-                        border: `1px solid ${T.border}`,
-                        background: T.surface,
-                        color: T.textSecondary,
-                        cursor: "pointer",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        padding: 0,
-                      }}
-                    >
-                      <Pencil size={13} />
-                    </button>
-                    <button
-                      title="Удалить"
-                      onClick={() => onDeleteRole(card.id)}
-                      style={{
-                        width: 28,
-                        height: 28,
-                        borderRadius: 6,
-                        border: `1px solid ${T.border}`,
-                        background: T.surface,
-                        color: T.textSecondary,
-                        cursor: "pointer",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        padding: 0,
-                      }}
-                    >
-                      <Trash2 size={13} />
-                    </button>
+                    <Tooltip title="Редактировать">
+                      <button
+                        onClick={() => onCardClick(card.id)}
+                        style={{
+                          width: 28,
+                          height: 28,
+                          borderRadius: 6,
+                          border: `1px solid ${T.border}`,
+                          background: T.surface,
+                          color: T.textSecondary,
+                          cursor: "pointer",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          padding: 0,
+                        }}
+                        aria-label="Редактировать"
+                      >
+                        <Pencil size={13} />
+                      </button>
+                    </Tooltip>
+                    <Tooltip title="Удалить">
+                      <button
+                        onClick={() => onDeleteRole(card.id)}
+                        style={{
+                          width: 28,
+                          height: 28,
+                          borderRadius: 6,
+                          border: `1px solid ${T.border}`,
+                          background: T.surface,
+                          color: T.textSecondary,
+                          cursor: "pointer",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          padding: 0,
+                        }}
+                        aria-label="Удалить"
+                      >
+                        <Trash2 size={13} />
+                      </button>
+                    </Tooltip>
                   </div>
                 </td>
               </tr>

@@ -9,8 +9,8 @@ import {
   FolderOpen,
 } from "lucide-react";
 import { IUser } from "@entities/login";
-import { THEMES } from "@widgets/layout/ui/designSettings";
-import { Loader } from "@shared/ui";
+import { AppRoutes, THEMES, readThemeKey } from "@shared/config";
+import { Loader, Tooltip } from "@shared/ui";
 
 import { ProfileInfoTab } from "./tabs/ProfileInfoTab";
 
@@ -94,14 +94,14 @@ export const PersonalCabinet = ({
 }: IProps) => {
   const location = useLocation();
   const navigate = useNavigate();
-  const themeKey = currentTheme || localStorage.getItem("currentTheme") || "emerald";
+  const themeKey = currentTheme || readThemeKey();
   const activeTheme = THEMES[themeKey] || THEMES.emerald;
 
   const getTabFromPath = (pathname: string): TabKey => {
-    if (pathname.includes("/profile/tasks")) return "tasks";
-    if (pathname.includes("/profile/calendar")) return "calendar";
-    if (pathname.includes("/profile/analytics")) return "analytics";
-    if (pathname.includes("/profile/files")) return "files";
+    if (pathname.includes(AppRoutes.PROFILE_TASKS)) return "tasks";
+    if (pathname.includes(AppRoutes.PROFILE_CALENDAR)) return "calendar";
+    if (pathname.includes(AppRoutes.PROFILE_ANALYTICS)) return "analytics";
+    if (pathname.includes(AppRoutes.PROFILE_FILES)) return "files";
     return "profile";
   };
 
@@ -122,11 +122,14 @@ export const PersonalCabinet = ({
 
   const handleTabChange = (key: TabKey) => {
     preloadTab(key);
-    if (key === "profile") {
-      navigate("/profile");
-    } else {
-      navigate(`/profile/${key}`);
-    }
+    const tabRoutes: Record<TabKey, string> = {
+      profile: AppRoutes.PROFILE,
+      tasks: AppRoutes.PROFILE_TASKS,
+      calendar: AppRoutes.PROFILE_CALENDAR,
+      analytics: AppRoutes.PROFILE_ANALYTICS,
+      files: AppRoutes.PROFILE_FILES,
+    };
+    navigate(tabRoutes[key]);
   };
 
   const renderTabContent = () => {
@@ -185,22 +188,19 @@ export const PersonalCabinet = ({
                 {tab.icon}
                 {tab.label}
                 {tab.key === "files" && unreadFilesCount > 0 && (
-                  <span
-                    title="Новые доступные файлы"
-                    className="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0"
-                  />
+                  <Tooltip title="Новые доступные файлы">
+                    <span className="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0" />
+                  </Tooltip>
                 )}
                 {tab.key === "tasks" && unreadTasksCount > 0 && (
-                  <span
-                    title="Новые уведомления по задачам"
-                    className="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0"
-                  />
+                  <Tooltip title="Новые уведомления по задачам">
+                    <span className="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0" />
+                  </Tooltip>
                 )}
                 {tab.key === "calendar" && unreadCalendarCount > 0 && (
-                  <span
-                    title="Новые события календаря"
-                    className="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0"
-                  />
+                  <Tooltip title="Новые события календаря">
+                    <span className="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0" />
+                  </Tooltip>
                 )}
               </span>
             </button>

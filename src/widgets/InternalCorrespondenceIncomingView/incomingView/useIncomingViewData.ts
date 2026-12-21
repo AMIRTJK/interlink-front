@@ -7,9 +7,9 @@ import {
 } from "@entities/correspondence";
 import {
   mapServerAttachment,
+  normalizeSignatures,
   type AttachedFile,
 } from "@widgets/CreateInternalCorrespondence";
-import { normalizeSignatures } from "@widgets/CreateInternalCorrespondence/ui/createInternalCorrespondence/documentPrefillMappers";
 import { normalizeVisors, VISOR_INVITE_HINT } from "../model";
 import {
   RegistryItem,
@@ -67,10 +67,9 @@ export function useIncomingViewData(
         assignmentsData?.items?.length ||
         (Array.isArray(assignmentsData?.data) ? assignmentsData.data.length : 0);
 
-  const rawSignatures = workflowResponse?.data?.signatures || [];
   const signatures = useMemo(
-    () => normalizeSignatures(rawSignatures),
-    [rawSignatures],
+    () => normalizeSignatures(workflowResponse?.data?.signatures || []),
+    [workflowResponse?.data?.signatures],
   );
   const approvals = workflowResponse?.data?.approvals || [];
 

@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 import { MoreHorizontal, CornerUpLeft } from "lucide-react";
 import { ActionsMenu, If, Tooltip } from "@shared/ui";
 import { cn } from "@shared/lib";
-import { getLetterTypeName } from "@widgets/RegistryTable/lib/getCorrespondenceLinkTypeLabel";
+import { getLetterTypeName } from "@entities/correspondence";
 import { PeopleViewer } from "../PeopleViewer";
 import { HighlightOverlay } from "./HighlightOverlay";
 import { getLinkTypeInfo } from "./letterLinkType";
@@ -100,15 +100,16 @@ export const DocumentListItem = ({
                   </Tooltip>
                 </If>
               </div>
-              <div
-                className={cn(
-                  "text-sm truncate",
-                  getSubjectTone(data, "font-semibold text-gray-900 dark:text-slate-100"),
-                )}
-                title={data.subject}
-              >
-                {data.subject}
-              </div>
+              <Tooltip title={data.subject}>
+                <div
+                  className={cn(
+                    "text-sm truncate",
+                    getSubjectTone(data, "font-semibold text-gray-900 dark:text-slate-100"),
+                  )}
+                >
+                  {data.subject}
+                </div>
+              </Tooltip>
             </div>
 
             {/* Тип письма (сразу после столбца Тема — только для Входящих) */}
@@ -136,12 +137,11 @@ export const DocumentListItem = ({
                 <div className="text-xs text-gray-500 dark:text-slate-400 mb-0.5 whitespace-nowrap">
                   {fieldConfig.primary.label}
                 </div>
-                <div
-                  className="text-sm text-gray-900 dark:text-slate-100 font-medium truncate"
-                  title={String(fieldConfig.primary.render(data))}
-                >
-                  {fieldConfig.primary.render(data)}
-                </div>
+                <Tooltip title={String(fieldConfig.primary.render(data))}>
+                  <div className="text-sm text-gray-900 dark:text-slate-100 font-medium truncate">
+                    {fieldConfig.primary.render(data)}
+                  </div>
+                </Tooltip>
               </div>
             )}
 
@@ -162,11 +162,11 @@ export const DocumentListItem = ({
           <div className="flex items-center gap-4 flex-shrink-0">
             {/* Бейджи-колонки (Дата / Рег. № / Тип письма / Мой статус) —
 						    равномерно, с отступами как у столбца «Статус письма». */}
-            {fieldConfig?.badges?.map((badge: any, i: number) => {
+            {fieldConfig?.badges?.map((badge: any) => {
               const style = getBadgeStyles(badge.color);
               return (
                 <div
-                  key={`badge-${i}`}
+                  key={badge.label}
                   className="w-[112px] flex-shrink-0 overflow-hidden"
                 >
                   <div className="flex items-center gap-1 mb-0.5 text-gray-400 dark:text-slate-500 whitespace-nowrap">

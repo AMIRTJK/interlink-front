@@ -36,10 +36,11 @@ export const transformFilterValues = (
           acc[key] = transform(rawValue, options);
           break;
 
-        case !!options && typeof rawValue === "string":
+        case !!options && typeof rawValue === "string": {
           const matchedOption = options.find((o) => o.label === rawValue);
           acc[key] = matchedOption ? matchedOption.value : rawValue;
           break;
+        }
 
         default:
           acc[key] = rawValue;

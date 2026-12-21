@@ -88,7 +88,7 @@ export const useEditorPages = ({
     for (let i = 0; i < buckets.length; i++)
       pages.push((buckets[i] || []).join(""));
     return pages.length ? pages : [""];
-  }, [PAGE_WIDTH, marginLeft, marginRight, PAGE_PAD_V, PAGE_STRIDE]);
+  }, [PAGE_WIDTH, marginLeft, marginRight, PAGE_PAD_V, PAGE_STRIDE, editorRef]);
 
   const getEditorPagesReadOnly = useCallback(
     () => getEditorPages({ readOnly: true }),
@@ -110,7 +110,7 @@ export const useEditorPages = ({
       width: stamp.style.width || "377px",
       html: stamp.innerHTML,
     };
-  }, [PAGE_STRIDE]);
+  }, [PAGE_STRIDE, editorRef]);
 
   // Штамп ЭЦП для предпросмотра: уже вшитый рисунок ИЛИ плавающий плейсхолдер до
   // подписания. Считаем из той же live-DOM, что и страницы, — поэтому штамп в

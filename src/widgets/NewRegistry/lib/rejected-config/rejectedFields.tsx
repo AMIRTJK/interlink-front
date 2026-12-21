@@ -1,5 +1,5 @@
 import { UserX, MessageSquareX, CalendarX, GitBranch, Layers } from "lucide-react";
-import { RejectionViewer } from "@widgets/NewRegistry/ui";
+import { RejectionViewer } from "../../ui/RejectionViewer";
 import {
   REJECTION_TYPE_LABELS,
   type IRejection,

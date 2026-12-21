@@ -1,8 +1,11 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { UploadChangeParam } from "antd/es/upload";
-import { useGetQuery, useMutationQuery } from "@shared/lib";
+import { useGetQuery, useMutationQuery, validateFile } from "@shared/lib";
+import { toast } from "@shared/lib/toast";
 import { ApiRoutes } from "@shared/api";
 import { IAttachment } from "../../model";
+
+const MAX_RESOLUTION_FILE_MB = 20;
 
 /** Вложения резолюции: подгрузка из письма, массовая загрузка и удаление. */
 export const useResolutionAttachments = (correspondenceId: string) => {
@@ -11,6 +14,14 @@ export const useResolutionAttachments = (correspondenceId: string) => {
 
   // Реф для контроля частоты обновлений при загрузке файлов
   const uploadTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (uploadTimeout.current) {
+        clearTimeout(uploadTimeout.current);
+      }
+    };
+  }, []);
 
   // Запрос данных письма для получения списка вложений
   const { isLoading: isCorrespondenceLoading } = useGetQuery({
@@ -78,10 +89,16 @@ export const useResolutionAttachments = (correspondenceId: string) => {
       // и которые мы еще не отправляли
       fileList.forEach((f) => {
         if (f.originFileObj) {
-          formData.append("files[]", f.originFileObj);
-          hasNewFiles = true;
+          const rawFile = f.originFileObj;
           // Помечаем файл как обрабатываемый, чтобы не слать повторно
           delete f.originFileObj;
+          const check = validateFile(rawFile, { maxMb: MAX_RESOLUTION_FILE_MB });
+          if (!check.ok) {
+            toast.error(check.error);
+            return;
+          }
+          formData.append("files[]", rawFile);
+          hasNewFiles = true;
         }
       });
 

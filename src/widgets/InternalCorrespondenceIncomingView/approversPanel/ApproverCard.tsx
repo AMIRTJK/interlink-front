@@ -64,9 +64,11 @@ export const ApproverCard: React.FC<IProps> = ({ approver, idx }) => {
       {approver.signed && (
         <SignatureStamp
           name={approver.name}
-          certSerial={`SN-2026-${approver.initials}-84201`}
-          signedAt={approver.signedAt.split(" ")[0] || approver.signedAt}
-          validUntil="аз 20.03.2025 то 20.03.2026"
+          certSerial={approver.certSerial}
+          signedAt={approver.signedAtRaw || approver.signedAt}
+          validUntil={approver.validUntil}
+          initials={approver.initials}
+          seed={approver.id}
         />
       )}
 

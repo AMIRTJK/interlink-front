@@ -84,7 +84,9 @@ export function UsersViewFilterBar({
           {searchValue && (
             <>
               <button
+                type="button"
                 onClick={onClearSearch}
+                aria-label="Очистить поиск"
                 style={{
                   background: "transparent",
                   border: "none",
@@ -97,7 +99,9 @@ export function UsersViewFilterBar({
                 <X size={14} />
               </button>
               <button
+                type="button"
                 onClick={() => onApplySearch(searchValue)}
+                aria-label="Применить поиск"
                 style={{
                   background: "transparent",
                   border: "none",
@@ -173,7 +177,7 @@ export function UsersViewFilterBar({
                 border: isActive
                   ? `1px solid ${cfg?.text ?? T.accent}`
                   : `1px solid ${T.border}`,
-                background: isActive ? cfg?.bg ?? "#EFF6FF" : "transparent",
+                background: isActive ? cfg?.bg ?? T.accentSoft : "transparent",
                 color: isActive ? cfg?.text ?? T.accent : T.textSecondary,
                 fontSize: 12,
                 fontWeight: 500,

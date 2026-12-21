@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { _axios } from "@shared/api/http";
 import { ApiRoutes } from "@shared/api/api-routes";
-import { IAnalyticsData, IAnalyticsRequest } from "@features/Analytics/model/types";
+import { IAnalyticsData, IAnalyticsRequest } from "./types";
 
 // Мок-данные для демонстрации, пока нет API
 const mockData: IAnalyticsData = {

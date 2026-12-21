@@ -15,11 +15,11 @@ export const useModuleMenuState = (variant: string) => {
   useEffect(() => {
     try {
       const saved = sessionStorage.getItem(STORAGE_KEY);
-      if (saved && !String(saved).startsWith("/modules/correspondence")) {
+      if (saved && !String(saved).startsWith(AppRoutes.CORRESPONDENCE)) {
         sessionStorage.removeItem(STORAGE_KEY);
       }
-    } catch (e) {
-      console.log(e);
+    } catch {
+      // sessionStorage недоступен в ограниченной среде
     }
   }, []);
 
@@ -147,9 +147,9 @@ export const useModuleMenuState = (variant: string) => {
   const handleNavigate = (path: string) => {
     let targetPath = path;
 
-    if (path === "/modules/correspondence") {
+    if (path === AppRoutes.CORRESPONDENCE) {
       const saved = sessionStorage.getItem(STORAGE_KEY);
-      if (saved && String(saved).startsWith("/modules/correspondence")) {
+      if (saved && String(saved).startsWith(AppRoutes.CORRESPONDENCE)) {
         targetPath = String(saved);
       } else {
         targetPath = AppRoutes.CORRESPONDENCE_INTERNAL_INCOMING;

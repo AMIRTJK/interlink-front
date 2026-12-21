@@ -1,3 +1,5 @@
+import { AppRoutes } from "@shared/config";
+
 export const SYSTEM_FOLDERS = {
   INCOMING: "Входящие",
   OUTGOING: "Исходящие",
@@ -13,11 +15,11 @@ export const FOLDER_ORDER = {
 } as const;
 
 export const ROUTES = {
-  CORRESPONDENCE_BASE: "/modules/correspondence",
-  INCOMING: "/modules/correspondence/external/incoming",
-  OUTGOING: "/modules/correspondence/external/outgoing",
-  CORRESPONDENCE_INTERNAL_INCOMING: "/modules/correspondence/internal/incoming",
-  FOLDERS: "/modules/correspondence/folders",
+  CORRESPONDENCE_BASE: AppRoutes.CORRESPONDENCE,
+  INCOMING: AppRoutes.CORRESPONDENCE_EXTERNAL_INCOMING,
+  OUTGOING: AppRoutes.CORRESPONDENCE_EXTERNAL_OUTGOING,
+  CORRESPONDENCE_INTERNAL_INCOMING: AppRoutes.CORRESPONDENCE_INTERNAL_INCOMING,
+  FOLDERS: AppRoutes.CORRESPONDENCE_FOLDERS,
 } as const;
 
 export const CSS_CLASSES = {

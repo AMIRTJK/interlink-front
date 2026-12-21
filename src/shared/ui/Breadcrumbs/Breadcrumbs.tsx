@@ -121,7 +121,7 @@ export const Breadcrumbs: React.FC<IBreadcrumbsProps> = ({
 
           return (
             <motion.li
-              key={index}
+              key={`${item.label}-${index}`}
               initial={{ opacity: 0, x: -10 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: index * 0.05, duration: 0.3 }}

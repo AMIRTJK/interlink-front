@@ -1,7 +1,7 @@
-import React, { useRef, type Dispatch, type RefObject, type SetStateAction } from "react";
+import React, { useEffect, useRef, type Dispatch, type RefObject, type SetStateAction } from "react";
 
 import { dsStampHeightForWidth } from "../../lib/utils";
-import { GRID_SNAP_STEP, snapToGrid } from "./PageGrid";
+import { GRID_SNAP_STEP, snapToGrid } from "./pageGridModel";
 import {
   DS_STAMP_DEFAULT_HEIGHT,
   DS_STAMP_DEFAULT_WIDTH,
@@ -43,10 +43,20 @@ export const useStampDrag = ({
 }: IParams) => {
   const isDraggingStamp = useRef(false);
   const dragOffset = useRef({ x: 0, y: 0 });
+  const activeCleanupRef = useRef<(() => void) | null>(null);
+
+  useEffect(
+    () => () => {
+      activeCleanupRef.current?.();
+      activeCleanupRef.current = null;
+    },
+    [],
+  );
 
   const handleStampMouseDown = (e: React.MouseEvent) => {
     if (isDsApplied) return;
 
+    activeCleanupRef.current?.();
     e.preventDefault();
     e.stopPropagation();
     isDraggingStamp.current = true;
@@ -95,12 +105,16 @@ export const useStampDrag = ({
       });
     };
 
-    const onMouseUp = () => {
+    const cleanup = () => {
       isDraggingStamp.current = false;
       window.removeEventListener("mousemove", onMouseMove);
       window.removeEventListener("mouseup", onMouseUp);
+      if (activeCleanupRef.current === cleanup) activeCleanupRef.current = null;
     };
 
+    const onMouseUp = () => cleanup();
+
+    activeCleanupRef.current = cleanup;
     window.addEventListener("mousemove", onMouseMove);
     window.addEventListener("mouseup", onMouseUp);
   };
@@ -113,6 +127,7 @@ export const useStampDrag = ({
   // картинка при подписании, предпросмотр и печать через getPreviewStamp).
   const handleStampResizeMouseDown = (e: React.MouseEvent) => {
     if (isDsApplied) return;
+    activeCleanupRef.current?.();
     // stopPropagation — чтобы захват маркера не запускал перетаскивание штампа.
     e.preventDefault();
     e.stopPropagation();
@@ -143,11 +158,15 @@ export const useStampDrag = ({
       });
     };
 
-    const onMouseUp = () => {
+    const cleanup = () => {
       window.removeEventListener("mousemove", onMouseMove);
       window.removeEventListener("mouseup", onMouseUp);
+      if (activeCleanupRef.current === cleanup) activeCleanupRef.current = null;
     };
 
+    const onMouseUp = () => cleanup();
+
+    activeCleanupRef.current = cleanup;
     window.addEventListener("mousemove", onMouseMove);
     window.addEventListener("mouseup", onMouseUp);
   };

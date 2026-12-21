@@ -30,12 +30,15 @@ export const ConfirmationModal = ({
   onCancel,
 }: IProps) => {
   const [loading, setLoading] = useState(false);
+  const [prevOpen, setPrevOpen] = useState(open);
+
+  if (open !== prevOpen) {
+    setPrevOpen(open);
+    if (!open) setLoading(false);
+  }
 
   useEffect(() => {
-    if (!open) {
-      setLoading(false);
-      return;
-    }
+    if (!open) return;
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === "Escape" && !loading) onCancel();
     };

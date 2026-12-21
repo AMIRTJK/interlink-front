@@ -94,7 +94,9 @@ export const EditDeptModal = ({
           <div className="flex items-center justify-between">
             <h2 className="text-base font-bold text-white">Редактировать отдел</h2>
             <button
+              type="button"
               onClick={onClose}
+              aria-label="Закрыть"
               className="p-2 rounded-xl hover:bg-white/20 text-white/70 hover:text-white transition-colors"
             >
               <X size={16} />

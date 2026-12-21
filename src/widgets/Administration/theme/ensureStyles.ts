@@ -15,8 +15,8 @@ export function ensureStyles() {
     @keyframes toastSlideIn { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes backdropIn { from { opacity: 0; } to { opacity: 1; } }
     @keyframes fieldsSlideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
-    .ant-select-selection-placeholder { color: #94A3B8 !important; }
-    .admin__search-input::placeholder { color: #94A3B8 !important; opacity: 1 !important; }
+    .ant-select-selection-placeholder { color: var(--adm-text-faint) !important; }
+    .admin__search-input::placeholder { color: var(--adm-text-faint) !important; opacity: 1 !important; }
     .admin__select {
       border: 1px solid var(--adm-border) !important;
       border-radius: 8px !important;

@@ -1,6 +1,6 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { Eye, Paperclip, Download } from "lucide-react";
-import { If } from "@shared/ui";
+import { If, Tooltip } from "@shared/ui";
 import { cn } from "@shared/lib";
 import type { AttachedFile } from "../../types";
 import { downloadAttachment } from "../../lib/utils";
@@ -56,36 +56,42 @@ export const PreviewAttachmentsMenu = ({
                 >
                   <Paperclip size={14} className="text-th-accent-400 flex-shrink-0 group-hover:scale-105 transition-transform" />
                   <div className="min-w-0 flex-1">
-                    <p className="font-semibold truncate text-slate-100 group-hover:text-th-accent-300 transition-colors" title={file.name}>
-                      {file.name}
-                    </p>
+                    <Tooltip title={file.name}>
+                      <p className="font-semibold truncate text-slate-100 group-hover:text-th-accent-300 transition-colors">
+                        {file.name}
+                      </p>
+                    </Tooltip>
                     <p className="text-[10px] text-slate-400">
                       {file.file ? `${file.size} · не сохранён` : file.size}
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onPreview(file);
-                    }}
-                    title="Просмотр вложения"
-                    className="text-slate-400 hover:text-th-accent-400 transition-colors flex-shrink-0 cursor-pointer"
-                  >
-                    <Eye size={14} />
-                  </button>
-                  <If is={!!file.url}>
+                  <Tooltip title="Просмотр вложения">
                     <button
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        downloadAttachment(file);
+                        onPreview(file);
                       }}
-                      title="Скачать"
+                      aria-label="Просмотр вложения"
                       className="text-slate-400 hover:text-th-accent-400 transition-colors flex-shrink-0 cursor-pointer"
                     >
-                      <Download size={14} />
+                      <Eye size={14} />
                     </button>
+                  </Tooltip>
+                  <If is={!!file.url}>
+                    <Tooltip title="Скачать">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          downloadAttachment(file);
+                        }}
+                        aria-label="Скачать"
+                        className="text-slate-400 hover:text-th-accent-400 transition-colors flex-shrink-0 cursor-pointer"
+                      >
+                        <Download size={14} />
+                      </button>
+                    </Tooltip>
                   </If>
                 </div>
               ))}

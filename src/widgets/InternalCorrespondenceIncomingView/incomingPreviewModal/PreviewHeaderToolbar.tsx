@@ -76,6 +76,7 @@ export const PreviewHeaderToolbar: React.FC<IProps> = ({
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
         <button
+          aria-label="Уменьшить"
           type="button"
           onClick={onZoomOut}
           style={{
@@ -115,6 +116,7 @@ export const PreviewHeaderToolbar: React.FC<IProps> = ({
           className="focus:bg-slate-50 focus:ring-1 focus:ring-slate-200 transition-colors dark:focus:bg-th-high dark:focus:ring-th-high"
         />
         <button
+          aria-label="Увеличить"
           type="button"
           onClick={onZoomIn}
           style={{
@@ -141,6 +143,7 @@ export const PreviewHeaderToolbar: React.FC<IProps> = ({
           }}
         />
         <button
+          aria-label="Закрыть"
           type="button"
           onClick={onClose}
           style={{

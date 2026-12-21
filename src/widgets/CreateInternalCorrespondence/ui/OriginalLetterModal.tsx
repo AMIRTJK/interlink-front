@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Modal } from "antd";
 import { ExternalLink, Mail, ChevronDown, X } from "lucide-react";
+import { AppRoutes } from "@shared/config";
 import { cn } from "@shared/lib";
 import { If } from "@shared/ui";
 
@@ -86,7 +87,7 @@ export const OriginalLetterModal = ({
   const handleOpen = () => {
     if (sourceId == null) return;
     window.open(
-      `/modules/correspondence/internal/incoming/${sourceId}`,
+      AppRoutes.INTERNAL_INCOMING_SHOW.replace(":id", String(sourceId)),
       "_blank",
       "noopener,noreferrer",
     );

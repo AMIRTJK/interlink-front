@@ -21,7 +21,9 @@ export const TaskRegistry = () => {
     try {
       const saved = localStorage.getItem(TASKS_DISPLAY_MODE_STORAGE_KEY);
       if (saved === "table" || saved === "board") return saved;
-    } catch {}
+    } catch {
+      // ignore storage errors
+    }
     return "table";
   });
   const [filters, setFilters] = React.useState<TaskFilters>(DEFAULT_FILTERS);
@@ -86,7 +88,9 @@ export const TaskRegistry = () => {
     setPage(1);
     try {
       localStorage.setItem(TASKS_DISPLAY_MODE_STORAGE_KEY, mode);
-    } catch {}
+    } catch {
+      // ignore storage errors
+    }
   };
 
   const handleCreate = async (payloads: TaskPayload[], files?: File[]) => {

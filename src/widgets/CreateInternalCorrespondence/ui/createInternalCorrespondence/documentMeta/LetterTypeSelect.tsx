@@ -1,9 +1,10 @@
-import type { Dispatch, SetStateAction } from "react";
+import { useCallback, type Dispatch, type SetStateAction } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, ChevronDown, FileType } from "lucide-react";
 
 import { cn } from "../../../lib/utils";
 import type { ILetterTypeOption } from "./model";
+import { useBlurCloseTimer } from "./useBlurCloseTimer";
 
 interface IProps {
   letterType: string | null;
@@ -19,14 +20,20 @@ export const LetterTypeSelect = ({
   showLetterTypeDropdown,
   setShowLetterTypeDropdown,
   letterTypeOptions,
-}: IProps) => (
+}: IProps) => {
+  const closeDropdown = useCallback(
+    () => setShowLetterTypeDropdown(false),
+    [setShowLetterTypeDropdown],
+  );
+  const { schedule: scheduleClose, cancel: cancelClose } =
+    useBlurCloseTimer(closeDropdown);
+
+  return (
   <div className="relative flex-1">
     <button
       type="button"
       onClick={() => setShowLetterTypeDropdown((v) => !v)}
-      onBlur={() =>
-        setTimeout(() => setShowLetterTypeDropdown(false), 150)
-      }
+      onBlur={scheduleClose}
       className={cn(
         "w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-sm font-medium transition-all",
         letterType
@@ -81,6 +88,7 @@ export const LetterTypeSelect = ({
             <button
               key={opt.value}
               onMouseDown={() => {
+                cancelClose();
                 setLetterType(opt.value);
                 setShowLetterTypeDropdown(false);
               }}
@@ -106,4 +114,5 @@ export const LetterTypeSelect = ({
       )}
     </AnimatePresence>
   </div>
-);
+  );
+};

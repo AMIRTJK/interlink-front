@@ -20,7 +20,7 @@ export const NewCorrespondenceTableWrapper = ({
   const folder_id = pathId ?? searchParams.get("folder_id");
 
   const { params, url } = useMemo(() => {
-    let currentParams = { ...baseParams };
+    const currentParams = { ...baseParams };
 
     if (folder_id) {
       currentParams.folder_id = parseInt(folder_id, 10);

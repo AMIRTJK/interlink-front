@@ -1,5 +1,6 @@
 import type { ElementType, MouseEventHandler } from "react";
 import { toneStyle, type TReliefTone } from "./model";
+import { Tooltip } from "@shared/ui";
 
 // Объёмная круглая кнопка — основной орган управления макета: блик сверху,
 // цветная заливка, опора снизу. Форма и тени живут в CSS (.chat-relief-action),
@@ -32,18 +33,19 @@ export const ReliefActionButton = ({
   iconSize,
   className = "",
 }: IProps) => (
-  <button
-    type="button"
-    onClick={onClick}
-    disabled={disabled}
-    aria-label={label}
-    // Кнопки без переключаемого состояния не должны объявлять его вовсе:
-    // aria-pressed="false" на обычной кнопке читается как «выключено».
-    aria-pressed={isActive === undefined ? undefined : isActive}
-    title={label}
-    className={`chat-relief-action ${className}`}
-    style={{ ...toneStyle(tone), width: size, height: size }}
-  >
-    <Icon style={{ width: iconSize ?? size / 2, height: iconSize ?? size / 2 }} />
-  </button>
+  <Tooltip title={label}>
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={label}
+      // Кнопки без переключаемого состояния не должны объявлять его вовсе:
+      // aria-pressed="false" на обычной кнопке читается как «выключено».
+      aria-pressed={isActive === undefined ? undefined : isActive}
+      className={`chat-relief-action ${className}`}
+      style={{ ...toneStyle(tone), width: size, height: size }}
+    >
+      <Icon style={{ width: iconSize ?? size / 2, height: iconSize ?? size / 2 }} />
+    </button>
+  </Tooltip>
 );

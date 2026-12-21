@@ -81,8 +81,9 @@ export const useVersionSwitching = ({
         // Переключение версии восстанавливает и её раскладку — иначе поля
         // остались бы от предыдущей открытой версии.
         applyDocLayout(target?.layout ?? null);
-        editorRef.current.innerHTML = sanitizeHtml(content);
-        setEditorContent(content);
+        const safeContent = sanitizeHtml(content);
+        editorRef.current.innerHTML = safeContent;
+        setEditorContent(safeContent);
         setHasLocalEdits(false);
         if (!target?.is_selected && !finalSigner?.dsApplied) {
           setStampVisible(false);

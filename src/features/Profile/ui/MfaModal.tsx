@@ -1,4 +1,5 @@
 import { Copy, Loader2, ShieldCheck } from "lucide-react";
+import { Tooltip } from "@shared/ui";
 import { SettingsModalShell } from "./settings/SettingsModalShell";
 import {
   OtpInput,
@@ -88,14 +89,16 @@ export const MfaModal = ({
                   <code className="flex-1 break-all font-mono text-sm text-slate-700 dark:text-slate-200">
                     {setupData.secret}
                   </code>
-                  <button
-                    type="button"
-                    title="Скопировать"
-                    onClick={handleCopySecret}
-                    className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-slate-400 transition-colors hover:bg-slate-200 hover:text-slate-600 dark:hover:bg-th-high dark:hover:text-slate-200"
-                  >
-                    <Copy className="h-4 w-4" />
-                  </button>
+                  <Tooltip title="Скопировать">
+                    <button
+                      type="button"
+                      aria-label="Скопировать ключ"
+                      onClick={handleCopySecret}
+                      className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-slate-400 transition-colors hover:bg-slate-200 hover:text-slate-600 dark:hover:bg-th-high dark:hover:text-slate-200"
+                    >
+                      <Copy className="h-4 w-4" />
+                    </button>
+                  </Tooltip>
                 </div>
               </div>
 

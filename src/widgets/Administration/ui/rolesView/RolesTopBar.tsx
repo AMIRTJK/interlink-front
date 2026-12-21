@@ -2,6 +2,7 @@ import * as React from "react";
 import { Plus, LayoutGrid, List, ShieldPlus } from "lucide-react";
 import { T } from "../../theme/tokens";
 import type { RolesViewMode } from "./rolesViewModel";
+import { Tooltip } from "@shared/ui";
 
 interface IProps {
   viewMode: RolesViewMode;
@@ -50,50 +51,52 @@ export function RolesTopBar({
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-          <button
-            onClick={() => onSwitchView("block")}
-            title="Блочный вид"
-            aria-label="Блочный вид"
-            style={{
-              width: 32,
-              height: 32,
-              borderRadius: 8,
-              border: viewMode === "block" ? "none" : `1px solid ${T.border}`,
-              background: viewMode === "block" ? T.accent : T.surface,
-              color: viewMode === "block" ? "#FFFFFF" : "#94A3B8",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              cursor: "pointer",
-              transition: "all 0.15s ease",
-              flexShrink: 0,
-              padding: 0,
-            }}
-          >
-            <LayoutGrid size={15} />
-          </button>
-          <button
-            onClick={() => onSwitchView("registry")}
-            title="Реестровый вид"
-            aria-label="Реестровый вид"
-            style={{
-              width: 32,
-              height: 32,
-              borderRadius: 8,
-              border: viewMode === "registry" ? "none" : `1px solid ${T.border}`,
-              background: viewMode === "registry" ? T.accent : T.surface,
-              color: viewMode === "registry" ? "#FFFFFF" : "#94A3B8",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              cursor: "pointer",
-              transition: "all 0.15s ease",
-              flexShrink: 0,
-              padding: 0,
-            }}
-          >
-            <List size={15} />
-          </button>
+          <Tooltip title="Блочный вид">
+            <button
+              onClick={() => onSwitchView("block")}
+              aria-label="Блочный вид"
+              style={{
+                width: 32,
+                height: 32,
+                borderRadius: 8,
+                border: viewMode === "block" ? "none" : `1px solid ${T.border}`,
+                background: viewMode === "block" ? T.accent : T.surface,
+                color: viewMode === "block" ? "#FFFFFF" : T.textFaint,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                cursor: "pointer",
+                transition: "all 0.15s ease",
+                flexShrink: 0,
+                padding: 0,
+              }}
+            >
+              <LayoutGrid size={15} />
+            </button>
+          </Tooltip>
+          <Tooltip title="Реестровый вид">
+            <button
+              onClick={() => onSwitchView("registry")}
+              aria-label="Реестровый вид"
+              style={{
+                width: 32,
+                height: 32,
+                borderRadius: 8,
+                border: viewMode === "registry" ? "none" : `1px solid ${T.border}`,
+                background: viewMode === "registry" ? T.accent : T.surface,
+                color: viewMode === "registry" ? "#FFFFFF" : T.textFaint,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                cursor: "pointer",
+                transition: "all 0.15s ease",
+                flexShrink: 0,
+                padding: 0,
+              }}
+            >
+              <List size={15} />
+            </button>
+          </Tooltip>
         </div>
         <button
           onClick={onCreateUiPerm}

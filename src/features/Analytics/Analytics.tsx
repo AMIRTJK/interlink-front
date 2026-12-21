@@ -1,7 +1,7 @@
 import { useEffect, lazy, Suspense } from "react";
-import { useAnalytics } from "@shared/lib/hooks/useAnalytics";
+import { useAnalytics } from "./model/useAnalytics";
 import { tokenControl } from "@shared/lib";
-import { If, Loader } from "@shared/ui";
+import { ErrorBoundary, If, Loader, renderBlockErrorFallback } from "@shared/ui";
 import { UseSkeleton } from "@shared/ui/Skeleton/ui";
 
 const Alert = lazy(() =>
@@ -54,12 +54,17 @@ export const Analytics = () => {
         </If>
 
         {hero && activity && (
-          <Suspense fallback={<Loader />}>
-            <div className="space-y-6">
-              <HeroSection data={hero} />
-              <ActivityChart data={activity} />
-            </div>
-          </Suspense>
+          <ErrorBoundary
+            name="analytics-charts"
+            fallback={renderBlockErrorFallback}
+          >
+            <Suspense fallback={<Loader />}>
+              <div className="space-y-6">
+                <HeroSection data={hero} />
+                <ActivityChart data={activity} />
+              </div>
+            </Suspense>
+          </ErrorBoundary>
         )}
       </div>
     </div>

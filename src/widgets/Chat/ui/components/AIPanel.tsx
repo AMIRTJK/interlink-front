@@ -70,9 +70,9 @@ export const AIPanel: React.FC<AIPanelProps> = ({
         </div>
       ) : (
         <div className="flex flex-col gap-2">
-          {suggestions.map((sug, i) => (
+          {suggestions.map((sug) => (
             <button
-              key={i}
+              key={sug}
               onClick={() => onSelect(sug)}
               className="text-left text-xs p-2.5 rounded-xl transition-all duration-200 ease-in-out cursor-pointer bg-[var(--th-chip-bg)] hover:bg-[var(--th-hover-bg-strong)] text-[var(--th-text)]"
             >

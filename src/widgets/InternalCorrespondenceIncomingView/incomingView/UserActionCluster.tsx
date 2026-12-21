@@ -1,7 +1,7 @@
 import React from "react";
 import { Check } from "lucide-react";
 import { cn } from "@shared/lib";
-import { If } from "@shared/ui";
+import { If, Tooltip } from "@shared/ui";
 import { ActionUser, initialsOf } from "./incomingViewModel";
 
 interface IProps {
@@ -23,16 +23,16 @@ export const UserActionCluster: React.FC<IProps> = ({
           {users.slice(0, 3).map((au) => {
             const u = au.user || {};
             return (
-              <span
-                key={au.id || u.id}
-                title={u.full_name || "Без имени"}
-                className={cn(
-                  "w-6 h-6 rounded-full text-white text-[10px] font-bold flex items-center justify-center border-2 border-white",
-                  accent.avatar
-                )}
-              >
-                {initialsOf(u.full_name)}
-              </span>
+              <Tooltip key={au.id || u.id} title={u.full_name || "Без имени"}>
+                <span
+                  className={cn(
+                    "w-6 h-6 rounded-full text-white text-[10px] font-bold flex items-center justify-center border-2 border-white",
+                    accent.avatar
+                  )}
+                >
+                  {initialsOf(u.full_name)}
+                </span>
+              </Tooltip>
             );
           })}
         </div>

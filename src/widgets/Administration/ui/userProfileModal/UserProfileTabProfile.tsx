@@ -158,10 +158,10 @@ export function UserProfileTabProfile({
                 style={{
                   fontSize: 12,
                   fontWeight: 600,
-                  color: item.enabled ? T.success : "#94A3B8",
+                  color: item.enabled ? T.success : T.textFaint,
                   padding: "2px 8px",
                   borderRadius: 6,
-                  background: item.enabled ? "#ECFDF5" : T.hoverBg,
+                  background: item.enabled ? T.successSoft : T.hoverBg,
                 }}
               >
                 {item.enabled ? "Да" : "Нет"}

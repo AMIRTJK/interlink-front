@@ -8,7 +8,7 @@ import {
   Typography,
 } from "antd";
 import { getCorrespondenseOutgoingStatusLabel } from "./getCorrespondenseOutgoingStatusLabel";
-import { getCorrespondenceLinkTypeLabel } from "../getCorrespondenceLinkTypeLabel";
+import { getCorrespondenceLinkTypeLabel } from "@entities/correspondence";
 
 import archiveIcon from "../../../../assets/icons/archive-icon.svg";
 import pinnedIcon from "../../../../assets/icons/pinned-icon.svg";

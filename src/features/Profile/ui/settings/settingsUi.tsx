@@ -7,8 +7,8 @@ import {
   useState,
 } from "react";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
-import { THEMES } from "@widgets/layout/ui/designSettings";
-import { useDesignSettings } from "@widgets/layout/ui/useDesignSettings";
+import { THEMES } from "@shared/config";
+import { useDesignSettings } from "@shared/lib";
 
 /**
  * Оформление окон настроек: тема из «Выберите тему» + тёмный режим.

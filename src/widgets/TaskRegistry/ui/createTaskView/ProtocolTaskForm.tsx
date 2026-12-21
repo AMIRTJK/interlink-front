@@ -1,4 +1,4 @@
-import { Pen, ArrowLeft, Check } from "lucide-react";
+import { Pen, Check } from "lucide-react";
 import { motion } from "framer-motion";
 import type { BatchRow, Colleague, SubRow, IBatchGlobal } from "../../model/types";
 import { ProtocolHeaderDetails } from "./protocol/ProtocolHeaderDetails";

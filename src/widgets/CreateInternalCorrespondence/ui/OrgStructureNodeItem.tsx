@@ -36,6 +36,8 @@ export const OrgStructureNodeItem = ({
       >
         {hasChildren && (
           <button
+            type="button"
+            aria-label={isExpanded ? "Свернуть" : "Развернуть"}
             onClick={(e) => {
               e.stopPropagation();
               setIsExpanded(!isExpanded);

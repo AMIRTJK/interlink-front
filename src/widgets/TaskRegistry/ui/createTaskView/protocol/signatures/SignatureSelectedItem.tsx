@@ -43,14 +43,16 @@ export function SignatureSelectedItem({ colleague, isView, onRemove }: IProps) {
           </div>
         </div>
         {!isView && (
-          <button
-            type="button"
-            onClick={() => onRemove(colleague.id)}
-            className="text-slate-400 hover:text-rose-500 transition-colors shrink-0 cursor-pointer"
-            title="Удалить"
-          >
-            <X size={14} />
-          </button>
+          <Tooltip title="Удалить">
+            <button
+              type="button"
+              onClick={() => onRemove(colleague.id)}
+              className="text-slate-400 hover:text-rose-500 transition-colors shrink-0 cursor-pointer"
+              aria-label="Удалить"
+            >
+              <X size={14} />
+            </button>
+          </Tooltip>
         )}
       </div>
     </Tooltip>

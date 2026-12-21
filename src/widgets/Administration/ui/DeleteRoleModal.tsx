@@ -67,7 +67,9 @@ export function DeleteRoleModal({
             Удаление роли
           </h2>
           <button
+            type="button"
             onClick={onClose}
+            aria-label="Закрыть"
             style={{
               background: "none",
               border: "none",
@@ -87,9 +89,9 @@ export function DeleteRoleModal({
             gap: 12,
             alignItems: "flex-start",
             padding: "14px 16px",
-            background: "#FEF2F2",
+            background: T.dangerSoft,
             borderRadius: 8,
-            border: "1px solid #FECACA",
+            border: `1px solid ${T.dangerBorder}`,
             marginBottom: 6,
           }}
         >
@@ -102,7 +104,7 @@ export function DeleteRoleModal({
             style={{
               margin: 0,
               fontSize: 13,
-              color: "#7F1D1D",
+              color: T.dangerText,
               lineHeight: 1.6,
               fontFamily: T.font,
             }}

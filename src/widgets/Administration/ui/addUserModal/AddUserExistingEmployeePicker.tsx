@@ -68,10 +68,12 @@ export function AddUserExistingEmployeePicker({
         />
         {existingSearch && (
           <button
+            type="button"
             onClick={(e) => {
               e.stopPropagation();
               onClearExistingSearch();
             }}
+            aria-label="Очистить поиск"
             style={{
               background: "none",
               border: "none",
@@ -128,7 +130,7 @@ export function AddUserExistingEmployeePicker({
                     border: "none",
                     cursor: "pointer",
                     textAlign: "left",
-                    background: isSelected ? "#EFF6FF" : "transparent",
+                    background: isSelected ? T.accentSoft : "transparent",
                     fontFamily: T.font,
                     borderBottom: `1px solid ${T.border}`,
                   }}
@@ -142,7 +144,7 @@ export function AddUserExistingEmployeePicker({
                     (
                       e.currentTarget as HTMLButtonElement
                     ).style.background = isSelected
-                      ? "#EFF6FF"
+                      ? T.accentSoft
                       : "transparent";
                   }}
                 >

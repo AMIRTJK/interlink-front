@@ -5,6 +5,7 @@ import {
   CREATE_ROLE_COLORS,
   DESC_MAX,
 } from "./createRoleModalModel";
+import { Tooltip } from "@shared/ui";
 
 interface IProps {
   roleName: string;
@@ -121,36 +122,36 @@ export function CreateRoleMetadataSidebar({
             {CREATE_ROLE_COLORS.map((c) => {
               const isActive = colorId === c.id;
               return (
-                <button
-                  key={c.id}
-                  type="button"
-                  onClick={() => onColorIdChange(c.id)}
-                  title={c.label}
-                  aria-label={c.label}
-                  aria-pressed={isActive}
-                  style={{
-                    width: 28,
-                    height: 28,
-                    borderRadius: "50%",
-                    background: c.text,
-                    border: "2.5px solid #FFFFFF",
-                    boxShadow: isActive
-                      ? `0 0 0 2.5px ${c.text}`
-                      : `0 0 0 1px ${T.border}`,
-                    cursor: "pointer",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    transform: isActive ? "scale(1.12)" : "scale(1)",
-                    transition:
-                      "transform 0.18s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.15s",
-                    padding: 0,
-                  }}
-                >
-                  {isActive && (
-                    <Check size={12} color="#fff" strokeWidth={3} />
-                  )}
-                </button>
+                <Tooltip key={c.id} title={c.label}>
+                  <button
+                    type="button"
+                    onClick={() => onColorIdChange(c.id)}
+                    aria-label={c.label}
+                    aria-pressed={isActive}
+                    style={{
+                      width: 28,
+                      height: 28,
+                      borderRadius: "50%",
+                      background: c.text,
+                      border: "2.5px solid #FFFFFF",
+                      boxShadow: isActive
+                        ? `0 0 0 2.5px ${c.text}`
+                        : `0 0 0 1px ${T.border}`,
+                      cursor: "pointer",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      transform: isActive ? "scale(1.12)" : "scale(1)",
+                      transition:
+                        "transform 0.18s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.15s",
+                      padding: 0,
+                    }}
+                  >
+                    {isActive && (
+                      <Check size={12} color="#fff" strokeWidth={3} />
+                    )}
+                  </button>
+                </Tooltip>
               );
             })}
           </div>

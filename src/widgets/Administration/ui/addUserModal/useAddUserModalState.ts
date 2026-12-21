@@ -5,6 +5,7 @@ import type { IAdminUser } from "@entities/hr";
 import type { ExtUser } from "../../model";
 import { adaptExtUser, unwrapList } from "../../lib/adapters";
 import { useOutsideMouseDown } from "../../lib/useOutsideMouseDown";
+import { useSetUserRolesMutation } from "../../lib/useSetUserRolesMutation";
 import { useAddUserDirectories } from "./useAddUserDirectories";
 import {
   type AddUserEmployeeTab,
@@ -83,14 +84,7 @@ export function useAddUserModalState({
       invalidate: [ApiRoutes.GET_USERS],
     },
   });
-  const setUserRolesM = useMutationQuery({
-    url: () => ApiRoutes.SET_USER_ROLES,
-    method: "POST",
-    messages: {
-      suppressSuccessToast: true,
-      invalidate: [ApiRoutes.GET_USERS],
-    },
-  });
+  const setUserRolesM = useSetUserRolesMutation();
 
   const selectExistingEmployee = (u: ExtUser) => {
     setSelectedEmployee({ source: "existing", user: u });

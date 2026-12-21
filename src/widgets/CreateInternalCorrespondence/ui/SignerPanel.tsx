@@ -2,7 +2,7 @@ import React, { useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { PenLine, UserPlus, User, X } from "lucide-react";
 import { cn } from "@shared/lib";
-import { If } from "@shared/ui";
+import { If, Tooltip } from "@shared/ui";
 import type { FinalSigner, RecipientOption } from "../types";
 import { SignerCard } from "./SignerCard";
 import { useAutoPositionDrawer } from "../lib/useAutoPositionDrawer";
@@ -58,7 +58,6 @@ export const SignerPanel = ({
   const [search, setSearch] = useState("");
   const drawerRef = useRef<HTMLDivElement>(null);
   useAutoPositionDrawer({ isOpen, drawerRef });
-
   const filteredUsers = availableUsers
     .filter((u) => u.name.toLowerCase().includes(search.toLowerCase()))
     .slice(0, 15);
@@ -113,9 +112,7 @@ export const SignerPanel = ({
               exit={{ opacity: 0, scale: 0.96 }}
               transition={{ type: "spring", stiffness: 320, damping: 28 }}
               className="w-72 bg-white rounded-2xl border border-slate-200 shadow-2xl flex flex-col dark:bg-th-raised dark:border-th-high"
-              style={{
-                maxHeight: "var(--icc-panel-max-h, 70vh)",
-              }}
+              style={{ maxHeight: "var(--icc-panel-max-h, 70vh)" }}
               onClick={(e) => e.stopPropagation()}
             >
             <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between flex-shrink-0 dark:border-th-high">
@@ -139,19 +136,23 @@ export const SignerPanel = ({
               </span>
               <div className="flex items-center gap-1">
                 <If is={docCreator && finalSigner?.id !== String(docCreator.id)}>
-                  <button
-                    onClick={assignSelfAsSigner}
-                    disabled={isSigned}
-                    title="Назначить себя"
-                    className={cn(
-                      "flex items-center justify-center w-7 h-7 rounded-lg transition-colors border",
-                      isSigned
-                        ? "bg-slate-100 border-slate-200 text-slate-300 cursor-not-allowed dark:bg-th-high dark:border-th-high"
-                        : "bg-white border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-800 dark:bg-th-raised dark:border-th-high dark:text-slate-400 dark:hover:bg-th-high dark:hover:text-slate-100"
-                    )}
-                  >
-                    <User size={12} />
-                  </button>
+                  <Tooltip title="Назначить себя">
+                    <span className="inline-flex flex-shrink-0">
+                      <button
+                        onClick={assignSelfAsSigner}
+                        disabled={isSigned}
+                        aria-label="Назначить себя"
+                        className={cn(
+                          "flex items-center justify-center w-7 h-7 rounded-lg transition-colors border",
+                          isSigned
+                            ? "bg-slate-100 border-slate-200 text-slate-300 cursor-not-allowed dark:bg-th-high dark:border-th-high"
+                            : "bg-white border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-800 dark:bg-th-raised dark:border-th-high dark:text-slate-400 dark:hover:bg-th-high dark:hover:text-slate-100"
+                        )}
+                      >
+                        <User size={12} />
+                      </button>
+                    </span>
+                  </Tooltip>
                 </If>
                 <button
                   onClick={() => setShowDropdown((v) => !v)}

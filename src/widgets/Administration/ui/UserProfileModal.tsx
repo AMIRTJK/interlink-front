@@ -1,7 +1,11 @@
 import { Loader } from "@shared/ui/Loader";
 import { T } from "../theme/tokens";
 import type { ExtUser, RoleCard } from "../model";
-import { mockSessions, mockHistory, mockProfileStats } from "../lib/mock";
+import {
+  NO_HISTORY,
+  NO_SESSIONS,
+  PROFILE_STATS_NO_DATA,
+} from "./userProfileModal/userProfileModalModel";
 
 import { useUserProfileModalState } from "./userProfileModal/useUserProfileModalState";
 import { UserProfileHeader } from "./userProfileModal/UserProfileHeader";
@@ -64,10 +68,6 @@ export function UserProfileModal({
     onRolesSaved,
   });
 
-  const stats = mockProfileStats();
-  const sessions = mockSessions();
-  const historyItems = mockHistory();
-
   return (
     <div
       style={{
@@ -112,7 +112,7 @@ export function UserProfileModal({
             <>
               {activeTab === "profile" && (
                 <UserProfileTabProfile
-                  stats={stats}
+                  stats={PROFILE_STATS_NO_DATA}
                   localRoles={localRoles}
                   setLocalRoles={setLocalRoles}
                   selectedPermRole={selectedPermRole}
@@ -144,12 +144,12 @@ export function UserProfileModal({
               {activeTab === "sessions" && (
                 <UserProfileTabSessions
                   lastActivity={user.lastActivity}
-                  sessions={sessions}
+                  sessions={NO_SESSIONS}
                 />
               )}
 
               {activeTab === "history" && (
-                <UserProfileTabHistory historyItems={historyItems} />
+                <UserProfileTabHistory historyItems={NO_HISTORY} />
               )}
             </>
           )}

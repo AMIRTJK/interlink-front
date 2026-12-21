@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { motion } from "framer-motion";
 import { Trash, X, MessageCircleOff, AlertTriangle } from "lucide-react";
 import { PaperShredder } from "./PaperShredder";
@@ -41,10 +41,12 @@ export const DeleteConversationModal: React.FC<DeleteConversationModalProps> = (
   const [deleteMode, setDeleteMode] = useState<"me" | "everyone" | null>(null);
 
   const onDeleteForMeRef = useRef(onDeleteForMe);
-  onDeleteForMeRef.current = onDeleteForMe;
-
   const onDeleteForEveryoneRef = useRef(onDeleteForEveryone);
-  onDeleteForEveryoneRef.current = onDeleteForEveryone;
+
+  useEffect(() => {
+    onDeleteForMeRef.current = onDeleteForMe;
+    onDeleteForEveryoneRef.current = onDeleteForEveryone;
+  }, [onDeleteForMe, onDeleteForEveryone]);
 
   const handleDelete = (mode: "me" | "everyone") => {
     setDeleteMode(mode);
@@ -100,7 +102,9 @@ export const DeleteConversationModal: React.FC<DeleteConversationModalProps> = (
           </div>
           {phase === "choice" && (
             <button
+              type="button"
               onClick={onCancel}
+              aria-label={cancelLabel}
               className="ml-auto w-7 h-7 rounded-full flex items-center justify-center transition-all duration-200 ease-in-out hover:scale-110 hover:bg-[var(--th-hover-bg-strong)] text-[var(--th-text-muted)]"
             >
               <X className="w-4 h-4" />

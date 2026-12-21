@@ -8,6 +8,7 @@ import { useGetQuery } from '@shared/lib';
 import { EmployeePickerRow } from './employeePickerModal/EmployeePickerRow';
 import { EmployeePickerSkeleton } from './employeePickerModal/EmployeePickerSkeleton';
 import { EmployeePickerPagination } from './employeePickerModal/EmployeePickerPagination';
+import { Tooltip } from "@shared/ui";
 
 export interface IEmployeePickerModalProps {
   employees: IEmployee[];
@@ -120,7 +121,9 @@ export const EmployeePickerModal = ({
               {title}
             </h3>
             <button
+              type="button"
               onClick={onClose}
+              aria-label="Закрыть"
               className={`p-1.5 rounded-xl transition-colors ${
                 dark ? 'hover:bg-th-raised text-gray-400' : 'hover:bg-gray-100 text-gray-400'
               }`}
@@ -146,24 +149,26 @@ export const EmployeePickerModal = ({
             />
             <If is={!!search}>
               <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={handleSearchSubmit}
-                  className="p-1 rounded-lg text-th-accent-500 hover:bg-th-accent-50 dark:hover:bg-th-accent-950/30 transition-colors cursor-pointer"
-                  title="Искать"
-                  aria-label="Искать"
-                >
-                  <Search size={14} />
-                </button>
-                <button
-                  type="button"
-                  onClick={handleClear}
-                  className="p-1 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer"
-                  title="Очистить"
-                  aria-label="Очистить"
-                >
-                  <X size={14} />
-                </button>
+                <Tooltip title="Искать">
+                  <button
+                    type="button"
+                    onClick={handleSearchSubmit}
+                    className="p-1 rounded-lg text-th-accent-500 hover:bg-th-accent-50 dark:hover:bg-th-accent-950/30 transition-colors cursor-pointer"
+                    aria-label="Искать"
+                  >
+                    <Search size={14} />
+                  </button>
+                </Tooltip>
+                <Tooltip title="Очистить">
+                  <button
+                    type="button"
+                    onClick={handleClear}
+                    className="p-1 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer"
+                    aria-label="Очистить"
+                  >
+                    <X size={14} />
+                  </button>
+                </Tooltip>
               </div>
             </If>
           </div>

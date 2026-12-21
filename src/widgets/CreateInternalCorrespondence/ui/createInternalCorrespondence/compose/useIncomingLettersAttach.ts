@@ -9,8 +9,6 @@ export const useIncomingLettersAttach = ({ id, attachIncoming }: TParams) => {
   const [attachedIncomingLetters, setAttachedIncomingLetters] = useState<any[]>(
     [],
   );
-  const [showIncomingSearch, setShowIncomingSearch] = useState(false);
-  const [incomingLetterSearch, setIncomingLetterSearch] = useState("");
 
   const addIncomingLetter = (letter: any) => {
     const alreadyAdded = attachedIncomingLetters.some(
@@ -38,10 +36,6 @@ export const useIncomingLettersAttach = ({ id, attachIncoming }: TParams) => {
 
   return {
     attachedIncomingLetters,
-    showIncomingSearch,
-    setShowIncomingSearch,
-    incomingLetterSearch,
-    setIncomingLetterSearch,
     addIncomingLetter,
     removeIncomingLetter,
     handleAttachIncomingLetters,

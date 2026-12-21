@@ -1,4 +1,5 @@
 import { T, getRoleColor } from "../../theme/tokens";
+import { Tooltip } from "@shared/ui";
 
 interface IProps {
   roleName: string;
@@ -62,26 +63,26 @@ export function RoleDrawerMembers({ roleName, userCount, memberInitials }: IProp
             }}
           >
             {memberInitials.map((initials, idx) => (
-              <div
-                key={`${initials}-${idx}`}
-                title={initials}
-                style={{
-                  width: 30,
-                  height: 30,
-                  borderRadius: "50%",
-                  background: roleCfg.bg,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  fontSize: 9,
-                  fontWeight: 700,
-                  color: roleCfg.text,
-                  border: `1.5px solid ${T.surface}`,
-                  flexShrink: 0,
-                }}
-              >
-                {initials}
-              </div>
+              <Tooltip key={`${initials}-${idx}`} title={initials}>
+                <div
+                  style={{
+                    width: 30,
+                    height: 30,
+                    borderRadius: "50%",
+                    background: roleCfg.bg,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    fontSize: 9,
+                    fontWeight: 700,
+                    color: roleCfg.text,
+                    border: `1.5px solid ${T.surface}`,
+                    flexShrink: 0,
+                  }}
+                >
+                  {initials}
+                </div>
+              </Tooltip>
             ))}
           </div>
         )}

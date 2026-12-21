@@ -48,6 +48,7 @@ export const TaskPanel: React.FC<IProps> = ({ onClose, correspondenceId }) => {
         </div>
         <div className="flex items-center gap-1">
           <button
+            aria-label="Закрыть"
             type="button"
             onClick={onClose}
             className="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer dark:hover:text-slate-300 dark:hover:bg-th-high"

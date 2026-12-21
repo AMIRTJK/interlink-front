@@ -59,13 +59,17 @@ export function AddDeptCuratorSlot({
             </p>
           </div>
           <button
+            type="button"
             onClick={onClear}
+            aria-label="Убрать куратора"
             className={`p-1 rounded-lg transition-colors ${personActionCls}`}
           >
             <X size={13} />
           </button>
           <button
+            type="button"
             onClick={onOpenPicker}
+            aria-label="Изменить куратора"
             className={`p-1 rounded-lg transition-colors ${personActionCls}`}
           >
             <Pencil size={13} />

@@ -47,7 +47,7 @@ export function CreateRoleHeader({ onClose }: IProps) {
               gap: 6,
               padding: "5px 12px",
               borderRadius: 20,
-              background: "#EFF6FF",
+              background: T.accentSoft,
               color: T.accent,
               fontSize: 11,
               fontWeight: 600,

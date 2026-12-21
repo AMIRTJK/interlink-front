@@ -42,7 +42,9 @@ export const useEmployeesLogic = () => {
     try {
       const saved = localStorage.getItem(EMPLOYEES_VIEW_STORAGE_KEY);
       if (saved === "table" || saved === "cards") return saved;
-    } catch {}
+    } catch {
+      // ignore storage errors
+    }
     return "table";
   });
 
@@ -50,7 +52,9 @@ export const useEmployeesLogic = () => {
     setView(newView);
     try {
       localStorage.setItem(EMPLOYEES_VIEW_STORAGE_KEY, newView);
-    } catch {}
+    } catch {
+      // ignore storage errors
+    }
   }, []);
 
   const [search, setSearch] = useState("");

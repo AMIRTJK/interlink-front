@@ -1,11 +1,11 @@
-import { Outlet } from "react-router-dom";
 import { Header } from "./Header";
+import { RouteOutlet } from "./RouteOutlet";
 import { Sidebar } from "./Sidebar";
 import { BottomNav } from "./BottomNav";
 import { ChatFloatingButton } from "./ChatFloatingButton";
 import { THEMES, resolveBackground } from "./designSettings";
 import { useLayoutMode } from "./useLayoutMode";
-import { useDesignSettings } from "./useDesignSettings";
+import { useDesignSettings } from "@shared/lib";
 import { If } from "@shared/ui";
 import { NEW_YEAR_WINTER_BG, NewYearLayer, useNewYearMode } from "@features/NewYearMode";
 
@@ -54,7 +54,7 @@ export const ProfileLayout = () => {
             />
           </If>
           <main className="flex-1 pb-10 overflow-x-hidden">
-            <Outlet context={{ currentTheme }} />
+            <RouteOutlet context={{ currentTheme }} />
           </main>
         </div>
 

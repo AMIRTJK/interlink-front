@@ -1,4 +1,5 @@
 import { Search, X, ChevronUp, ChevronDown } from "lucide-react";
+import { Tooltip } from "@shared/ui";
 
 interface IProps {
   query: string;
@@ -36,33 +37,43 @@ export const NavigationSearchBar = ({
       />
       <div className="absolute right-1 flex items-center gap-0.5">
         {query.trim() !== "" && (
-          <button
-            type="button"
-            onClick={onClear}
-            title="Очистить"
-            className="p-1 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer dark:hover:text-slate-200 dark:hover:bg-th-high"
-          >
-            <X size={12} />
-          </button>
+          <Tooltip title="Очистить">
+            <button
+              type="button"
+              onClick={onClear}
+              aria-label="Очистить"
+              className="p-1 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer dark:hover:text-slate-200 dark:hover:bg-th-high"
+            >
+              <X size={12} />
+            </button>
+          </Tooltip>
         )}
-        <button
-          type="button"
-          onClick={() => onStep(-1)}
-          disabled={!hitsCount}
-          title="Предыдущее совпадение"
-          className="p-1 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer dark:hover:text-slate-200 dark:hover:bg-th-high"
-        >
-          <ChevronUp size={12} />
-        </button>
-        <button
-          type="button"
-          onClick={() => onStep(1)}
-          disabled={!hitsCount}
-          title="Следующее совпадение"
-          className="p-1 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer dark:hover:text-slate-200 dark:hover:bg-th-high"
-        >
-          <ChevronDown size={12} />
-        </button>
+        <Tooltip title="Предыдущее совпадение">
+          <span className="inline-flex flex-shrink-0">
+            <button
+              type="button"
+              onClick={() => onStep(-1)}
+              disabled={!hitsCount}
+              aria-label="Предыдущее совпадение"
+              className="p-1 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer dark:hover:text-slate-200 dark:hover:bg-th-high"
+            >
+              <ChevronUp size={12} />
+            </button>
+          </span>
+        </Tooltip>
+        <Tooltip title="Следующее совпадение">
+          <span className="inline-flex flex-shrink-0">
+            <button
+              type="button"
+              onClick={() => onStep(1)}
+              disabled={!hitsCount}
+              aria-label="Следующее совпадение"
+              className="p-1 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer dark:hover:text-slate-200 dark:hover:bg-th-high"
+            >
+              <ChevronDown size={12} />
+            </button>
+          </span>
+        </Tooltip>
       </div>
     </div>
     {query.trim() !== "" && (

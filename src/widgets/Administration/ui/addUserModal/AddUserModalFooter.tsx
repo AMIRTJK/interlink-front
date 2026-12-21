@@ -49,7 +49,7 @@ export function AddUserModalFooter({
                 width: 24,
                 height: 24,
                 borderRadius: "50%",
-                background: "#EFF6FF",
+                background: T.accentSoft,
                 display: "inline-flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -71,7 +71,7 @@ export function AddUserModalFooter({
             </span>
           </span>
         ) : (
-          <span style={{ color: "#94A3B8" }}>Сотрудник не выбран</span>
+          <span style={{ color: T.textFaint }}>Сотрудник не выбран</span>
         )}
       </div>
       <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>

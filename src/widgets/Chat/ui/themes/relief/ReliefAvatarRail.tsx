@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { If } from "@shared/ui";
+import { If, Tooltip } from "@shared/ui";
 import type { Contact } from "../../../model";
 import type { Translations } from "../../../lib/translations";
 import { ReliefAvatar } from "./ReliefAvatar";
@@ -72,29 +72,29 @@ export const ReliefAvatarRail = ({
               const isActive = contact.id === activeContactId;
               const unread = contact.unreadCount ?? 0;
               return (
-                <button
-                  key={contact.id}
-                  type="button"
-                  onClick={() => onContactSwitch(contact.id)}
-                  aria-label={contact.name}
-                  aria-current={isActive}
-                  title={contact.name}
-                  className="chat-relief-card relative flex items-center justify-center"
-                >
-                  <ReliefAvatar contact={contact} size={RAIL_AVATAR_SIZE} />
+                <Tooltip key={contact.id} title={contact.name}>
+                  <button
+                    type="button"
+                    onClick={() => onContactSwitch(contact.id)}
+                    aria-label={contact.name}
+                    aria-current={isActive}
+                    className="chat-relief-card relative flex items-center justify-center"
+                  >
+                    <ReliefAvatar contact={contact} size={RAIL_AVATAR_SIZE} />
 
-                  {unread > 0 && (
-                    <span
-                      className="absolute -top-1 -right-1 z-20 min-w-[18px] h-[18px] px-1 rounded-full text-[9px] font-bold flex items-center justify-center"
-                      style={{
-                        background: "var(--th-badge-unread)",
-                        color: "var(--chat-relief-on-color)",
-                      }}
-                    >
-                      {unread > 9 ? "9+" : unread}
-                    </span>
-                  )}
-                </button>
+                    {unread > 0 && (
+                      <span
+                        className="absolute -top-1 -right-1 z-20 min-w-[18px] h-[18px] px-1 rounded-full text-[9px] font-bold flex items-center justify-center"
+                        style={{
+                          background: "var(--th-badge-unread)",
+                          color: "var(--chat-relief-on-color)",
+                        }}
+                      >
+                        {unread > 9 ? "9+" : unread}
+                      </span>
+                    )}
+                  </button>
+                </Tooltip>
               );
             })}
           </div>

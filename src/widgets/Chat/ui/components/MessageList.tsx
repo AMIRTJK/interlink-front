@@ -121,13 +121,6 @@ export const MessageList = ({
     return groups;
   }, [messages, lang, t]);
 
-  if (targetHighlightedMessageId || returnToMessageId) {
-    console.log("[MessageList] Render with active reply state:", {
-      targetHighlightedMessageId,
-      returnToMessageId,
-    });
-  }
-
   return (
     <div
       className="flex-1 relative overflow-hidden"

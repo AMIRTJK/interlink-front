@@ -1,4 +1,4 @@
-import { normalizeSignatures } from "@widgets/CreateInternalCorrespondence/ui/createInternalCorrespondence/documentPrefillMappers";
+import { normalizeSignatures } from "@widgets/CreateInternalCorrespondence";
 import { PreviewApprover, GRADIENTS } from "./incomingPreviewModalModel";
 
 export const getInitials = (fullName: string): string => {
@@ -50,6 +50,7 @@ export const buildPreviewApproversList = (
     }
 
     list.push({
+      id: `sig-${sig.id ?? user.id ?? idx}`,
       name,
       shortName: getShortName(name),
       initials,
@@ -77,6 +78,7 @@ export const buildPreviewApproversList = (
     }
 
     list.push({
+      id: `app-${app.id ?? user.id ?? idx}`,
       name,
       shortName: getShortName(name),
       initials,

@@ -67,8 +67,8 @@ export const RenderFields = ({
 									</div>
 								)}
 							>
-								{colors.map((e, index) => (
-									<Select.Option key={index} value={e.value} label={e.value}>
+								{colors.map((e) => (
+									<Select.Option key={e.value} value={e.value} label={e.value}>
 										<div className="flex items-center gap-2">
 											<div
 												style={{
@@ -167,7 +167,7 @@ export const RenderFields = ({
 				<Button
 					type="primary"
 					htmlType="submit"
-					className="bg-[#0037af]!"
+					className="bg-th-accent-600!"
 					block
 				>
 					{isEvent

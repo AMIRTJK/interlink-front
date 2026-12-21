@@ -10,21 +10,22 @@ import {
 import { REVERB_CONFIG } from "@shared/config";
 import type { IChatTopicEvent } from "../model";
 import { chatUrls } from "./chatUrls";
+import { chatScreenRealtime, EVENTS } from "./chatRealtimeEvents";
 
-const EVENTS = [
-  ".chat.message.created",
-  ".chat.message.deleted",
-  ".chat.conversation.created",
-  ".chat.conversation.updated",
-  ".chat.read.updated",
-  ".chat.delivered.updated",
+const UPDATE_EVENTS = [
+  EVENTS.messageCreated,
+  EVENTS.messageDeleted,
+  EVENTS.conversationCreated,
+  EVENTS.conversationUpdated,
+  EVENTS.readUpdated,
+  EVENTS.deliveredUpdated,
 ] as const;
 
 const TOPIC_EVENTS = [
-  ".chat.topic.created",
-  ".chat.topic.updated",
-  ".chat.topic.deleted",
-  ".chat.message.moved",
+  EVENTS.topicCreated,
+  EVENTS.topicUpdated,
+  EVENTS.topicDeleted,
+  EVENTS.messageMoved,
 ] as const;
 
 /**
@@ -46,6 +47,7 @@ export const useGlobalChatRealtime = (currentUserId: number | null) => {
     let isCancelled = false;
 
     const handleUpdate = () => {
+      if (chatScreenRealtime.isActive()) return;
       queryClient.invalidateQueries({ queryKey: [chatUrls.counters] });
       queryClient.invalidateQueries({ queryKey: [chatUrls.conversations] });
     };
@@ -53,6 +55,7 @@ export const useGlobalChatRealtime = (currentUserId: number | null) => {
     // Беседа может быть не открыта: помечаем её топики и ленты устаревшими, а
     // перечитает их экран при открытии. Открытую беседу ведёт useChatRealtime.
     const handleTopicEvent = (event?: IChatTopicEvent) => {
+      if (chatScreenRealtime.isActive()) return;
       const id = event?.conversation_id ?? event?.topic?.conversation_id;
       if (!id) return;
       [chatUrls.topics(id), chatUrls.messages(id)].forEach((url) =>
@@ -66,7 +69,7 @@ export const useGlobalChatRealtime = (currentUserId: number | null) => {
         echo = instance;
 
         const channel = instance.private(userChannel);
-        EVENTS.forEach((event) => {
+        UPDATE_EVENTS.forEach((event) => {
           channel.listen(event, handleUpdate);
         });
         TOPIC_EVENTS.forEach((event) => {
@@ -81,7 +84,7 @@ export const useGlobalChatRealtime = (currentUserId: number | null) => {
       isCancelled = true;
       if (echo) {
         const channel = echo.private(userChannel);
-        EVENTS.forEach((event) => {
+        UPDATE_EVENTS.forEach((event) => {
           channel.stopListening(event, handleUpdate);
         });
         TOPIC_EVENTS.forEach((event) => {

@@ -17,19 +17,15 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
-    const iv = setInterval(
-      () =>
-        setProgress((p) => {
-          if (p >= 100) {
-            onClose();
-            return 100;
-          }
-          return p + 2;
-        }),
-      100,
-    );
+    const iv = setInterval(() => {
+      setProgress((p) => (p >= 100 ? 100 : p + 2));
+    }, 100);
     return () => clearInterval(iv);
-  }, [onClose]);
+  }, []);
+
+  useEffect(() => {
+    if (progress >= 100) onClose();
+  }, [progress, onClose]);
 
   return (
     <motion.div
@@ -74,7 +70,9 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
           </span>
           <span className="text-[var(--th-on-accent-faint)] text-xs ml-1">{hoursAgo}</span>
           <button
+            type="button"
             onClick={onClose}
+            aria-label="Закрыть историю"
             className="ml-auto w-7 h-7 rounded-full bg-[rgb(var(--th-on-accent-rgb)/0.2)] flex items-center justify-center text-[var(--th-on-accent)] transition-all duration-200 ease-in-out hover:bg-[rgb(var(--th-on-accent-rgb)/0.3)] hover:scale-110"
           >
             <X className="w-3.5 h-3.5" />

@@ -51,6 +51,8 @@ export const useEditorPagination = ({
     paginateEditor,
     marginLeft,
     marginRight,
+    editorRef,
+    setPageCount,
   ]);
 
   // Страховка от «пропущенной» пагинации: если высота содержимого изменилась
@@ -78,5 +80,5 @@ export const useEditorPagination = ({
       window.cancelAnimationFrame(raf);
       ro.disconnect();
     };
-  }, []);
+  }, [editorRef, lastPaginatedHeightRef, paginateEditorRef, setPageCount]);
 };

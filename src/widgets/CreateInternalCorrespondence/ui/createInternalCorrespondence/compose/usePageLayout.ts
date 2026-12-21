@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 
 import { toast, tokenControl } from "@shared/lib";
 
@@ -51,15 +51,19 @@ export const usePageLayout = () => {
   // ширину колонки набора, поэтому влияют на перенос текста, пагинацию и печать.
   const [marginLeft, setMarginLeft] = useState(DEFAULT_DOC_LAYOUT.marginLeft);
   const [marginRight, setMarginRight] = useState(DEFAULT_DOC_LAYOUT.marginRight);
+  const [prevOrientation, setPrevOrientation] = useState(orientation);
   // Смена ориентации меняет ширину листа — зажимаем поля, чтобы колонка набора
   // не «схлопнулась» в узком портрете после широкого альбома.
-  useEffect(() => {
+  if (prevOrientation !== orientation) {
+    setPrevOrientation(orientation);
     const cap = Math.round(
       (pageWidthForOrientation(orientation) - RULER_MIN_CONTENT) / 2,
     );
-    setMarginLeft((l) => Math.max(RULER_MIN_MARGIN, Math.min(l, cap)));
-    setMarginRight((r) => Math.max(RULER_MIN_MARGIN, Math.min(r, cap)));
-  }, [orientation]);
+    const nextLeft = Math.max(RULER_MIN_MARGIN, Math.min(marginLeft, cap));
+    const nextRight = Math.max(RULER_MIN_MARGIN, Math.min(marginRight, cap));
+    if (nextLeft !== marginLeft) setMarginLeft(nextLeft);
+    if (nextRight !== marginRight) setMarginRight(nextRight);
+  }
 
   // Раскладка листа, которая уезжает в версию вместе с телом письма.
   const docLayout = useMemo<DocLayout>(

@@ -1,5 +1,5 @@
 import { Plus, Search, UserPlus } from "lucide-react";
-import { Can } from "@shared/ui";
+import { Can, Tooltip } from "@shared/ui";
 import type { LayoutPosition } from "../../../model";
 import { CHAT_PERMISSIONS } from "../../../model/constants";
 import type { Translations } from "../../../lib/translations";
@@ -53,26 +53,28 @@ export const ModernPanelControls = ({
 
       <div className="flex items-center gap-1">
         <Can permission={CHAT_PERMISSIONS.CREATE}>
-          <button
-            type="button"
-            onClick={onComposeOpen}
-            aria-label={t.newMessage}
-            title={t.newMessage}
-            className={ROUND_BUTTON_CLASS}
-          >
-            <Plus className="w-4.5 h-4.5" />
-          </button>
+          <Tooltip title={t.newMessage}>
+            <button
+              type="button"
+              onClick={onComposeOpen}
+              aria-label={t.newMessage}
+              className={ROUND_BUTTON_CLASS}
+            >
+              <Plus className="w-4.5 h-4.5" />
+            </button>
+          </Tooltip>
         </Can>
         <Can permission={CHAT_PERMISSIONS.GROUP_MANAGE}>
-          <button
-            type="button"
-            onClick={onGroupOpen}
-            aria-label={t.newGroup}
-            title={t.newGroup}
-            className={ROUND_BUTTON_CLASS}
-          >
-            <UserPlus className="w-4.5 h-4.5" />
-          </button>
+          <Tooltip title={t.newGroup}>
+            <button
+              type="button"
+              onClick={onGroupOpen}
+              aria-label={t.newGroup}
+              className={ROUND_BUTTON_CLASS}
+            >
+              <UserPlus className="w-4.5 h-4.5" />
+            </button>
+          </Tooltip>
         </Can>
         <ChatThemeMenu
           t={t}

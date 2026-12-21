@@ -31,6 +31,7 @@ export const PreviewActiveApproverPopover: React.FC<IProps> = ({
       onClick={(e) => e.stopPropagation()}
     >
       <button
+        aria-label="Закрыть"
         type="button"
         onClick={onClose}
         style={{

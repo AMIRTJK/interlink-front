@@ -1,9 +1,9 @@
-import React from "react";
-import { StampZoomOverlay } from "@widgets/CreateInternalCorrespondence/ui/createInternalCorrespondence/StampZoomOverlay";
+import React, { useRef } from "react";
 import { If } from "@shared/ui";
 import { FilePreviewModal } from "@features/Profile";
 import {
-  createApiFileFromAttachedFile,
+  StampZoomOverlay,
+  useAttachmentPreviewFile,
   CORRESPONDENCE_ATTACHMENT_PREVIEW_NOTICE,
 } from "@widgets/CreateInternalCorrespondence";
 
@@ -39,7 +39,18 @@ export const IncomingPreviewModal: React.FC<IncomingPreviewModalProps> = (props)
     correspondenceId,
   } = props;
 
-  const state = useIncomingPreviewState(props);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLDivElement>(null);
+  const panelsGroupRef = useRef<HTMLDivElement>(null);
+  const pageRefs = useRef<(HTMLDivElement | null)[]>([]);
+
+  const state = useIncomingPreviewState(props, {
+    scrollRef,
+    canvasRef,
+    panelsGroupRef,
+    pageRefs,
+  });
+  const previewFile = useAttachmentPreviewFile(state.previewAttachment);
 
   return (
     <div style={{ position: "fixed", inset: 0, zIndex: 99999 }}>
@@ -130,7 +141,7 @@ export const IncomingPreviewModal: React.FC<IncomingPreviewModalProps> = (props)
 
           {/* Область прокрутки страниц */}
           <div
-            ref={state.scrollRef}
+            ref={scrollRef}
             style={{
               flex: 1,
               overflowY: "auto",
@@ -147,9 +158,9 @@ export const IncomingPreviewModal: React.FC<IncomingPreviewModalProps> = (props)
               <div
                 key={idx}
                 ref={(el) => {
-                  state.pageRefs.current[idx] = el;
+                  pageRefs.current[idx] = el;
                   if (idx === 0) {
-                    state.canvasRef.current = el;
+                    canvasRef.current = el;
                   }
                 }}
                 style={{
@@ -163,6 +174,7 @@ export const IncomingPreviewModal: React.FC<IncomingPreviewModalProps> = (props)
                 <If is={idx === 0}>
                   <PreviewSidePanels
                     state={state}
+                    panelsGroupRef={panelsGroupRef}
                     panelsInToolbar={panelsInToolbar}
                     signatures={signatures}
                     approvals={approvals}
@@ -206,7 +218,7 @@ export const IncomingPreviewModal: React.FC<IncomingPreviewModalProps> = (props)
 
       <If is={!!state.previewAttachment}>
         <FilePreviewModal
-          file={createApiFileFromAttachedFile(state.previewAttachment!)}
+          file={previewFile}
           onClose={() => state.setPreviewAttachment(null)}
           unavailableNotice={CORRESPONDENCE_ATTACHMENT_PREVIEW_NOTICE}
         />

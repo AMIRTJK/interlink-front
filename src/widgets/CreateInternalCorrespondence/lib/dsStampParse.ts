@@ -1,4 +1,4 @@
-import type { DSStampLang } from "./dsStampModel";
+import { buildFallbackCertValidity, type DSStampLang } from "./dsStampModel";
 
 export function unescapeXml(str: string): string {
   return str
@@ -63,7 +63,7 @@ export function parseDSStampFromDataUri(
   const validUntil =
     fromDate && toDate
       ? `аз ${fromDate} то ${toDate}`
-      : fromDate || toDate || "аз 20.03.2025 то 20.03.2026";
+      : fromDate || toDate || buildFallbackCertValidity(signedAt);
 
   let defaultLang: DSStampLang = "TJ";
   if (/<rect[^>]*x=["']628["'][^>]*fill=["']url\(#[^)]+pg\)["']/i.test(svg)) {

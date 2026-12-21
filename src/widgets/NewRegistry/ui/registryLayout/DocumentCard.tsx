@@ -127,12 +127,11 @@ export const DocumentCard = ({
                 {fieldConfig.primary.icon}
                 <span>{fieldConfig.primary.label}</span>
               </div>
-              <div
-                className="font-medium text-gray-700 dark:text-slate-200 truncate"
-                title={String(fieldConfig.primary.render(data))}
-              >
-                {fieldConfig.primary.render(data)}
-              </div>
+              <Tooltip title={String(fieldConfig.primary.render(data))}>
+                <div className="font-medium text-gray-700 dark:text-slate-200 truncate">
+                  {fieldConfig.primary.render(data)}
+                </div>
+              </Tooltip>
             </div>
           )}
 
@@ -152,11 +151,11 @@ export const DocumentCard = ({
         {/* DYNAMIC BADGES */}
         {fieldConfig?.badges && fieldConfig.badges.length > 0 && (
           <div className="pt-3 border-t border-gray-100 dark:border-th-high flex gap-2">
-            {fieldConfig.badges.map((badge: any, i: number) => {
+            {fieldConfig.badges.map((badge: any) => {
               const style = getBadgeStyles(badge.color);
               return (
                 <div
-                  key={i}
+                  key={badge.label}
                   className={`flex-1 rounded p-1.5 ${style.split(" ")[0]} bg-opacity-50`}
                 >
                   <div

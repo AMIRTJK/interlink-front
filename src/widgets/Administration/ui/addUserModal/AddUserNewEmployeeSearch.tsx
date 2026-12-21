@@ -55,10 +55,10 @@ export function AddUserNewEmployeeSearch({
             gap: 8,
             padding: "10px 13px",
             borderRadius: 8,
-            background: "#FFFBEB",
-            border: "1px solid #FDE68A",
+            background: T.warningSoft,
+            border: `1px solid ${T.warningBorder}`,
             fontSize: 13,
-            color: "#92400E",
+            color: T.warningText,
           }}
         >
           <AlertTriangle size={13} style={{ flexShrink: 0 }} />
@@ -73,10 +73,10 @@ export function AddUserNewEmployeeSearch({
             gap: 8,
             padding: "10px 13px",
             borderRadius: 8,
-            background: "#ECFDF5",
-            border: "1px solid #A7F3D0",
+            background: T.successSoft,
+            border: `1px solid ${T.successBorder}`,
             fontSize: 13,
-            color: "#065F46",
+            color: T.successText,
           }}
         >
           <CheckCircle size={13} style={{ flexShrink: 0 }} />

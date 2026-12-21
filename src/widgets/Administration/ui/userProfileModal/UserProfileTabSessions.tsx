@@ -1,4 +1,5 @@
 import { Monitor, Smartphone, Globe, Clock } from "lucide-react";
+import { EmptyState } from "@shared/ui";
 import { T } from "../../theme/tokens";
 import type { SessionInfo } from "../../model";
 
@@ -30,9 +31,15 @@ export function UserProfileTabSessions({
         <span>Последняя активность: </span>
         <strong style={{ color: T.textPrimary }}>{lastActivity}</strong>
       </div>
-      {sessions.map((s, idx) => (
+      {sessions.length === 0 && (
+        <EmptyState
+          title="Нет данных о сессиях"
+          description="Сервер пока не передаёт активные сессии пользователя."
+        />
+      )}
+      {sessions.map((s) => (
         <div
-          key={idx}
+          key={`${s.device}-${s.ip}-${s.lastSeen}`}
           style={{
             display: "flex",
             alignItems: "center",
@@ -49,7 +56,7 @@ export function UserProfileTabSessions({
               width: 40,
               height: 40,
               borderRadius: 10,
-              background: "#EFF6FF",
+              background: T.accentSoft,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -88,7 +95,7 @@ export function UserProfileTabSessions({
                 gap: 4,
                 marginTop: 4,
                 fontSize: 12,
-                color: "#94A3B8",
+                color: T.textFaint,
               }}
             >
               <Globe size={10} />

@@ -1,13 +1,18 @@
 import React from "react";
-import { ISearchItem } from "../model";
-import { DocPreview } from "@widgets/DocView/ui/DocPreview";
+import { ISearchItem, ISmartSearchModalProps } from "../model";
+import { ErrorBoundary, renderBlockErrorFallback } from "../../ErrorBoundary";
 
 interface IProps {
   item: ISearchItem | null;
   isDarkMode?: boolean;
+  renderPreview?: ISmartSearchModalProps["renderPreview"];
 }
 
-export const SearchPreviewPanel: React.FC<IProps> = ({ item, isDarkMode }) => {
+export const SearchPreviewPanel: React.FC<IProps> = ({
+  item,
+  isDarkMode,
+  renderPreview,
+}) => {
   if (!item) {
     return (
       <div
@@ -31,11 +36,13 @@ export const SearchPreviewPanel: React.FC<IProps> = ({ item, isDarkMode }) => {
             : "bg-white border-gray-100"
         }`}
       >
-        <DocPreview
-          fileUrl={item.previewUrl || ""}
-          docName={item.title}
-          isDarkMode={isDarkMode}
-        />
+        <ErrorBoundary
+          name="search-preview"
+          resetKey={item.id}
+          fallback={renderBlockErrorFallback}
+        >
+          {renderPreview?.(item, isDarkMode)}
+        </ErrorBoundary>
       </div>
     </div>
   );

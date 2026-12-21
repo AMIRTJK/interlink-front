@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useState, type RefObject } from "react";
 import { useNavigate } from "react-router-dom";
 import type { TCorrespondenceAction } from "@entities/correspondence";
+import { AppRoutes } from "@shared/config";
 import { type AttachedFile } from "@widgets/CreateInternalCorrespondence";
 import { type ToolbarSection } from "../EditorToolbar";
 import { RegistryItem, TActionId, ACTION_MENU_ITEMS } from "./incomingViewModel";
@@ -24,13 +25,18 @@ interface IDataArgs {
   seenMutate: (variables: any) => void;
   activeVersionId?: number | string | null;
   setActiveVersionId?: (id: number | string | null) => void;
+  actionMenuRef: RefObject<HTMLDivElement | null>;
+  rootScrollRef: RefObject<HTMLDivElement | null>;
+  stickyHeaderRef: RefObject<HTMLDivElement | null>;
+  canvasRef: RefObject<HTMLDivElement | null>;
+  panelsGroupRef: RefObject<HTMLDivElement | null>;
 }
 
 export function useIncomingViewState(data: IDataArgs) {
   const navigate = useNavigate();
   const [showPreview, setShowPreview] = useState(false);
 
-  const { showActionMenu, setShowActionMenu, actionMenuRef } = useActionMenu();
+  const { showActionMenu, setShowActionMenu } = useActionMenu(data.actionMenuRef);
   const [showTaskPanel, setShowTaskPanel] = useState(false);
   const [showCreateAssignment, setShowCreateAssignment] = useState(false);
   const [showInviteVisor, setShowInviteVisor] = useState(false);
@@ -54,12 +60,15 @@ export function useIncomingViewState(data: IDataArgs) {
 
   const [panelsInToolbar, setPanelsInToolbar] = useState(false);
 
-  const { rootScrollRef, stickyHeaderRef, canvasRef, panelsGroupRef } =
-    useIncomingPanelsFollow({
-      documentBody: data.documentBody,
-      isResolvingBody: data.isResolvingBody,
-      panelsInToolbar,
-    });
+  useIncomingPanelsFollow({
+    documentBody: data.documentBody,
+    isResolvingBody: data.isResolvingBody,
+    panelsInToolbar,
+    rootScrollRef: data.rootScrollRef,
+    stickyHeaderRef: data.stickyHeaderRef,
+    canvasRef: data.canvasRef,
+    panelsGroupRef: data.panelsGroupRef,
+  });
 
   const closeAllPanels = () => {
     setSignersOpen(false);
@@ -120,7 +129,7 @@ export function useIncomingViewState(data: IDataArgs) {
       setShowCreateAssignment(true);
       return;
     }
-    navigate("/modules/correspondence/internal/outgoing/create", {
+    navigate(AppRoutes.INTERNAL_OUTGOING_CREATE, {
       state: {
         composeMode: id,
         sourceLetter: {
@@ -195,7 +204,6 @@ export function useIncomingViewState(data: IDataArgs) {
     setShowPreview,
     showActionMenu,
     setShowActionMenu,
-    actionMenuRef,
     showTaskPanel,
     showCreateAssignment,
     setShowCreateAssignment,
@@ -222,10 +230,6 @@ export function useIncomingViewState(data: IDataArgs) {
     setShowVisorNotice,
     panelsInToolbar,
     setPanelsInToolbar,
-    rootScrollRef,
-    stickyHeaderRef,
-    canvasRef,
-    panelsGroupRef,
     openSigners,
     openApprovers,
     openVersions,

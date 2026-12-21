@@ -1,6 +1,7 @@
 import React from "react";
 import { PanelLeft, PanelRight, PanelTop, PanelBottom } from "lucide-react";
 import { LayoutPosition } from "../../model";
+import { Tooltip } from "@shared/ui";
 
 const LAYOUT_BUTTONS: {
   pos: LayoutPosition;
@@ -47,28 +48,28 @@ export const LayoutSwitcher: React.FC<LayoutSwitcherProps> = ({
     }}
   >
     {LAYOUT_BUTTONS.map(({ pos, Icon, label }) => (
-      <button
-        key={pos}
-        onClick={() => onChange(pos)}
-        aria-label={label}
-        title={label}
-        className="w-8 h-8 rounded-lg flex items-center justify-center transition-all duration-200 ease-in-out hover:scale-110 cursor-pointer"
-        style={
-          layout === pos
-            ? {
-                background:
-                  "linear-gradient(135deg, rgb(var(--th-accent-rgb)), rgb(var(--th-accent-3-rgb)))",
-                color: "var(--th-on-accent)",
-                boxShadow: "0 2px 8px rgb(var(--th-accent-rgb) / 0.3)",
-              }
-            : {
-                background: "transparent",
-                color: "var(--th-text-muted)",
-              }
-        }
-      >
-        <Icon className="w-4.5 h-4.5" />
-      </button>
+      <Tooltip key={pos} title={label}>
+        <button
+          onClick={() => onChange(pos)}
+          aria-label={label}
+          className="w-8 h-8 rounded-lg flex items-center justify-center transition-all duration-200 ease-in-out hover:scale-110 cursor-pointer"
+          style={
+            layout === pos
+              ? {
+                  background:
+                    "linear-gradient(135deg, rgb(var(--th-accent-rgb)), rgb(var(--th-accent-3-rgb)))",
+                  color: "var(--th-on-accent)",
+                  boxShadow: "0 2px 8px rgb(var(--th-accent-rgb) / 0.3)",
+                }
+              : {
+                  background: "transparent",
+                  color: "var(--th-text-muted)",
+                }
+          }
+        >
+          <Icon className="w-4.5 h-4.5" />
+        </button>
+      </Tooltip>
     ))}
   </div>
 );

@@ -8,6 +8,9 @@ export interface DocSignerItem {
   gradientTo: string;
   signed: boolean;
   signedAt: string;
+  signedAtRaw?: string | null;
+  certSerial?: string | null;
+  validUntil?: string | null;
 }
 
 export const GRADIENTS = [

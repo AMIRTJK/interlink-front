@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Tooltip } from "antd";
+import { Tooltip } from "@shared/ui";
 import { AppRoutes } from "@shared/config/AppRoutes";
 import {
   User,
@@ -11,7 +11,7 @@ import {
   MessageSquare,
 } from "lucide-react";
 import { THEMES } from "../designSettings";
-import { useDesignSettings } from "../useDesignSettings";
+import { useDesignSettings } from "@shared/lib";
 import type { MenuItem } from "./lib";
 
 interface IHeaderNavProps {
@@ -63,31 +63,33 @@ export const ModuleMenuHeader = ({
         // Нижнее меню: иконка над подписью
         if (navLayout === "bottom") {
           return (
-            <button
-              key={itemKey}
-              onClick={() => onNavigate(itemKey)}
-              title={labelText}
-              className={`flex flex-col items-center justify-center gap-1.5 px-4 py-2 rounded-2xl min-w-[72px] transition-all ${
-                isActive
-                  ? `bg-linear-to-br ${activeGradient} text-white shadow-md`
-                  : "text-zinc-550 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200"
-              }`}
-            >
-              <span className="shrink-0">{icon}</span>
-              <span className="text-[11px] font-bold leading-none truncate max-w-[72px]">
-                {label}
-              </span>
-            </button>
+            <Tooltip key={itemKey} title={labelText} placement="top">
+              <button
+                type="button"
+                onClick={() => onNavigate(itemKey)}
+                aria-label={labelText}
+                className={`flex flex-col items-center justify-center gap-1.5 px-4 py-2 rounded-2xl min-w-[72px] transition-all ${
+                  isActive
+                    ? `bg-linear-to-br ${activeGradient} text-white shadow-md`
+                    : "text-zinc-550 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200"
+                }`}
+              >
+                <span className="shrink-0">{icon}</span>
+                <span className="text-[11px] font-bold leading-none truncate max-w-[72px]">
+                  {label}
+                </span>
+              </button>
+            </Tooltip>
           );
         }
 
         // Боковое меню: иконка + подпись (в свёрнутом виде — только иконка)
         if (navLayout === "sidebar") {
-          return (
+          const button = (
             <button
-              key={itemKey}
+              type="button"
               onClick={() => onNavigate(itemKey)}
-              title={labelText}
+              aria-label={labelText}
               className={`relative flex items-center gap-3 rounded-[2.5rem] text-sm font-semibold transition-all ${
                 collapsed ? "justify-center px-0 py-3" : "px-4 py-3"
               } ${
@@ -103,6 +105,16 @@ export const ModuleMenuHeader = ({
                 </span>
               )}
             </button>
+          );
+
+          return collapsed ? (
+            <Tooltip key={itemKey} title={labelText} placement="right">
+              {button}
+            </Tooltip>
+          ) : (
+            <div key={itemKey} className="flex flex-col">
+              {button}
+            </div>
           );
         }
 

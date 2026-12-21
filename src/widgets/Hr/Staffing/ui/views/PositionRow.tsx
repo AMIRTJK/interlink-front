@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { getOccupancyColor } from '../../lib';
 import type { IEmployee, IStaffingPosition, IAssignModalTarget } from '../../model';
@@ -41,6 +41,14 @@ export const PositionRow = ({
   const [editOccupied, setEditOccupied] = useState(String(pos.occupied));
   const [editSalary, setEditSalary] = useState(String(pos.salary));
   const [exiting, setExiting] = useState(false);
+  const deleteTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (deleteTimerRef.current) clearTimeout(deleteTimerRef.current);
+    },
+    [],
+  );
 
   const pct = pos.slots > 0 ? Math.round((pos.occupied / pos.slots) * 100) : 0;
   const colors = getOccupancyColor(pct);
@@ -48,7 +56,8 @@ export const PositionRow = ({
 
   const handleDelete = () => {
     setExiting(true);
-    setTimeout(() => onDelete(orgId, deptId, pos.id), 320);
+    if (deleteTimerRef.current) clearTimeout(deleteTimerRef.current);
+    deleteTimerRef.current = setTimeout(() => onDelete(orgId, deptId, pos.id), 320);
   };
 
   const handleSave = () => {

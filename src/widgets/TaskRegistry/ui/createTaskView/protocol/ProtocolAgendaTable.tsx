@@ -59,11 +59,12 @@ export function ProtocolAgendaTable({
       {/* Table Section */}
       <div className="space-y-3 overflow-x-auto min-w-0">
         {/* Table Sub-Header Bar */}
-        <div className="min-w-[700px] bg-gradient-to-br from-white/95 to-[#d9e0f2]/40 dark:bg-none dark:bg-th-raised/60 dark:border-th-high/60 border border-white/90 rounded-2xl px-5 py-2.5 flex items-center text-[10px] font-black uppercase text-[#636e9c] dark:text-slate-400 tracking-wider shadow-[0_4px_16px_rgb(var(--th-accent-rgb)/0.04)]">
-          <div className="w-10 shrink-0">№</div>
-          <div className="flex-1">ПОСТАВЛЕННАЯ ЗАДАЧА / ВОПРОС</div>
-          <div className="w-32 shrink-0 text-center">ПРИОРИТЕТ</div>
-          <div className="w-28 shrink-0 text-center">СТАТУС</div>
+        <div className="min-w-[700px] bg-gradient-to-br from-white/95 to-[#d9e0f2]/40 dark:bg-none dark:bg-th-raised/60 dark:border-th-high/60 border border-white/90 rounded-2xl px-4 py-2.5 flex items-center gap-3 text-[10px] font-black uppercase text-[#636e9c] dark:text-slate-400 tracking-wider shadow-[0_4px_16px_rgb(var(--th-accent-rgb)/0.04)]">
+          <div className="w-4 shrink-0" />
+          <div className="w-6 shrink-0">№</div>
+          <div className="flex-1 min-w-0">ПОСТАВЛЕННАЯ ЗАДАЧА / ВОПРОС</div>
+          <div className="w-36 shrink-0 text-center">ПРИОРИТЕТ</div>
+          <div className="w-32 shrink-0 text-center">СТАТУС</div>
           <div className="w-44 shrink-0 text-center">ИСПОЛНИТЕЛЬ</div>
           {!isView && <div className="w-16 shrink-0 text-center">ДЕЙСТВИЯ</div>}
         </div>

@@ -10,7 +10,9 @@ export const useFilesViewMode = () => {
 		try {
 			const saved = localStorage.getItem(PROFILE_FILES_VIEW_MODE_STORAGE_KEY);
 			if (saved === "grid" || saved === "list") return saved;
-		} catch {}
+		} catch {
+			// localStorage недоступен
+		}
 		return "grid";
 	});
 
@@ -18,7 +20,9 @@ export const useFilesViewMode = () => {
 		setViewMode(mode);
 		try {
 			localStorage.setItem(PROFILE_FILES_VIEW_MODE_STORAGE_KEY, mode);
-		} catch {}
+		} catch {
+			// localStorage недоступен
+		}
 	};
 
 	return { viewMode, handleViewModeChange };

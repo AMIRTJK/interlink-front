@@ -1,7 +1,7 @@
 import type { Dispatch, SetStateAction } from "react";
 import { RotateCcw } from "lucide-react";
 
-import { If } from "@shared/ui";
+import { If, Tooltip } from "@shared/ui";
 
 interface IProps {
   rulerEnabled: boolean;
@@ -58,20 +58,25 @@ export const ToolbarViewToggles = ({
       <span>Линейка</span>
     </label>
     {rulerEnabled && (
-      <button
-        type="button"
-        onClick={resetRulerMargins}
-        disabled={isRulerDefault}
+      <Tooltip
         title={
           isRulerDefault
             ? "Поля страницы уже стандартные"
             : "Вернуть поля страницы к значениям по умолчанию"
         }
-        className="flex items-center gap-1.5 px-2.5 py-1 ml-2 rounded text-xs font-semibold transition-colors border flex-shrink-0 bg-white border-slate-200 text-slate-600 hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-white dark:bg-th-raised dark:border-th-high dark:text-slate-300 dark:hover:bg-th-high dark:disabled:hover:bg-th-raised"
       >
-        <RotateCcw size={14} />
-        <span>Сбросить</span>
-      </button>
+        <span className="inline-flex flex-shrink-0">
+          <button
+            type="button"
+            onClick={resetRulerMargins}
+            disabled={isRulerDefault}
+            className="flex items-center gap-1.5 px-2.5 py-1 ml-2 rounded text-xs font-semibold transition-colors border flex-shrink-0 bg-white border-slate-200 text-slate-600 hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-white dark:bg-th-raised dark:border-th-high dark:text-slate-300 dark:hover:bg-th-high dark:disabled:hover:bg-th-raised"
+          >
+            <RotateCcw size={14} />
+            <span>Сбросить</span>
+          </button>
+        </span>
+      </Tooltip>
     )}
     <div className="w-px h-5 bg-slate-200 mx-1 flex-shrink-0 dark:bg-th-higher" />
     <label className="flex items-center gap-2 cursor-pointer select-none text-xs font-semibold text-slate-600 mr-2 ml-1 dark:text-slate-300">

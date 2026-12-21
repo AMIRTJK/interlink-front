@@ -74,7 +74,7 @@ export function RoleDrawerFooter({
           whiteSpace: "nowrap",
         }}
         onMouseEnter={(e) => {
-          (e.currentTarget as HTMLButtonElement).style.background = "#FEF2F2";
+          (e.currentTarget as HTMLButtonElement).style.background = T.dangerSoft;
         }}
         onMouseLeave={(e) => {
           (e.currentTarget as HTMLButtonElement).style.background =

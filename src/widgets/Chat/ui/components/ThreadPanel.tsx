@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
 import { MessageSquare, X, Send, Loader2, Check, CheckCheck, Clock3 } from "lucide-react";
-import { If } from "@shared/ui";
+import { If, Tooltip } from "@shared/ui";
 import { Contact, Message } from "../../model";
 import { buildInitialsAvatar, formatChatDateDivider, getMessageDateKey } from "../../lib/chatFormat";
 import { useAutoResizeTextarea } from "../../lib/useAutoResizeTextarea";
@@ -156,15 +156,17 @@ export const ThreadPanel: React.FC<ThreadPanelProps> = ({
                   <span className="inline-flex items-center gap-1 float-right mt-1 ml-2.5 select-none text-[10px] opacity-75">
                     {tm.time && <span>{tm.time}</span>}
                     {isTMe && !tm.deleted && (
-                      <span className="inline-flex items-center ml-0.5" title={tm.status}>
-                        {tm.status === "pending" || tm.id.startsWith("temp-") ? (
-                          <Clock3 className="w-3 h-3 text-[var(--th-on-accent-muted)] animate-pulse" />
-                        ) : tm.status === "read" || tm.status === "delivered" ? (
-                          <CheckCheck className="w-3.5 h-3.5 text-[var(--th-on-accent-muted)]" />
-                        ) : (
-                          <Check className="w-3.5 h-3.5 text-[var(--th-on-accent-muted)]" />
-                        )}
-                      </span>
+                      <Tooltip title={tm.status}>
+                        <span className="inline-flex items-center ml-0.5">
+                          {tm.status === "pending" || tm.id.startsWith("temp-") ? (
+                            <Clock3 className="w-3 h-3 text-[var(--th-on-accent-muted)] animate-pulse" />
+                          ) : tm.status === "read" || tm.status === "delivered" ? (
+                            <CheckCheck className="w-3.5 h-3.5 text-[var(--th-on-accent-muted)]" />
+                          ) : (
+                            <Check className="w-3.5 h-3.5 text-[var(--th-on-accent-muted)]" />
+                          )}
+                        </span>
+                      </Tooltip>
                     )}
                   </span>
                 </div>

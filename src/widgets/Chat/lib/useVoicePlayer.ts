@@ -13,20 +13,31 @@ export const useVoicePlayer = (attachmentId?: number, mimeType?: string) => {
   const [mediaDuration, setMediaDuration] = useState(0);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  // Снимает все слушатели элемента разом: после размонтирования они не должны
+  // трогать состояние и показывать тосты.
+  const listenersRef = useRef<AbortController | null>(null);
+  const isUnmountedRef = useRef(false);
 
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    isUnmountedRef.current = false;
+    return () => {
+      isUnmountedRef.current = true;
+      listenersRef.current?.abort();
+      listenersRef.current = null;
       // object-URL живёт в общем кэше вложений — здесь только глушим звук.
       audioRef.current?.pause();
       audioRef.current = null;
-    },
-    [],
-  );
+    };
+  }, []);
 
   const attachAudio = useCallback((element: HTMLAudioElement) => {
     // Пока идёт замер длительности, позиция скачет к концу файла — прогресс в
     // это время не трогаем, иначе шкала дёргается на полную и обратно.
     let isProbing = false;
+    listenersRef.current?.abort();
+    const controller = new AbortController();
+    listenersRef.current = controller;
+    const { signal } = controller;
 
     const applyDuration = () => {
       if (!Number.isFinite(element.duration) || element.duration <= 0) return false;
@@ -45,8 +56,8 @@ export const useVoicePlayer = (attachmentId?: number, mimeType?: string) => {
       // недостижимую точку заставляет его досчитать реальное значение.
       isProbing = true;
       element.currentTime = 1e101;
-    });
-    element.addEventListener("durationchange", applyDuration);
+    }, { signal });
+    element.addEventListener("durationchange", applyDuration, { signal });
 
     element.addEventListener("timeupdate", () => {
       if (isProbing) return;
@@ -55,16 +66,16 @@ export const useVoicePlayer = (attachmentId?: number, mimeType?: string) => {
           ? element.duration
           : 0;
       setProgress(total > 0 ? (element.currentTime / total) * 100 : 0);
-    });
+    }, { signal });
     element.addEventListener("ended", () => {
       setPlaying(false);
       setProgress(0);
       element.currentTime = 0;
-    });
+    }, { signal });
     element.addEventListener("error", () => {
       setPlaying(false);
       toast.error("Не удалось воспроизвести голосовое сообщение");
-    });
+    }, { signal });
   }, []);
 
   const handleToggle = useCallback(async () => {
@@ -92,6 +103,8 @@ export const useVoicePlayer = (attachmentId?: number, mimeType?: string) => {
       chatUrls.attachment(attachmentId, true),
       mimeType,
     );
+    // Пока файл грузился, сообщение могло уйти с экрана — тогда не играем.
+    if (isUnmountedRef.current) return;
     setIsLoading(false);
 
     if (!objectUrl) {

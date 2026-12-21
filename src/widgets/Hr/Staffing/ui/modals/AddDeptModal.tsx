@@ -95,7 +95,9 @@ export const AddDeptModal = ({
               </div>
             </div>
             <button
+              type="button"
               onClick={onClose}
+              aria-label="Закрыть"
               className={`p-2 rounded-xl transition-colors ${
                 dark ? 'hover:bg-th-raised text-gray-400' : 'hover:bg-gray-100 text-gray-400'
               }`}

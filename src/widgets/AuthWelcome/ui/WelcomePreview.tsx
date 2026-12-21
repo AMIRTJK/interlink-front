@@ -2,9 +2,8 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import { X } from "lucide-react";
-import { getWelcomeAnimationOption, TWelcomeAnimation } from "@shared/config";
-import { THEMES } from "@widgets/layout/ui/designSettings";
-import { useDesignSettings } from "@widgets/layout/ui/useDesignSettings";
+import { getWelcomeAnimationOption, TWelcomeAnimation, THEMES } from "@shared/config";
+import { useDesignSettings } from "@shared/lib";
 import { resolveUserName } from "../lib";
 import { WelcomeStage } from "./WelcomeStage";
 

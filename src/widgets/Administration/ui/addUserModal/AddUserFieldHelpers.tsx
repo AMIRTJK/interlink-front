@@ -19,13 +19,13 @@ export function FieldLabel({
             display: "inline-flex",
             alignItems: "center",
             gap: 3,
-            background: "#ECFDF5",
+            background: T.successSoft,
             color: T.success,
             borderRadius: 4,
             padding: "1px 6px",
             fontSize: 9,
             fontWeight: 700,
-            border: "1px solid #A7F3D0",
+            border: `1px solid ${T.successBorder}`,
             marginLeft: 6,
           }}
         >
@@ -41,6 +41,6 @@ export const autofillInputStyle = (
   isAutofilled: boolean,
 ): React.CSSProperties => ({
   ...inputStyle,
-  background: autofilled && isAutofilled ? "#F0FDF4" : T.surface,
-  borderColor: autofilled && isAutofilled ? "#86EFAC" : T.border,
+  background: autofilled && isAutofilled ? T.successSoft : T.surface,
+  borderColor: autofilled && isAutofilled ? T.successBorder : T.border,
 });

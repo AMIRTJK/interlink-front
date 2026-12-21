@@ -1,8 +1,7 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useEffect, type RefObject } from "react";
 
-export function useActionMenu() {
+export function useActionMenu(actionMenuRef: RefObject<HTMLDivElement | null>) {
   const [showActionMenu, setShowActionMenu] = useState(false);
-  const actionMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!showActionMenu) return;
@@ -23,7 +22,7 @@ export function useActionMenu() {
       document.removeEventListener("mousedown", handleClickOutside);
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [showActionMenu]);
+  }, [showActionMenu, actionMenuRef]);
 
-  return { showActionMenu, setShowActionMenu, actionMenuRef };
+  return { showActionMenu, setShowActionMenu };
 }

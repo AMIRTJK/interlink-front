@@ -48,9 +48,11 @@ export const SignerCard: React.FC<IProps> = ({ signer, idx }) => {
       {signer.signed && (
         <SignatureStamp
           name={signer.name}
-          certSerial={`SN-2026-${signer.initials}-84201`}
-          signedAt={signer.signedAt.split(" ")[0] || signer.signedAt}
-          validUntil="аз 20.03.2025 то 20.03.2026"
+          certSerial={signer.certSerial}
+          signedAt={signer.signedAtRaw || signer.signedAt}
+          validUntil={signer.validUntil}
+          initials={signer.initials}
+          seed={signer.id}
         />
       )}
 

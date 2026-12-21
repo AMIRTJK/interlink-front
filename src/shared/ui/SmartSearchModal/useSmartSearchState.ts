@@ -74,16 +74,14 @@ export const useSmartSearchState = (props: ISmartSearchModalProps) => {
     });
 
     setState((prev) => {
-      let newSelectedIds = prev.selectedIds;
-
-      if (multiple) {
-        const isSelected = prev.selectedIds.includes(item.id);
-        newSelectedIds = isSelected
+      const isSelected = prev.selectedIds.includes(item.id);
+      const newSelectedIds = multiple
+        ? isSelected
           ? prev.selectedIds.filter((id) => id !== item.id)
-          : [...prev.selectedIds, item.id];
-      } else {
-        newSelectedIds = prev.selectedIds.includes(item.id) ? [] : [item.id];
-      }
+          : [...prev.selectedIds, item.id]
+        : isSelected
+          ? []
+          : [item.id];
 
       return {
         ...prev,

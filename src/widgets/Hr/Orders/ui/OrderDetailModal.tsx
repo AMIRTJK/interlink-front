@@ -33,7 +33,9 @@ export const OrderDetailModal = ({
       <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 shrink-0 dark:border-th-high">
         <div className="flex items-center gap-3 min-w-0">
           <button
+            type="button"
             onClick={onClose}
+            aria-label="Назад"
             className="p-2 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors shrink-0 dark:hover:bg-th-high dark:hover:text-white"
           >
             <ArrowLeft size={17} />
@@ -60,7 +62,9 @@ export const OrderDetailModal = ({
             <span>Редактировать</span>
           </button>
           <button
+            type="button"
             onClick={onClose}
+            aria-label="Закрыть"
             className="p-2 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors dark:hover:bg-th-high dark:hover:text-white"
           >
             <X size={18} />

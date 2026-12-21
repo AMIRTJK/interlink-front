@@ -26,7 +26,9 @@ export function EmployeeProfileHeader({
           {statusMeta(e.status).label}
         </span>
         <button
+          type="button"
           onClick={onClose}
+          aria-label="Закрыть"
           className="p-1.5 rounded-xl transition-colors hover:bg-gray-100 text-gray-400 dark:hover:bg-th-high"
         >
           <X size={18} />

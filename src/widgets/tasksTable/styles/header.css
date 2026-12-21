@@ -21,8 +21,7 @@
   flex-direction: column;
   gap: 5px;
   flex-wrap: wrap;
-  padding: 0 8px;
-  background: #0037AF;
+  background: var(--th-accent-600);
   padding: 4px 8px;
   border-radius: 12px;
   /* min-height: 74px; */
@@ -60,17 +59,6 @@
   max-width: 346px;
   padding:13px 8px;
 
-}
-
-@keyframes slideDown {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 
 .tasks-table-loading {

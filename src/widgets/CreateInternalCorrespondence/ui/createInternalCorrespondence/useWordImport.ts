@@ -91,12 +91,7 @@ export const useWordImport = ({
         setImportingWord(false);
       }
     },
-    [
-      importingWord,
-      buildFragmentFromHtml,
-      insertFragmentAtCaret,
-      mammothToEditorHtml,
-    ],
+    [importingWord, buildFragmentFromHtml, insertFragmentAtCaret],
   );
 
   // Выбор файла через кнопку «Импорт Word».

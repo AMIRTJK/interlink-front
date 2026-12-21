@@ -116,7 +116,9 @@ export const RelatedDocsAccordion: React.FC<IProps> = ({
               <div className="flex items-center gap-3 overflow-x-auto py-1 px-1 scrollbar-thin scrollbar-thumb-slate-200">
                 {hasPairs
                   ? relatedDocuments!.map((rel, index) => (
-                      <React.Fragment key={index}>
+                      <React.Fragment
+                        key={`${rel.incoming?.id ?? "none"}-${rel.outgoing?.id ?? "none"}-${rel.link_type ?? index}`}
+                      >
                         {index > 0 && (
                           <div className="flex items-center text-slate-300 shrink-0">
                             <ArrowRight size={20} className="stroke-[2]" />

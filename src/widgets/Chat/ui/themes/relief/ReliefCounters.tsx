@@ -1,3 +1,5 @@
+import { Tooltip } from "@shared/ui";
+
 // Сводка по беседам: сколько их всего, сколько собеседников в сети и сколько
 // непрочитанных сообщений. Данные те же, что в счётчиках чата (GET /chat/counters)
 // и в списке бесед — отдельного запроса под эту строку нет.
@@ -39,23 +41,23 @@ export const ReliefCounters = ({ chats, online, unread }: IProps) => {
       }}
     >
       {STATS.map(({ key, emoji, title, tone }) => (
-        <span
-          key={key}
-          title={title}
-          className="flex-1 min-w-0 flex items-center gap-2 px-2.5 py-1.5 rounded-xl"
-          style={{ background: `rgb(var(${tone}) / 0.08)` }}
-        >
+        <Tooltip key={key} title={title}>
           <span
-            aria-hidden="true"
-            className="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 text-[13px] leading-none"
-            style={{ background: `rgb(var(${tone}) / 0.15)` }}
+            className="flex-1 min-w-0 flex items-center gap-2 px-2.5 py-1.5 rounded-xl"
+            style={{ background: `rgb(var(${tone}) / 0.08)` }}
           >
-            {emoji}
+            <span
+              aria-hidden="true"
+              className="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 text-[13px] leading-none"
+              style={{ background: `rgb(var(${tone}) / 0.15)` }}
+            >
+              {emoji}
+            </span>
+            <span className="text-base font-bold leading-tight truncate text-[var(--th-text)]">
+              {values[key]}
+            </span>
           </span>
-          <span className="text-base font-bold leading-tight truncate text-[var(--th-text)]">
-            {values[key]}
-          </span>
-        </span>
+        </Tooltip>
       ))}
     </div>
   );

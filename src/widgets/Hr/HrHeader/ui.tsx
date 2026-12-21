@@ -8,37 +8,38 @@ import {
   Network,
 } from "lucide-react";
 import { If } from "@shared/ui";
+import { AppRoutes } from "@shared/config";
 import { IHrHeaderProps, IHrTab } from "./model";
 
 const TABS: IHrTab[] = [
   {
     key: "employees",
     label: "Сотрудники",
-    path: "/modules/hr/employees",
+    path: AppRoutes.HR_EMPLOYEES,
     icon: <Users size={16} />,
   },
   {
     key: "access",
     label: "Доступ",
-    path: "/modules/hr/access",
+    path: AppRoutes.HR_ACCESS,
     icon: <KeyRound size={16} />,
   },
   {
     key: "orders",
     label: "Приказы",
-    path: "/modules/hr/orders",
+    path: AppRoutes.HR_ORDERS,
     icon: <ScrollText size={16} />,
   },
   {
     key: "timesheet",
     label: "Табель",
-    path: "/modules/hr/timesheet",
+    path: AppRoutes.HR_TIMESHEET,
     icon: <CalendarCheck size={16} />,
   },
   {
     key: "staffing",
     label: "Штатное расписание",
-    path: "/modules/hr/staffing",
+    path: AppRoutes.HR_STAFFING,
     icon: <Network size={16} />,
   },
 ];

@@ -82,13 +82,13 @@ export function UserProfileAccessToolbar({
             display: "inline-flex",
             alignItems: "center",
             gap: 4,
-            background: "#FFFBEB",
-            color: "#92400E",
+            background: T.warningSoft,
+            color: T.warningText,
             borderRadius: 6,
             padding: "3px 9px",
             fontSize: 11,
             fontWeight: 600,
-            border: "1px solid #FDE68A",
+            border: `1px solid ${T.warningBorder}`,
           }}
         >
           <span
@@ -108,8 +108,8 @@ export function UserProfileAccessToolbar({
           style={{
             display: "flex",
             alignItems: "center",
-            background: "#FEF2F2",
-            border: `1px solid #FECACA`,
+            background: T.dangerSoft,
+            border: `1px solid ${T.dangerBorder}`,
             borderRadius: 8,
             padding: "5px 10px",
             gap: 8,
@@ -118,7 +118,7 @@ export function UserProfileAccessToolbar({
           <span
             style={{
               fontSize: 12,
-              color: "#991B1B",
+              color: T.dangerText,
               fontWeight: 500,
             }}
           >

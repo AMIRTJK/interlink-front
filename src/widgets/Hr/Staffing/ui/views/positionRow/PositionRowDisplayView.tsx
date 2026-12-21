@@ -4,6 +4,7 @@ import { If } from '@shared/ui/If';
 import { ProgressBar } from '../../components/ProgressBar';
 import { MiniAvatar } from '../../components/MiniAvatar';
 import type { IStaffingPosition, IAssignModalTarget } from '../../../model';
+import { Tooltip } from "@shared/ui";
 
 interface IProps {
   pos: IStaffingPosition;
@@ -162,46 +163,56 @@ export function PositionRowDisplayView({
           {pct}%
         </span>
         <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity ml-1">
-          <button
-            onClick={() =>
-              onOpenAssign({
-                orgId,
-                deptId,
-                posId: pos.id,
-                posName: pos.name,
-                assignedIds: pos.assignedEmployees.map((ae) => ae.id),
-                slots: pos.slots,
-              })
-            }
-            className={`p-1.5 rounded-lg transition-colors ${
-              dark
-                ? 'text-th-accent-400 hover:bg-th-accent-900/30'
-                : 'text-th-accent-400 hover:bg-th-accent-50'
-            }`}
-            title="Назначить сотрудника"
-          >
-            <Users size={13} />
-          </button>
-          <button
-            onClick={onStartEditing}
-            className={`p-1.5 rounded-lg transition-colors ${
-              dark
-                ? 'text-gray-500 hover:bg-th-high'
-                : 'text-gray-400 hover:bg-gray-100'
-            }`}
-          >
-            <Pencil size={12} />
-          </button>
-          <button
-            onClick={onDelete}
-            className={`p-1.5 rounded-lg transition-colors ${
-              dark
-                ? 'text-gray-600 hover:text-red-400'
-                : 'text-gray-300 hover:text-red-500 hover:bg-red-50'
-            }`}
-          >
-            <X size={13} />
-          </button>
+          <Tooltip title="Назначить сотрудника">
+            <button
+              onClick={() =>
+                onOpenAssign({
+                  orgId,
+                  deptId,
+                  posId: pos.id,
+                  posName: pos.name,
+                  assignedIds: pos.assignedEmployees.map((ae) => ae.id),
+                  slots: pos.slots,
+                })
+              }
+              className={`p-1.5 rounded-lg transition-colors ${
+                dark
+                  ? 'text-th-accent-400 hover:bg-th-accent-900/30'
+                  : 'text-th-accent-400 hover:bg-th-accent-50'
+              }`}
+              aria-label="Назначить сотрудника"
+            >
+              <Users size={13} />
+            </button>
+          </Tooltip>
+          <Tooltip title="Редактировать">
+            <button
+              type="button"
+              onClick={onStartEditing}
+              className={`p-1.5 rounded-lg transition-colors ${
+                dark
+                  ? 'text-gray-500 hover:bg-th-high'
+                  : 'text-gray-400 hover:bg-gray-100'
+              }`}
+              aria-label="Редактировать"
+            >
+              <Pencil size={12} />
+            </button>
+          </Tooltip>
+          <Tooltip title="Удалить">
+            <button
+              type="button"
+              onClick={onDelete}
+              className={`p-1.5 rounded-lg transition-colors ${
+                dark
+                  ? 'text-gray-600 hover:text-red-400'
+                  : 'text-gray-300 hover:text-red-500 hover:bg-red-50'
+              }`}
+              aria-label="Удалить"
+            >
+              <X size={13} />
+            </button>
+          </Tooltip>
         </div>
       </div>
     </div>

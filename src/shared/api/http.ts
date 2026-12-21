@@ -98,7 +98,9 @@ _axios.interceptors.response.use(
       !originalRequest?.skipAuth &&
       !originalRequest?.url?.includes(ApiRoutes.LOGOUT)
     ) {
-      toast.error("Пользователь не авторизован");
+      if (!originalRequest?.suppressErrorToast) {
+        toast.error("Пользователь не авторизован");
+      }
       tokenControl.clearSession();
       queryClient.clear();
       if (window.location.pathname !== AppRoutes.LOGIN) {

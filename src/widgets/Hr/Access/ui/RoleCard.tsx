@@ -104,9 +104,10 @@ export const RoleCard = ({
 	}, [role.permissions]);
 
 	const renderedTags = useMemo(() => {
-		const mapped = rolePermissions.map(
-			(p) => PERMISSION_TRANSLATIONS[p] || p,
-		);
+		const mapped = rolePermissions.map((perm) => ({
+			perm,
+			label: PERMISSION_TRANSLATIONS[perm] || perm,
+		}));
 		const visible = mapped.slice(0, 3);
 		const remainder = mapped.length - visible.length;
 		return { visible, remainder };
@@ -138,12 +139,12 @@ export const RoleCard = ({
 
 			<div className="space-y-3 pt-2">
 				<div className="flex flex-wrap gap-1.5 items-center h-6! overflow-hidden!">
-					{renderedTags.visible.map((tag, idx) => (
+					{renderedTags.visible.map((tag) => (
 						<span
-							key={idx}
+							key={tag.perm}
 							className="px-2 py-0.5 rounded-lg bg-slate-50 border border-slate-100 text-slate-500 text-[10px] font-semibold dark:bg-th-base dark:border-th-high dark:text-slate-400"
 						>
-							{tag.length > 12 ? tag.slice(0, 10) + "..." : tag}
+							{tag.label.length > 12 ? tag.label.slice(0, 10) + "..." : tag.label}
 						</span>
 					))}
 					{renderedTags.remainder > 0 && (

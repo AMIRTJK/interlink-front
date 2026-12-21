@@ -17,10 +17,10 @@ import { CORRESPONDENCE_INVALIDATE_KEYS } from "@shared/config";
 import { FileArrowRight, FileArrowLeft } from "@shared/ui";
 import { RegistryConfig } from "../types";
 import { getOutgoingFilters } from "../filters.config";
-import { RecipientsViewer } from "@widgets/NewRegistry/ui";
+import { RecipientsViewer } from "../../ui/RecipientsViewer";
 import { MenuProps } from "antd";
 
-import { getLetterTypeName } from "@widgets/RegistryTable/lib/getCorrespondenceLinkTypeLabel";
+import { getLetterTypeName } from "@entities/correspondence";
 
 export const useOutgoingConfig = (type: string): RegistryConfig => {
   const isInternal = type.includes("internal");

@@ -78,6 +78,7 @@ export const CalendarSidebar = memo(({
         <div className="flex! items-center! justify-between! mb-2.5! px-0.5!">
           <button
             type="button"
+            aria-label="Предыдущий месяц"
             onClick={() => onDateChange(currentDate.subtract(1, "month"))}
             className="w-6! h-6! flex! items-center! justify-center! rounded-full! hover:bg-slate-100! dark:hover:bg-th-raised! text-slate-500! dark:text-slate-400! transition-colors! border-0! cursor-pointer!"
           >
@@ -88,6 +89,7 @@ export const CalendarSidebar = memo(({
           </span>
           <button
             type="button"
+            aria-label="Следующий месяц"
             onClick={() => onDateChange(currentDate.add(1, "month"))}
             className="w-6! h-6! flex! items-center! justify-center! rounded-full! hover:bg-slate-100! dark:hover:bg-th-raised! text-slate-500! dark:text-slate-400! transition-colors! border-0! cursor-pointer!"
           >

@@ -17,7 +17,7 @@ import {
   FileText,
   Copy,
 } from "lucide-react";
-import { If } from "@shared/ui";
+import { If, Tooltip } from "@shared/ui";
 import { IEmployee, copyLogin, money } from "../model";
 import { Field, Section } from "../parts";
 
@@ -137,15 +137,16 @@ export function EmployeeProfileInfoTab({
           value={r.phone}
           action={
             r.phone ? (
-              <button
-                type="button"
-                onClick={(ev) => copyLogin(r.phone, ev)}
-                className="p-1 rounded-md text-gray-400 hover:text-th-accent-600 hover:bg-th-accent-100/60 transition-colors cursor-pointer shrink-0"
-                title="Копировать логин"
-                aria-label="Копировать логин"
-              >
-                <Copy size={13} />
-              </button>
+              <Tooltip title="Копировать логин">
+                <button
+                  type="button"
+                  onClick={(ev) => copyLogin(r.phone, ev)}
+                  className="p-1 rounded-md text-gray-400 hover:text-th-accent-600 hover:bg-th-accent-100/60 transition-colors cursor-pointer shrink-0"
+                  aria-label="Копировать логин"
+                >
+                  <Copy size={13} />
+                </button>
+              </Tooltip>
             ) : null
           }
         />

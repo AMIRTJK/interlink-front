@@ -15,6 +15,7 @@ export const SmartSearchUI: React.FC<ISmartSearchModalProps> = (props) => {
     placeholder = "Поиск по теме или отправителю...",
     mode = "attach",
     isDarkMode,
+    renderPreview,
   } = props;
 
   const {
@@ -70,6 +71,7 @@ export const SmartSearchUI: React.FC<ISmartSearchModalProps> = (props) => {
               <SearchPreviewPanel
                 item={state.activePreviewItem}
                 isDarkMode={isDarkMode}
+                renderPreview={renderPreview}
               />
             </motion.div>
           )}

@@ -6,3 +6,4 @@ export * from "./dsStampModel";
 export * from "./dsStampSvg";
 export * from "./dsStampParse";
 export * from "./qrMatrix";
+export * from "./useAttachmentPreviewFile";

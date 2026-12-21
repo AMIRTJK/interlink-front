@@ -1,6 +1,7 @@
 import { cn } from "@shared/lib";
 import { If } from "../If";
 import { CARD_CLS, type TAssignmentTextMode } from "./model";
+import { Tooltip } from "../Tooltip/ui";
 
 interface IProps {
   activeMode: TAssignmentTextMode;
@@ -40,7 +41,7 @@ export const AssignmentTextCard = ({
               className={cn(
                 "px-2 py-0.5 rounded-md text-[11px] font-medium border transition-colors cursor-pointer outline-none! focus:outline-none!",
                 isActive
-                  ? "bg-blue-50 border-blue-200 text-blue-700 dark:bg-th-accent-900/35 dark:border-th-accent-600/50 dark:text-th-accent-300"
+                  ? "bg-th-accent-50 border-th-accent-200 text-th-accent-700 dark:bg-th-accent-900/35 dark:border-th-accent-600/50 dark:text-th-accent-300"
                   : "bg-white border-slate-200 text-slate-500 hover:text-slate-700 hover:bg-slate-50 dark:bg-th-raised dark:border-th-high dark:text-slate-400 dark:hover:bg-th-high dark:hover:text-slate-200",
               )}
             >
@@ -60,20 +61,20 @@ export const AssignmentTextCard = ({
       <If is={!readOnly && activeMode === "template" && templates.length > 0}>
         <div className="grid grid-cols-2 gap-1.5 h-full content-start">
           {templates.slice(0, 4).map((tpl) => (
-            <button
-              key={tpl}
-              type="button"
-              title={tpl}
-              onClick={() => onTextChange?.(tpl)}
-              className={cn(
-                "h-[34px] text-left text-[11px] px-2.5 rounded-lg border transition-colors cursor-pointer truncate outline-none!",
-                text === tpl
-                  ? "bg-th-accent-50 border-th-accent-300 text-th-accent-700 dark:bg-th-accent-900/35 dark:border-th-accent-600/60 dark:text-th-accent-300"
-                  : "bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100 hover:border-slate-300 dark:bg-th-raised dark:border-th-high dark:text-slate-300 dark:hover:bg-th-high dark:hover:border-th-higher",
-              )}
-            >
-              {tpl}
-            </button>
+            <Tooltip key={tpl} title={tpl}>
+              <button
+                type="button"
+                onClick={() => onTextChange?.(tpl)}
+                className={cn(
+                  "h-[34px] text-left text-[11px] px-2.5 rounded-lg border transition-colors cursor-pointer truncate outline-none!",
+                  text === tpl
+                    ? "bg-th-accent-50 border-th-accent-300 text-th-accent-700 dark:bg-th-accent-900/35 dark:border-th-accent-600/60 dark:text-th-accent-300"
+                    : "bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100 hover:border-slate-300 dark:bg-th-raised dark:border-th-high dark:text-slate-300 dark:hover:bg-th-high dark:hover:border-th-higher",
+                )}
+              >
+                {tpl}
+              </button>
+            </Tooltip>
           ))}
         </div>
       </If>

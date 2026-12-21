@@ -38,8 +38,8 @@ export function ProtocolSignatures({
 	chairmanIds = [],
 	onToggleChairman,
 	onRemoveChairman,
-	onChairmanSelectOpenChange,
-	secretaryColleague,
+	onChairmanSelectOpenChange: _onChairmanSelectOpenChange,
+	secretaryColleague: _secretaryColleague,
 	secretarySigned,
 	onSecretarySignedChange,
 	secretaryId,
@@ -83,12 +83,15 @@ export function ProtocolSignatures({
 		return () => document.removeEventListener("mousedown", handleClickOutside);
 	}, [onSecretaryOpenChange]);
 
-	const effectiveChairmanIds =
-		chairmanIds.length > 0
-			? chairmanIds
-			: chairmanColleague
-			? [chairmanColleague.id]
-			: [];
+	const effectiveChairmanIds = React.useMemo(
+		() =>
+			chairmanIds.length > 0
+				? chairmanIds
+				: chairmanColleague
+				? [chairmanColleague.id]
+				: [],
+		[chairmanIds, chairmanColleague],
+	);
 
 	const selectedChairmen = React.useMemo(() => {
 		return effectiveChairmanIds
@@ -123,8 +126,11 @@ export function ProtocolSignatures({
 		}
 	};
 
-	const effectiveSecretaryIds =
-		secretaryIds.length > 0 ? secretaryIds : secretaryId ? [secretaryId] : [];
+	const effectiveSecretaryIds = React.useMemo(
+		() =>
+			secretaryIds.length > 0 ? secretaryIds : secretaryId ? [secretaryId] : [],
+		[secretaryIds, secretaryId],
+	);
 
 	const selectedSecretaries = React.useMemo(() => {
 		return effectiveSecretaryIds

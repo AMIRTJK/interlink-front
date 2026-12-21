@@ -1,6 +1,6 @@
 import { useState, useCallback, memo, Suspense } from "react";
 import { motion } from "framer-motion";
-import { Loader, EmptyState, If } from "@shared/ui";
+import { Loader, EmptyState, If, ErrorBoundary, renderBlockErrorFallback } from "@shared/ui";
 import { usePersonalAnalytics } from "./analytics/usePersonalAnalytics";
 import { AnalyticsKpiCards } from "./analytics/AnalyticsKpiCards";
 import { ChartType } from "./analytics/AnalyticsChartSwitcher";
@@ -90,6 +90,7 @@ export const AnalyticsTab = memo(() => {
 				>
 					<AnalyticsKpiCards summary={summary!} onSelectStatus={handleKpiStatusSelect} />
 
+					<ErrorBoundary name="analytics-charts" fallback={renderBlockErrorFallback}>
 					<div className="grid! grid-cols-1! lg:grid-cols-2! gap-4!">
 						<CategoricalSection
 							title="Статус задач"
@@ -127,6 +128,7 @@ export const AnalyticsTab = memo(() => {
 						data={calEventsData}
 						onSelectMonth={handleMonthSelect}
 					/>
+					</ErrorBoundary>
 				</motion.div>
 			</If>
 

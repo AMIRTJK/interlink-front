@@ -4,6 +4,7 @@ import { X, Search } from "lucide-react";
 import type { Colleague } from "../../../model/types";
 import { AssigneeOptionsList } from "./AssigneeOptionsList";
 import { SelectedAssignees } from "./SelectedAssignees";
+import { Tooltip } from "@shared/ui";
 
 interface IProps {
   formAssignees: string[];
@@ -78,14 +79,16 @@ export function PersonalAssigneesField({
               placeholder="Поиск коллеги..."
             />
             {assigneeQuery ? (
-              <button
-                type="button"
-                onClick={() => onAssigneeQueryChange("")}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-[#9aa2c8] hover:text-rose-500 transition-colors cursor-pointer p-0.5"
-                title="Очистить"
-              >
-                <X size={14} />
-              </button>
+              <Tooltip title="Очистить">
+                <button
+                  type="button"
+                  onClick={() => onAssigneeQueryChange("")}
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-[#9aa2c8] hover:text-rose-500 transition-colors cursor-pointer p-0.5"
+                  aria-label="Очистить"
+                >
+                  <X size={14} />
+                </button>
+              </Tooltip>
             ) : (
               <Search size={14} className="absolute right-4 top-1/2 -translate-y-1/2 text-[#9aa2c8] pointer-events-none" />
             )}

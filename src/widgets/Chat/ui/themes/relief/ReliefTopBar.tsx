@@ -8,7 +8,7 @@ import {
   Video,
   X,
 } from "lucide-react";
-import { Can } from "@shared/ui";
+import { Can, Tooltip } from "@shared/ui";
 import type { Contact } from "../../../model";
 import { CHAT_PERMISSIONS } from "../../../model/constants";
 import type { Translations } from "../../../lib/translations";
@@ -136,40 +136,45 @@ export const ReliefTopBar = ({
       </div>
 
       <div className="flex items-center justify-center gap-2 flex-shrink-0">
-        <button
-          type="button"
-          onClick={onTogglePinned}
-          disabled={!hasPinned}
-          aria-pressed={isPinnedShown}
-          title={t.pinnedMessage}
-          className="chat-relief-tab"
-          style={toneStyle("blue")}
-        >
-          {t.pinned}
-        </button>
-
-        <button
-          type="button"
-          onClick={onOpenThreads}
-          disabled={!hasThreads}
-          title={t.thread}
-          className="chat-relief-tab"
-          style={toneStyle("purple")}
-        >
-          {t.thread}
-        </button>
-
-        <Can permission={CHAT_PERMISSIONS.CREATE}>
+        <Tooltip title={t.pinnedMessage}>
           <button
             type="button"
-            onClick={onComposeOpen}
-            aria-label={t.newMessage}
-            title={t.newMessage}
-            className="chat-relief-tab text-lg font-bold leading-[17px]"
-            style={toneStyle("mint")}
+            onClick={onTogglePinned}
+            disabled={!hasPinned}
+            aria-pressed={isPinnedShown}
+            className="chat-relief-tab"
+            style={toneStyle("blue")}
+            aria-label={t.pinnedMessage}
           >
-            +
+            {t.pinned}
           </button>
+        </Tooltip>
+
+        <Tooltip title={t.thread}>
+          <button
+            type="button"
+            onClick={onOpenThreads}
+            disabled={!hasThreads}
+            className="chat-relief-tab"
+            style={toneStyle("purple")}
+            aria-label={t.thread}
+          >
+            {t.thread}
+          </button>
+        </Tooltip>
+
+        <Can permission={CHAT_PERMISSIONS.CREATE}>
+          <Tooltip title={t.newMessage}>
+            <button
+              type="button"
+              onClick={onComposeOpen}
+              aria-label={t.newMessage}
+              className="chat-relief-tab text-lg font-bold leading-[17px]"
+              style={toneStyle("mint")}
+            >
+              +
+            </button>
+          </Tooltip>
         </Can>
       </div>
 

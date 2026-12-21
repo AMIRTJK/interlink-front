@@ -3,6 +3,11 @@ import { X, Send } from "lucide-react";
 import { ApprovalVersionBadge } from "@entities/correspondence";
 import { cn } from "@shared/lib";
 import { If } from "@shared/ui";
+import {
+  buildFallbackCertSerial,
+  buildFallbackCertValidity,
+  formatDSStampDate,
+} from "../lib/utils";
 import type { Approver } from "../types";
 import { DSStampPreview } from "./DSStampPreview";
 
@@ -70,6 +75,7 @@ export const ApproverItem = ({
         </div>
         <If is={!approver.approved && !approver.isInvited}>
           <button
+            aria-label="Убрать согласующего"
             onClick={() => onRemoveApprover(approver.id)}
             className="text-slate-300 hover:text-rose-400 transition-colors ml-1 flex-shrink-0"
           >
@@ -125,9 +131,15 @@ export const ApproverItem = ({
         >
           <DSStampPreview
             name={approver.name}
-            certSerial={`SN-2026-${approver.initials}-${Math.abs(Number(approver.id) * 317 + 10000)}`}
-            signedAt={new Date().toLocaleDateString("ru-RU")}
-            validUntil="аз 20.03.2025 то 20.03.2026"
+            certSerial={
+              approver.certSerial ||
+              buildFallbackCertSerial(approver.initials, approver.id)
+            }
+            signedAt={formatDSStampDate(approver.decided_at)}
+            validUntil={
+              approver.validUntil ||
+              buildFallbackCertValidity(approver.decided_at)
+            }
           />
         </div>
       </If>

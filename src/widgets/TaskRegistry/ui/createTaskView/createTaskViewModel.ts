@@ -1,9 +1,9 @@
+import { toLocalDateInput } from "../../lib/helpers";
+
 export const toDateInput = (iso: string): string => {
-  if (!iso) return new Date().toISOString().split("T")[0];
+  if (!iso) return toLocalDateInput();
   const d = new Date(iso);
-  return Number.isNaN(d.getTime())
-    ? new Date().toISOString().split("T")[0]
-    : d.toISOString().split("T")[0];
+  return Number.isNaN(d.getTime()) ? toLocalDateInput() : toLocalDateInput(d);
 };
 
 export const toAssigneeIds = (ids: string[]): number[] =>

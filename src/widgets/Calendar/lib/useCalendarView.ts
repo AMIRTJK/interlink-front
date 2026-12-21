@@ -1,7 +1,7 @@
 import { useState, useMemo } from "react";
 import dayjs, { Dayjs } from "dayjs";
 import isoWeek from "dayjs/plugin/isoWeek";
-import type { ViewMode } from "../../../widgets/Calendar/model"; 
+import type { ViewMode } from "../model";
 
 dayjs.extend(isoWeek);
 

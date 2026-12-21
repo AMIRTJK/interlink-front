@@ -136,7 +136,7 @@ export const useNavbar = () => {
   const handleNavigate = (path: string) => {
     let targetPath = path;
 
-    if (path === "/modules/correspondence") {
+    if (path === AppRoutes.CORRESPONDENCE) {
       const saved = sessionStorage.getItem(TAB_STORAGE_KEY);
       targetPath = saved || AppRoutes.CORRESPONDENCE_INTERNAL_INCOMING;
     }

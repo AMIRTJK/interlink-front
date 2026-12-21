@@ -71,7 +71,9 @@ export function UserProfileHeader({
           </div>
         </div>
         <button
+          type="button"
           onClick={onClose}
+          aria-label="Закрыть"
           className="p-1.5 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors dark:hover:bg-th-high"
         >
           <X size={20} />

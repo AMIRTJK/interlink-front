@@ -121,7 +121,7 @@ export const useStampControls = ({
       const editor = editorRef.current;
       if (editor) snapCaretOutOfPageGap(editor, e.clientY);
     },
-    [handleCanvasStampZoom, isReadOnly],
+    [handleCanvasStampZoom, isReadOnly, editorRef],
   );
 
   return {

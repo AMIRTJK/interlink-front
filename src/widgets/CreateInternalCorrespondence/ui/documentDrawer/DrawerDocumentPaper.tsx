@@ -1,6 +1,11 @@
 import { motion } from "framer-motion";
 import type { RegistryItem } from "../../types";
 import { MOCK_CONTENT_LINES } from "../../lib/constants";
+import {
+  buildFallbackCertSerial,
+  buildFallbackCertValidity,
+  formatDSStampDate,
+} from "../../lib/utils";
 import { DSStamp } from "../DSStamp";
 
 interface IProps {
@@ -101,9 +106,9 @@ export const DrawerDocumentPaper = ({ item }: IProps) => (
     <div style={{ marginTop: 48 }}>
       <DSStamp
         name={item.sender}
-        certSerial={`SN-2026-${item.inboundNumber.replace(/[^A-Za-z0-9]/g, "")}-84201`}
-        signedAt={item.date}
-        validUntil="аз 20.03.2025 то 20.03.2026"
+        certSerial={buildFallbackCertSerial(item.inboundNumber)}
+        signedAt={formatDSStampDate(item.date)}
+        validUntil={buildFallbackCertValidity(item.date)}
       />
     </div>
   </motion.div>

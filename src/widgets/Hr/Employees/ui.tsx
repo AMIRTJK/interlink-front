@@ -17,7 +17,7 @@ export const EmployeesWidget: React.FC = () => {
     view, setView,
     search, setSearch,
     filters, setFilters,
-    page, setPage,
+    setPage,
     pageSize, setPageSize,
     showAnalytics, setShowAnalytics,
     modalOpen, setModalOpen,
@@ -101,28 +101,36 @@ export const EmployeesWidget: React.FC = () => {
           {totalPages > 1 && (
             <div className="flex items-center gap-1">
               <button
+                type="button"
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={safePage === 1}
+                aria-label="Предыдущая страница"
                 className="p-2 rounded-lg border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-all dark:border-th-high dark:bg-th-raised dark:text-slate-400 dark:hover:bg-th-high"
               >
                 <ChevronLeft size={16} />
               </button>
-              {Array.from({ length: totalPages }, (_, i) => (
-                <button
-                  key={i}
-                  onClick={() => setPage(i + 1)}
-                  className={`w-9 h-9 rounded-lg text-sm font-medium transition-all ${
-                    safePage === i + 1
-                      ? "bg-th-accent-600 text-white shadow-md shadow-th-accent-900/30"
-                      : "border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 dark:border-th-high dark:bg-th-raised dark:text-slate-400 dark:hover:bg-th-high"
-                  }`}
-                >
-                  {i + 1}
-                </button>
-              ))}
+              {Array.from({ length: totalPages }, (_, i) => {
+                const pageNum = i + 1;
+                return (
+                  <button
+                    key={pageNum}
+                    type="button"
+                    onClick={() => setPage(pageNum)}
+                    className={`w-9 h-9 rounded-lg text-sm font-medium transition-all ${
+                      safePage === pageNum
+                        ? "bg-th-accent-600 text-white shadow-md shadow-th-accent-900/30"
+                        : "border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 dark:border-th-high dark:bg-th-raised dark:text-slate-400 dark:hover:bg-th-high"
+                    }`}
+                  >
+                    {pageNum}
+                  </button>
+                );
+              })}
               <button
+                type="button"
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 disabled={safePage === totalPages}
+                aria-label="Следующая страница"
                 className="p-2 rounded-lg border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-all dark:border-th-high dark:bg-th-raised dark:text-slate-400 dark:hover:bg-th-high"
               >
                 <ChevronRight size={16} />

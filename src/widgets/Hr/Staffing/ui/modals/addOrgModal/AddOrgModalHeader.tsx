@@ -34,7 +34,9 @@ export function AddOrgModalHeader({ isMain, onClose }: IProps) {
           </div>
         </div>
         <button
+          type="button"
           onClick={onClose}
+          aria-label="Закрыть"
           className="p-2 rounded-xl hover:bg-white/20 text-white/70 hover:text-white transition-colors"
         >
           <X size={16} />

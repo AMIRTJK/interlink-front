@@ -1,4 +1,5 @@
 import { Trash2 } from "lucide-react";
+import { Tooltip } from "@shared/ui";
 
 interface IProps {
   index: number;
@@ -83,14 +84,16 @@ export const EditorPageSheet = ({
             </button>
           </div>
         ) : (
-          <button
-            type="button"
-            title={`Удалить страницу ${index + 1}`}
-            onClick={() => setPageToDelete(index)}
-            className="flex items-center justify-center w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-400 hover:text-rose-500 hover:border-rose-200 shadow-sm transition-colors dark:bg-th-raised dark:border-th-high"
-          >
-            <Trash2 size={14} />
-          </button>
+          <Tooltip title={`Удалить страницу ${index + 1}`}>
+            <button
+              type="button"
+              aria-label={`Удалить страницу ${index + 1}`}
+              onClick={() => setPageToDelete(index)}
+              className="flex items-center justify-center w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-400 hover:text-rose-500 hover:border-rose-200 shadow-sm transition-colors dark:bg-th-raised dark:border-th-high"
+            >
+              <Trash2 size={14} />
+            </button>
+          </Tooltip>
         )}
       </div>
     )}

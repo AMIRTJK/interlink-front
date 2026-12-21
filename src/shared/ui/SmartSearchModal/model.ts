@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 export interface ISearchItem {
   id: string;
   title: string;
@@ -26,6 +28,8 @@ export interface ISmartSearchModalProps {
   onConfirm: (selectedIds: string[], items: ISearchItem[]) => void;
   multiple?: boolean;
   isDarkMode?: boolean;
+  /** Просмотр выбранного элемента: shared не знает, чем рисовать документ, — его передаёт владелец. */
+  renderPreview?: (item: ISearchItem, isDarkMode?: boolean) => ReactNode;
 }
 
 export interface ISelectionState {

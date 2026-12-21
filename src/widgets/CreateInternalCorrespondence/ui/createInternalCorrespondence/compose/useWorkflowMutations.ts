@@ -58,7 +58,7 @@ export const useWorkflowMutations = ({
         ],
       },
       queryOptions: {
-        onSuccess: (_res, variables) => {
+        onSuccess: () => {
           refetchWorkflow();
           setFinalSigner((prev) => (prev ? { ...prev, isInvited: true } : null));
         },

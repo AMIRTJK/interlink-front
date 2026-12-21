@@ -4,8 +4,8 @@ import { ApiRoutes } from "@shared/api";
 import {
   mapDocumentVersions,
   collectRevokedVersionIds,
-} from "@widgets/CreateInternalCorrespondence/ui/createInternalCorrespondence/versionsLib";
-import { STAMP_ATTR } from "@widgets/CreateInternalCorrespondence/lib/constants";
+  STAMP_ATTR,
+} from "@widgets/CreateInternalCorrespondence";
 import { RegistryItem } from "./incomingViewModel";
 
 export function useIncomingVersions(
@@ -36,9 +36,8 @@ export function useIncomingVersions(
       mapDocumentVersions({
         rawVersions: versionsResponse?.data?.versions || [],
         revokedVersionIds,
-        hasSignedWorkflowSignature,
       }),
-    [versionsResponse, revokedVersionIds, hasSignedWorkflowSignature],
+    [versionsResponse, revokedVersionIds],
   );
 
   const signedVersionId = useMemo(() => {

@@ -1,11 +1,11 @@
-import { _axios, ApiRoutes } from "@shared/api";
+import { _axios, ApiRoutes, resolveMutationErrorMessage } from "@shared/api";
 import {
   useMutation,
   UseMutationOptions,
   useQueryClient,
   useQuery,
 } from "@tanstack/react-query";
-import { AxiosError, AxiosRequestConfig } from "axios";
+import axios, { AxiosError, AxiosRequestConfig } from "axios";
 import { useCallback, useMemo } from "react";
 import { toast } from "@shared/lib/toast";
 import { tokenControl } from "../tokenControl";
@@ -130,14 +130,16 @@ export const useMutationQuery = <
         method,
         data: transformBody ? transformBody(requestData) : requestData,
         params: queryParams,
-        suppressErrorToast: Boolean(messages?.error),
+        suppressErrorToast: Boolean(messages?.suppressErrorToast),
         skipAuth,
       } as CustomAxiosRequestConfig);
 
       const firstBody = firstResponse.data;
 
       if (!firstBody.success) {
-        throw new Error(firstBody.message || "Ошибка при выполнении операции");
+        throw new Error(
+          firstBody.message || messages?.error || "Ошибка при выполнении операции",
+        );
       }
 
       const firstData = firstBody.data;
@@ -156,6 +158,7 @@ export const useMutationQuery = <
           url: secondUrl,
           method: secondMethod,
           [secondMethod === "POST" ? "data" : "params"]: secondParams,
+          suppressErrorToast: Boolean(messages?.suppressErrorToast),
           skipAuth,
         } as CustomAxiosRequestConfig);
 
@@ -206,13 +209,18 @@ export const useMutationQuery = <
     },
 
     onError: (error: AxiosError, variables, context) => {
+      const isHandledUnauthorized =
+        axios.isAxiosError(error) &&
+        error.response?.status === 401 &&
+        !skipAuth;
+
       if (
         !messages?.suppressErrorToast &&
+        !axios.isCancel(error) &&
+        !isHandledUnauthorized &&
         error.message !== "У вас недостаточно прав для выполнения этой операции"
       ) {
-        const errorData = error.response?.data as IApiResponse<any> | undefined;
-        const message = errorData?.message || error.message || messages?.error || "Произошла ошибка";
-        toast.error(message);
+        toast.error(resolveMutationErrorMessage(error, messages?.error));
       }
       
       messages?.onErrorCb?.();

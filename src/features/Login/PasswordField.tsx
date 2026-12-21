@@ -21,6 +21,7 @@ export const PasswordField = ({
 		<Input
 			className="mt-1.5!"
 			type={showPassword ? "text" : "password"}
+			autoComplete="current-password"
 			required
 			placeholder="••••••••"
 			value={password}
@@ -30,6 +31,7 @@ export const PasswordField = ({
 				<button
 					type="button"
 					onClick={onToggleShowPassword}
+					aria-label={showPassword ? "Скрыть пароль" : "Показать пароль"}
 					className="text-slate-500 hover:text-white transition-colors flex items-center justify-center cursor-pointer"
 				>
 					{showPassword ? (

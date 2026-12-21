@@ -76,7 +76,7 @@ export const useEditorTools = ({
     if (pageToDelete !== null && pageToDelete >= pageCount) {
       setPageToDelete(null);
     }
-  }, [pageCount, pageToDelete]);
+  }, [pageCount, pageToDelete, setPageToDelete]);
 
   const {
     importingWord,

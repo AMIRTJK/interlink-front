@@ -83,7 +83,6 @@ export const mergeSignedDuplicateVersions = (rawVersions: any[]): any[] => {
 interface IMapVersionsParams {
   rawVersions: any[];
   revokedVersionIds: Set<number | string>;
-  hasSignedWorkflowSignature: boolean;
 }
 
 // Приведение версий с бэкенда к форме, которую ждут панель версий, редактор и
@@ -91,7 +90,6 @@ interface IMapVersionsParams {
 export const mapDocumentVersions = ({
   rawVersions,
   revokedVersionIds,
-  hasSignedWorkflowSignature,
 }: IMapVersionsParams) => {
   const mergedVersions = mergeSignedDuplicateVersions(rawVersions);
 
@@ -140,18 +138,3 @@ export const mapDocumentVersions = ({
   });
 };
 
-// Уникальные авторы версий со счётчиком — для выпадающего фильтра панели.
-export const buildVersionAuthors = (versions: any[]) => {
-  const authorsMap: Record<string, { name: string; count: number }> = {};
-  versions.forEach((v: any) => {
-    if (!authorsMap[v.author.id]) {
-      authorsMap[v.author.id] = { name: v.author.name, count: 0 };
-    }
-    authorsMap[v.author.id].count += 1;
-  });
-  return Object.entries(authorsMap).map(([id, meta]) => ({
-    id,
-    name: meta.name,
-    count: meta.count,
-  }));
-};

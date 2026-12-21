@@ -64,9 +64,11 @@ export const approverFromApproval = (
     dsLoading: false,
     status: a.status,
     note: a.note || null,
-    decided_at: a.decided_at || null,
+    decided_at: a.decided_at || a.signed_at || a.updated_at || null,
     versionId: resolveApprovalVersionId(a, summary),
     versionLabel: resolveApprovalVersionLabel(a, summary),
+    certSerial: a.cert_serial || a.certificate_serial || null,
+    validUntil: a.cert_valid_until || a.valid_until || null,
   };
 };
 
@@ -89,8 +91,11 @@ export const approverFromWorkflow = (
   showCommentInput: false,
   dsApplied: wfA.status === "approved",
   dsLoading: false,
+  decided_at: wfA.decided_at || wfA.signed_at || wfA.updated_at || null,
   versionId: resolveApprovalVersionId(wfA, summary),
   versionLabel: resolveApprovalVersionLabel(wfA, summary),
+  certSerial: wfA.cert_serial || wfA.certificate_serial || null,
+  validUntil: wfA.cert_valid_until || wfA.valid_until || null,
 });
 
 // Актуальная подпись: подписанная, а если нет — последняя неотозванная (или последняя).
@@ -137,6 +142,9 @@ export const finalSignerFromSignature = (s: any): FinalSigner => ({
   dsDeclined: s.status === "declined",
   declineReason: s.decline_reason || s.reason,
   dsLoading: false,
+  signedAt: s.signed_at || (s.status === "signed" ? s.updated_at : null) || null,
+  certSerial: s.cert_serial || s.certificate_serial || null,
+  validUntil: s.cert_valid_until || s.valid_until || null,
 });
 
 // Подписывающего ещё не приглашали — по умолчанию им считается автор документа.

@@ -48,14 +48,3 @@ export const buildFormData = (payload: Record<string, unknown>): FormData => {
   Object.entries(payload).forEach(([key, value]) => appendFormData(form, key, value));
   return form;
 };
-
-export const formatDatesInObject = (obj: any): any => {
-  if (!obj || typeof obj !== "object") return obj;
-  
-  const newObj = { ...obj };
-  // Простая эвристика: если ключ содержит _at или date, и значение похоже на дату, форматируем
-  // Но пока вернем как есть, чтобы не сломать, или реализуем базовое форматирование если нужно.
-  // В оригинале скорее всего использовался dayjs.
-  // Для фикса билда достаточно заглушки или identity.
-  return newObj;
-};

@@ -6,7 +6,7 @@ import type {
   ICalendarEvent,
   ICalendarEventParticipant,
   TEventParticipantResponse,
-} from "@shared/lib/hooks/useCalendarEvents";
+} from "../lib/useCalendarEvents";
 
 interface IProps {
   event: ICalendarEvent | null;

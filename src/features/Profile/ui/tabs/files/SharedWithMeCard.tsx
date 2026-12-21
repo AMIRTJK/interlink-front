@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip } from "recharts";
+import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip as RechartsTooltip } from "recharts";
 import { PieChart as PieIcon, LayoutGrid } from "lucide-react";
 import { Pagination } from "antd";
-import { If } from "@shared/ui";
+import { If, Tooltip } from "@shared/ui";
 import { UserAvatar } from "./UserAvatar";
 import {
 	ISharedWithMeEntry,
@@ -67,30 +67,34 @@ export const SharedWithMeCard = ({ data, pagination, onPageChange }: IProps) => 
 					</div>
 					<If is={data.length > 0}>
 						<div className="flex items-center gap-0.5 bg-slate-100/60 dark:bg-th-base/50 p-0.5 rounded-lg border border-slate-200/30 dark:border-th-raised/40">
-							<button
-								type="button"
-								onClick={() => setViewType("pie")}
-								className={`p-1 rounded-md transition-all cursor-pointer ${
-									viewType === "pie"
-										? "bg-white dark:bg-th-raised text-th-accent-600 dark:text-th-accent-400 shadow-sm"
-										: "text-slate-400 hover:text-slate-600 dark:hover:text-zinc-300"
-								}`}
-								title="Диаграмма"
-							>
-								<PieIcon size={12} />
-							</button>
-							<button
-								type="button"
-								onClick={() => setViewType("list")}
-								className={`p-1 rounded-md transition-all cursor-pointer ${
-									viewType === "list"
-										? "bg-white dark:bg-th-raised text-th-accent-600 dark:text-th-accent-400 shadow-sm"
-										: "text-slate-400 hover:text-slate-600 dark:hover:text-zinc-300"
-								}`}
-								title="Карточки"
-							>
-								<LayoutGrid size={12} />
-							</button>
+							<Tooltip title="Диаграмма">
+								<button
+									type="button"
+									onClick={() => setViewType("pie")}
+									aria-label="Диаграмма"
+									className={`p-1 rounded-md transition-all cursor-pointer ${
+										viewType === "pie"
+											? "bg-white dark:bg-th-raised text-th-accent-600 dark:text-th-accent-400 shadow-sm"
+											: "text-slate-400 hover:text-slate-600 dark:hover:text-zinc-300"
+									}`}
+								>
+									<PieIcon size={12} />
+								</button>
+							</Tooltip>
+							<Tooltip title="Карточки">
+								<button
+									type="button"
+									onClick={() => setViewType("list")}
+									aria-label="Карточки"
+									className={`p-1 rounded-md transition-all cursor-pointer ${
+										viewType === "list"
+											? "bg-white dark:bg-th-raised text-th-accent-600 dark:text-th-accent-400 shadow-sm"
+											: "text-slate-400 hover:text-slate-600 dark:hover:text-zinc-300"
+									}`}
+								>
+									<LayoutGrid size={12} />
+								</button>
+							</Tooltip>
 						</div>
 					</If>
 				</div>
@@ -120,11 +124,11 @@ export const SharedWithMeCard = ({ data, pagination, onPageChange }: IProps) => 
 											paddingAngle={3}
 											dataKey="value"
 										>
-											{data.map((entry, i) => (
-												<Cell key={`pie-user-${i}`} fill={entry.fill} />
+											{data.map((entry) => (
+												<Cell key={entry.user.id} fill={entry.fill} />
 											))}
 										</Pie>
-										<Tooltip content={<SharedWithMeTooltip />} />
+										<RechartsTooltip content={<SharedWithMeTooltip />} />
 									</PieChart>
 								</ResponsiveContainer>
 								<div className="flex flex-wrap gap-3 mt-2 justify-center">

@@ -1,4 +1,4 @@
-import type { Dispatch, SetStateAction } from "react";
+import { useCallback, type Dispatch, type SetStateAction } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, ChevronDown, Flag } from "lucide-react";
 
@@ -6,6 +6,7 @@ import { cn } from "../../../lib/utils";
 import { IMPORTANCE_DOT } from "../../../lib/constants";
 import type { ImportanceLevel } from "../../../types";
 import type { IImportanceOption } from "./model";
+import { useBlurCloseTimer } from "./useBlurCloseTimer";
 
 interface IProps {
   importance: ImportanceLevel;
@@ -23,14 +24,20 @@ export const ImportanceSelect = ({
   setShowImportanceDropdown,
   importanceOptions,
   selectedImportance,
-}: IProps) => (
+}: IProps) => {
+  const closeDropdown = useCallback(
+    () => setShowImportanceDropdown(false),
+    [setShowImportanceDropdown],
+  );
+  const { schedule: scheduleClose, cancel: cancelClose } =
+    useBlurCloseTimer(closeDropdown);
+
+  return (
   <div className="relative flex-shrink-0">
     <button
       type="button"
       onClick={() => setShowImportanceDropdown((v) => !v)}
-      onBlur={() =>
-        setTimeout(() => setShowImportanceDropdown(false), 150)
-      }
+      onBlur={scheduleClose}
       className={cn(
         "flex items-center gap-2 px-3 py-2 rounded-xl border text-sm font-medium transition-all",
         selectedImportance.badgeBg,
@@ -60,6 +67,7 @@ export const ImportanceSelect = ({
             <button
               key={opt.value}
               onMouseDown={() => {
+                cancelClose();
                 setImportance(opt.value);
                 setShowImportanceDropdown(false);
               }}
@@ -99,4 +107,5 @@ export const ImportanceSelect = ({
       )}
     </AnimatePresence>
   </div>
-);
+  );
+};

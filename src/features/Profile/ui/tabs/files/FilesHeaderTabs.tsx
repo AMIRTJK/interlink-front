@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { If } from "@shared/ui";
+import { If, Tooltip } from "@shared/ui";
 import type { TFilesViewContext } from "./filesTabModel";
 
 interface IProps {
@@ -50,10 +50,9 @@ export const FilesHeaderTabs = ({
 							</span>
 						</If>
 						<If is={t.key === "shared" && unreadSharedCount > 0}>
-							<span
-								title="Новые доступные файлы"
-								className="ml-1.5 w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0"
-							/>
+							<Tooltip title="Новые доступные файлы">
+								<span className="ml-1.5 w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0" />
+							</Tooltip>
 						</If>
 						<If is={isActive}>
 							<motion.div

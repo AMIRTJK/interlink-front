@@ -26,6 +26,7 @@ export const NavigationPagesTab = ({
         <button
           key={i}
           type="button"
+          aria-label={`Страница ${i + 1}`}
           onClick={() => onGo(i)}
           className="cursor-pointer flex flex-col items-center gap-1 group"
         >

@@ -90,6 +90,7 @@ export const IncomingLetterSelectModal = ({
                 </div>
               </div>
               <button
+                aria-label="Закрыть"
                 type="button"
                 onClick={onClose}
                 className="rounded-lg p-1.5 text-slate-400 dark:text-zinc-500 hover:bg-slate-100 dark:hover:bg-th-raised hover:text-slate-700 dark:hover:text-zinc-200 transition-colors cursor-pointer"

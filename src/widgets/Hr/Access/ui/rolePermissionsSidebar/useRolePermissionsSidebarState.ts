@@ -143,9 +143,10 @@ export function useRolePermissionsSidebarState({
     });
   };
 
+  const roleName = role?.name;
   const colors = useMemo(() => {
-    if (!role) return { bg: "bg-slate-50 text-slate-500 dark:bg-th-base dark:text-slate-400" };
-    const name = role.name.toLowerCase();
+    if (!roleName) return { bg: "bg-slate-50 text-slate-500 dark:bg-th-base dark:text-slate-400" };
+    const name = roleName.toLowerCase();
     if (name.includes("администратор") || name.includes("admin"))
       return { bg: "bg-th-accent-50 text-th-accent-600 dark:bg-th-accent-900/35 dark:text-th-accent-400" };
     if (name.includes("делопроизводитель") || name.includes("recipient"))
@@ -157,7 +158,7 @@ export function useRolePermissionsSidebarState({
     if (name.includes("контрол") || name.includes("control"))
       return { bg: "bg-purple-50 text-purple-600 dark:bg-purple-900/35 dark:text-purple-400" };
     return { bg: "bg-slate-50 text-slate-500 dark:bg-th-base dark:text-slate-400" };
-  }, [role?.name]);
+  }, [roleName]);
 
   return {
     rolePermissionsState,

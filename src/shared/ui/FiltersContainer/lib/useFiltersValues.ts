@@ -1,23 +1,17 @@
-import { useMemo } from 'react';
-import { IFilterItem } from '../model';
+import { useMemo } from "react";
+import { IFilterItem } from "../model";
 
-export const useFilterValues = (params: any, filters: IFilterItem[]) => {
-    const deps = filters.map((filter) => params[filter.name]);
-
-    const values = useMemo(() => {
-        const values = filters.reduce((acc, filter) => {
-            if (params[filter.name]) {
-                return {
-                    ...acc,
-                    [filter.name]: params[filter.name],
-                };
-            }
-
-            return acc;
-        }, {});
-
-        return values;
-    }, [...deps]);
-
-    return values;
-};
+export const useFilterValues = (
+  params: Record<string, unknown>,
+  filters: IFilterItem[],
+) =>
+  useMemo(
+    () =>
+      filters.reduce<Record<string, unknown>>((acc, filter) => {
+        if (params[filter.name]) {
+          acc[filter.name] = params[filter.name];
+        }
+        return acc;
+      }, {}),
+    [filters, params],
+  );

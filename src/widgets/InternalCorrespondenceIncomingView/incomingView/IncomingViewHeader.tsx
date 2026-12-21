@@ -50,6 +50,7 @@ export const IncomingViewHeader: React.FC<IProps> = ({
     <div className="flex-shrink-0 flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-white relative z-[600] dark:border-th-high dark:bg-th-raised">
       <div className="flex items-center gap-3">
         <button
+          aria-label="Назад"
           onClick={onBack}
           className="p-2 hover:bg-slate-100 text-slate-500 hover:text-slate-800 rounded-xl transition-colors cursor-pointer dark:hover:bg-th-high dark:text-slate-400 dark:hover:text-slate-100"
         >

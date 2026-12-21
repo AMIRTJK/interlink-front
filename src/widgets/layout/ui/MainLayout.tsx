@@ -1,16 +1,16 @@
 import { useEffect } from "react";
-import { Outlet, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { AppRoutes } from "@shared/config";
 import { ModuleMenu } from "./ModuleMenu";
+import { RouteOutlet } from "./RouteOutlet";
 import { Header } from "./Header";
 import { Sidebar } from "./Sidebar";
 import { BottomNav } from "./BottomNav";
 import { ChatFloatingButton } from "./ChatFloatingButton";
-import { useCorrespondenceRoute } from "@shared/lib";
+import { useCorrespondenceRoute, useDesignSettings } from "@shared/lib";
 import { Navbar } from "@widgets/Navbar";
 import { useNavbar, useTabs } from "@shared/lib/hooks";
 import { useLayoutMode } from "./useLayoutMode";
-import { useDesignSettings } from "./useDesignSettings";
 import { THEMES, resolveBackground } from "./designSettings";
 import { If } from "@shared/ui";
 import { NEW_YEAR_WINTER_BG, NewYearLayer, useNewYearMode } from "@features/NewYearMode";
@@ -61,7 +61,7 @@ export const MainLayout = () => {
       >
         <div className="flex-grow flex flex-col min-w-0">
           <main className="flex-grow min-w-0">
-            <Outlet />
+            <RouteOutlet />
           </main>
         </div>
         <NewYearLayer />
@@ -127,7 +127,7 @@ export const MainLayout = () => {
               variant === "ios" || tabMode === "on" ? "pb-30" : ""
             } ${chatShellClass}`}
           >
-            <Outlet />
+            <RouteOutlet />
           </main>
         </div>
 

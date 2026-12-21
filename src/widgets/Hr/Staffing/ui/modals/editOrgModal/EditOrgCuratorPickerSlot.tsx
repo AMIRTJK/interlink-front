@@ -61,7 +61,9 @@ export const EditOrgCuratorPickerSlot = ({
             </p>
           </div>
           <button
+            type="button"
             onClick={onClear}
+            aria-label="Убрать куратора"
             className={`p-1 rounded-lg transition-colors ${
               dark
                 ? 'text-th-accent-400 hover:bg-th-accent-900/40'
@@ -71,7 +73,9 @@ export const EditOrgCuratorPickerSlot = ({
             <X size={13} />
           </button>
           <button
+            type="button"
             onClick={onOpenPicker}
+            aria-label="Изменить куратора"
             className={`p-1 rounded-lg transition-colors ${
               dark
                 ? 'text-th-accent-400 hover:bg-th-accent-900/40'

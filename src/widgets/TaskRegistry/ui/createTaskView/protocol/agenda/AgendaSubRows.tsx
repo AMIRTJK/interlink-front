@@ -1,6 +1,7 @@
 import { Plus, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Input } from "antd";
+import { Tooltip } from "@shared/ui";
 import type { SubRow } from "../../../../model/types";
 
 interface IProps {
@@ -53,14 +54,16 @@ export function AgendaSubRows({
                     className="flex-1 bg-transparent border-none! shadow-none! resize-none! text-xs font-semibold text-[#1e2548] dark:text-slate-100 placeholder:text-[#9aa2c8] p-0! leading-relaxed"
                     placeholder="Подпункт..."
                   />
-                  <button
-                    type="button"
-                    onClick={() => onRemoveSubRow(rowId, sub.id)}
-                    className="text-slate-400 hover:text-rose-600 transition-colors pt-0.5 p-1 rounded-md"
-                    title="Удалить подпункт"
-                  >
-                    <X size={13} />
-                  </button>
+                  <Tooltip title="Удалить подпункт">
+                    <button
+                      type="button"
+                      onClick={() => onRemoveSubRow(rowId, sub.id)}
+                      className="text-slate-400 hover:text-rose-600 transition-colors pt-0.5 p-1 rounded-md"
+                      aria-label="Удалить подпункт"
+                    >
+                      <X size={13} />
+                    </button>
+                  </Tooltip>
                 </>
               )}
             </div>

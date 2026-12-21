@@ -3,10 +3,10 @@ import { ApiRoutes } from "@shared/api";
 import { CORRESPONDENCE_INVALIDATE_KEYS } from "@shared/config";
 import { toast, useMutationQuery } from "@shared/lib";
 
-import { withDocLayout } from "../docLayout";
 import { DS_STAMP_DEFAULT_WIDTH, buildEmbeddedStampHtml } from "../stampGeometry";
 import type { useDraftMutations } from "../useDraftMutations";
 
+import { buildDraftPayload } from "./buildDraftPayload";
 import type { TComposeDialogs } from "./useComposeDialogs";
 import type { TComposeRefs } from "./useComposeRefs";
 import type { TComposeSource } from "./useComposeSource";
@@ -40,7 +40,7 @@ type TParams = { id?: string | number } & Pick<
   > &
   Pick<TEditorDocState, "setEditorContent"> &
   Pick<TEditorCore, "getCleanEditorHtml" | "resetHistory"> &
-  Pick<TLetterDraftState, "subject"> &
+  Pick<TLetterDraftState, "subject" | "folder"> &
   Pick<TPageLayout, "docLayout"> &
   Pick<TRecipients, "to" | "cc"> &
   Pick<TLetterMeta, "letterType" | "importance"> &
@@ -68,6 +68,7 @@ export const useSignatureMutations = ({
   getCleanEditorHtml,
   resetHistory,
   subject,
+  folder,
   docLayout,
   to,
   cc,
@@ -148,7 +149,14 @@ export const useSignatureMutations = ({
 
         toast.success("Документ успешно подписан");
         setFinalSigner((prev) =>
-          prev ? { ...prev, dsApplied: true, dsLoading: false } : null,
+          prev
+            ? {
+                ...prev,
+                dsApplied: true,
+                dsLoading: false,
+                signedAt: prev.signedAt || new Date().toISOString(),
+              }
+            : null,
         );
 
         if (editorRef.current && stampVisible) {
@@ -164,6 +172,9 @@ export const useSignatureMutations = ({
               y: stampPos.y,
               signerName: finalSigner?.name || "Неизвестно",
               signerInitials: finalSigner?.initials || "НА",
+              signerId: finalSigner?.id,
+              certSerial: finalSigner?.certSerial,
+              validUntil: finalSigner?.validUntil,
             });
 
             editorRef.current.innerHTML += stampHTML;
@@ -179,27 +190,24 @@ export const useSignatureMutations = ({
         setStampVisible(false);
 
         // ВАЖНО: Принудительно вызываем API сохранения, чтобы бэкенд получил новый body с картинкой
-        const editorBody = getCleanEditorHtml();
-        const requestPayload: any = {
-          subject,
-          body: withDocLayout(editorBody, docLayout),
-          recipients: {
-            to: to.map((r) => r.id),
-            cc: cc.map((r) => r.id),
-          },
-          approvals: approvers.map((a) => a.id),
-          signatures: finalSigner ? [finalSigner.id] : [],
-          document_type: letterType,
-          priority: importance,
-        };
-
-        // source_correspondence_id и link_type передаём только вместе.
-        if (sourceCorrespondenceId != null && linkType) {
-          requestPayload.source_correspondence_id = Number(sourceCorrespondenceId);
-          requestPayload.link_type = linkType;
-        }
-
-        if (id) saveDraft(requestPayload, { suppressToast: true });
+        if (id)
+          saveDraft(
+            buildDraftPayload({
+              editorBody: getCleanEditorHtml(),
+              subject,
+              folder,
+              docLayout,
+              to,
+              cc,
+              approvers,
+              finalSigner,
+              letterType,
+              importance,
+              sourceCorrespondenceId,
+              linkType,
+            }),
+            { suppressToast: true },
+          );
       },
     },
   });

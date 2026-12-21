@@ -45,7 +45,6 @@ export function AddUserModal({
     handleSubmit,
     switchTab,
     supervisorOptions,
-    setFormData,
   } = useAddUserModalState({
     onClose,
     allRoleNames,

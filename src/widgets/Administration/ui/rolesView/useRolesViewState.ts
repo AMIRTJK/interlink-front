@@ -48,6 +48,16 @@ export function useRolesViewState() {
   const [showCreateUiPerm, setShowCreateUiPerm] = React.useState(false);
   const [showDeleteRole, setShowDeleteRole] = React.useState(false);
   const [profileUser, setProfileUser] = React.useState<ExtUser | null>(null);
+  const viewTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pulseTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  React.useEffect(
+    () => () => {
+      if (viewTimerRef.current) clearTimeout(viewTimerRef.current);
+      if (pulseTimerRef.current) clearTimeout(pulseTimerRef.current);
+    },
+    [],
+  );
 
   const { data: rolesData } = useGetQuery({
     url: ApiRoutes.GET_ROLES,
@@ -167,7 +177,8 @@ export function useRolesViewState() {
     } catch {
       // ignore
     }
-    setTimeout(() => {
+    if (viewTimerRef.current) clearTimeout(viewTimerRef.current);
+    viewTimerRef.current = setTimeout(() => {
       setViewMode(mode);
       setViewTransitioning(false);
     }, 150);
@@ -185,7 +196,8 @@ export function useRolesViewState() {
       setSelectedRoleId(cardId);
       setDrawerOpen(true);
       setPulsingCardId(cardId);
-      setTimeout(() => setPulsingCardId(null), 700);
+      if (pulseTimerRef.current) clearTimeout(pulseTimerRef.current);
+      pulseTimerRef.current = setTimeout(() => setPulsingCardId(null), 700);
     }
   };
 

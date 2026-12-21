@@ -1,13 +1,14 @@
 import * as React from "react";
 import type { IBatchGlobal } from "../../model/types";
 import { getCurrentChairmanIds } from "./protocolPayloads";
+import { toLocalDateInput } from "../../lib/helpers";
 
 export function useProtocolSignersState() {
   const [batchGlobal, setBatchGlobal] = React.useState<IBatchGlobal>({
     chairmanId: "",
     chairmanIds: [],
     participants: [],
-    date: new Date().toISOString().split("T")[0],
+    date: toLocalDateInput(),
     number: "",
   });
   const [participantsQuery, setParticipantsQuery] = React.useState("");
@@ -47,21 +48,21 @@ export function useProtocolSignersState() {
     });
   };
 
+  // Апдейтер state должен быть чистым (в StrictMode React вызывает его дважды),
+  // поэтому следующий список считаем от текущего значения и ставим оба состояния.
   const toggleSecretary = (id: string) => {
-    setSecretaryIds((prev) => {
-      const next = prev.includes(id) ? prev.filter((s) => s !== id) : [...prev, id];
-      setSecretaryId(next[0] || "");
-      return next;
-    });
+    const next = secretaryIds.includes(id)
+      ? secretaryIds.filter((s) => s !== id)
+      : [...secretaryIds, id];
+    setSecretaryIds(next);
+    setSecretaryId(next[0] || "");
     setSecretaryQuery("");
   };
 
   const removeSecretary = (id: string) => {
-    setSecretaryIds((prev) => {
-      const next = prev.filter((s) => s !== id);
-      setSecretaryId(next[0] || "");
-      return next;
-    });
+    const next = secretaryIds.filter((s) => s !== id);
+    setSecretaryIds(next);
+    setSecretaryId(next[0] || "");
   };
 
   const toggleParticipant = (id: string) => {

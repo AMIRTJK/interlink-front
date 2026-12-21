@@ -1,4 +1,5 @@
 import { Plus } from "lucide-react";
+import { Tooltip } from "@shared/ui";
 import { Contact, LayoutPosition } from "../../../model";
 import { buildInitialsAvatar } from "../../../lib/chatFormat";
 import { OnlineIndicator } from "../OnlineIndicator";
@@ -40,18 +41,22 @@ export const ChatListRail = ({
       className="flex items-center gap-2 px-4 py-2 h-full overflow-x-auto"
       style={{ scrollbarWidth: "none" }}
     >
-      <button
-        onClick={onComposeOpen}
-        className="flex-shrink-0 w-12 h-12 rounded-full flex items-center justify-center transition-all duration-200 ease-in-out hover:scale-110 hover:bg-[var(--th-hover-bg-strong)]"
-        style={{
-          // Кнопка и разделитель держатся на акценте темы, а не на
-          // нейтральном чёрном: на тонированной полосе он выглядит грязным.
-          background: "rgb(var(--th-accent-rgb) / 0.08)",
-          border: "2px dashed var(--th-accent-border)",
-        }}
-      >
-        <Plus className="w-4 h-4 text-[var(--th-accent-text)]" />
-      </button>
+      <Tooltip title="Новое сообщение">
+        <button
+          type="button"
+          onClick={onComposeOpen}
+          aria-label="Новое сообщение"
+          className="flex-shrink-0 w-12 h-12 rounded-full flex items-center justify-center transition-all duration-200 ease-in-out hover:scale-110 hover:bg-[var(--th-hover-bg-strong)]"
+          style={{
+            // Кнопка и разделитель держатся на акценте темы, а не на
+            // нейтральном чёрном: на тонированной полосе он выглядит грязным.
+            background: "rgb(var(--th-accent-rgb) / 0.08)",
+            border: "2px dashed var(--th-accent-border)",
+          }}
+        >
+          <Plus className="w-4 h-4 text-[var(--th-accent-text)]" />
+        </button>
+      </Tooltip>
       <div
         className="w-px h-8 mx-1 flex-shrink-0"
         style={{ background: "rgb(var(--th-accent-rgb) / 0.22)" }}

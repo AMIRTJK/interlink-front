@@ -1,4 +1,18 @@
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
+
+const subscribeDarkClass = (onStoreChange: () => void) => {
+  if (typeof document === "undefined") return () => {};
+  const observer = new MutationObserver(onStoreChange);
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["class"],
+  });
+  return () => observer.disconnect();
+};
+
+const getDarkSnapshot = (): boolean =>
+  typeof document !== "undefined" &&
+  document.documentElement.classList.contains("dark");
 
 /**
  * Отслеживает тёмную тему приложения.
@@ -8,23 +22,5 @@ import { useEffect, useState } from "react";
  * актуальное значение. Нужен, чтобы прокидывать `theme.darkAlgorithm` в antd
  * `ConfigProvider` для модулей, построенных на Tailwind + antd.
  */
-export const useIsDarkMode = (): boolean => {
-  const [isDark, setIsDark] = useState(
-    () =>
-      typeof document !== "undefined" &&
-      document.documentElement.classList.contains("dark"),
-  );
-
-  useEffect(() => {
-    const el = document.documentElement;
-    const observer = new MutationObserver(() =>
-      setIsDark(el.classList.contains("dark")),
-    );
-    observer.observe(el, { attributes: true, attributeFilter: ["class"] });
-    // Класс мог появиться между рендером и подпиской (шапка ставит его своим эффектом).
-    setIsDark(el.classList.contains("dark"));
-    return () => observer.disconnect();
-  }, []);
-
-  return isDark;
-};
+export const useIsDarkMode = (): boolean =>
+  useSyncExternalStore(subscribeDarkClass, getDarkSnapshot, () => false);

@@ -15,9 +15,9 @@ import {
   wordBoundaryBefore,
 } from "./incomingViewTruncate";
 
-const ATOMIC = new Set(["TABLE", "IMG", "FIGURE", "SVG", "VIDEO", "CANVAS"]);
+export const ATOMIC = new Set(["TABLE", "IMG", "FIGURE", "SVG", "VIDEO", "CANVAS"]);
 
-const BLOCK_TAGS = new Set([
+export const BLOCK_TAGS = new Set([
   "DIV",
   "P",
   "H1",

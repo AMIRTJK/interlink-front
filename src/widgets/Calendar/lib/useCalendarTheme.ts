@@ -1,14 +1,12 @@
 import React from "react";
-import { THEMES } from "@widgets/layout/ui/designSettings";
+import { THEMES, THEME_STORAGE_KEY, readThemeKey } from "@shared/config";
 
 export const useCalendarTheme = () => {
-  const [themeKey, setThemeKey] = React.useState(
-    () => localStorage.getItem("currentTheme") || "emerald"
-  );
+  const [themeKey, setThemeKey] = React.useState(readThemeKey);
 
   React.useEffect(() => {
     const handler = (e: StorageEvent) => {
-      if (e.key === "currentTheme" && e.newValue) {
+      if (e.key === THEME_STORAGE_KEY && e.newValue) {
         setThemeKey(e.newValue);
       }
     };

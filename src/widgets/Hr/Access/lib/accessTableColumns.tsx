@@ -135,7 +135,11 @@ export const getAccessTableColumns = ({
             trigger={["click"]}
             placement="bottomRight"
           >
-            <button className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-50 transition-colors dark:hover:bg-th-high">
+            <button
+              type="button"
+              aria-label="Действия"
+              className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-50 transition-colors dark:hover:bg-th-high"
+            >
               <MoreHorizontal size={18} />
             </button>
           </Dropdown>

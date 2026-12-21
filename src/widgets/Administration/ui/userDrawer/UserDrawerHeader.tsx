@@ -53,7 +53,9 @@ export function UserDrawerHeader({ user, resolvedRoles, onClose }: IProps) {
         </div>
       </div>
       <button
+        type="button"
         onClick={onClose}
+        aria-label="Закрыть"
         style={{
           background: "none",
           border: "none",

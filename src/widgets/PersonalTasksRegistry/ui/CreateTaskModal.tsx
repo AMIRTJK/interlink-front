@@ -37,6 +37,23 @@ export const CreateTaskModal = ({ onClose, task, userName, onSave, isSaving, act
   const [statusOpen, setStatusOpen] = React.useState(false);
   const [dateOpen, setDateOpen] = React.useState(false);
   const [currentDate, setCurrentDate] = React.useState(new Date());
+  const blurTimersRef = React.useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
+
+  React.useEffect(() => {
+    const timers = blurTimersRef.current;
+    return () => {
+      timers.forEach((timer) => clearTimeout(timer));
+      timers.clear();
+    };
+  }, []);
+
+  const scheduleClose = React.useCallback((closeFn: () => void) => {
+    const timer = setTimeout(() => {
+      blurTimersRef.current.delete(timer);
+      closeFn();
+    }, 200);
+    blurTimersRef.current.add(timer);
+  }, []);
 
   React.useEffect(() => {
     setTitle(task?.title || "");
@@ -97,7 +114,7 @@ export const CreateTaskModal = ({ onClose, task, userName, onSave, isSaving, act
               <If is={!!task}>Редактировать заметку</If>
               <If is={!task}>Новая заметка</If>
             </h3>
-            <button type="button" onClick={onClose} className="p-1.5 hover:bg-white/20 rounded-full transition-colors text-white border-0 bg-transparent cursor-pointer flex items-center justify-center">
+            <button type="button" onClick={onClose} aria-label="Закрыть" className="p-1.5 hover:bg-white/20 rounded-full transition-colors text-white border-0 bg-transparent cursor-pointer flex items-center justify-center">
               <X size={18} />
             </button>
           </div>
@@ -116,7 +133,7 @@ export const CreateTaskModal = ({ onClose, task, userName, onSave, isSaving, act
             <div className="grid grid-cols-2 gap-3">
               <div className="relative">
                 <label className="block text-xs font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1.5">Приоритет</label>
-                <button type="button" onClick={() => setPriorityOpen(!priorityOpen)} onBlur={() => setTimeout(() => setPriorityOpen(false), 200)} className="w-full bg-zinc-100 dark:bg-th-base border rounded-2xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-th-accent-500/20 transition-all border-zinc-200 dark:border-th-high text-slate-855 dark:text-slate-200 text-left flex items-center justify-between cursor-pointer bg-transparent">
+                <button type="button" onClick={() => setPriorityOpen(!priorityOpen)} onBlur={() => scheduleClose(() => setPriorityOpen(false))} className="w-full bg-zinc-100 dark:bg-th-base border rounded-2xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-th-accent-500/20 transition-all border-zinc-200 dark:border-th-high text-slate-855 dark:text-slate-200 text-left flex items-center justify-between cursor-pointer bg-transparent">
                   <span className="flex items-center gap-2">
                     <span className={`w-1.5 h-1.5 rounded-full ${selectedPriority.color}`} />
                     {selectedPriority.label}
@@ -137,7 +154,7 @@ export const CreateTaskModal = ({ onClose, task, userName, onSave, isSaving, act
 
               <div className="relative">
                 <label className="block text-xs font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1.5">Статус</label>
-                <button type="button" onClick={() => setStatusOpen(!statusOpen)} onBlur={() => setTimeout(() => setStatusOpen(false), 200)} className="w-full bg-zinc-100 dark:bg-th-base border rounded-2xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-th-accent-500/20 transition-all border-zinc-200 dark:border-th-high text-slate-855 dark:text-slate-200 text-left flex items-center justify-between cursor-pointer bg-transparent">
+                <button type="button" onClick={() => setStatusOpen(!statusOpen)} onBlur={() => scheduleClose(() => setStatusOpen(false))} className="w-full bg-zinc-100 dark:bg-th-base border rounded-2xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-th-accent-500/20 transition-all border-zinc-200 dark:border-th-high text-slate-855 dark:text-slate-200 text-left flex items-center justify-between cursor-pointer bg-transparent">
                   <span className="flex items-center gap-2">
                     <span className={`w-1.5 h-1.5 rounded-full ${selectedStatus.color}`} />
                     {selectedStatus.label}
@@ -159,7 +176,7 @@ export const CreateTaskModal = ({ onClose, task, userName, onSave, isSaving, act
 
             <div className="relative">
               <label className="block text-xs font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1.5">Срок</label>
-              <button type="button" onClick={() => setDateOpen(!dateOpen)} onBlur={() => setTimeout(() => setDateOpen(false), 200)} className="w-full bg-zinc-100 dark:bg-th-base border border-zinc-200 dark:border-th-high rounded-2xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-th-accent-500/20 transition-all text-slate-800 dark:text-slate-200 text-left flex items-center justify-between cursor-pointer bg-transparent">
+              <button type="button" onClick={() => setDateOpen(!dateOpen)} onBlur={() => scheduleClose(() => setDateOpen(false))} className="w-full bg-zinc-100 dark:bg-th-base border border-zinc-200 dark:border-th-high rounded-2xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-th-accent-500/20 transition-all text-slate-800 dark:text-slate-200 text-left flex items-center justify-between cursor-pointer bg-transparent">
                 <span className="flex items-center gap-2">
                   <Calendar size={16} className="text-zinc-400" />
                   {dueDate ? new Date(dueDate).toLocaleDateString("ru-RU") : "Выберите дату"}
@@ -169,11 +186,11 @@ export const CreateTaskModal = ({ onClose, task, userName, onSave, isSaving, act
               <If is={dateOpen}>
                 <div className="absolute z-20 right-0 bottom-full mb-1 w-[280px] bg-white dark:bg-th-base border border-zinc-200 dark:border-th-high rounded-2xl shadow-xl p-3 flex flex-col gap-2">
                   <div className="flex items-center justify-between">
-                    <button type="button" onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1)); }} className="p-1 hover:bg-zinc-100 dark:hover:bg-th-raised rounded-lg text-slate-705 dark:text-slate-200 border-0 bg-transparent cursor-pointer flex items-center justify-center">
+                    <button type="button" aria-label="Предыдущий месяц" onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1)); }} className="p-1 hover:bg-zinc-100 dark:hover:bg-th-raised rounded-lg text-slate-705 dark:text-slate-200 border-0 bg-transparent cursor-pointer flex items-center justify-center">
                       <ChevronLeft size={16} />
                     </button>
                     <span className="text-xs font-bold text-slate-800 dark:text-slate-200 uppercase">{currentDate.toLocaleString("ru-RU", { month: "long", year: "numeric" })}</span>
-                    <button type="button" onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1)); }} className="p-1 hover:bg-zinc-100 dark:hover:bg-th-raised rounded-lg text-slate-705 dark:text-slate-200 border-0 bg-transparent cursor-pointer flex items-center justify-center">
+                    <button type="button" aria-label="Следующий месяц" onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1)); }} className="p-1 hover:bg-zinc-100 dark:hover:bg-th-raised rounded-lg text-slate-705 dark:text-slate-200 border-0 bg-transparent cursor-pointer flex items-center justify-center">
                       <ChevronRight size={16} />
                     </button>
                   </div>

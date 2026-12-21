@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from "react";
+import { Tooltip } from "@shared/ui";
 import {
   PX_PER_CM,
   RULER_DEFAULT_MARGIN,
@@ -67,10 +68,14 @@ export const EditorRuler = ({
     return () => {
       window.removeEventListener("mousemove", onMove);
       window.removeEventListener("mouseup", onUp);
+      if (dragRef.current) {
+        dragRef.current = null;
+        document.body.style.cursor = "";
+      }
     };
   }, [pageWidth, marginLeft, marginRight, onChange]);
 
-  const startDrag = (side: "left" | "right") => (e: React.MouseEvent) => {
+  const startDrag = (side: "left" | "right", e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
     dragRef.current = side;
@@ -154,22 +159,24 @@ export const EditorRuler = ({
       </svg>
 
       {/* Перетаскиваемые маркеры полей (двойной клик — сброс к 80px) */}
-      <div
-        onMouseDown={startDrag("left")}
-        onDoubleClick={() => onChange("left", RULER_DEFAULT_MARGIN)}
-        title="Левое поле — потяните, чтобы сузить/расширить область текста (двойной клик — сброс)"
-        style={handleStyle(contentStart)}
-      >
-        <div style={gripStyle} />
-      </div>
-      <div
-        onMouseDown={startDrag("right")}
-        onDoubleClick={() => onChange("right", RULER_DEFAULT_MARGIN)}
-        title="Правое поле — потяните, чтобы сузить/расширить область текста (двойной клик — сброс)"
-        style={handleStyle(contentEnd)}
-      >
-        <div style={gripStyle} />
-      </div>
+      <Tooltip title="Левое поле — потяните, чтобы сузить/расширить область текста (двойной клик — сброс)">
+        <div
+          onMouseDown={(e) => startDrag("left", e)}
+          onDoubleClick={() => onChange("left", RULER_DEFAULT_MARGIN)}
+          style={handleStyle(contentStart)}
+        >
+          <div style={gripStyle} />
+        </div>
+      </Tooltip>
+      <Tooltip title="Правое поле — потяните, чтобы сузить/расширить область текста (двойной клик — сброс)">
+        <div
+          onMouseDown={(e) => startDrag("right", e)}
+          onDoubleClick={() => onChange("right", RULER_DEFAULT_MARGIN)}
+          style={handleStyle(contentEnd)}
+        >
+          <div style={gripStyle} />
+        </div>
+      </Tooltip>
     </div>
   );
 };

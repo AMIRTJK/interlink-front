@@ -1,5 +1,6 @@
 import { useLocation, matchPath } from "react-router-dom";
 import { useMemo } from "react";
+import { AppRoutes } from "@shared/config";
 
 interface CorrespondenceRouteState {
   scope?: string;
@@ -16,12 +17,12 @@ export const useCorrespondenceRoute = (): CorrespondenceRouteState => {
 
   const routeState = useMemo(() => {
     const match = matchPath(
-      { path: "/modules/correspondence/:scope/:type/:actionOrId" },
+      { path: `${AppRoutes.CORRESPONDENCE}/:scope/:type/:actionOrId` },
       pathname,
     );
 
     const internalDetailMatch = matchPath(
-      { path: "/modules/correspondence/internal/:type/:id" },
+      { path: `${AppRoutes.CORRESPONDENCE}/internal/:type/:id` },
       pathname,
     );
 

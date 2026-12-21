@@ -100,7 +100,7 @@ export function UserPermissionsGroupList({
         const pagesList: number[] = [];
         const pageLimit = 4;
         let start = Math.max(1, sidebarPage - 1);
-        let end = Math.min(totalSidebarPages, start + pageLimit - 1);
+        const end = Math.min(totalSidebarPages, start + pageLimit - 1);
         if (end - start + 1 < pageLimit) {
           start = Math.max(1, end - pageLimit + 1);
         }
@@ -112,8 +112,10 @@ export function UserPermissionsGroupList({
           <div className="flex justify-center pt-2">
             <div className="flex items-center gap-1">
               <button
+                type="button"
                 onClick={() => onPageChange(Math.max(1, sidebarPage - 1))}
                 disabled={sidebarPage === 1}
+                aria-label="Предыдущая страница"
                 className="w-7 h-7 flex items-center justify-center rounded-lg border border-slate-200 text-slate-400 hover:text-slate-600 hover:border-slate-300 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer bg-white dark:border-th-high dark:bg-th-raised"
               >
                 <svg
@@ -143,10 +145,12 @@ export function UserPermissionsGroupList({
                 </button>
               ))}
               <button
+                type="button"
                 onClick={() =>
                   onPageChange(Math.min(totalSidebarPages, sidebarPage + 1))
                 }
                 disabled={sidebarPage === totalSidebarPages}
+                aria-label="Следующая страница"
                 className="w-7 h-7 flex items-center justify-center rounded-lg border border-slate-200 text-slate-400 hover:text-slate-600 hover:border-slate-300 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer bg-white dark:border-th-high dark:bg-th-raised"
               >
                 <svg

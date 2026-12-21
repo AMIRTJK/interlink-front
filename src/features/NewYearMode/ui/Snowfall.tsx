@@ -11,7 +11,9 @@ export const Snowfall = () => {
   const isDark = useIsDarkMode();
   const colorRef = useRef(isDark ? SNOW_COLOR_DARK : SNOW_COLOR_LIGHT);
 
-  colorRef.current = isDark ? SNOW_COLOR_DARK : SNOW_COLOR_LIGHT;
+  useEffect(() => {
+    colorRef.current = isDark ? SNOW_COLOR_DARK : SNOW_COLOR_LIGHT;
+  }, [isDark]);
 
   useEffect(() => {
     if (!canvasRef.current) return;

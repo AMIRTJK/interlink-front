@@ -10,7 +10,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { If } from "@shared/ui";
-import type { ICalendarEvent } from "@shared/lib/hooks/useCalendarEvents";
+import type { ICalendarEvent } from "../lib/useCalendarEvents";
 import dayjs from "dayjs";
 import "dayjs/locale/ru";
 import { EventParticipants } from "./EventParticipants";

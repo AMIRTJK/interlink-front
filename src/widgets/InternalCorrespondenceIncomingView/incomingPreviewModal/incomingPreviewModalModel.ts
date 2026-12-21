@@ -1,6 +1,7 @@
 import React from "react";
 
 export interface PreviewApprover {
+  id: string;
   name: string;
   shortName: string;
   initials: string;

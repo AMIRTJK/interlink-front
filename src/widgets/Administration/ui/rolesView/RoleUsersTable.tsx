@@ -66,7 +66,7 @@ export function RoleUsersTable({
               isRoleFiltered &&
               !!selectedRoleName &&
               user.roles.includes(selectedRoleName)
-                ? "#EFF6FF"
+                ? T.accentSoft
                 : undefined,
           },
         })}

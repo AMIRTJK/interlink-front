@@ -46,7 +46,14 @@ const FilesVolumeTooltip = ({
 		</div>
 	);
 };
-const pieColors = ["#6366f1", "#8b5cf6", "#38bdf8", "#a8a29e", "#a78bfa"];
+// Оттенки акцента темы: динамика загрузок — одноцветная серия.
+const PIE_COLORS = [
+	"var(--th-accent-500)",
+	"var(--th-accent-400)",
+	"var(--th-accent-600)",
+	"var(--th-accent-300)",
+	"var(--th-accent-700)",
+];
 const MONTHS = ["Янв", "Фев", "Мар", "Апр", "Май", "Июн", "Июл", "Авг", "Сен", "Окт", "Ноя", "Дек"];
 
 const formatMonthLabel = (mStr?: string): string => {
@@ -109,8 +116,8 @@ export const FilesVolumeChart = ({ uploadActivity = [] }: IProps) => {
 			return (
 				<PieChart>
 					<Pie data={chartData} cx="50%" cy="50%" innerRadius={55} outerRadius={95} paddingAngle={3} dataKey="value">
-						{chartData.map((_, i) => (
-							<Cell key={`pie-${i}`} fill={pieColors[i % pieColors.length]} />
+						{chartData.map((entry, i) => (
+							<Cell key={entry.name} fill={PIE_COLORS[i % PIE_COLORS.length]} />
 						))}
 					</Pie>
 					<RechartsTooltip content={<FilesVolumeTooltip />} />

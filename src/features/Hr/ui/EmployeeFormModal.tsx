@@ -61,6 +61,7 @@ export const EmployeeFormModal = ({ open, onClose, employee }: IProps) => {
             <button
               type="button"
               onClick={onClose}
+              aria-label="Закрыть"
               className="p-2 rounded-xl transition-colors hover:bg-gray-100 dark:hover:bg-th-raised text-gray-400 dark:text-slate-500 cursor-pointer"
             >
               <X size={18} />
@@ -75,6 +76,7 @@ export const EmployeeFormModal = ({ open, onClose, employee }: IProps) => {
             <button
               type="button"
               onClick={onClose}
+              aria-label="Закрыть"
               className="p-2 rounded-xl transition-colors hover:bg-gray-100 dark:hover:bg-th-raised text-gray-400 dark:text-slate-500 cursor-pointer"
             >
               <X size={18} />

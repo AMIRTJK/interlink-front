@@ -2,7 +2,7 @@ import React from "react";
 import { motion } from "framer-motion";
 import { ExternalLink } from "lucide-react";
 import { cn } from "@shared/lib";
-import { If } from "@shared/ui";
+import { If, Tooltip } from "@shared/ui";
 import { ITimelineEvent } from "../../lib/structure/types";
 import { getEventMeta, getInitials, formatDateTime } from "../../lib/structure/index";
 import { TIMELINE_ROW_MARKER } from "../../lib/structure/compact";
@@ -98,18 +98,19 @@ export const EventRow: React.FC<IEventRowProps> = ({
           </span>
         </div>
         <If is={isVersionEvent}>
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onVersionClick?.(event.document_id, targetVersionId, targetVersionNum);
-            }}
-            className="text-xs font-semibold text-th-accent-600 dark:text-th-accent-400 hover:text-th-accent-800 dark:hover:text-th-accent-300 hover:underline cursor-pointer inline-flex items-center gap-1 mt-0.5 text-left group/vlink"
-            title="Открыть эту версию письма"
-          >
-            <span>{meta.title}</span>
-            <ExternalLink size={11} className="opacity-70 group-hover/vlink:opacity-100 transition-opacity flex-shrink-0" />
-          </button>
+          <Tooltip title="Открыть эту версию письма">
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onVersionClick?.(event.document_id, targetVersionId, targetVersionNum);
+              }}
+              className="text-xs font-semibold text-th-accent-600 dark:text-th-accent-400 hover:text-th-accent-800 dark:hover:text-th-accent-300 hover:underline cursor-pointer inline-flex items-center gap-1 mt-0.5 text-left group/vlink"
+            >
+              <span>{meta.title}</span>
+              <ExternalLink size={11} className="opacity-70 group-hover/vlink:opacity-100 transition-opacity flex-shrink-0" />
+            </button>
+          </Tooltip>
         </If>
         <If is={!isVersionEvent}>
           <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 leading-snug">

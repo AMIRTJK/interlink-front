@@ -45,9 +45,10 @@ export const useLocationStatePrefill = ({
         // раскладку из него применяем, а маркер в редактор не пускаем.
         const { layout, body } = splitDocLayout(locationState.body);
         if (layout) applyDocLayout(layout);
-        setEditorContent(body);
+        const safeBody = sanitizeHtml(body);
+        setEditorContent(safeBody);
         if (editorRef.current) {
-          editorRef.current.innerHTML = sanitizeHtml(body);
+          editorRef.current.innerHTML = safeBody;
         }
       }
     }

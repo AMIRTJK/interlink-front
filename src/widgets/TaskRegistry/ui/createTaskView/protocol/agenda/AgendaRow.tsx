@@ -1,5 +1,6 @@
-import { Trash2, Paperclip, ChevronDown, ChevronRight } from "lucide-react";
+import { Trash2, ChevronDown, ChevronRight } from "lucide-react";
 import { Select, Input } from "antd";
+import { Tooltip } from "@shared/ui";
 import type { BatchRow, Colleague, SubRow } from "../../../../model/types";
 import { PRIORITY_OPTIONS, STATUS_OPTIONS } from "../../../../model/constants";
 import { AgendaAssigneeCell } from "./AgendaAssigneeCell";
@@ -54,7 +55,9 @@ export function AgendaRow({
         <button
           type="button"
           onClick={() => onToggleRowExpand(row.id)}
-          className="text-[#9aa2c8] hover:text-th-accent-600 transition-colors cursor-pointer pt-1"
+          aria-label={isOpen ? "Свернуть подпункты" : "Развернуть подпункты"}
+          aria-expanded={isOpen}
+          className="w-4 shrink-0 flex items-center justify-center text-[#9aa2c8] hover:text-th-accent-600 transition-colors cursor-pointer pt-1"
         >
           {isOpen ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
         </button>
@@ -125,7 +128,7 @@ export function AgendaRow({
                 label: o.label,
               }))}
               size="small"
-              className="w-full text-xs font-bold [&_.ant-select-selector]:bg-blue-50! dark:[&_.ant-select-selector]:bg-blue-950/40! [&_.ant-select-selector]:border-blue-200! dark:[&_.ant-select-selector]:border-blue-800/60! [&_.ant-select-selection-item]:text-blue-600! dark:[&_.ant-select-selection-item]:text-blue-400! [&_.ant-select-selector]:rounded-full!"
+              className="w-full text-xs font-bold [&_.ant-select-selector]:bg-th-accent-50! dark:[&_.ant-select-selector]:bg-th-accent-950/40! [&_.ant-select-selector]:border-th-accent-200! dark:[&_.ant-select-selector]:border-th-accent-800/60! [&_.ant-select-selection-item]:text-th-accent-600! dark:[&_.ant-select-selection-item]:text-th-accent-400! [&_.ant-select-selector]:rounded-full!"
             />
           )}
         </div>
@@ -144,21 +147,16 @@ export function AgendaRow({
         {/* Action Icons */}
         {!isView && (
           <div className="w-16 shrink-0 flex items-center justify-center gap-2 text-[#9aa2c8] pt-1">
-            <button
-              type="button"
-              className="hover:text-th-accent-600 transition-colors cursor-pointer"
-              title="Прикрепить файл"
-            >
-              <Paperclip size={14} />
-            </button>
-            <button
-              type="button"
-              onClick={() => onRemoveBatchRow(row.id)}
-              className="hover:text-rose-600 transition-colors cursor-pointer text-rose-400"
-              title="Удалить строку"
-            >
-              <Trash2 size={14} />
-            </button>
+            <Tooltip title="Удалить строку">
+              <button
+                type="button"
+                onClick={() => onRemoveBatchRow(row.id)}
+                className="hover:text-rose-600 transition-colors cursor-pointer text-rose-400"
+                aria-label="Удалить строку"
+              >
+                <Trash2 size={14} />
+              </button>
+            </Tooltip>
           </div>
         )}
       </div>

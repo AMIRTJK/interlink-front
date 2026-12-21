@@ -13,9 +13,9 @@ export const TaskDetailModal = ({
   onEdit,
   onDelete,
   onStatusChange,
-  onUploadAttachments,
+  onUploadAttachments: _onUploadAttachments,
   onDownloadAttachment,
-  onDeleteAttachment,
+  onDeleteAttachment: _onDeleteAttachment,
 }: {
   task: Task;
   onClose: () => void;
@@ -37,7 +37,6 @@ export const TaskDetailModal = ({
     busy,
     confirmDelete,
     setConfirmDelete,
-    handleStatus,
     handleDelete,
   } = useTaskDetailModalState({
     task,
@@ -57,7 +56,9 @@ export const TaskDetailModal = ({
           </h2>
         </div>
         <button
+          type="button"
           onClick={onClose}
+          aria-label="Закрыть"
           className="p-2 hover:bg-slate-100 dark:hover:bg-th-raised rounded-full transition-colors text-slate-400"
         >
           <X size={20} />

@@ -17,7 +17,7 @@ export function RolesTabPagination({
   const pageLimit = 5;
   const pagesList: number[] = [];
   let start = Math.max(1, rolesPage - 2);
-  let end = Math.min(totalPages, start + pageLimit - 1);
+  const end = Math.min(totalPages, start + pageLimit - 1);
   if (end - start + 1 < pageLimit) {
     start = Math.max(1, end - pageLimit + 1);
   }
@@ -29,8 +29,10 @@ export function RolesTabPagination({
     <div className="flex justify-end pt-2">
       <div className="flex items-center gap-1.5">
         <button
+          type="button"
           onClick={() => onRolesPageChange(Math.max(1, rolesPage - 1))}
           disabled={rolesPage === 1}
+          aria-label="Предыдущая страница"
           className="w-8 h-8 flex items-center justify-center rounded-xl border border-slate-200 text-slate-400 hover:text-slate-600 hover:border-slate-300 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer bg-white dark:border-th-high dark:bg-th-raised"
         >
           <svg
@@ -60,8 +62,10 @@ export function RolesTabPagination({
           </button>
         ))}
         <button
+          type="button"
           onClick={() => onRolesPageChange(Math.min(totalPages, rolesPage + 1))}
           disabled={rolesPage === totalPages}
+          aria-label="Следующая страница"
           className="w-8 h-8 flex items-center justify-center rounded-xl border border-slate-200 text-slate-400 hover:text-slate-600 hover:border-slate-300 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer bg-white dark:border-th-high dark:bg-th-raised"
         >
           <svg

@@ -1,6 +1,6 @@
 import React from "react";
 import { GitBranch, FileText, Eye, Download, X, Upload } from "lucide-react";
-import { If } from "@shared/ui/If";
+import { If, Tooltip } from "@shared/ui";
 import { SummaryBar } from "../SummaryBar";
 import type { ISubOrganization } from "../../model";
 
@@ -76,25 +76,36 @@ export function StaffingHeaderCard({
               <FileText size={13} />
               <span className="truncate max-w-[120px]">{pdfFile?.name}</span>
               <span className="opacity-60 text-[10px]">{pdfFile?.size}</span>
-              <button
-                onClick={onOpenPdfViewer}
-                className="p-0.5 rounded hover:bg-white/10 transition-colors dark:hover:bg-th-high/10"
-              >
-                <Eye size={12} />
-              </button>
-              <a
-                href={pdfFile?.url}
-                download={pdfFile?.name}
-                className="p-0.5 rounded hover:bg-white/10 transition-colors dark:hover:bg-th-high/10"
-              >
-                <Download size={12} />
-              </a>
-              <button
-                onClick={onClearPdf}
-                className="p-0.5 rounded hover:bg-white/10 transition-colors dark:hover:bg-th-high/10"
-              >
-                <X size={12} />
-              </button>
+              <Tooltip title="Просмотреть PDF">
+                <button
+                  type="button"
+                  onClick={onOpenPdfViewer}
+                  aria-label="Просмотреть PDF"
+                  className="p-0.5 rounded hover:bg-white/10 transition-colors dark:hover:bg-th-high/10"
+                >
+                  <Eye size={12} />
+                </button>
+              </Tooltip>
+              <Tooltip title="Скачать PDF">
+                <a
+                  href={pdfFile?.url}
+                  download={pdfFile?.name}
+                  aria-label="Скачать PDF"
+                  className="p-0.5 rounded hover:bg-white/10 transition-colors dark:hover:bg-th-high/10"
+                >
+                  <Download size={12} />
+                </a>
+              </Tooltip>
+              <Tooltip title="Убрать PDF">
+                <button
+                  type="button"
+                  onClick={onClearPdf}
+                  aria-label="Убрать PDF"
+                  className="p-0.5 rounded hover:bg-white/10 transition-colors dark:hover:bg-th-high/10"
+                >
+                  <X size={12} />
+                </button>
+              </Tooltip>
             </div>
           </If>
           <If is={!pdfFile}>

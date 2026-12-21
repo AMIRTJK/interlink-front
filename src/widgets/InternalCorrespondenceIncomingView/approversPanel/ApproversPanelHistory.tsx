@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface HistoryEvent {
+  id: string;
   label: string;
   date: string;
 }
@@ -51,8 +52,8 @@ export const ApproversPanelHistory: React.FC<IProps> = ({ historyEvents }) => {
             className="overflow-hidden"
           >
             <div className="pt-2 flex flex-col gap-2">
-              {historyEvents.map((event, idx) => (
-                <div key={idx} className="flex items-start gap-2">
+              {historyEvents.map((event) => (
+                <div key={event.id} className="flex items-start gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-slate-300 mt-1.5 flex-shrink-0 dark:bg-th-higher" />
                   <div className="flex-1 min-w-0">
                     <p className="text-[10px] text-slate-600 leading-tight dark:text-slate-300">

@@ -1,6 +1,6 @@
-import { withDocLayout } from "../docLayout";
 import type { useDraftMutations } from "../useDraftMutations";
 
+import { buildDraftPayload } from "./buildDraftPayload";
 import type { TComposeSource } from "./useComposeSource";
 import type { TEditorCore } from "./useEditorCore";
 import type { TEditorDocState } from "./useEditorDocState";
@@ -38,32 +38,22 @@ export const useSaveDraftClick = ({
   linkType,
 }: TParams) => {
   const onSaveClick = async () => {
-    const editorBody = editorContent || getCleanEditorHtml();
-
-    const requestPayload: any = {
-      subject,
-      // Раскладку линейки версионируем вместе с телом — иначе после сохранения
-      // и переключения версий поля возвращались бы к дефолтным.
-      body: withDocLayout(editorBody, docLayout),
-      recipients: {
-        to: to.map((r) => r.id),
-        cc: cc.map((r) => r.id),
-      },
-      approvals: approvers.map((a) => a.id),
-      signatures: finalSigner ? [finalSigner.id] : [],
-      folder_id: typeof folder === "number" ? folder : undefined,
-      system_folder: typeof folder === "string" ? folder : undefined,
-      document_type: letterType,
-      priority: importance,
-    };
-
-    // source_correspondence_id и link_type передаём только вместе.
-    if (sourceCorrespondenceId != null && linkType) {
-      requestPayload.source_correspondence_id = Number(sourceCorrespondenceId);
-      requestPayload.link_type = linkType;
-    }
-
-    saveDraft(requestPayload);
+    saveDraft(
+      buildDraftPayload({
+        editorBody: editorContent || getCleanEditorHtml(),
+        subject,
+        folder,
+        docLayout,
+        to,
+        cc,
+        approvers,
+        finalSigner,
+        letterType,
+        importance,
+        sourceCorrespondenceId,
+        linkType,
+      }),
+    );
   };
 
   return { onSaveClick };
