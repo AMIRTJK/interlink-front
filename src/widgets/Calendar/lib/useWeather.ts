@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useEffect, useCallback, useMemo, useSyncExternalStore } from "react";
 import dayjs, { Dayjs } from "dayjs";
 import {
 	mapWeatherCode,
@@ -23,14 +23,30 @@ export {
 } from "./weatherModel";
 export { loadLocationStorage } from "./weatherStorage";
 
+const INITIAL_LOADING_WEATHER: IWeatherState = {
+	current: null,
+	dailyMap: {},
+	isLoading: true,
+};
+
 let cachedWeather: IWeatherState | null = loadWeatherStorage();
 let activeWeatherPromise: Promise<IWeatherState> | null = null;
 let hasRequestedGeo = false;
-const listeners = new Set<(state: IWeatherState) => void>();
+const listeners = new Set<() => void>();
 
-const notifyListeners = (state: IWeatherState) => {
-	listeners.forEach((listener) => listener(state));
+const notifyListeners = () => {
+	listeners.forEach((listener) => listener());
 };
+
+const subscribeWeather = (listener: () => void) => {
+	listeners.add(listener);
+	return () => {
+		listeners.delete(listener);
+	};
+};
+
+const getWeatherSnapshot = (): IWeatherState =>
+	cachedWeather ?? INITIAL_LOADING_WEATHER;
 
 const executeWeatherFetch = async (
 	lat: number,
@@ -86,7 +102,7 @@ const executeWeatherFetch = async (
 
 		cachedWeather = finalState;
 		saveWeatherStorage(finalState);
-		notifyListeners(finalState);
+		notifyListeners();
 		return finalState;
 	} catch {
 		const fallbackState: IWeatherState = {
@@ -95,7 +111,7 @@ const executeWeatherFetch = async (
 			isLoading: false,
 		};
 		cachedWeather = fallbackState;
-		notifyListeners(fallbackState);
+		notifyListeners();
 		return fallbackState;
 	} finally {
 		activeWeatherPromise = null;
@@ -141,28 +157,15 @@ const getOrFetchWeather = (): Promise<IWeatherState> => {
 };
 
 export const useWeather = () => {
-	const [weatherState, setWeatherState] = useState<IWeatherState>(() => {
-		return (
-			cachedWeather || {
-				current: null,
-				dailyMap: {},
-				isLoading: true,
-			}
-		);
-	});
+	const weatherState = useSyncExternalStore(
+		subscribeWeather,
+		getWeatherSnapshot,
+	);
 
 	useEffect(() => {
-		listeners.add(setWeatherState);
-
 		if (!cachedWeather) {
-			getOrFetchWeather();
-		} else if (weatherState !== cachedWeather) {
-			setWeatherState(cachedWeather);
+			void getOrFetchWeather();
 		}
-
-		return () => {
-			listeners.delete(setWeatherState);
-		};
 	}, []);
 
 	const { current: currentWeather, dailyMap, isLoading } = weatherState;

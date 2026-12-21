@@ -35,9 +35,21 @@ export function useUsersViewState() {
     return () => document.removeEventListener("click", handleGlobalClick);
   }, []);
 
-  React.useEffect(() => {
-    setCurrentPage(1);
-  }, [searchQuery, chipFilter, departmentFilter, statusFilter]);
+  const [prevFilters, setPrevFilters] = React.useState({
+    searchQuery,
+    chipFilter,
+    departmentFilter,
+    statusFilter,
+  });
+  if (
+    prevFilters.searchQuery !== searchQuery ||
+    prevFilters.chipFilter !== chipFilter ||
+    prevFilters.departmentFilter !== departmentFilter ||
+    prevFilters.statusFilter !== statusFilter
+  ) {
+    setPrevFilters({ searchQuery, chipFilter, departmentFilter, statusFilter });
+    if (currentPage !== 1) setCurrentPage(1);
+  }
 
   const queryParams = React.useMemo(() => {
     const p: Record<string, string> = {

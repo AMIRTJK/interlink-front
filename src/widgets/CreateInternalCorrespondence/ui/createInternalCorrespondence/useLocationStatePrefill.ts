@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useRef,
   type Dispatch,
   type RefObject,
   type SetStateAction,
@@ -35,12 +36,18 @@ export const useLocationStatePrefill = ({
   setSubject,
   setEditorContent,
 }: IParams) => {
+  const latestContentRef = useRef({ subject, editorContent });
+
+  useEffect(() => {
+    latestContentRef.current = { subject, editorContent };
+  }, [subject, editorContent]);
+
   useEffect(() => {
     if (!id && locationState) {
-      if (locationState.subject && !subject) {
+      if (locationState.subject && !latestContentRef.current.subject) {
         setSubject(locationState.subject);
       }
-      if (locationState.body && !editorContent) {
+      if (locationState.body && !latestContentRef.current.editorContent) {
         // Префилл может прийти из письма, сохранённого этим редактором, —
         // раскладку из него применяем, а маркер в редактор не пускаем.
         const { layout, body } = splitDocLayout(locationState.body);
@@ -52,5 +59,12 @@ export const useLocationStatePrefill = ({
         }
       }
     }
-  }, [id, locationState]);
+  }, [
+    id,
+    locationState,
+    editorRef,
+    applyDocLayout,
+    setSubject,
+    setEditorContent,
+  ]);
 };

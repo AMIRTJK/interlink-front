@@ -1,15 +1,9 @@
-import type { CSSProperties, RefObject } from "react";
+import { useRef, type CSSProperties } from "react";
 import { DIAL_CX, DIAL_CY, DIAL_RADIUS } from "../model";
-
-interface IHandRefs {
-  hourRef: RefObject<SVGGElement | null>;
-  minuteRef: RefObject<SVGGElement | null>;
-  secondRef: RefObject<SVGGElement | null>;
-}
+import { useClockHands } from "../lib/useClockHands";
 
 interface IProps {
   uid: string;
-  refs: IHandRefs;
 }
 
 const HOUR_LENGTH = 184;
@@ -47,8 +41,15 @@ const leafHandPath = (length: number, halfWidth: number, tail: number) => {
 const secondNeedlePath = () =>
   `M${DIAL_CX - 1.9} ${DIAL_CY + SECOND_TAIL} L${DIAL_CX - 0.8} ${DIAL_CY - SECOND_LENGTH} L${DIAL_CX + 0.8} ${DIAL_CY - SECOND_LENGTH} L${DIAL_CX + 1.9} ${DIAL_CY + SECOND_TAIL} Z`;
 
-export const WatchHands = ({ uid, refs }: IProps) => (
-  <g>
+export const WatchHands = ({ uid }: IProps) => {
+  const hourRef = useRef<SVGGElement>(null);
+  const minuteRef = useRef<SVGGElement>(null);
+  const secondRef = useRef<SVGGElement>(null);
+
+  useClockHands(hourRef, minuteRef, secondRef);
+
+  return (
+    <g>
     <defs>
       <filter
         id={`${uid}-hand-shadow`}
@@ -89,7 +90,7 @@ export const WatchHands = ({ uid, refs }: IProps) => (
     </defs>
 
     <g filter={`url(#${uid}-hand-shadow)`}>
-      <g ref={refs.hourRef} style={CENTER_PIVOT}>
+      <g ref={hourRef} style={CENTER_PIVOT}>
         <path
           d={leafHandPath(HOUR_LENGTH, HOUR_WIDTH, HOUR_TAIL)}
           fill={`url(#${uid}-blued-steel)`}
@@ -108,7 +109,7 @@ export const WatchHands = ({ uid, refs }: IProps) => (
         />
       </g>
 
-      <g ref={refs.minuteRef} style={CENTER_PIVOT}>
+      <g ref={minuteRef} style={CENTER_PIVOT}>
         <path
           d={leafHandPath(MINUTE_LENGTH, MINUTE_WIDTH, MINUTE_TAIL)}
           fill={`url(#${uid}-blued-steel)`}
@@ -127,7 +128,7 @@ export const WatchHands = ({ uid, refs }: IProps) => (
         />
       </g>
 
-      <g ref={refs.secondRef} style={CENTER_PIVOT}>
+      <g ref={secondRef} style={CENTER_PIVOT}>
         <path d={secondNeedlePath()} fill="#1b3e96" stroke="#0c1d4d" strokeWidth="0.6" />
         <circle
           cx={DIAL_CX}
@@ -149,5 +150,6 @@ export const WatchHands = ({ uid, refs }: IProps) => (
       fill={`url(#${uid}-crystal-sheen)`}
       pointerEvents="none"
     />
-  </g>
-);
+    </g>
+  );
+};

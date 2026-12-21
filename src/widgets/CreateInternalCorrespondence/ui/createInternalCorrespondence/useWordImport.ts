@@ -1,11 +1,20 @@
 import React, { useCallback, useState } from "react";
 
+import { toast, validateFile } from "@shared/lib";
+
 import { sanitizeWordHtml } from "../../lib/utils";
 import {
   analyzeDocxFormatting,
   mammothToEditorHtml,
   paragraphFmtKey,
 } from "./docxImport";
+
+const MAX_WORD_IMPORT_MB = 20;
+
+const WORD_IMPORT_VALIDATION = {
+  maxMb: MAX_WORD_IMPORT_MB,
+  ext: ["docx"],
+} as const;
 
 interface IParams {
   buildFragmentFromHtml: (html: string) => DocumentFragment;
@@ -28,8 +37,9 @@ export const useWordImport = ({
   // Общее ядро импорта — используется и кнопкой, и перетаскиванием файла.
   const importWordFile = useCallback(
     async (file: File) => {
-      if (!/\.docx?$/i.test(file.name)) {
-        alert("Поддерживаются только файлы Word (.docx).");
+      const check = validateFile(file, WORD_IMPORT_VALIDATION);
+      if (!check.ok) {
+        toast.error(check.error);
         return;
       }
       if (importingWord) return;
@@ -80,13 +90,13 @@ export const useWordImport = ({
 
         const html = sanitizeWordHtml(mammothToEditorHtml(result.value || ""));
         if (!html.trim()) {
-          alert("Не удалось извлечь содержимое из документа.");
+          toast.error("Не удалось извлечь содержимое из документа.");
           return;
         }
         insertFragmentAtCaret(buildFragmentFromHtml(html));
       } catch (err) {
         console.error("Ошибка импорта Word-файла:", err);
-        alert("Не удалось импортировать документ Word.");
+        toast.error("Не удалось импортировать документ Word.");
       } finally {
         setImportingWord(false);
       }
@@ -114,9 +124,19 @@ export const useWordImport = ({
       e.preventDefault();
       e.stopPropagation();
       setIsDraggingWord(false);
-      const file = files.find((f) => /\.docx?$/i.test(f.name));
-      if (file) importWordFile(file);
-      else alert("Поддерживаются только файлы Word (.docx).");
+      const validFile = files.find(
+        (f) => validateFile(f, WORD_IMPORT_VALIDATION).ok,
+      );
+      if (validFile) {
+        importWordFile(validFile);
+      } else {
+        const firstCheck = validateFile(files[0], WORD_IMPORT_VALIDATION);
+        toast.error(
+          firstCheck.ok
+            ? "Поддерживаются только файлы Word (.docx)."
+            : firstCheck.error,
+        );
+      }
     },
     [importWordFile],
   );

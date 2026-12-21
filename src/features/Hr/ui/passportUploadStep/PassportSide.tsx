@@ -1,9 +1,11 @@
 import { useRef, useState } from "react";
 import { Image } from "antd";
 import { CheckCircle2, UploadCloud, X } from "lucide-react";
+import { toast, validateFile } from "@shared/lib";
 import {
   ACCEPT,
   IPassportFile,
+  PASSPORT_PHOTO_VALIDATION_OPTIONS,
   SIDE_LABEL,
   TSide,
 } from "./passportUploadStepModel";
@@ -26,7 +28,13 @@ export const PassportSide = ({
   const [dragOver, setDragOver] = useState(false);
 
   const handleFile = (file?: File | null) => {
-    if (!file || !file.type.startsWith("image/")) return;
+    if (!file) return;
+    const check = validateFile(file, PASSPORT_PHOTO_VALIDATION_OPTIONS);
+    if (!check.ok) {
+      toast.error(check.error);
+      if (inputRef.current) inputRef.current.value = "";
+      return;
+    }
     // Файл только выбирается локально. Реальная загрузка + OCR-распознавание
     // происходят на шаге «Продолжить» (POST /api/v1/admin/users/passport-ocr).
     onSelect(file);
@@ -100,7 +108,10 @@ export const PassportSide = ({
         type="file"
         accept={ACCEPT}
         className="hidden-input"
-        onChange={(e) => handleFile(e.target.files?.[0])}
+        onChange={(e) => {
+          handleFile(e.target.files?.[0]);
+          e.target.value = "";
+        }}
       />
     </>
   );

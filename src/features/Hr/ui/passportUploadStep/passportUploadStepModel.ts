@@ -18,6 +18,14 @@ export const GUIDE_IMAGE_SRC = "/images/passport-guide/passport-upload-guide.png
 
 export const ACCEPT = "image/png,image/jpeg,image/jpg,image/webp";
 
+export const MAX_PASSPORT_PHOTO_MB = 10;
+
+export const PASSPORT_PHOTO_VALIDATION_OPTIONS = {
+  maxMb: MAX_PASSPORT_PHOTO_MB,
+  mime: ["image/png", "image/jpeg", "image/jpg", "image/webp"],
+  ext: ["png", "jpg", "jpeg", "webp"],
+} as const;
+
 export const SIDE_LABEL: Record<TSide, string> = {
   front: "Лицевая сторона",
   back: "Обратная сторона",

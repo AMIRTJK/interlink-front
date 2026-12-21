@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useState } from 'react';
 import { Select, DatePicker } from 'antd';
 import dayjs from 'dayjs';
 import { ORDER_TYPES } from '../../model';
@@ -26,8 +26,17 @@ export const OrderRequisitesCard = ({
   employeesLoading,
   onEmployeeSearch,
 }: IProps) => {
-  const seenRef = useRef<Map<number, IOrderUserOption>>(new Map());
-  employees.forEach((u) => seenRef.current.set(u.id, u));
+  const [cachedEmployee, setCachedEmployee] = useState<IOrderUserOption | null>(null);
+  const matchedEmployee = employees.find((u) => u.id === state.employeeId) ?? null;
+
+  if (
+    matchedEmployee &&
+    (cachedEmployee?.id !== matchedEmployee.id ||
+      cachedEmployee.name !== matchedEmployee.name ||
+      cachedEmployee.photo !== matchedEmployee.photo)
+  ) {
+    setCachedEmployee(matchedEmployee);
+  }
 
   return (
     <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 dark:bg-th-raised dark:border-th-high">
@@ -40,6 +49,7 @@ export const OrderRequisitesCard = ({
             onChange={(val) => {
               state.setOrganizationId(val);
               state.setEmployeeId(null);
+              setCachedEmployee(null);
               onEmployeeSearch('');
             }}
             placeholder="Выберите организацию"
@@ -87,7 +97,11 @@ export const OrderRequisitesCard = ({
         <label className={labelCls}>СОТРУДНИК (КОГО КАСАЕТСЯ) *</label>
         <Select
           value={state.employeeId || undefined}
-          onChange={(val) => state.setEmployeeId(val)}
+          onChange={(val) => {
+            state.setEmployeeId(val);
+            const picked = employees.find((u) => u.id === val) ?? null;
+            if (picked) setCachedEmployee(picked);
+          }}
           placeholder={state.organizationId ? 'Выберите сотрудника' : 'Сначала выберите организацию'}
           disabled={!state.organizationId}
           style={selectStyle}
@@ -96,7 +110,7 @@ export const OrderRequisitesCard = ({
           labelRender={(props) => {
             const user =
               employees.find((u) => u.id === props.value) ??
-              seenRef.current.get(Number(props.value));
+              (cachedEmployee?.id === Number(props.value) ? cachedEmployee : undefined);
             return user ? <OrderUserOptionLabel user={user} size="sm" /> : props.label;
           }}
           showSearch

@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { If } from "@shared/ui";
 import { IPptxSlide } from "./types";
 
@@ -15,7 +16,16 @@ export const PptxPreview = ({
 	fileName,
 }: IProps) => {
 	const currentSlide = pptxSlides[currentSlideIndex];
-	const hasTexts = Boolean(currentSlide?.texts && currentSlide.texts.length > 0);
+	const slideTextItems = useMemo(() => {
+		if (!currentSlide?.texts) return [];
+		const counts = new Map<string, number>();
+		return currentSlide.texts.map((text) => {
+			const count = (counts.get(text) ?? 0) + 1;
+			counts.set(text, count);
+			return { key: `${currentSlide.slideNumber}-${text}-${count}`, text };
+		});
+	}, [currentSlide]);
+	const hasTexts = slideTextItems.length > 0;
 	const isFirstSlide = currentSlideIndex === 0;
 	const isLastSlide = currentSlideIndex === pptxSlides.length - 1;
 
@@ -46,13 +56,13 @@ export const PptxPreview = ({
 
 				<div className="flex-1 my-6 overflow-y-auto space-y-3 pr-2 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:bg-slate-700 [&::-webkit-scrollbar-thumb]:rounded-full">
 					<If is={hasTexts}>
-						{currentSlide?.texts.map((txt, idx) => (
+						{slideTextItems.map((item) => (
 							<div
-								key={idx}
+								key={item.key}
 								className="flex items-start gap-3 text-sm text-slate-200"
 							>
 								<span className="w-2 h-2 rounded-full bg-amber-400 mt-2 flex-shrink-0" />
-								<p className="leading-relaxed">{txt}</p>
+								<p className="leading-relaxed">{item.text}</p>
 							</div>
 						))}
 					</If>

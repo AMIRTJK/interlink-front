@@ -1,8 +1,8 @@
-import { useState, useRef, useEffect } from "react";
+import { useCallback, useRef, useState } from "react";
 import { DragInfo } from "./bookModalModel";
 
 export const useBookDragAndZoom = () => {
-  const [scale, setScale] = useState(1.0);
+  const [scale, setScaleState] = useState(1.0);
   const [zoomInput, setZoomInput] = useState("100");
 
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -14,9 +14,10 @@ export const useBookDragAndZoom = () => {
     scrollTop: 0,
   });
 
-  useEffect(() => {
-    setZoomInput(String(Math.round(scale * 100)));
-  }, [scale]);
+  const setScale = useCallback((nextScale: number) => {
+    setScaleState(nextScale);
+    setZoomInput(String(Math.round(nextScale * 100)));
+  }, []);
 
   const adjustZoom = (delta: number) => {
     let newPercent = Math.round(scale * 10) * 10;

@@ -29,19 +29,30 @@ export const RegistryTable = <T extends Record<string, unknown>>({
   url = ApiRoutes.GET_CORRESPONDENCES,
 }: RegistryTableProps<T>) => {
   const location = useLocation();
-  const rawHighlightedId = (location.state as any)?.highlightedId;
-  const [highlightedId, setHighlightedId] = useState<string | null>(null);
+  const rawHighlightedId = (
+    location.state as { highlightedId?: string | number } | null
+  )?.highlightedId;
+  const nextHighlightedId = rawHighlightedId ? String(rawHighlightedId) : null;
+  const [highlightedId, setHighlightedId] = useState<string | null>(nextHighlightedId);
+  const [prevHighlightedId, setPrevHighlightedId] = useState<string | null>(nextHighlightedId);
+
+  if (nextHighlightedId !== prevHighlightedId) {
+    setPrevHighlightedId(nextHighlightedId);
+    if (nextHighlightedId) {
+      setHighlightedId(nextHighlightedId);
+    }
+  }
 
   useEffect(() => {
-    if (rawHighlightedId) {
-      setHighlightedId(String(rawHighlightedId));
+    if (!highlightedId) return;
+    if (nextHighlightedId) {
       window.history.replaceState(null, "");
-      const timer = setTimeout(() => {
-        setHighlightedId(null);
-      }, 1800);
-      return () => clearTimeout(timer);
     }
-  }, [rawHighlightedId]);
+    const timer = setTimeout(() => {
+      setHighlightedId(null);
+    }, 1800);
+    return () => clearTimeout(timer);
+  }, [highlightedId, nextHighlightedId]);
 
   const {
     currentTab,

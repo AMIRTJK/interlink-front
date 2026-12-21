@@ -4,9 +4,8 @@ import { MenuItem } from "../model";
 import { cn } from "@shared/lib/utils";
 import { useLocation } from "react-router-dom";
 import { useTabs } from "@shared/lib/hooks";
-
 import { Tooltip } from "@shared/ui";
-import { RightOutlined, DownOutlined } from "@ant-design/icons";
+import { RightOutlined } from "@ant-design/icons";
 
 interface SidebarItemProps {
   item: MenuItem;
@@ -42,6 +41,19 @@ const contentVariants = {
   },
 } as const;
 
+const hasActiveDescendant = (
+  items?: MenuItem[],
+  activeKey?: string | number,
+  currentDepth = 0,
+): boolean => {
+  if (!items || currentDepth > 10) return false;
+  return items.some(
+    (child) =>
+      child.key === activeKey ||
+      hasActiveDescendant(child.children, activeKey, currentDepth + 1),
+  );
+};
+
 export const SidebarItem: React.FC<SidebarItemProps> = ({
   item,
   isActive,
@@ -50,20 +62,16 @@ export const SidebarItem: React.FC<SidebarItemProps> = ({
   variant = "vertical",
   activeKey,
 }) => {
-  const checkActiveRecursive = (items?: MenuItem[], currentDepth = 0): boolean => {
-    if (!items || currentDepth > 10) return false;
-    return items.some(
-      (child) => child.key === activeKey || checkActiveRecursive(child.children, currentDepth + 1),
-    );
-  };
+  const hasActiveChild = hasActiveDescendant(item.children, activeKey);
+  const [isExpanded, setIsExpanded] = useState(hasActiveChild);
+  const [prevActiveKey, setPrevActiveKey] = useState(activeKey);
+  const [prevChildren, setPrevChildren] = useState(item.children);
 
-  const [isExpanded, setIsExpanded] = useState(() => checkActiveRecursive(item.children));
-
-  useEffect(() => {
-    if (checkActiveRecursive(item.children)) {
-      setIsExpanded(true);
-    }
-  }, [activeKey, item.children]);
+  if (activeKey !== prevActiveKey || item.children !== prevChildren) {
+    setPrevActiveKey(activeKey);
+    setPrevChildren(item.children);
+    if (hasActiveChild) setIsExpanded(true);
+  }
   const { addTab, tabMode } = useTabs();
   const { pathname } = useLocation();
 

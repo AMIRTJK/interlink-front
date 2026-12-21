@@ -1,9 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { Camera, Trash2 } from "lucide-react";
 import { If, Tooltip } from "@shared/ui";
-import { toast } from "@shared/lib";
+import { toast, validateFile } from "@shared/lib";
 import { MAX_PHOTO_SIZE_MB } from "../lib";
 import { SectionTitle } from "./inputs";
+
+const PHOTO_VALIDATION_OPTIONS = {
+  maxMb: MAX_PHOTO_SIZE_MB,
+  mime: ["image/*"],
+} as const;
 
 interface IPhotoUploadFieldProps {
   initialUrl?: string;
@@ -28,12 +33,10 @@ export const PhotoUploadField = ({ initialUrl, onChange }: IPhotoUploadFieldProp
 
   const onFile = (f?: File | null) => {
     if (!f) return;
-    if (!f.type.startsWith("image/")) {
-      toast.error("Загрузите изображение (JPG, PNG или WEBP)");
-      return;
-    }
-    if (f.size > MAX_PHOTO_SIZE_MB * 1024 * 1024) {
-      toast.error(`Файл больше ${MAX_PHOTO_SIZE_MB} MB`);
+    const check = validateFile(f, PHOTO_VALIDATION_OPTIONS);
+    if (!check.ok) {
+      toast.error(check.error);
+      if (inputRef.current) inputRef.current.value = "";
       return;
     }
     const url = URL.createObjectURL(f);

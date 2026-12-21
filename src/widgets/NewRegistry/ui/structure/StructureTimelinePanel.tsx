@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { If } from "@shared/ui";
 import {
@@ -61,9 +61,9 @@ export const StructureTimelinePanel: React.FC<IStructureTimelinePanelProps> = ({
     [timelineEvents, cardsCount, itemsPerCard, page, rowHeights],
   );
 
-  useEffect(() => {
-    if (page !== pageIndex) setPage(pageIndex);
-  }, [page, pageIndex]);
+  if (page !== pageIndex) {
+    setPage(pageIndex);
+  }
 
   const currentDoc = useMemo(
     () => ({

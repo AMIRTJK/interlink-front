@@ -50,15 +50,18 @@ export const CustomDatePicker = ({
 	const initialDate = getSafeInitialDate(value);
 	const [currentYear, setCurrentYear] = useState(initialDate.getFullYear());
 	const [currentMonth, setCurrentMonth] = useState(initialDate.getMonth());
+	const [prevValue, setPrevValue] = useState(value);
 
-	useEffect(() => {
-		if (!value) return;
-		const d = new Date(value);
-		if (!isNaN(d.getTime())) {
-			setCurrentYear(d.getFullYear());
-			setCurrentMonth(d.getMonth());
+	if (prevValue !== value) {
+		setPrevValue(value);
+		if (value) {
+			const d = new Date(value);
+			if (!isNaN(d.getTime())) {
+				setCurrentYear(d.getFullYear());
+				setCurrentMonth(d.getMonth());
+			}
 		}
-	}, [value]);
+	}
 
 	useEffect(() => {
 		const handler = (e: MouseEvent) => {
@@ -112,10 +115,12 @@ export const CustomDatePicker = ({
 	const selectedDate = isValidDate ? parsedDate : null;
 
 	const [text, setText] = useState(formattedValue);
+	const [prevFormattedValue, setPrevFormattedValue] = useState(formattedValue);
 
-	useEffect(() => {
+	if (prevFormattedValue !== formattedValue) {
+		setPrevFormattedValue(formattedValue);
 		setText(formattedValue);
-	}, [formattedValue]);
+	}
 
 	const handleTextChange = (e: ChangeEvent<HTMLInputElement>) => {
 		const masked = maskDateInput(e.target.value);

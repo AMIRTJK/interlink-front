@@ -51,12 +51,15 @@ export const TimeGrid = ({ days, tasks, maxLanes, onDayClick, onHeaderClick, onE
 
   const daysKey = days.map((day) => day.format(DATE_FORMAT)).join();
   const hasEvents = days.some((day) => Boolean(tasksByDate[day.format(DATE_FORMAT)]));
+  const lastScrollKeyRef = useRef<string | null>(null);
 
   // Прокрутку ставим при смене дней и первой загрузке событий, но не при каждом их обновлении.
   useLayoutEffect(() => {
-    if (!scrollRef.current) return;
+    const scrollKey = `${daysKey}:${hasEvents}`;
+    if (!scrollRef.current || lastScrollKeyRef.current === scrollKey) return;
+    lastScrollKeyRef.current = scrollKey;
     scrollRef.current.scrollTop = getInitialHour(days, tasksByDate, now) * HOUR_HEIGHT_PX;
-  }, [daysKey, hasEvents]);
+  }, [days, tasksByDate, now, daysKey, hasEvents]);
 
   const gridStyle = useMemo(
     () =>

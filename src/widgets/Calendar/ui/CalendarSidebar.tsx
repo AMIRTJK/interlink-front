@@ -24,13 +24,13 @@ interface ICalendarSidebarProps {
 }
 
 const WEEKDAY_INITIALS = [
-  { label: "П", isWeekend: false },
-  { label: "В", isWeekend: false },
-  { label: "С", isWeekend: false },
-  { label: "Ч", isWeekend: false },
-  { label: "П", isWeekend: false },
-  { label: "С", isWeekend: true },
-  { label: "В", isWeekend: true },
+  { id: "mon", label: "П", isWeekend: false },
+  { id: "tue", label: "В", isWeekend: false },
+  { id: "wed", label: "С", isWeekend: false },
+  { id: "thu", label: "Ч", isWeekend: false },
+  { id: "fri", label: "П", isWeekend: false },
+  { id: "sat", label: "С", isWeekend: true },
+  { id: "sun", label: "В", isWeekend: true },
 ];
 
 export const CalendarSidebar = memo(({
@@ -99,9 +99,9 @@ export const CalendarSidebar = memo(({
 
         {/* Days Header */}
         <div className="grid! grid-cols-7! text-center! mb-2!">
-          {WEEKDAY_INITIALS.map((item, idx) => (
+          {WEEKDAY_INITIALS.map((item) => (
             <span
-              key={idx}
+              key={item.id}
               className={`text-xs! font-semibold! ${
                 item.isWeekend ? "text-[#f97316]!" : "text-slate-400! dark:text-slate-500!"
               }`}

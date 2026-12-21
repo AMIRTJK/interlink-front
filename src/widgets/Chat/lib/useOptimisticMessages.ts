@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { isMessageInTopic } from "../api/topics";
 import type { IChatMessage, Message } from "../model";
 import { mapMessage, type IMapContext } from "./chatMappers";
@@ -35,13 +35,72 @@ export const useOptimisticMessages = ({
   mapContext,
 }: IOptimisticMessagesOptions) => {
   const [optimisticMessages, setOptimisticMessages] = useState<Message[]>([]);
+  const [prevConversationId, setPrevConversationId] = useState(
+    activeConversationId,
+  );
+  const activeOptimisticRef = useRef<Message[]>([]);
 
+  if (prevConversationId !== activeConversationId) {
+    setPrevConversationId(activeConversationId);
+    if (optimisticMessages.length) {
+      setOptimisticMessages([]);
+    }
+  }
+
+  const serverMsgs = useMemo<Message[]>(
+    () =>
+      rawMessages
+        .filter(
+          (message) =>
+            !message.is_deleted_for_everyone && !message.is_deleted_for_me,
+        )
+        .map((message) => mapMessage(message, mapContext)),
+    [rawMessages, mapContext],
+  );
+
+  // Оптимистичное сообщение живёт до своего появления в серверной ленте: как
+  // только бэкенд его вернул, показываем серверную версию — с реальным статусом
+  // вместо часов «отправляется». Сравниваем только внутри топика: такой же текст
+  // в соседнем — другое сообщение.
+  const hasSettled =
+    optimisticMessages.length > 0 &&
+    serverMsgs.length > 0 &&
+    optimisticMessages.some(
+      (opt) =>
+        isMessageInTopic(opt.topicId, activeTopicId) &&
+        serverMsgs.some((s) => isOptimisticMatch(opt, s)),
+    );
+
+  if (hasSettled) {
+    setOptimisticMessages((prev) =>
+      prev.filter(
+        (opt) =>
+          !(
+            isMessageInTopic(opt.topicId, activeTopicId) &&
+            serverMsgs.some((s) => isOptimisticMatch(opt, s))
+          ),
+      ),
+    );
+  }
+
+  // Освобождаем blob-URL ушедших оптимистичных сообщений после коммита, чтобы
+  // не дёргать побочные эффекты во время рендера.
   useEffect(() => {
-    setOptimisticMessages((prev) => {
-      prev.forEach(revokeOptimisticPreviews);
-      return prev.length ? [] : prev;
+    const currentSet = new Set(optimisticMessages);
+    activeOptimisticRef.current.forEach((msg) => {
+      if (!currentSet.has(msg)) {
+        revokeOptimisticPreviews(msg);
+      }
     });
-  }, [activeConversationId]);
+    activeOptimisticRef.current = optimisticMessages;
+  }, [optimisticMessages]);
+
+  useEffect(
+    () => () => {
+      activeOptimisticRef.current.forEach(revokeOptimisticPreviews);
+    },
+    [],
+  );
 
   // Оптимистичное сообщение помечаем верхней границей уже известной ленты:
   // сопоставление с сервером (`isOptimisticMatch`) должно смотреть только на то,
@@ -61,44 +120,10 @@ export const useOptimisticMessages = ({
   );
 
   const removeOptimisticMessage = useCallback((tempId: string) => {
-    setOptimisticMessages((prev) => {
-      const target = prev.find((m) => m.id === tempId);
-      if (target) revokeOptimisticPreviews(target);
-      return prev.filter((m) => m.id !== tempId);
-    });
+    setOptimisticMessages((prev) => prev.filter((m) => m.id !== tempId));
   }, []);
 
-  // Оптимистичное сообщение живёт до своего появления в серверной ленте: как
-  // только бэкенд его вернул, показываем серверную версию — с реальным статусом
-  // вместо часов «отправляется».
-  useEffect(() => {
-    if (!optimisticMessages.length || !rawMessages.length) return;
-    const serverMsgs = rawMessages
-      .filter(
-        (message) =>
-          !message.is_deleted_for_everyone && !message.is_deleted_for_me,
-      )
-      .map((message) => mapMessage(message, mapContext));
-    // Сравниваем только внутри топика: такой же текст в соседнем — другое сообщение.
-    const settled = optimisticMessages.filter(
-      (opt) =>
-        isMessageInTopic(opt.topicId, activeTopicId) &&
-        serverMsgs.some((s) => isOptimisticMatch(opt, s)),
-    );
-    if (!settled.length) return;
-    settled.forEach(revokeOptimisticPreviews);
-    setOptimisticMessages((prev) =>
-      prev.filter((opt) => !settled.includes(opt)),
-    );
-  }, [rawMessages, mapContext, optimisticMessages, activeTopicId]);
-
   const messages = useMemo<Message[]>(() => {
-    const serverMsgs = rawMessages
-      .filter(
-        (message) =>
-          !message.is_deleted_for_everyone && !message.is_deleted_for_me,
-      )
-      .map((message) => mapMessage(message, mapContext));
     if (!optimisticMessages.length) return serverMsgs;
 
     const pendingOptimistic = optimisticMessages.filter(
@@ -108,7 +133,7 @@ export const useOptimisticMessages = ({
     );
 
     return [...serverMsgs, ...pendingOptimistic];
-  }, [rawMessages, mapContext, optimisticMessages, activeTopicId]);
+  }, [serverMsgs, optimisticMessages, activeTopicId]);
 
   return { messages, addOptimisticMessage, removeOptimisticMessage };
 };

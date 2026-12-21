@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
 import { If } from "@shared/ui";
@@ -72,6 +72,8 @@ export const PreviewModal = ({
   const [previewAttachment, setPreviewAttachment] = useState<AttachedFile | null>(null);
   const previewFile = useAttachmentPreviewFile(previewAttachment);
 
+  const handlePagesReset = useCallback(() => setCurrentPage(0), []);
+
   const { pages, activeStamp } = usePreviewPagination({
     measureRef,
     editorHtml,
@@ -85,7 +87,7 @@ export const PreviewModal = ({
     stampVisible,
     stampPos,
     stampSize,
-    onPagesReset: () => setCurrentPage(0),
+    onPagesReset: handlePagesReset,
   });
 
   const sheets = pages.length ? pages : [""];

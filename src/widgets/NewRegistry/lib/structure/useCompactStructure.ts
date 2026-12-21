@@ -177,26 +177,51 @@ export const useTimelineRowHeights = ({
 }: IUseRowHeightsArgs): Record<number, number> => {
   const [heights, setHeights] = useState<Record<number, number>>({});
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     const board = boardRef.current;
     if (!isActive || !board) return;
 
-    const rows = Array.from(board.querySelectorAll<HTMLElement>(TIMELINE_ROW_SELECTOR));
-    if (!rows.length) return;
+    let frame = 0;
+    const measureRows = () => {
+      const rows = Array.from(board.querySelectorAll<HTMLElement>(TIMELINE_ROW_SELECTOR));
+      if (!rows.length) return;
 
-    let hasChanges = false;
-    const next = { ...heights };
-    rows.forEach((row, index) => {
-      const key = offset + index;
-      const height = Math.round(row.offsetHeight) + ROW_GAP;
-      if (Math.abs((next[key] ?? 0) - height) > 2) {
-        next[key] = height;
-        hasChanges = true;
-      }
-    });
+      setHeights((prev) => {
+        let hasChanges = false;
+        const next = { ...prev };
+        rows.forEach((row, index) => {
+          const key = offset + index;
+          const height = Math.round(row.offsetHeight) + ROW_GAP;
+          if (Math.abs((next[key] ?? 0) - height) > 2) {
+            next[key] = height;
+            hasChanges = true;
+          }
+        });
+        return hasChanges ? next : prev;
+      });
+    };
 
-    if (hasChanges) setHeights(next);
-  });
+    const scheduleMeasure = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(measureRows);
+    };
+
+    scheduleMeasure();
+
+    const resizeObserver =
+      typeof ResizeObserver !== "undefined" ? new ResizeObserver(scheduleMeasure) : null;
+    resizeObserver?.observe(board);
+
+    const mutationObserver =
+      typeof MutationObserver !== "undefined" ? new MutationObserver(scheduleMeasure) : null;
+    mutationObserver?.observe(board, { childList: true, subtree: true });
+
+    return () => {
+      cancelAnimationFrame(frame);
+      resizeObserver?.disconnect();
+      mutationObserver?.disconnect();
+    };
+  }, [boardRef, offset, isActive]);
 
   return heights;
 };

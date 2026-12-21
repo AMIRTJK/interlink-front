@@ -1,7 +1,6 @@
 import { memo, useId } from "react";
 import plateSrc from "../assets/clock-plate.webp";
 import { CLOCK_PLATE_H, CLOCK_PLATE_W } from "../watch/model";
-import { useClockHands } from "../watch/lib/useClockHands";
 import { WatchHands } from "../watch/ui/WatchHands";
 
 /**
@@ -10,7 +9,6 @@ import { WatchHands } from "../watch/ui/WatchHands";
  */
 const ClockBgComponent = () => {
   const uid = `clock-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
-  const refs = useClockHands();
 
   return (
     <div className="absolute inset-0 overflow-hidden bg-black">
@@ -28,7 +26,7 @@ const ClockBgComponent = () => {
           height={CLOCK_PLATE_H}
           preserveAspectRatio="none"
         />
-        <WatchHands uid={uid} refs={refs} />
+        <WatchHands uid={uid} />
       </svg>
     </div>
   );

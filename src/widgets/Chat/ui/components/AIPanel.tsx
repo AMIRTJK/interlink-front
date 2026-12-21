@@ -20,20 +20,23 @@ export const AIPanel: React.FC<AIPanelProps> = ({
   title,
   loadingText,
 }) => {
-  const [isLoading, setIsLoading] = useState(true);
-  const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [result, setResult] = useState<{
+    forMessage: string;
+    suggestions: string[];
+  } | null>(null);
 
   useEffect(() => {
-    setIsLoading(true);
     const timer = setTimeout(() => {
       const shuffled = [...AI_SUGGESTIONS]
         .sort(() => Math.random() - 0.5)
         .slice(0, 3);
-      setSuggestions(shuffled);
-      setIsLoading(false);
+      setResult({ forMessage: lastMessage, suggestions: shuffled });
     }, 900);
     return () => clearTimeout(timer);
   }, [lastMessage]);
+
+  const isLoading = result?.forMessage !== lastMessage;
+  const suggestions = isLoading ? [] : result.suggestions;
 
   return (
     <motion.div

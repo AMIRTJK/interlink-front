@@ -86,3 +86,18 @@ export const ORDER_STATUS_LABELS: Record<TOrderStatus, string> = {
   signed: "Подписан",
   approved: "Утверждён",
 };
+
+export const ORDER_ATTACHMENT_EXTENSIONS = [
+  "pdf",
+  "doc",
+  "docx",
+  "jpg",
+  "jpeg",
+  "png",
+] as const;
+
+export const ORDER_ATTACHMENT_ACCEPT = ORDER_ATTACHMENT_EXTENSIONS.map(
+  (ext) => `.${ext}`,
+).join(",");
+
+export const MAX_ORDER_ATTACHMENT_MB = 10;

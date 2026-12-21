@@ -27,12 +27,13 @@ const STATUS_OPTIONS: { value: TTaskStatus; label: string; color: string }[] = [
 ];
 
 export const CreateTaskModal = ({ onClose, task, userName, onSave, isSaving, activeTheme }: IProps) => {
-  const [title, setTitle] = React.useState("");
-  const [description, setDescription] = React.useState("");
-  const [priority, setPriority] = React.useState<TPriority>("medium");
-  const [status, setStatus] = React.useState<TTaskStatus>("new");
-  const [dueDate, setDueDate] = React.useState("");
-  const [tagsInput, setTagsInput] = React.useState("");
+  const [title, setTitle] = React.useState(() => task?.title || "");
+  const [description, setDescription] = React.useState(() => task?.description || "");
+  const [priority, setPriority] = React.useState<TPriority>(() => task?.priority || "medium");
+  const [status, setStatus] = React.useState<TTaskStatus>(() => (task && getTaskBaseStatus(task)) || "new");
+  const [dueDate, setDueDate] = React.useState(() => (task?.due_date ? task.due_date.split("T")[0] : ""));
+  const [tagsInput, setTagsInput] = React.useState(() => (task?.tags ? task.tags.join(", ") : ""));
+  const [prevTask, setPrevTask] = React.useState(task);
   const [priorityOpen, setPriorityOpen] = React.useState(false);
   const [statusOpen, setStatusOpen] = React.useState(false);
   const [dateOpen, setDateOpen] = React.useState(false);
@@ -55,14 +56,15 @@ export const CreateTaskModal = ({ onClose, task, userName, onSave, isSaving, act
     blurTimersRef.current.add(timer);
   }, []);
 
-  React.useEffect(() => {
+  if (task !== prevTask) {
+    setPrevTask(task);
     setTitle(task?.title || "");
     setDescription(task?.description || "");
     setPriority(task?.priority || "medium");
     setStatus((task && getTaskBaseStatus(task)) || "new");
     setDueDate(task?.due_date ? task.due_date.split("T")[0] : "");
     setTagsInput(task?.tags ? task.tags.join(", ") : "");
-  }, [task]);
+  }
 
   const daysInMonth = React.useMemo(() => {
     const d = [];

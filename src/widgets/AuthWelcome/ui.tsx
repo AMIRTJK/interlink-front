@@ -35,23 +35,27 @@ export const AuthWelcome = ({ warmupImports }: IProps) => {
     option.durationMs,
   );
   const [userName, setUserName] = useState(resolveUserName);
+  const [prevIsWarm, setPrevIsWarm] = useState(isWarm);
   const [isAnimationDone, setIsAnimationDone] = useState(false);
-  const [isLeaving, setIsLeaving] = useState(false);
+  const [isManualLeaving, setIsManualLeaving] = useState(false);
+
+  if (isWarm !== prevIsWarm) {
+    setPrevIsWarm(isWarm);
+    if (isWarm) setUserName(resolveUserName());
+  }
+
+  const isLeaving = isManualLeaving || (isAnimationDone && isWarm);
 
   const target =
     (location.state as { to?: string } | null)?.to || AppRoutes.PROFILE;
   const theme = THEMES[currentTheme] || THEMES.emerald;
 
-  const leave = useCallback(() => setIsLeaving(true), []);
+  const leave = useCallback(() => setIsManualLeaving(true), []);
 
   useEffect(() => {
     welcomeStorage.clearPending();
     welcomeStorage.markShown();
   }, []);
-
-  useEffect(() => {
-    if (isWarm) setUserName(resolveUserName());
-  }, [isWarm]);
 
   useEffect(() => {
     const timer = window.setTimeout(
@@ -60,10 +64,6 @@ export const AuthWelcome = ({ warmupImports }: IProps) => {
     );
     return () => window.clearTimeout(timer);
   }, [option.durationMs, prefersReducedMotion]);
-
-  useEffect(() => {
-    if (isAnimationDone && isWarm) leave();
-  }, [isAnimationDone, isWarm, leave]);
 
   useEffect(() => {
     const timer = window.setTimeout(leave, WELCOME_TIMEOUT_MS);

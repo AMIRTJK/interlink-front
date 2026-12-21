@@ -1,17 +1,20 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import type { IApiFile } from "./lib";
 
 export const useFilesSelection = (currentFiles: IApiFile[]) => {
 	const [selectedFileIds, setSelectedFileIds] = useState<number[]>([]);
+	const [prevFiles, setPrevFiles] = useState<IApiFile[]>(currentFiles);
 
-	useEffect(() => {
-		setSelectedFileIds((prev) => {
-			if (prev.length === 0) return prev;
+	if (prevFiles !== currentFiles) {
+		setPrevFiles(currentFiles);
+		if (selectedFileIds.length > 0) {
 			const existingIds = new Set(currentFiles.map((f) => f.id));
-			const valid = prev.filter((id) => existingIds.has(id));
-			return valid.length === prev.length ? prev : valid;
-		});
-	}, [currentFiles]);
+			const valid = selectedFileIds.filter((id) => existingIds.has(id));
+			if (valid.length !== selectedFileIds.length) {
+				setSelectedFileIds(valid);
+			}
+		}
+	}
 
 	const toggle = useCallback((id: number) => {
 		setSelectedFileIds((prev) =>

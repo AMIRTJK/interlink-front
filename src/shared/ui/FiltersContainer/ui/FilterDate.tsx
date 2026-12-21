@@ -16,17 +16,16 @@ export const FilterDate: FC<IProps> = ({ config }) => {
 
   const { placeholder, name, rangeNames } = config;
   const [fromKey, toKey] = rangeNames || [name, name];
+  const from = params[fromKey];
+  const to = params[toKey];
 
   useEffect(() => {
-    const from = params[fromKey];
-    const to = params[toKey];
-
     if (from && to) {
       form.setFieldValue(name, [dayjs(from), dayjs(to)]);
     } else {
       form.setFieldValue(name, null);
     }
-  }, [params[fromKey], params[toKey], name, form]);
+  }, [from, to, name, form]);
 
   return (
     <Form.Item name={name} noStyle>

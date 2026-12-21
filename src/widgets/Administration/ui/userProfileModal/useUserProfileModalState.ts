@@ -19,49 +19,59 @@ export function useUserProfileModalState({
   addToast: (msg: string) => void;
   onRolesSaved?: () => void;
 }) {
+  const { userPermsUrl, userPermsData, isUserPermsLoading, effectivePerms } =
+    useUserEffectivePerms(user.id);
+
+  const rawUserPerms = (userPermsData?.data || userPermsData) as
+    | { direct_permissions?: unknown; denied_permissions?: unknown; roles?: unknown }
+    | undefined;
+  const initialServerRoles = rawUserPerms ? extractPermNames(rawUserPerms.roles) : [];
+  const initialRoles = initialServerRoles.length ? initialServerRoles : user.roles;
+
   const [activeTab, setActiveTab] = React.useState<ProfileTab>("profile");
-  const [localRoles, setLocalRoles] = React.useState<string[]>(user.roles);
-  const [selectedPermRole, setSelectedPermRole] = React.useState<string>(user.roles[0] ?? "");
+  const [localRoles, setLocalRoles] = React.useState<string[]>(initialRoles);
+  const [selectedPermRole, setSelectedPermRole] = React.useState<string>(initialRoles[0] ?? "");
   const [permStaggerGen, setPermStaggerGen] = React.useState(0);
   const [resetConfirmRole, setResetConfirmRole] = React.useState<string | null>(null);
   const [actionDropdownOpen, setActionDropdownOpen] = React.useState(false);
   const [localStatus, setLocalStatus] = React.useState<ExtUserStatus>(user.status);
   const [overrides, setOverrides] = React.useState<Record<string, PermModule[]>>({});
-  const [serverDirect, setServerDirect] = React.useState<string[]>([]);
-  const [serverDenied, setServerDenied] = React.useState<string[]>([]);
-  const [permsInitialized, setPermsInitialized] = React.useState(false);
+  const [serverDirect, setServerDirect] = React.useState<string[]>(() =>
+    rawUserPerms ? extractPermNames(rawUserPerms.direct_permissions) : [],
+  );
+  const [serverDenied, setServerDenied] = React.useState<string[]>(() =>
+    rawUserPerms ? extractPermNames(rawUserPerms.denied_permissions) : [],
+  );
+  const [permsInitialized, setPermsInitialized] = React.useState(Boolean(rawUserPerms));
   // Роли берём из ответа один раз: последующие перечитывания прав не должны
   // затирать роли, которые пользователь уже поменял в модалке.
-  const rolesInitializedRef = React.useRef(false);
+  const [rolesInitialized, setRolesInitialized] = React.useState(Boolean(rawUserPerms));
+  const [prevUserPermsData, setPrevUserPermsData] = React.useState(userPermsData);
   const actionDropdownRef = React.useRef<HTMLDivElement>(null);
 
   useOutsideMouseDown(actionDropdownRef, () => setActionDropdownOpen(false));
 
-  React.useEffect(() => {
-    if (localRoles.length && !localRoles.includes(selectedPermRole)) {
-      setSelectedPermRole(localRoles[0]);
-      setPermStaggerGen((g) => g + 1);
-    }
-  }, [localRoles, selectedPermRole]);
-
-  const { userPermsUrl, userPermsData, isUserPermsLoading, effectivePerms } =
-    useUserEffectivePerms(user.id);
-
-  React.useEffect(() => {
-    const raw = userPermsData?.data || userPermsData;
-    if (!raw) return;
-    setServerDirect(extractPermNames((raw as { direct_permissions?: unknown })?.direct_permissions));
-    setServerDenied(extractPermNames((raw as { denied_permissions?: unknown })?.denied_permissions));
-    if (!rolesInitializedRef.current) {
-      rolesInitializedRef.current = true;
-      const roles = extractPermNames((raw as { roles?: unknown })?.roles);
-      if (roles.length) {
-        setLocalRoles(roles);
-        setSelectedPermRole(roles[0]);
+  if (prevUserPermsData !== userPermsData) {
+    setPrevUserPermsData(userPermsData);
+    if (rawUserPerms) {
+      setServerDirect(extractPermNames(rawUserPerms.direct_permissions));
+      setServerDenied(extractPermNames(rawUserPerms.denied_permissions));
+      if (!rolesInitialized) {
+        setRolesInitialized(true);
+        const roles = extractPermNames(rawUserPerms.roles);
+        if (roles.length) {
+          setLocalRoles(roles);
+          setSelectedPermRole(roles[0]);
+        }
       }
+      setPermsInitialized(true);
     }
-    setPermsInitialized(true);
-  }, [userPermsData]);
+  }
+
+  if (localRoles.length && !localRoles.includes(selectedPermRole)) {
+    setSelectedPermRole(localRoles[0]);
+    setPermStaggerGen((g) => g + 1);
+  }
 
   const unionRolePermissionNames = React.useMemo(() => {
     const set = new Set<string>();
@@ -75,14 +85,11 @@ export function useUserProfileModalState({
   const { setUserRolesM, updateDirectM, updateDeniedM, updateStatusM } =
     useUserProfileMutations(user.id, userPermsUrl);
 
-  const effectiveStatus = localStatus;
-  const statusCfg = EXT_STATUS_CFG[effectiveStatus] ?? EXT_STATUS_CFG["Активен"];
+  const statusCfg = EXT_STATUS_CFG[localStatus] ?? EXT_STATUS_CFG["Активен"];
   const primaryRole = localRoles[0] ?? user.roles[0] ?? "";
   const roleCfg = getRoleColor(primaryRole);
   const selectedRoleCard = roleCards.find((c) => c.name === selectedPermRole);
-  const defaultPermsForRole: PermModule[] = selectedRoleCard
-    ? selectedRoleCard.perms
-    : EMPTY_PERMS;
+  const defaultPermsForRole: PermModule[] = selectedRoleCard?.perms ?? EMPTY_PERMS;
 
   const savedEffectivePerms = React.useMemo(
     () =>
@@ -94,13 +101,6 @@ export function useUserProfileModalState({
       ),
     [defaultPermsForRole, unionRolePermissionNames, serverDirect, serverDenied],
   );
-
-  React.useEffect(() => {
-    if (!permsInitialized || !selectedRoleCard) return;
-    setOverrides((prev) =>
-      prev[selectedPermRole] ? prev : { ...prev, [selectedPermRole]: savedEffectivePerms },
-    );
-  }, [permsInitialized, selectedPermRole, selectedRoleCard, savedEffectivePerms]);
 
   const currentOverridePerms: PermModule[] =
     overrides[selectedPermRole] ?? savedEffectivePerms;
@@ -115,7 +115,9 @@ export function useUserProfileModalState({
     pIdx: number,
     spIdx: number,
   ): boolean => {
-    const ov = overrides[selectedPermRole];
+    const ov =
+      overrides[selectedPermRole] ??
+      (permsInitialized && selectedRoleCard ? savedEffectivePerms : undefined);
     if (!ov) return false;
     const oSp = ov?.[mIdx]?.perms?.[pIdx]?.subperms?.[spIdx];
     const dSp = defaultPermsForRole?.[mIdx]?.perms?.[pIdx]?.subperms?.[spIdx];

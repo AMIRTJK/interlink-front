@@ -116,5 +116,19 @@ export const useSavedDocumentPrefill = ({
         setFinalSigner(finalSignerFromCreator(item.creator));
       }
     }
-  }, [initialData]);
+  }, [
+    id,
+    initialData,
+    setSubject,
+    setImportance,
+    setLetterType,
+    setTo,
+    setCc,
+    setShowCcField,
+    setApprovers,
+    setAttachments,
+    setDocCreator,
+    setFinalSigner,
+    setStampVisible,
+  ]);
 };

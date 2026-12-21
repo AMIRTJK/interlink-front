@@ -14,105 +14,135 @@ import {
 import { parsePptx } from "./parsePptx";
 import { parseDocx, parseXlsx, parseText, downloadFile } from "./fileParsers";
 
+const resolvePreviewType = (file: IApiFile | null): TPreviewType => {
+	if (!file) return "none";
+	const ext = file.extension.toLowerCase();
+	if (IMAGE_EXTENSIONS.includes(ext)) return "image";
+	if (ext === "pdf") return "pdf";
+	if (VIDEO_EXTENSIONS.includes(ext)) return "video";
+	if (PPTX_EXTENSIONS.includes(ext)) return "pptx";
+	if (DOCX_EXTENSIONS.includes(ext)) return "html-doc";
+	if (XLSX_EXTENSIONS.includes(ext)) return "html-xls";
+	if (TEXT_EXTENSIONS.includes(ext)) return "text";
+	return "none";
+};
+
 export const useFilePreview = (file: IApiFile | null) => {
-	const [blobUrl, setBlobUrl] = useState<string | null>(null);
+	const previewType = resolvePreviewType(file);
+	const isMediaType =
+		previewType === "image" ||
+		previewType === "pdf" ||
+		previewType === "video";
+	const isDirectMedia = Boolean(
+		file && isMediaType && canRenderDirectly(file.preview_url),
+	);
+	const needsAsyncLoad = Boolean(
+		file && previewType !== "none" && !isDirectMedia,
+	);
+
+	const [loadedBlobUrl, setLoadedBlobUrl] = useState<string | null>(null);
 	const [htmlContent, setHtmlContent] = useState<string | null>(null);
 	const [textContent, setTextContent] = useState<string | null>(null);
 	const [pptxSlides, setPptxSlides] = useState<IPptxSlide[]>([]);
 	const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
 	const [excelSheets, setExcelSheets] = useState<IExcelSheet[]>([]);
 	const [activeSheetIndex, setActiveSheetIndex] = useState(0);
-	const [previewType, setPreviewType] = useState<TPreviewType>("none");
-	const [isLoading, setIsLoading] = useState(false);
+	const [isLoading, setIsLoading] = useState(needsAsyncLoad);
+	const [prevFile, setPrevFile] = useState<IApiFile | null>(file);
+
+	if (prevFile !== file) {
+		setPrevFile(file);
+		setLoadedBlobUrl(null);
+		setHtmlContent(null);
+		setTextContent(null);
+		setPptxSlides([]);
+		setCurrentSlideIndex(0);
+		setExcelSheets([]);
+		setActiveSheetIndex(0);
+		setIsLoading(needsAsyncLoad);
+	}
 
 	useEffect(() => {
-		if (!file) {
-			setBlobUrl(null);
-			setHtmlContent(null);
-			setTextContent(null);
-			setPptxSlides([]);
-			setCurrentSlideIndex(0);
-			setExcelSheets([]);
-			setActiveSheetIndex(0);
-			setPreviewType("none");
+		if (!file || !needsAsyncLoad) {
 			return;
 		}
 
-		const ext = file.extension.toLowerCase();
-		const isImage = IMAGE_EXTENSIONS.includes(ext);
-		const isPdf = ext === "pdf";
-		const isDocx = DOCX_EXTENSIONS.includes(ext);
-		const isXlsx = XLSX_EXTENSIONS.includes(ext);
-		const isPptx = PPTX_EXTENSIONS.includes(ext);
-		const isVideo = VIDEO_EXTENSIONS.includes(ext);
-		const isText = TEXT_EXTENSIONS.includes(ext);
-
+		let cancelled = false;
 		let activeUrl: string | null = null;
 
 		const onFetchError = (err: unknown) => {
-			console.error("Не удалось загрузить предпросмотр вложения", err);
+			if (!cancelled) {
+				console.error("Не удалось загрузить предпросмотр вложения", err);
+			}
 		};
 
-		if (isImage || isPdf || isVideo) {
-			setPreviewType(isImage ? "image" : isPdf ? "pdf" : "video");
-			if (canRenderDirectly(file.preview_url)) {
-				setBlobUrl(file.preview_url);
-			} else {
-				setIsLoading(true);
-				fetchFileBuffer(file.preview_url, "blob")
-					.then((response) => {
-						const url = URL.createObjectURL(response.data);
-						activeUrl = url;
-						setBlobUrl(url);
-					})
-					.catch(onFetchError)
-					.finally(() => setIsLoading(false));
+		const onFinally = () => {
+			if (!cancelled) {
+				setIsLoading(false);
 			}
-		} else if (isPptx) {
-			setPreviewType("pptx");
-			setIsLoading(true);
+		};
+
+		if (
+			previewType === "image" ||
+			previewType === "pdf" ||
+			previewType === "video"
+		) {
+			fetchFileBuffer(file.preview_url, "blob")
+				.then((response) => {
+					const url = URL.createObjectURL(response.data);
+					if (cancelled) {
+						URL.revokeObjectURL(url);
+						return;
+					}
+					activeUrl = url;
+					setLoadedBlobUrl(url);
+				})
+				.catch(onFetchError)
+				.finally(onFinally);
+		} else if (previewType === "pptx") {
 			parsePptx(file.preview_url || "", file.original_name)
 				.then((slides) => {
+					if (cancelled) return;
 					setPptxSlides(slides);
 					setCurrentSlideIndex(0);
 				})
 				.catch(onFetchError)
-				.finally(() => setIsLoading(false));
-		} else if (isDocx) {
-			setPreviewType("html-doc");
-			setIsLoading(true);
+				.finally(onFinally);
+		} else if (previewType === "html-doc") {
 			parseDocx(file.preview_url || "")
-				.then((html) => setHtmlContent(html))
+				.then((html) => {
+					if (!cancelled) setHtmlContent(html);
+				})
 				.catch(onFetchError)
-				.finally(() => setIsLoading(false));
-		} else if (isXlsx) {
-			setPreviewType("html-xls");
-			setIsLoading(true);
+				.finally(onFinally);
+		} else if (previewType === "html-xls") {
 			parseXlsx(file.preview_url || "")
 				.then((sheets) => {
+					if (cancelled) return;
 					setExcelSheets(sheets);
 					setActiveSheetIndex(0);
 					setHtmlContent(sheets[0]?.html || "");
 				})
 				.catch(onFetchError)
-				.finally(() => setIsLoading(false));
-		} else if (isText) {
-			setPreviewType("text");
-			setIsLoading(true);
+				.finally(onFinally);
+		} else if (previewType === "text") {
 			parseText(file.preview_url || "")
-				.then((txt) => setTextContent(txt))
+				.then((txt) => {
+					if (!cancelled) setTextContent(txt);
+				})
 				.catch(onFetchError)
-				.finally(() => setIsLoading(false));
-		} else {
-			setPreviewType("none");
+				.finally(onFinally);
 		}
 
 		return () => {
+			cancelled = true;
 			if (activeUrl) {
 				URL.revokeObjectURL(activeUrl);
 			}
 		};
-	}, [file]);
+	}, [file, previewType, needsAsyncLoad]);
+
+	const blobUrl = isDirectMedia ? (file?.preview_url ?? null) : loadedBlobUrl;
 
 	const handleDownload = () => {
 		if (file) {

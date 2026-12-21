@@ -13,6 +13,67 @@ export interface ICurrentUserPermissions {
   permissions: string[];
 }
 
+interface IParsedCurrentUser {
+  user: ICurrentUserPermissions | undefined;
+  roles: string[];
+  permissions: string[];
+  directPermissions: string[];
+  deniedPermissions: string[];
+}
+
+const EMPTY_CURRENT_USER: IParsedCurrentUser = {
+  user: undefined,
+  roles: [],
+  permissions: [],
+  directPermissions: [],
+  deniedPermissions: [],
+};
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+const extractStringArray = (value: unknown): string[] | undefined =>
+  Array.isArray(value)
+    ? value.filter((item): item is string => typeof item === "string")
+    : undefined;
+
+// auth/me отдаёт пользователя вложенным (`data.data.user`), а права могут
+// лежать как внутри пользователя, так и рядом с ним. Читаем оба уровня:
+// иначе permissions остаются пустыми и <Can> прячет весь интерфейс.
+const parseCurrentUser = (raw: unknown): IParsedCurrentUser => {
+  if (!isRecord(raw)) return EMPTY_CURRENT_USER;
+
+  const envelope = isRecord(raw.data) ? raw.data : raw;
+  const candidate = isRecord(envelope.user) ? envelope.user : envelope;
+  const hasUserShape =
+    isRecord(envelope.user) ||
+    typeof candidate.id === "number" ||
+    typeof candidate.full_name === "string";
+  const user = hasUserShape
+    ? (candidate as unknown as ICurrentUserPermissions)
+    : undefined;
+
+  return {
+    user,
+    roles:
+      extractStringArray(candidate.roles) ??
+      extractStringArray(envelope.roles) ??
+      [],
+    permissions:
+      extractStringArray(candidate.permissions) ??
+      extractStringArray(envelope.permissions) ??
+      [],
+    directPermissions:
+      extractStringArray(candidate.direct_permissions) ??
+      extractStringArray(envelope.direct_permissions) ??
+      [],
+    deniedPermissions:
+      extractStringArray(candidate.denied_permissions) ??
+      extractStringArray(envelope.denied_permissions) ??
+      [],
+  };
+};
+
 /**
  * Текущий пользователь + его effective-права (auth/me).
  * permissions в ответе backend уже посчитан как role_permissions + direct_permissions - denied_permissions.
@@ -20,7 +81,10 @@ export interface ICurrentUserPermissions {
 export const useCurrentUser = () => {
   const token = tokenControl.get();
 
-  const { data, isLoading, isError, refetch } = useGetQuery({
+  const { data, isLoading, isError, refetch } = useGetQuery<
+    undefined,
+    unknown
+  >({
     url: ApiRoutes.AUTH_ME,
     useToken: true,
     options: {
@@ -30,22 +94,8 @@ export const useCurrentUser = () => {
     },
   });
 
-  // auth/me отдаёт пользователя вложенным (`data.data.user`), а права могут
-  // лежать как внутри пользователя, так и рядом с ним. Читаем оба уровня:
-  // иначе permissions остаются пустыми и <Can> прячет весь интерфейс.
-  const envelope = (data?.data ?? data) as
-    | (Partial<ICurrentUserPermissions> & { user?: ICurrentUserPermissions })
-    | undefined;
-  const user = (envelope?.user ?? envelope) as
-    | ICurrentUserPermissions
-    | undefined;
-
-  const roles = user?.roles ?? envelope?.roles ?? [];
-  const permissions = user?.permissions ?? envelope?.permissions ?? [];
-  const directPermissions =
-    user?.direct_permissions ?? envelope?.direct_permissions ?? [];
-  const deniedPermissions =
-    user?.denied_permissions ?? envelope?.denied_permissions ?? [];
+  const { user, roles, permissions, directPermissions, deniedPermissions } =
+    useMemo(() => parseCurrentUser(data), [data]);
 
   const hasPermission = useMemo(
     () => (permission: string) => permissions.includes(permission),

@@ -23,7 +23,7 @@ export const CustomStepper: React.FC<CustomStepperProps> = ({
         const darkGrayText = "#9CA3AF"; // text-gray-400
 
         return (
-          <React.Fragment key={index}>
+          <React.Fragment key={item.title}>
             {/* Step Circle & Label */}
             <div className="flex flex-col items-center relative z-10 gap-2 min-w-[80px]">
               {/* Circle */}

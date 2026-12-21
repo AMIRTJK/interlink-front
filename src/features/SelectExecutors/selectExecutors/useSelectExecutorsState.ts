@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Form } from "antd";
 import { useGetQuery } from "@shared/lib";
 import { ApiRoutes } from "@shared/api";
@@ -100,20 +100,35 @@ export const useSelectExecutorsState = ({
   const deptsMeta = getMeta(deptsResponse);
   const usersMeta = getMeta(usersResponse);
 
-  React.useEffect(() => {
+  const [prevSync, setPrevSync] = useState({
+    open,
+    initialSelectedDepartments,
+    initialSelectedUsers,
+    initialMainUserId,
+    initialMainDeptId,
+  });
+
+  if (
+    prevSync.open !== open ||
+    prevSync.initialSelectedDepartments !== initialSelectedDepartments ||
+    prevSync.initialSelectedUsers !== initialSelectedUsers ||
+    prevSync.initialMainUserId !== initialMainUserId ||
+    prevSync.initialMainDeptId !== initialMainDeptId
+  ) {
+    setPrevSync({
+      open,
+      initialSelectedDepartments,
+      initialSelectedUsers,
+      initialMainUserId,
+      initialMainDeptId,
+    });
     if (open) {
       setSelectedDepartments(initialSelectedDepartments);
       setSelectedUsers(initialSelectedUsers);
       setMainUserId(initialMainUserId);
       setMainDeptId(initialMainDeptId);
     }
-  }, [
-    open,
-    initialSelectedDepartments,
-    initialSelectedUsers,
-    initialMainUserId,
-    initialMainDeptId,
-  ]);
+  }
 
   const handleSetMainUser = (id: number) => {
     setMainUserId((prev) => (prev === id ? undefined : id));

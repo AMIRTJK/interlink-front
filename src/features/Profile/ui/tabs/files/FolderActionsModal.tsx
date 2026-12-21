@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState } from "react";
 import { Modal, Input } from "antd";
 import { EmojiPicker } from "./EmojiPicker";
 import { If } from "@shared/ui";
@@ -20,15 +20,25 @@ export const FolderActionsModal = ({
   initialEmoji = null,
   title,
 }: IProps) => {
-  const [name, setName] = useState("");
-  const [emoji, setEmoji] = useState<string | null>(null);
+  const [name, setName] = useState(initialName);
+  const [emoji, setEmoji] = useState<string | null>(initialEmoji);
+  const [prevSync, setPrevSync] = useState({
+    isOpen,
+    initialName,
+    initialEmoji,
+  });
 
-  useEffect(() => {
+  if (
+    prevSync.isOpen !== isOpen ||
+    prevSync.initialName !== initialName ||
+    prevSync.initialEmoji !== initialEmoji
+  ) {
+    setPrevSync({ isOpen, initialName, initialEmoji });
     if (isOpen) {
       setName(initialName);
       setEmoji(initialEmoji);
     }
-  }, [isOpen, initialName, initialEmoji]);
+  }
 
   const handleOk = () => {
     if (name.trim()) {

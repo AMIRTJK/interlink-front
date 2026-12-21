@@ -32,12 +32,33 @@ export function useEmployeeFormModalState({
   const isEdit = !!employee?.id;
   const currentUserId = tokenControl.getUserId();
   const isSelf = isEdit && String(employee?.id) === String(currentUserId);
-  const [values, setValues] = useState<Record<string, any>>({});
+  const [values, setValues] = useState<Record<string, any>>(() =>
+    open && employee ? mapEmployeeToForm(employee) : {},
+  );
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [passport, setPassport] = useState<IPassportSides>(EMPTY_PASSPORT);
+  const [passport, setPassport] = useState<IPassportSides>(() =>
+    open && !employee ? readPassportDraft() : EMPTY_PASSPORT,
+  );
   const [passportMeta, setPassportMeta] = useState<IPassportMeta | null>(null);
   const [showForm, setShowForm] = useState(false);
+  const [prevSync, setPrevSync] = useState({ open, employee });
   const scrollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  if (prevSync.open !== open || prevSync.employee !== employee) {
+    setPrevSync({ open, employee });
+    if (open) {
+      setErrors({});
+      setShowForm(false);
+      setPassportMeta(null);
+      if (employee) {
+        setPassport(EMPTY_PASSPORT);
+        setValues(mapEmployeeToForm(employee));
+      } else {
+        setValues({});
+        setPassport(readPassportDraft());
+      }
+    }
+  }
 
   useEffect(
     () => () => {
@@ -96,20 +117,6 @@ export function useEmployeeFormModalState({
       document.body.style.overflow = "";
     };
   }, [open]);
-
-  useEffect(() => {
-    if (!open) return;
-    setErrors({});
-    setShowForm(false);
-    setPassportMeta(null);
-    if (employee) {
-      setPassport(EMPTY_PASSPORT);
-      setValues(mapEmployeeToForm(employee));
-    } else {
-      setValues({});
-      setPassport(readPassportDraft());
-    }
-  }, [open, employee]);
 
   const handlePassportChange = async (val: IPassportSides) => {
     setPassport(val);

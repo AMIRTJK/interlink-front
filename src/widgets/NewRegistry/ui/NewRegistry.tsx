@@ -115,12 +115,10 @@ export const NewRegistry = ({
 		setParams,
 	});
 
-	const rawDocuments =
-		(responseData as any)?.data?.data || (responseData as any)?.data || [];
-	const documents = useMemo(
-		() => sortCorrespondenceById(rawDocuments),
-		[rawDocuments],
-	);
+	const documents = useMemo(() => {
+		const rawDocuments = responseData?.data?.data || responseData?.data || [];
+		return sortCorrespondenceById(rawDocuments);
+	}, [responseData]);
 	// Laravel часто вкладывает мета-данные в объект meta
 	const meta = useMemo(
 		() => (responseData as any)?.data?.meta || (responseData as any)?.data || {},

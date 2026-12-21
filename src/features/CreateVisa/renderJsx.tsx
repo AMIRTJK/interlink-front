@@ -1,16 +1,29 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import { Button, message, Empty, Typography } from 'antd';
 import { PlusOutlined, FileTextOutlined } from '@ant-design/icons';
 import { CreateVisaModal } from './CreateVisaModal';
 import { useModalState } from '@shared/lib';
 
+interface IVisaItem {
+  id: string;
+  text: string;
+  createdAt: string;
+}
+
 export const RenderJSX: React.FC = () => {
   const createVisaModal = useModalState();
-  
-  const [visas, setVisas] = useState<string[]>([]);
+  const nextIdRef = useRef(0);
+
+  const [visas, setVisas] = useState<IVisaItem[]>([]);
 
   const handleSubmit = useCallback((visaText: string) => {
-    setVisas((prev) => [visaText, ...prev]);
+    nextIdRef.current += 1;
+    const item: IVisaItem = {
+      id: `visa-${nextIdRef.current}`,
+      text: visaText,
+      createdAt: new Date().toLocaleTimeString(),
+    };
+    setVisas((prev) => [item, ...prev]);
     message.success('Виза успешно добавлена');
   }, []);
 
@@ -45,18 +58,18 @@ export const RenderJSX: React.FC = () => {
               <Empty description="Нет виз" image={Empty.PRESENTED_IMAGE_SIMPLE} />
             </div>
           ) : (
-            visas.map((visa, index) => (
+            visas.map((visa) => (
               <div
-                key={index}
+                key={visa.id}
                 className="bg-white p-4 rounded-lg shadow-sm border border-gray-100 flex gap-3 animate-fade-in"
               >
                 <div className="bg-th-accent-50 p-2 rounded-full h-fit dark:bg-th-accent-900/35">
                   <FileTextOutlined className="text-th-accent-500 text-lg" />
                 </div>
                 <div>
-                  <div className="font-medium text-gray-800">{visa}</div>
+                  <div className="font-medium text-gray-800">{visa.text}</div>
                   <div className="text-xs text-gray-400 mt-1">
-                    {new Date().toLocaleTimeString()}
+                    {visa.createdAt}
                   </div>
                 </div>
               </div>

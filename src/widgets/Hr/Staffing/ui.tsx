@@ -2,13 +2,21 @@ import React, { useRef, useState } from 'react';
 import { ListView, BubbleView, OrgTreeChart } from './ui/views';
 import { EmptyStateIllustration } from './ui/EmptyStateIllustration';
 import { If } from '@shared/ui/If';
-import { useIsDarkMode } from '@shared/lib';
+import { toast, useIsDarkMode, validateFile } from '@shared/lib';
 import { useStaffing } from './useStaffing';
 import { StaffingHeaderCard } from './ui/staffingWidget/StaffingHeaderCard';
 import { StaffingTopControls } from './ui/staffingWidget/StaffingTopControls';
 import { StaffingGridView } from './ui/staffingWidget/StaffingGridView';
 import { StaffingPdfViewerModal } from './ui/staffingWidget/StaffingPdfViewerModal';
 import { StaffingModals } from './ui/staffingWidget/StaffingModals';
+
+const MAX_STAFFING_PDF_MB = 20;
+
+const STAFFING_PDF_VALIDATION = {
+  maxMb: MAX_STAFFING_PDF_MB,
+  ext: ['pdf'],
+  mime: ['application/pdf'],
+} as const;
 
 export interface IStaffingWidgetProps {
   dark?: boolean;
@@ -25,18 +33,23 @@ export const StaffingWidget = ({ dark: darkProp }: IStaffingWidgetProps) => {
 
   const handlePdfChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const sizeKb = file.size / 1024;
-        setPdfFile({
-          name: file.name,
-          url: ev.target?.result as string,
-          size: sizeKb > 1024 ? `${(sizeKb / 1024).toFixed(1)} МБ` : `${Math.round(sizeKb)} КБ`,
-        });
-      };
-      reader.readAsDataURL(file);
+    if (!file) return;
+    const check = validateFile(file, STAFFING_PDF_VALIDATION);
+    if (!check.ok) {
+      toast.error(check.error);
+      e.target.value = '';
+      return;
     }
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const sizeKb = file.size / 1024;
+      setPdfFile({
+        name: file.name,
+        url: ev.target?.result as string,
+        size: sizeKb > 1024 ? `${(sizeKb / 1024).toFixed(1)} МБ` : `${Math.round(sizeKb)} КБ`,
+      });
+    };
+    reader.readAsDataURL(file);
   };
 
   const addDeptOrg = state.organizations.find((o) => o.id === state.addDeptOrgId) ?? null;
