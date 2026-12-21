@@ -1,6 +1,8 @@
-import { IAdminUser, IPassportOcrFields } from "@entities/hr";
+import { IAdminUser } from "@entities/hr";
 import { getEnvVar } from "@shared/config";
 import { buildFormData } from "@shared/lib";
+
+export { applyPassportOcr } from "./passportOcr";
 
 // Аватар сотрудника: backend возвращает готовый публичный photo_url — используем его.
 // Внутренний photo_path напрямую в <img src> не годится; достраиваем URL из него лишь
@@ -102,64 +104,6 @@ export const mapEmployeeToForm = (employee: IAdminUser) => {
     roles: roles.length ? roles : undefined,
     bio: employee.bio || "",
   };
-};
-
-// Нормализация даты рождения из OCR к формату формы (YYYY-MM-DD).
-const normalizeOcrDate = (raw?: string | null): string | undefined => {
-  const s = String(raw ?? "").trim();
-  if (!s) return undefined;
-  const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})/); // ISO / YYYY-MM-DD...
-  if (iso) return `${iso[1]}-${iso[2]}-${iso[3]}`;
-  const dmy = s.match(/^(\d{2})[.\-/](\d{2})[.\-/](\d{4})$/); // DD.MM.YYYY
-  if (dmy) return `${dmy[3]}-${dmy[2]}-${dmy[1]}`;
-  return undefined;
-};
-
-// Нормализация пола из OCR к значениям сегмента формы ("male" | "female").
-const normalizeOcrGender = (raw?: string | null): string | undefined => {
-  const s = String(raw ?? "").trim().toLowerCase();
-  if (!s) return undefined;
-  if (["male", "m", "муж", "м"].some((v) => s.startsWith(v))) return "male";
-  if (["female", "f", "жен", "ж"].some((v) => s.startsWith(v))) return "female";
-  return undefined;
-};
-
-/**
- * Подставляет распознанные OCR-поля паспорта в значения формы сотрудника.
- * При overwrite = true (по умолчанию) перезаписывает поля распознанными данными из скана.
- */
-export const applyPassportOcr = (
-  values: Record<string, any>,
-  fields?: IPassportOcrFields | null,
-  overwrite: boolean = true
-): Record<string, any> => {
-  if (!fields) return values;
-  const next = { ...values };
-
-  const setField = (key: string, incoming?: string) => {
-    if (incoming == null || incoming === "") {
-      if (overwrite) {
-        next[key] = "";
-      }
-      return;
-    }
-    const current = next[key];
-    if (overwrite || current == null || current === "") {
-      next[key] = incoming;
-    }
-  };
-
-  setField("last_name", fields.last_name ?? undefined);
-  setField("first_name", fields.first_name ?? undefined);
-  setField("middle_name", fields.middle_name ?? undefined);
-  setField("passport_series", fields.passport_series ?? undefined);
-  setField("passport_number", fields.passport_number ?? undefined);
-  setField("inn", fields.inn ?? undefined);
-  setField("address", fields.address ?? undefined);
-  setField("birth_date", normalizeOcrDate(fields.birth_date));
-  setField("gender", normalizeOcrGender(fields.gender));
-
-  return next;
 };
 
 export const prepareEmployeePayload = (values: Record<string, unknown>) => {

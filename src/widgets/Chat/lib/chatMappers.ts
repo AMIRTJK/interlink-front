@@ -1,4 +1,3 @@
-import { getEnvVar } from "@shared/config";
 import type {
   Contact,
   Message,
@@ -6,141 +5,36 @@ import type {
   ChatMediaItem,
   IChatAttachment,
   IChatConversation,
-  IChatMember,
   IChatMessage,
   IChatUser,
 } from "../model";
-import { chatUrls } from "../api/chatUrls";
 import { parseTopicId } from "../api/topics";
 import {
-  buildInitialsAvatar,
   formatFileSize,
   formatMessageTime,
   msToSeconds,
   resolveAttachmentType,
 } from "./chatFormat";
+import { ME, type IChatLabels, type IMapContext } from "./chatMapContext";
+import { getPeer } from "./chatMembers";
+import {
+  getAttachmentPreviewSource,
+  getConversationAvatarSource,
+  getUserAvatarSource,
+  resolveMedia,
+} from "./chatAvatarSources";
 
-/** id текущего пользователя в UI-типах: свои сообщения отличаются от чужих по нему. */
-export const ME = "me";
-
-/** Тексты, которых нет в ответе бэкенда, приходят из словаря выбранного языка. */
-export interface IChatLabels {
-  deleted: string;
-  deletedForMe: string;
-  attachment: string;
-  voiceMessage: string;
-  you: string;
-}
-
-export interface IMapContext {
-  currentUserId: number | null;
-  /** Загруженные приватные файлы: исходный путь → object-URL (см. useAuthorizedMedia). */
-  media: Record<string, string>;
-  labels: IChatLabels;
-}
-
-export const resolvePhotoUrl = (path?: string | null): string => {
-  if (!path) return "";
-  if (
-    path.startsWith("http://") ||
-    path.startsWith("https://") ||
-    path.startsWith("data:") ||
-    path.startsWith("blob:")
-  ) {
-    return path;
-  }
-  const apiHost = getEnvVar("VITE_API_URL") || "";
-  const host = apiHost.endsWith("/") ? apiHost.slice(0, -1) : apiHost;
-  const p = path.startsWith("/") ? path : `/${path}`;
-  return `${host}${p}`;
-};
-
-export const resolveMedia = (
-  source: string | null | undefined,
-  ctx: IMapContext,
-  fallbackName: string,
-) => {
-  if (!source) return buildInitialsAvatar(fallbackName);
-  if (ctx.media[source]) return ctx.media[source];
-  const normalized = source.startsWith("/") ? source : `/${source}`;
-  if (ctx.media[normalized]) return ctx.media[normalized];
-  if (
-    source.startsWith("http://") ||
-    source.startsWith("https://") ||
-    source.startsWith("data:") ||
-    source.startsWith("blob:")
-  ) {
-    return source;
-  }
-  return resolvePhotoUrl(source) || buildInitialsAvatar(fallbackName);
-};
-
-/**
- * Приводит участника к плоскому виду: у вложенной формы (`{ user, role }`)
- * идентификатором участника является id пользователя, а не строки участия.
- */
-export const normalizeMember = (member: IChatMember): IChatMember => {
-  if (!member) return member;
-  if (!member.user) return member;
-  return { ...member, ...member.user, role: member.role };
-};
-
-export const normalizeMembers = (members?: IChatMember[] | null): IChatMember[] =>
-  (members ?? []).map(normalizeMember);
-
-/** Собеседник личной беседы — единственный участник, кроме меня. */
-export const getPeer = (
-  conversation: IChatConversation,
-  currentUserId: number | null,
-): IChatUser | null => {
-  if (conversation.type !== "direct") return null;
-  const members = normalizeMembers(conversation.members);
-  const peer =
-    members.find((member) => member.id !== currentUserId) ?? members[0] ?? null;
-  return peer ? { ...peer, full_name: peer.full_name ?? "" } : null;
-};
-
-/**
- * Откуда брать картинку беседы. Возвращает `null`, если аватара нет —
- * тогда рисуется заглушка с инициалами.
- */
-export const getConversationAvatarSource = (
-  conversation: IChatConversation,
-  currentUserId: number | null,
-): string | null => {
-  if (conversation.type === "direct") {
-    const peer = getPeer(conversation, currentUserId);
-    return getUserAvatarSource(peer);
-  }
-  if (conversation.avatar_url) return conversation.avatar_url;
-  if (conversation.avatar_path) return conversation.avatar_path;
-  const cAny = conversation as unknown as Record<string, unknown>;
-  if (typeof cAny.avatar === "string") return cAny.avatar;
-  if (typeof cAny.photo_url === "string") return cAny.photo_url;
-  if (typeof cAny.photo_path === "string") return cAny.photo_path;
-  return conversation.avatar_path ? chatUrls.avatar(conversation.id) : null;
-};
-
-export const getUserAvatarSource = (
-  user: Partial<IChatUser & { avatar?: string | null; avatar_url?: string | null; avatar_path?: string | null; photo?: string | null }> | null | undefined,
-) => {
-  if (!user) return null;
-  return (
-    user.photo_url ??
-    user.photo_path ??
-    user.avatar_url ??
-    user.avatar_path ??
-    user.avatar ??
-    user.photo ??
-    null
-  );
-};
-
-/** Превью вложения в изображении — приватный файл, отданный inline. */
-export const getAttachmentPreviewSource = (attachment: IChatAttachment) =>
-  resolveAttachmentType(attachment.type, attachment.mime_type) === "image"
-    ? chatUrls.attachment(attachment.id, true)
-    : null;
+export { ME } from "./chatMapContext";
+export type { IChatLabels, IMapContext } from "./chatMapContext";
+export { getPeer, normalizeMember, normalizeMembers } from "./chatMembers";
+export {
+  getAttachmentPreviewSource,
+  getConversationAvatarSource,
+  getUserAvatarSource,
+  resolveMedia,
+  resolvePhotoUrl,
+} from "./chatAvatarSources";
+export { isOptimisticMatch } from "./optimisticMatch";
 
 /** Короткое описание последнего сообщения для списка бесед. */
 export const describeMessage = (
@@ -323,70 +217,3 @@ export const mapMediaItem = (
     preview: previewSource ? ctx.media[previewSource] : undefined,
   };
 };
-
-/**
- * Проверяет, совпадает ли оптимистичное сообщение с реальным сообщением с сервера.
- * Поддерживает текст, файлы, фото и голосовые сообщения.
- */
-export const isOptimisticMatch = (opt: Message, server: Message): boolean => {
-  // 1. Прямое совпадение по clientUuid
-  if (opt.clientUuid && server.clientUuid && opt.clientUuid === server.clientUuid) {
-    return true;
-  }
-
-  // 2. Чужие сообщения не могут быть нашими оптимистичными
-  if (server.senderId !== ME) {
-    return false;
-  }
-
-  // 3. Дальше идут эвристики по содержимому — они нужны, когда бэкенд не вернул
-  //    client_uuid. Сравнивать по ним можно только с сообщениями, появившимися
-  //    ПОСЛЕ отправки: у вложений совпадение слишком широкое (любое своё
-  //    голосовое, любой свой файл без подписи), и новое сообщение схлопывалось
-  //    с давним — то есть исчезало из ленты, не дождавшись ответа бэкенда.
-  //    Id у сообщений возрастающие, поэтому граница считается по ним.
-  const serverId = Number(server.id);
-  if (
-    opt.optimisticAfterId !== undefined &&
-    Number.isFinite(serverId) &&
-    serverId <= opt.optimisticAfterId
-  ) {
-    return false;
-  }
-
-  // 4. Голосовые сообщения (audio / voice)
-  const isOptVoice =
-    opt.attachment?.type === "voice" ||
-    opt.attachments?.some((a) => a.type === "voice");
-  const isServerVoice =
-    server.attachment?.type === "voice" ||
-    server.attachments?.some((a) => a.type === "voice");
-  if (isOptVoice && isServerVoice) {
-    return true;
-  }
-
-  // 5. Вложения (файлы, фото, документы)
-  const optAtts = opt.attachments ?? (opt.attachment ? [opt.attachment] : []);
-  const serverAtts = server.attachments ?? (server.attachment ? [server.attachment] : []);
-  if (optAtts.length > 0 && serverAtts.length > 0) {
-    const hasMatchingName = optAtts.some((oa) =>
-      serverAtts.some((sa) => sa.name && oa.name && sa.name === oa.name),
-    );
-    if (hasMatchingName) return true;
-
-    // Если имена изменены бэкендом, но совпадает текст (или оба без текста)
-    const optText = (opt.text ?? "").trim();
-    const serverText = (server.text ?? "").trim();
-    if (optText === serverText) return true;
-  }
-
-  // 6. Текстовые сообщения
-  const optText = (opt.text ?? "").trim();
-  const serverText = (server.text ?? "").trim();
-  if (optText && serverText && optText === serverText) {
-    return true;
-  }
-
-  return false;
-};
-

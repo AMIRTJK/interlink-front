@@ -3,22 +3,20 @@ import { useFilesData } from "./files/useFilesData";
 import { FilesHeader } from "./files/FilesHeader";
 import { CategoryFilters } from "./files/CategoryFilters";
 import { PinnedFiles } from "./files/PinnedFiles";
-import { FileGridList } from "./files/FileGridList";
+import { FilesListSection } from "./files/FilesListSection";
 import { StorageUsage } from "./files/StorageUsage";
 import { FilesDropzone } from "./files/FilesDropzone";
-import { FilesEmptyState, FilesLoadingState } from "./files/FilesStates";
 import { FilesModals } from "./files/FilesModals";
 import { FilesAnalytics } from "./files/lazyModals";
 import { useFilesSelection } from "./files/useFilesSelection";
 import { useFilesTabActions } from "./files/useFilesTabActions";
 import { useFileUpload } from "./files/useFileUpload";
+import { useFilesViewMode } from "./files/useFilesViewMode";
 import { UploadingFiles } from "./files/UploadingFiles";
 import {
-	PROFILE_FILES_VIEW_MODE_STORAGE_KEY,
 	type TFilesSort,
 	type TFilesSortDir,
 	type TFilesViewContext,
-	type TFilesViewMode,
 } from "./files/filesTabModel";
 import { If } from "@shared/ui";
 import "./FilesTab.css";
@@ -37,21 +35,8 @@ export const FilesTab = ({
 	const [searchQuery, setSearchQuery] = useState("");
 	const [sortBy, setSortBy] = useState<TFilesSort>("manual");
 	const [sortDir, setSortDir] = useState<TFilesSortDir>("desc");
-	const [viewMode, setViewMode] = useState<TFilesViewMode>(() => {
-		try {
-			const saved = localStorage.getItem(PROFILE_FILES_VIEW_MODE_STORAGE_KEY);
-			if (saved === "grid" || saved === "list") return saved;
-		} catch {}
-		return "grid";
-	});
+	const { viewMode, handleViewModeChange } = useFilesViewMode();
 	const [filesPage, setFilesPage] = useState(1);
-
-	const handleViewModeChange = (mode: TFilesViewMode) => {
-		setViewMode(mode);
-		try {
-			localStorage.setItem(PROFILE_FILES_VIEW_MODE_STORAGE_KEY, mode);
-		} catch {}
-	};
 
 	const filesParams = useMemo(
 		() => ({
@@ -211,51 +196,17 @@ export const FilesTab = ({
 					</If>
 
 					{/* Files & Subfolders Display */}
-					{isLoadingCurrent ? (
-						<FilesLoadingState />
-					) : currentFiles.length === 0 && currentFolders.length === 0 ? (
-						<FilesEmptyState viewContext={viewContext} />
-					) : (
-						<div className="space-y-8 animate-in fade-in duration-200">
-							{/* Files View */}
-							<FileGridList
-								files={currentFiles}
-								viewMode={viewMode}
-								selectedFileIds={selection.selectedFileIds}
-								onToggleSelectFile={selection.toggle}
-								onView={actions.setPreviewFile}
-								onTogglePin={
-									viewContext === "personal"
-										? actions.handleTogglePin
-										: undefined
-								}
-								onDelete={
-									viewContext === "personal"
-										? actions.handleDeleteFileConfirm
-										: undefined
-								}
-								onMove={
-									viewContext === "personal" ? actions.setMovingFile : undefined
-								}
-								onShare={
-									viewContext === "personal"
-										? (file) =>
-												actions.setShareItem({ item: file, type: "file" })
-										: undefined
-								}
-								showSharedWith={viewContext === "personal"}
-								pagination={currentPagination}
-								onPageChange={setFilesPage}
-								onSelectAll={selection.selectAll}
-								onDeselectAll={selection.deselectAll}
-								onReorderFiles={
-									viewContext === "personal"
-										? actions.handleReorderFiles
-										: undefined
-								}
-							/>
-						</div>
-					)}
+					<FilesListSection
+						isLoadingCurrent={isLoadingCurrent}
+						currentFiles={currentFiles}
+						currentFolders={currentFolders}
+						currentPagination={currentPagination}
+						viewContext={viewContext}
+						viewMode={viewMode}
+						selection={selection}
+						actions={actions}
+						setFilesPage={setFilesPage}
+					/>
 
 					{/* Storage usage details */}
 					<If is={viewContext === "personal"}>

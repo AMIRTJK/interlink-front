@@ -1,16 +1,15 @@
 import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { AnimatePresence, motion } from "framer-motion";
-import { Download, Eye, ImageIcon, X } from "lucide-react";
-import { toast } from "@shared/lib";
+import { Download, Eye } from "lucide-react";
 import type { Message, MessageAttachment } from "../../model";
-import { chatUrls, downloadPrivateFile } from "../../api";
 import {
   getAttachmentBubbleStyle,
   getAttachmentIcon,
 } from "../../lib/chatHelpers";
 import { VoiceBubble } from "./VoiceBubble";
 import { AttachmentStatusBadge } from "./AttachmentStatusBadge";
+import { AttachmentImageViewer } from "./attachments/AttachmentImageViewer";
+import { downloadAttachment } from "./attachments/downloadAttachment";
 
 interface IProps {
   attachments: MessageAttachment[];
@@ -55,26 +54,6 @@ export const MessageAttachments = ({
   }, [selectedImage]);
 
   if (!attachments.length) return null;
-
-  const handleDownload = async (attachment: MessageAttachment) => {
-    if (attachment.attachmentId) {
-      try {
-        await downloadPrivateFile(
-          chatUrls.attachment(attachment.attachmentId),
-          attachment.name,
-        );
-      } catch {
-        toast.error("Не удалось скачать файл");
-      }
-    } else if (attachment.preview) {
-      const link = document.createElement("a");
-      link.href = attachment.preview;
-      link.download = attachment.name || "image.png";
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    }
-  };
 
   return (
     <>
@@ -153,7 +132,7 @@ export const MessageAttachments = ({
                     disabled={isPending}
                     onClick={(e) => {
                       e.stopPropagation();
-                      handleDownload(attachment);
+                      downloadAttachment(attachment);
                     }}
                     aria-label="Скачать изображение"
                     title="Скачать"
@@ -176,7 +155,7 @@ export const MessageAttachments = ({
               <button
                 type="button"
                 disabled={isPending}
-                onClick={() => handleDownload(attachment)}
+                onClick={() => downloadAttachment(attachment)}
                 aria-label={`Скачать ${attachment.name}`}
                 className="flex items-center gap-2.5 px-3.5 py-2.5 min-w-[200px] text-left w-full cursor-pointer disabled:cursor-default"
               >
@@ -228,63 +207,11 @@ export const MessageAttachments = ({
       })}
 
       {createPortal(
-        <AnimatePresence>
-          {selectedImage && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="fixed inset-0 z-[9999] flex items-center justify-center bg-[rgb(var(--th-shadow-rgb)/0.85)] backdrop-blur-md p-4 overflow-hidden"
-              onClick={() => setSelectedImage(null)}
-            >
-              <div
-                className="absolute top-4 left-4 right-4 flex items-center justify-between z-10 px-5 py-3 rounded-2xl bg-[rgb(var(--th-on-accent-rgb)/0.1)] backdrop-blur-xl border border-[rgb(var(--th-on-accent-rgb)/0.15)] max-w-4xl mx-auto text-[var(--th-on-accent)] shadow-2xl"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <div className="flex items-center gap-2.5 min-w-0 pr-4">
-                  <ImageIcon className="w-4 h-4 text-[rgb(var(--th-accent-2-rgb))] flex-shrink-0" />
-                  <span className="text-sm font-semibold truncate">
-                    {selectedImage.name}
-                  </span>
-                  {selectedImage.size && (
-                    <span className="text-xs text-[var(--th-on-accent-faint)] flex-shrink-0">
-                      ({selectedImage.size})
-                    </span>
-                  )}
-                </div>
-                <div className="flex items-center gap-2 flex-shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => handleDownload(selectedImage)}
-                    className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[rgb(var(--th-accent-rgb))] hover:bg-[rgb(var(--th-accent-2-rgb))] text-[var(--th-on-accent)] text-xs font-semibold transition-all duration-150 hover:scale-105 cursor-pointer shadow-md"
-                  >
-                    <Download className="w-4 h-4" />
-                    <span>Скачать</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedImage(null)}
-                    className="w-8 h-8 rounded-xl bg-[rgb(var(--th-on-accent-rgb)/0.1)] hover:bg-[rgb(var(--th-on-accent-rgb)/0.2)] text-[var(--th-on-accent-muted)] hover:text-[var(--th-on-accent)] flex items-center justify-center transition-all cursor-pointer"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-
-              <motion.img
-                initial={{ scale: 0.9, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 0.9, opacity: 0 }}
-                transition={{ duration: 0.2 }}
-                src={selectedImage.preview}
-                alt={selectedImage.name}
-                className="max-w-[92vw] max-h-[82vh] object-contain rounded-2xl shadow-2xl mt-12 select-none"
-                onClick={(e) => e.stopPropagation()}
-              />
-            </motion.div>
-          )}
-        </AnimatePresence>,
+        <AttachmentImageViewer
+          selectedImage={selectedImage}
+          onClose={() => setSelectedImage(null)}
+          onDownload={downloadAttachment}
+        />,
         document.body,
       )}
     </>

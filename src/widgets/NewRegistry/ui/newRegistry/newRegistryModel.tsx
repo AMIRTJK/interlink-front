@@ -11,6 +11,11 @@ import {
 } from "lucide-react";
 import { ApiRoutes } from "@shared/api";
 import { REJECTION_TYPE_ALL } from "../../model";
+import {
+	INTERNAL_OUTGOING_UNREAD_SOURCES,
+	INTERNAL_DRAFTS_UNREAD_SOURCES,
+	type IUnreadSource,
+} from "@entities/correspondence";
 
 export interface NewRegistryProps {
 	type: string;
@@ -147,3 +152,10 @@ export const REGISTRY_STATUS_MAP: Record<string, string[]> = {
 	outgoing: ["to_approve", "approved", "to_sign", "signed", "sent", "canceled"],
 	default: ["draft", "in-progress", "completed"],
 };
+
+// Реестры, где вкладки считают непрочитанные письма, как и сайдбар.
+export const UNREAD_TAB_SOURCES: Record<string, IUnreadSource[]> = {
+	"internal-outgoing": INTERNAL_OUTGOING_UNREAD_SOURCES,
+	"internal-drafts": INTERNAL_DRAFTS_UNREAD_SOURCES,
+};
+export const NO_UNREAD_SOURCES: IUnreadSource[] = [];

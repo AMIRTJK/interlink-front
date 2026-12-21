@@ -1,10 +1,13 @@
 import React, { useState, useMemo } from 'react';
-import { X, Search, Users, Check, ChevronLeft, ChevronRight } from 'lucide-react';
+import { X, Search, Users } from 'lucide-react';
 import { IEmployee, resolvePhotoUrl } from '../../model';
-import { MiniAvatar } from '../components/MiniAvatar';
 import { If } from '@shared/ui/If';
+import { useBodyScrollLock } from './lib/useBodyScrollLock';
 import { ApiRoutes } from '@shared/api';
 import { useGetQuery } from '@shared/lib';
+import { EmployeePickerRow } from './employeePickerModal/EmployeePickerRow';
+import { EmployeePickerSkeleton } from './employeePickerModal/EmployeePickerSkeleton';
+import { EmployeePickerPagination } from './employeePickerModal/EmployeePickerPagination';
 
 export interface IEmployeePickerModalProps {
   employees: IEmployee[];
@@ -14,93 +17,6 @@ export interface IEmployeePickerModalProps {
   title?: string;
   dark?: boolean;
 }
-
-interface IEmployeeRowProps {
-  emp: IEmployee;
-  isSelected: boolean;
-  onSelect: () => void;
-  dark?: boolean;
-  rowHover: string;
-  nameText: string;
-  subText: string;
-}
-
-const EmployeePickerRow = ({
-  emp,
-  isSelected,
-  onSelect,
-  dark,
-  rowHover,
-  nameText,
-  subText,
-}: IEmployeeRowProps) => {
-  const photo = resolvePhotoUrl(emp.avatarPhoto);
-  const [isLoaded, setIsLoaded] = useState(!photo);
-
-  if (!isLoaded) {
-    return (
-      <div className="flex items-center gap-3 px-3 py-2.5 rounded-2xl mb-1 animate-pulse">
-        <div
-          className={`w-9 h-9 aspect-square rounded-full shrink-0 ${
-            dark ? 'bg-th-raised' : 'bg-gray-200'
-          }`}
-        />
-        <div className="flex-1 min-w-0 space-y-2">
-          <div
-            className={`h-3.5 rounded-md w-3/5 ${
-              dark ? 'bg-th-raised' : 'bg-gray-200'
-            }`}
-          />
-          <div
-            className={`h-2.5 rounded-md w-2/5 ${
-              dark ? 'bg-th-raised/60' : 'bg-gray-200/70'
-            }`}
-          />
-        </div>
-        <img
-          src={photo}
-          alt=""
-          className="hidden"
-          onLoad={() => setIsLoaded(true)}
-          onError={() => setIsLoaded(true)}
-        />
-      </div>
-    );
-  }
-
-  return (
-    <div
-      onClick={onSelect}
-      className={`flex items-center gap-3 px-3 py-2.5 rounded-2xl mb-1 cursor-pointer transition-colors animate-in fade-in duration-150 ${
-        isSelected
-          ? dark
-            ? 'bg-th-accent-900/20 ring-1 ring-th-accent-600/50'
-            : 'bg-th-accent-50 ring-1 ring-th-accent-200'
-          : rowHover
-      }`}
-    >
-      <MiniAvatar
-        photo={emp.avatarPhoto}
-        initials={emp.avatarInitials}
-        color={emp.avatarColor}
-        size="md"
-      />
-      <div className="flex-1 min-w-0">
-        <p className={`text-sm font-semibold truncate ${nameText}`}>
-          {emp.lastName} {emp.firstName}
-        </p>
-        <p className={`text-xs truncate mt-0.5 ${subText}`}>
-          {emp.position} · {emp.department}
-        </p>
-      </div>
-      <If is={isSelected}>
-        <div className="w-5 h-5 rounded-full bg-th-accent-600 flex items-center justify-center shrink-0">
-          <Check size={11} className="text-white" />
-        </div>
-      </If>
-    </div>
-  );
-};
 
 export const EmployeePickerModal = ({
   employees,
@@ -114,19 +30,7 @@ export const EmployeePickerModal = ({
   const [activeSearch, setActiveSearch] = useState('');
   const [page, setPage] = useState(1);
 
-  React.useEffect(() => {
-    const currentCount = Number(document.body.getAttribute('data-modal-count') || 0);
-    document.body.setAttribute('data-modal-count', String(currentCount + 1));
-    document.body.style.overflow = 'hidden';
-    return () => {
-      const nextCount = Number(document.body.getAttribute('data-modal-count') || 1) - 1;
-      document.body.setAttribute('data-modal-count', String(nextCount));
-      if (nextCount <= 0) {
-        document.body.style.overflow = '';
-        document.body.removeAttribute('data-modal-count');
-      }
-    };
-  }, []);
+  useBodyScrollLock();
 
   const queryParams = useMemo(() => {
     const p: Record<string, unknown> = { page, per_page: 15 };
@@ -266,34 +170,7 @@ export const EmployeePickerModal = ({
         </div>
         <div className="flex-1 overflow-y-auto p-2 [scrollbar-gutter:stable]">
           <If is={isLoading}>
-            <div className="space-y-1">
-              {Array.from({ length: 5 }).map((_, idx) => (
-                <div
-                  key={idx}
-                  className="flex items-center gap-3 px-3 py-2.5 rounded-2xl animate-pulse"
-                >
-                  <div
-                    className={`w-9 h-9 aspect-square rounded-full shrink-0 ${
-                      dark ? 'bg-th-raised' : 'bg-gray-200'
-                    }`}
-                  />
-                  <div className="flex-1 min-w-0 space-y-2">
-                    <div
-                      className={`h-3.5 rounded-md ${
-                        dark ? 'bg-th-raised' : 'bg-gray-200'
-                      }`}
-                      style={{ width: `${55 + (idx % 3) * 15}%` }}
-                    />
-                    <div
-                      className={`h-2.5 rounded-md ${
-                        dark ? 'bg-th-raised/60' : 'bg-gray-200/70'
-                      }`}
-                      style={{ width: `${35 + (idx % 2) * 20}%` }}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
+            <EmployeePickerSkeleton dark={dark} />
           </If>
           <If is={!isLoading && displayEmployees.length === 0}>
             <div className={`flex flex-col items-center justify-center py-10 ${subText}`}>
@@ -321,36 +198,11 @@ export const EmployeePickerModal = ({
         </div>
         <div className={`px-4 py-3 border-t ${headerBorder} shrink-0 flex items-center justify-between`}>
           <div className="flex items-center gap-2">
-            <If is={paginationMeta.lastPage > 1}>
-              <div className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
-                <button
-                  type="button"
-                  disabled={paginationMeta.currentPage <= 1 || isSearchLoading}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="p-1 rounded-lg border border-gray-200 dark:border-th-high disabled:opacity-30 disabled:cursor-not-allowed hover:bg-gray-100 dark:hover:bg-th-raised transition-colors cursor-pointer"
-                  title="Предыдущая страница"
-                  aria-label="Предыдущая страница"
-                >
-                  <ChevronLeft size={14} />
-                </button>
-                <span className="font-semibold text-gray-700 dark:text-gray-300 px-1">
-                  {paginationMeta.currentPage} / {paginationMeta.lastPage}
-                </span>
-                <button
-                  type="button"
-                  disabled={paginationMeta.currentPage >= paginationMeta.lastPage || isSearchLoading}
-                  onClick={() => setPage((p) => Math.min(paginationMeta.lastPage, p + 1))}
-                  className="p-1 rounded-lg border border-gray-200 dark:border-th-high disabled:opacity-30 disabled:cursor-not-allowed hover:bg-gray-100 dark:hover:bg-th-raised transition-colors cursor-pointer"
-                  title="Следующая страница"
-                  aria-label="Следующая страница"
-                >
-                  <ChevronRight size={14} />
-                </button>
-                <span className="text-[11px] text-gray-400 ml-1">
-                  (всего {paginationMeta.total})
-                </span>
-              </div>
-            </If>
+            <EmployeePickerPagination
+              paginationMeta={paginationMeta}
+              isSearchLoading={isSearchLoading}
+              setPage={setPage}
+            />
           </div>
           <button
             onClick={onClose}

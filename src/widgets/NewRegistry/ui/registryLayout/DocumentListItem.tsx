@@ -1,11 +1,12 @@
 import { motion } from "framer-motion";
-import { MoreHorizontal, CornerUpLeft, Activity } from "lucide-react";
+import { MoreHorizontal, CornerUpLeft } from "lucide-react";
 import { ActionsMenu, If, Tooltip } from "@shared/ui";
 import { cn } from "@shared/lib";
 import { getLetterTypeName } from "@widgets/RegistryTable/lib/getCorrespondenceLinkTypeLabel";
 import { PeopleViewer } from "../PeopleViewer";
 import { HighlightOverlay } from "./HighlightOverlay";
-import { getLinkTypeInfo, getLetterStatusBadge } from "./letterStatus";
+import { getLinkTypeInfo } from "./letterLinkType";
+import { LetterStatusColumn } from "./LetterStatusColumn";
 import { getBadgeStyles } from "./badgeStyles";
 import { UnreadDot } from "./UnreadDot";
 import { isLetterUnread, getSubjectTone, UNREAD_BORDER_CLASS } from "./unreadLetter";
@@ -207,32 +208,10 @@ export const DocumentListItem = ({
             ))}
 
             {/* Статус письма */}
-            {(() => {
-              const statusBadge = getLetterStatusBadge(
-                data,
-                fieldConfig?.isIncoming,
-              );
-              return (
-                <div className="w-[112px] flex-shrink-0 overflow-hidden">
-                  <div className="flex items-center gap-1 mb-0.5 whitespace-nowrap">
-                    <Activity
-                      size={12}
-                      className="text-gray-400 dark:text-slate-500 flex-shrink-0"
-                    />
-                    <span className="text-xs text-gray-500 dark:text-slate-400 truncate">
-                      Статус письма
-                    </span>
-                  </div>
-                  <div
-                    className={`text-xs font-mono font-semibold px-2 py-1 rounded truncate ${getBadgeStyles(
-                      statusBadge.color,
-                    )}`}
-                  >
-                    {statusBadge.label}
-                  </div>
-                </div>
-              );
-            })()}
+            <LetterStatusColumn
+              data={data}
+              isIncoming={fieldConfig?.isIncoming}
+            />
 
 
             {/* Action Menu List View */}

@@ -1,12 +1,14 @@
 import React, { useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowDown, AlertCircle, MessageSquare } from "lucide-react";
+import { AlertCircle, MessageSquare } from "lucide-react";
 import { If } from "@shared/ui";
 import type { Contact, Message, ReplyPreview } from "../../model";
 import { Lang, Translations } from "../../lib/translations";
 import { formatChatDateDivider, getMessageDateKey } from "../../lib/chatFormat";
 import { useFloatingChatDate } from "../../lib/useFloatingChatDate";
 import { DateGroupSection, type IDateGroup } from "./DateGroupSection";
+import { TypingIndicator } from "./messageFeed/TypingIndicator";
+import { FeedJumpButton } from "./messageFeed/FeedJumpButton";
 
 // Лента сообщений: загрузка, пустое состояние, догрузка старых при прокрутке
 // вверх, индикатор набора и плавающая кнопка возврата к ответу.
@@ -222,86 +224,21 @@ export const MessageList = ({
               />
             ))}
 
-            <AnimatePresence>
-              {typingNames.length > 0 && (
-                <motion.div
-                  initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                  className="flex items-center gap-2 text-xs"
-                >
-                  <img
-                    src={activeContact.avatar}
-                    alt=""
-                    className="w-6 h-6 rounded-full object-cover overflow-hidden"
-                    style={{ boxShadow: "inset 0 0 0 1.5px var(--th-accent-border)" }}
-                  />
-                  <div
-                    className="flex items-center gap-1 px-4 py-2.5 rounded-2xl rounded-bl-md"
-                    style={{ background: "var(--th-bubble-in-bg)" }}
-                  >
-                    <span className="text-xs text-[var(--th-accent-text)] mr-1 font-medium">
-                      {typingNames.filter(Boolean).join(", ") || activeContact.name}{" "}
-                      {t.typing}
-                    </span>
-                    <span className="flex items-center gap-1">
-                      {[0, 0.2, 0.4].map((delay) => (
-                        <motion.span
-                          key={delay}
-                          className="w-1 h-1 rounded-full bg-[var(--th-accent-text)]"
-                          animate={{ opacity: [0.3, 1, 0.3] }}
-                          transition={{ duration: 1, repeat: Infinity, delay }}
-                        />
-                      ))}
-                    </span>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+            <TypingIndicator
+              typingNames={typingNames}
+              activeContact={activeContact}
+              t={t}
+            />
           </motion.div>
         </AnimatePresence>
       </motion.div>
 
-      <AnimatePresence>
-        {returnToMessageId ? (
-          <motion.button
-            key="return-to-msg"
-            initial={{ opacity: 0, y: 20, scale: 0.85 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.85 }}
-            transition={{ duration: 0.25, ease: "easeOut" }}
-            onClick={onReturnToMessage}
-            aria-label="Вернуться к сообщению с ответом"
-            title="Вернуться к сообщению с ответом"
-            className="absolute bottom-6 right-8 z-30 flex items-center gap-2.5 px-5 py-3 rounded-full text-[var(--th-on-accent)] font-semibold text-xs shadow-2xl transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer border border-[rgb(var(--th-on-accent-rgb)/0.3)]"
-            style={{
-              background: "var(--th-action-bg)",
-              boxShadow: "0 8px 25px rgb(var(--th-accent-rgb) / 0.6)",
-            }}
-          >
-            <ArrowDown className="w-4 h-4 animate-bounce text-[var(--th-on-accent)] flex-shrink-0" />
-            <span>К своему сообщению</span>
-          </motion.button>
-        ) : showScrollBottom ? (
-          <motion.button
-            key="scroll-bottom"
-            initial={{ opacity: 0, y: 20, scale: 0.85 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.85 }}
-            transition={{ duration: 0.25, ease: "easeOut" }}
-            onClick={onScrollToBottom}
-            aria-label="Прокрутить в самый низ"
-            title="Прокрутить в самый низ"
-            className="absolute bottom-6 right-8 z-30 w-11 h-11 rounded-full flex items-center justify-center text-[var(--th-on-accent)] shadow-2xl transition-all duration-200 hover:scale-110 active:scale-95 cursor-pointer border border-[rgb(var(--th-on-accent-rgb)/0.3)]"
-            style={{
-              background: "var(--th-action-bg)",
-              boxShadow: "0 6px 22px rgb(var(--th-accent-rgb) / 0.55)",
-            }}
-          >
-            <ArrowDown className="w-5 h-5 text-[var(--th-on-accent)]" />
-          </motion.button>
-        ) : null}
-      </AnimatePresence>
+      <FeedJumpButton
+        returnToMessageId={returnToMessageId}
+        showScrollBottom={showScrollBottom}
+        onScrollToBottom={onScrollToBottom}
+        onReturnToMessage={onReturnToMessage}
+      />
     </div>
   );
 };

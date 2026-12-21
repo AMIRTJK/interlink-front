@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Activity, ChevronDown, Pin, User, Loader2 } from "lucide-react";
 import { ApiRoutes } from "@shared/api";
@@ -11,10 +11,9 @@ import {
   formatDate,
   estimateStructureCount,
   filterTimelineEvents,
+  useStructureOpenState,
 } from "../../lib/structure/index";
 import { StructureTimelinePanel } from "./StructureTimelinePanel";
-
-const STORAGE_KEY = "correspondence_open_structures";
 
 interface ILetterActivityCardProps {
   item: any;
@@ -33,16 +32,7 @@ export const LetterActivityCard: React.FC<ILetterActivityCardProps> = ({
   isHighlighted,
   onVersionClick,
 }) => {
-  const [open, setOpen] = useState<boolean>(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw || !item?.id) return false;
-      const parsed = JSON.parse(raw);
-      return Boolean(parsed[item.id] || parsed[String(item.id)]);
-    } catch {
-      return false;
-    }
-  });
+  const { open, handleToggle } = useStructureOpenState(item);
 
   const { data: responseData, isLoading } = useGetQuery<
     Record<string, unknown>,
@@ -53,27 +43,6 @@ export const LetterActivityCard: React.FC<ILetterActivityCardProps> = ({
       staleTime: 60 * 1000,
     },
   });
-
-  const handleToggle = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (!item?.id) return;
-
-    const next = !open;
-    setOpen(next);
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      const parsed = raw ? JSON.parse(raw) : {};
-      if (next) {
-        parsed[String(item.id)] = true;
-      } else {
-        delete parsed[String(item.id)];
-        delete parsed[item.id];
-      }
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
-    } catch (err) {
-      console.error(err);
-    }
-  };
 
   const isPendingLoad = open && isLoading && !responseData?.data;
 

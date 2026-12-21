@@ -7,8 +7,6 @@ export {
   getRoleColorMeta,
 } from "./lib/accessFormatters";
 
-export {
-  getAccessTableColumns,
-  getRolesTableColumns,
-} from "./lib/accessTableColumns";
-export type { IRoleItem } from "./lib/accessTableColumns";
+export { getAccessTableColumns } from "./lib/accessTableColumns";
+export { getRolesTableColumns } from "./lib/rolesTableColumns";
+export type { IRoleItem } from "./lib/rolesTableColumns";

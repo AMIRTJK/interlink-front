@@ -1,9 +1,11 @@
-import { useState, useRef, useEffect } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import type { TCorrespondenceAction } from "@entities/correspondence";
 import { type AttachedFile } from "@widgets/CreateInternalCorrespondence";
 import { type ToolbarSection } from "../EditorToolbar";
 import { RegistryItem, TActionId, ACTION_MENU_ITEMS } from "./incomingViewModel";
+import { useActionMenu } from "./useActionMenu";
+import { useIncomingPanelsFollow } from "./useIncomingPanelsFollow";
 
 interface IDataArgs {
   item: RegistryItem;
@@ -28,8 +30,7 @@ export function useIncomingViewState(data: IDataArgs) {
   const navigate = useNavigate();
   const [showPreview, setShowPreview] = useState(false);
 
-  const [showActionMenu, setShowActionMenu] = useState(false);
-  const actionMenuRef = useRef<HTMLDivElement>(null);
+  const { showActionMenu, setShowActionMenu, actionMenuRef } = useActionMenu();
   const [showTaskPanel, setShowTaskPanel] = useState(false);
   const [showCreateAssignment, setShowCreateAssignment] = useState(false);
   const [showInviteVisor, setShowInviteVisor] = useState(false);
@@ -53,69 +54,12 @@ export function useIncomingViewState(data: IDataArgs) {
 
   const [panelsInToolbar, setPanelsInToolbar] = useState(false);
 
-  const rootScrollRef = useRef<HTMLDivElement>(null);
-  const stickyHeaderRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLDivElement>(null);
-  const panelsGroupRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!showActionMenu) return;
-    const handleClickOutside = (e: MouseEvent) => {
-      if (
-        actionMenuRef.current &&
-        !actionMenuRef.current.contains(e.target as Node)
-      ) {
-        setShowActionMenu(false);
-      }
-    };
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setShowActionMenu(false);
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [showActionMenu]);
-
-  useEffect(() => {
-    if (data.isResolvingBody) return;
-    const scroller = rootScrollRef.current;
-    const canvas = canvasRef.current;
-    const group = panelsGroupRef.current;
-    if (!scroller || !canvas || !group) return;
-
-    const BOT_M = 24;
-    const MIN_VISIBLE = 160;
-
-    const update = () => {
-      const TOP_M = (stickyHeaderRef.current?.offsetHeight ?? 0) + 12;
-      const canvasTop =
-        canvas.getBoundingClientRect().top -
-        scroller.getBoundingClientRect().top;
-      let shift = Math.max(0, TOP_M - canvasTop);
-      shift = Math.min(shift, Math.max(0, canvas.offsetHeight - MIN_VISIBLE));
-      // Высота — от закреплённой позиции группы (TOP_M), а не от текущей:
-      // иначе панель растёт при прокрутке вниз и сжимается при прокрутке вверх.
-      const availH = Math.max(200, scroller.clientHeight - TOP_M - BOT_M);
-      group.style.setProperty("--icc-panel-max-h", `${availH}px`);
-      group.style.transform = shift > 0 ? `translateY(${shift}px)` : "";
-    };
-
-    update();
-    scroller.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-    const canvasRO = new ResizeObserver(update);
-    canvasRO.observe(canvas);
-    if (stickyHeaderRef.current) canvasRO.observe(stickyHeaderRef.current);
-    return () => {
-      scroller.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-      canvasRO.disconnect();
-      group.style.transform = "";
-    };
-  }, [data.documentBody, data.isResolvingBody, panelsInToolbar]);
+  const { rootScrollRef, stickyHeaderRef, canvasRef, panelsGroupRef } =
+    useIncomingPanelsFollow({
+      documentBody: data.documentBody,
+      isResolvingBody: data.isResolvingBody,
+      panelsInToolbar,
+    });
 
   const closeAllPanels = () => {
     setSignersOpen(false);

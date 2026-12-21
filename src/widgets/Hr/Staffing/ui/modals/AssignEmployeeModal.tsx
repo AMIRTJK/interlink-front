@@ -3,10 +3,8 @@ import { motion } from 'framer-motion';
 import { X, Search, Check } from 'lucide-react';
 import { IEmployee } from '../../model';
 import { If } from '@shared/ui/If';
-import {
-  getAssignModalTheme,
-  useBodyScrollLock,
-} from './assignEmployeeModal/assignEmployeeModalModel';
+import { getAssignModalTheme } from './assignEmployeeModal/assignEmployeeModalModel';
+import { useBodyScrollLock } from './lib/useBodyScrollLock';
 import { AssignedEmployeesBlock } from './assignEmployeeModal/AssignedEmployeesBlock';
 import { EmployeePickList } from './assignEmployeeModal/EmployeePickList';
 

@@ -6,3 +6,4 @@ export * from "./eventMeta";
 export * from "./groupLetters";
 export * from "./compact";
 export * from "./useCompactStructure";
+export * from "./useStructureOpenState";

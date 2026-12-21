@@ -1,5 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo } from "react";
-import { resolveApprovalVersionId } from "@entities/correspondence";
+import { useState, useEffect, useRef, useMemo } from "react";
 import {
   mapServerAttachment,
   type AttachedFile,
@@ -7,10 +6,12 @@ import {
 import { paginateHtml } from "../lib";
 import {
   PreviewApprover,
-  ToolbarSection,
   IncomingPreviewModalProps,
 } from "./incomingPreviewModalModel";
-import { buildPreviewApproversList } from "./incomingPreviewModalLib";
+import { usePreviewPanelToggles } from "./usePreviewPanelToggles";
+import { usePreviewPanelsFollow } from "./usePreviewPanelsFollow";
+import { usePreviewScaleInput } from "./usePreviewScaleInput";
+import { usePreviewApproversLists } from "./usePreviewApproversLists";
 
 export function useIncomingPreviewState(props: IncomingPreviewModalProps) {
   const {
@@ -25,14 +26,7 @@ export function useIncomingPreviewState(props: IncomingPreviewModalProps) {
   } = props;
 
   const [zoom, setZoom] = useState(1);
-  const [isScaleFocused, setIsScaleFocused] = useState(false);
-  const [scaleInput, setScaleInput] = useState("");
 
-  const [showTaskPanel, setShowTaskPanel] = useState(false);
-  const [signersOpen, setSignersOpen] = useState(false);
-  const [approversOpen, setApproversOpen] = useState(false);
-  const [versionsOpen, setVersionsOpen] = useState(false);
-  const [attachmentsOpen, setAttachmentsOpen] = useState(false);
   const [previewAttachment, setPreviewAttachment] = useState<AttachedFile | null>(null);
 
   const [currentPage, setCurrentPage] = useState(0);
@@ -57,197 +51,27 @@ export function useIncomingPreviewState(props: IncomingPreviewModalProps) {
     [attachments, correspondenceId]
   );
 
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLDivElement>(null);
-  const panelsGroupRef = useRef<HTMLDivElement>(null);
   const pageRefs = useRef<(HTMLDivElement | null)[]>([]);
 
-  const openSigners = () => {
-    setSignersOpen(true);
-    setApproversOpen(false);
-    setVersionsOpen(false);
-    setShowTaskPanel(false);
-    setAttachmentsOpen(false);
-  };
-  const openApprovers = () => {
-    setApproversOpen(true);
-    setSignersOpen(false);
-    setVersionsOpen(false);
-    setShowTaskPanel(false);
-    setAttachmentsOpen(false);
-  };
-  const openVersions = () => {
-    setVersionsOpen(true);
-    setSignersOpen(false);
-    setApproversOpen(false);
-    setShowTaskPanel(false);
-    setAttachmentsOpen(false);
-  };
-  const openTask = () => {
-    setShowTaskPanel(true);
-    setSignersOpen(false);
-    setApproversOpen(false);
-    setVersionsOpen(false);
-    setAttachmentsOpen(false);
-  };
-  const openAttachments = () => {
-    setAttachmentsOpen(true);
-    setShowTaskPanel(false);
-    setSignersOpen(false);
-    setApproversOpen(false);
-    setVersionsOpen(false);
-  };
+  const panels = usePreviewPanelToggles(mappedAttachments);
 
-  const sections: ToolbarSection[] = [
-    {
-      key: "task",
-      label: "Поручение",
-      dotClass: "bg-indigo-500",
-      isOpen: showTaskPanel,
-      onToggle: () => (showTaskPanel ? setShowTaskPanel(false) : openTask()),
-    },
-    {
-      key: "versions",
-      label: "История версий",
-      dotClass: "bg-amber-500",
-      isOpen: versionsOpen,
-      onToggle: () => (versionsOpen ? setVersionsOpen(false) : openVersions()),
-    },
-    {
-      key: "signers",
-      label: "Подписывающий",
-      dotStyle: { backgroundColor: "oklch(0.6 0.25 250)" },
-      isOpen: signersOpen,
-      onToggle: () => (signersOpen ? setSignersOpen(false) : openSigners()),
-    },
-    {
-      key: "approvers",
-      label: "Согласующие",
-      dotStyle: { backgroundColor: "oklch(0.828 0.189 84.429)" },
-      isOpen: approversOpen,
-      onToggle: () => (approversOpen ? setApproversOpen(false) : openApprovers()),
-    },
-    {
-      key: "attachments",
-      label: "Вложения",
-      dotClass: "bg-teal-500",
-      badge: mappedAttachments.length > 0 ? mappedAttachments.length : undefined,
-      isOpen: attachmentsOpen,
-      onToggle: () => (attachmentsOpen ? setAttachmentsOpen(false) : openAttachments()),
-    },
-  ];
+  const { scrollRef, canvasRef, panelsGroupRef } = usePreviewPanelsFollow(html, zoom);
 
-  useEffect(() => {
-    const scroller = scrollRef.current;
-    const canvas = canvasRef.current;
-    const group = panelsGroupRef.current;
-    if (!scroller || !canvas || !group) return;
+  const scale = usePreviewScaleInput(zoom, setZoom);
 
-    const TOP_M = 12;
-    const BOT_M = 24;
-    const MIN_VISIBLE = 160;
-
-    const update = () => {
-      const canvasTop =
-        canvas.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
-      let shift = Math.max(0, TOP_M - canvasTop);
-      shift = Math.min(shift, Math.max(0, canvas.offsetHeight - MIN_VISIBLE));
-      // Высота — от закреплённой позиции группы (TOP_M), а не от текущей:
-      // иначе панель растёт при прокрутке вниз и сжимается при прокрутке вверх.
-      const availH = Math.max(200, scroller.clientHeight - TOP_M - BOT_M);
-      group.style.setProperty("--icc-panel-max-h", `${availH}px`);
-      group.style.transform = shift > 0 ? `translateY(${shift}px)` : "";
-    };
-
-    update();
-    scroller.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-    const canvasRO = new ResizeObserver(update);
-    canvasRO.observe(canvas);
-    return () => {
-      scroller.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-      canvasRO.disconnect();
-      group.style.transform = "";
-    };
-  }, [html, zoom]);
-
-  useEffect(() => {
-    if (!isScaleFocused) {
-      setScaleInput(`${Math.round(zoom * 100)}%`);
-    }
-  }, [zoom, isScaleFocused]);
-
-  const handleScaleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value.replace(/[^0-9%]/g, "");
-    setScaleInput(value);
-  };
-
-  const handleScaleInputFocus = () => {
-    setIsScaleFocused(true);
-    setScaleInput(Math.round(zoom * 100).toString());
-  };
-
-  const commitScale = (value: string) => {
-    const numeric = parseInt(value.replace(/[^0-9]/g, ""), 10);
-    if (!isNaN(numeric) && numeric > 0) {
-      const clamped = Math.max(30, Math.min(300, numeric));
-      setZoom(clamped / 100);
-    } else {
-      setScaleInput(`${Math.round(zoom * 100)}%`);
-    }
-  };
-
-  const handleScaleInputBlur = () => {
-    setIsScaleFocused(false);
-    commitScale(scaleInput);
-  };
-
-  const handleScaleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") {
-      commitScale(scaleInput);
-      e.currentTarget.blur();
-    } else if (e.key === "Escape") {
-      setScaleInput(`${Math.round(zoom * 100)}%`);
-      e.currentTarget.blur();
-    }
-  };
-
-  const previewApproversList = useMemo(() => {
-    const filteredApprovals = activeVersionId
-      ? approvals.filter((app: any) => {
-          const vId = resolveApprovalVersionId(app);
-          if (vId != null) {
-            return String(vId) === String(activeVersionId);
-          }
-          return true;
-        })
-      : approvals;
-    return buildPreviewApproversList(signatures, filteredApprovals);
-  }, [signatures, approvals, activeVersionId]);
-
-  const previewSigners = useMemo(
-    () => previewApproversList.filter((a) => a.role === "Подписывающий"),
-    [previewApproversList]
-  );
-
-  const previewApprovers = useMemo(
-    () => previewApproversList.filter((a) => a.role === "Согласующий"),
-    [previewApproversList]
-  );
-
-  const filteredSigners = useMemo(() => {
-    if (roleFilter === "approver") return [];
-    return previewSigners;
-  }, [previewSigners, roleFilter]);
-
-  const filteredApprovers = useMemo(() => {
-    if (roleFilter === "signer") return [];
-    if (!panelSearch.trim()) return previewApprovers;
-    return previewApprovers.filter((a) =>
-      a.name.toLowerCase().includes(panelSearch.toLowerCase())
-    );
-  }, [previewApprovers, panelSearch, roleFilter]);
+  const {
+    previewApproversList,
+    previewSigners,
+    previewApprovers,
+    filteredSigners,
+    filteredApprovers,
+  } = usePreviewApproversLists({
+    signatures,
+    approvals,
+    activeVersionId,
+    roleFilter,
+    panelSearch,
+  });
 
   const { pages, stamp } = useMemo(
     () => paginateHtml(html, fontSize),
@@ -283,17 +107,17 @@ export function useIncomingPreviewState(props: IncomingPreviewModalProps) {
 
   return {
     zoom,
-    scaleInput,
-    showTaskPanel,
-    setShowTaskPanel,
-    signersOpen,
-    setSignersOpen,
-    approversOpen,
-    setApproversOpen,
-    versionsOpen,
-    setVersionsOpen,
-    attachmentsOpen,
-    setAttachmentsOpen,
+    scaleInput: scale.scaleInput,
+    showTaskPanel: panels.showTaskPanel,
+    setShowTaskPanel: panels.setShowTaskPanel,
+    signersOpen: panels.signersOpen,
+    setSignersOpen: panels.setSignersOpen,
+    approversOpen: panels.approversOpen,
+    setApproversOpen: panels.setApproversOpen,
+    versionsOpen: panels.versionsOpen,
+    setVersionsOpen: panels.setVersionsOpen,
+    attachmentsOpen: panels.attachmentsOpen,
+    setAttachmentsOpen: panels.setAttachmentsOpen,
     previewAttachment,
     setPreviewAttachment,
     zoomedStampSrc,
@@ -312,16 +136,16 @@ export function useIncomingPreviewState(props: IncomingPreviewModalProps) {
     canvasRef,
     panelsGroupRef,
     pageRefs,
-    openSigners,
-    openApprovers,
-    openVersions,
-    openTask,
-    openAttachments,
-    sections,
-    handleScaleInputChange,
-    handleScaleInputFocus,
-    handleScaleInputBlur,
-    handleScaleInputKeyDown,
+    openSigners: panels.openSigners,
+    openApprovers: panels.openApprovers,
+    openVersions: panels.openVersions,
+    openTask: panels.openTask,
+    openAttachments: panels.openAttachments,
+    sections: panels.sections,
+    handleScaleInputChange: scale.handleScaleInputChange,
+    handleScaleInputFocus: scale.handleScaleInputFocus,
+    handleScaleInputBlur: scale.handleScaleInputBlur,
+    handleScaleInputKeyDown: scale.handleScaleInputKeyDown,
     previewApproversList,
     previewSigners,
     previewApprovers,
@@ -338,3 +162,5 @@ export function useIncomingPreviewState(props: IncomingPreviewModalProps) {
     scrollToPage,
   };
 }
+
+export type TIncomingPreviewState = ReturnType<typeof useIncomingPreviewState>;

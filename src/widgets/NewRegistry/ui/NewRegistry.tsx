@@ -1,5 +1,4 @@
 import React, { useMemo } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
 import { useGetQuery, useDynamicSearchParams, sortCorrespondenceById } from "@shared/lib";
 import { ApiRoutes } from "@shared/api";
 import { ConfigProvider, theme } from "antd";
@@ -10,26 +9,16 @@ import { useIsDarkMode } from "@shared/lib";
 import {
 	STATUS_CONFIG,
 	REGISTRY_STATUS_MAP,
+	UNREAD_TAB_SOURCES,
+	NO_UNREAD_SOURCES,
 	type NewRegistryProps,
 } from "./newRegistry/newRegistryModel";
 import { useRegistryBreadcrumbs } from "./newRegistry/useRegistryBreadcrumbs";
 import { useRegistryStatusTabs } from "./newRegistry/useRegistryStatusTabs";
 import { buildRegistryQueryParams } from "./newRegistry/registryQueryParams";
-import { getRegistryShowRoute } from "./newRegistry/registryShowRoute";
+import { useRegistryNavigation } from "./newRegistry/useRegistryNavigation";
 import { REJECTED_TAB_KEY, REJECTION_TYPE_PARAM } from "../model";
-import {
-	useUnreadCounts,
-	INTERNAL_OUTGOING_UNREAD_SOURCES,
-	INTERNAL_DRAFTS_UNREAD_SOURCES,
-	type IUnreadSource,
-} from "@entities/correspondence";
-
-// Реестры, где вкладки считают непрочитанные письма, как и сайдбар.
-const UNREAD_TAB_SOURCES: Record<string, IUnreadSource[]> = {
-	"internal-outgoing": INTERNAL_OUTGOING_UNREAD_SOURCES,
-	"internal-drafts": INTERNAL_DRAFTS_UNREAD_SOURCES,
-};
-const NO_UNREAD_SOURCES: IUnreadSource[] = [];
+import { useUnreadCounts } from "@entities/correspondence";
 
 export const NewRegistry = ({
 	type,
@@ -37,8 +26,8 @@ export const NewRegistry = ({
 	url = ApiRoutes.GET_CORRESPONDENCES,
 	extraParams,
 }: NewRegistryProps) => {
-	const navigate = useNavigate();
-	const location = useLocation();
+	const { handleCardClick, handleVersionClick, handleCreate } =
+		useRegistryNavigation(type);
 	const isDark = useIsDarkMode();
 
 	const { params: searchParams, setParams } = useDynamicSearchParams();
@@ -200,33 +189,6 @@ export const NewRegistry = ({
 		setParams("date_to", undefined);
 		setParams(REJECTION_TYPE_PARAM, undefined);
 		setParams("page", 1);
-	};
-
-	const showRoute = getRegistryShowRoute(type);
-
-	const handleCardClick = (id: string | number) => {
-		navigate(showRoute.replace(":id", String(id)), {
-			state: {
-				fromRegistry: `${location.pathname}${location.search}`,
-				lastOpenedId: String(id),
-			},
-		});
-	};
-
-	const handleVersionClick = (id: number, versionId?: number, versionNum?: string) => {
-		navigate(showRoute.replace(":id", String(id)), {
-			state: {
-				fromRegistry: `${location.pathname}${location.search}`,
-				lastOpenedId: String(id),
-				openVersions: true,
-				targetVersionId: versionId,
-				targetVersionNum: versionNum,
-			},
-		});
-	};
-
-	const handleCreate = () => {
-		navigate(`${location.pathname}/create`);
 	};
 
 	return (

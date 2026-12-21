@@ -1,21 +1,20 @@
 import { useState } from "react";
-import { DatePicker, Modal, Popover } from "antd";
-import dayjs from "dayjs";
-import { Check, ClipboardList, Loader2 } from "lucide-react";
+import { Modal } from "antd";
+import { ClipboardList, Loader2 } from "lucide-react";
 import { cn } from "@shared/lib";
 import { Avatar } from "../Avatar";
 import { If } from "../If";
 import {
+  CARD_CLS,
+  LABEL_CLS,
   DEFAULT_ASSIGNMENT_TEMPLATES,
   getPersonInitials,
   type IAssignmentResolutionModalProps,
   type TAssignmentTextMode,
 } from "./model";
-
-const CARD_CLS =
-  "rounded-xl border border-slate-200/80 dark:border-th-high bg-white dark:bg-th-base/60 px-3 py-2";
-const LABEL_CLS =
-  "text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1 block";
+import { AssignmentTextCard } from "./AssignmentTextCard";
+import { AssignmentStatusDeadline } from "./AssignmentStatusDeadline";
+import { AssignmentSignatureCard } from "./AssignmentSignatureCard";
 
 export const AssignmentResolutionModal = ({
   open,
@@ -127,127 +126,25 @@ export const AssignmentResolutionModal = ({
         </div>
 
         {/* Поручение */}
-        <div className={CARD_CLS}>
-          <div className="flex items-center justify-between gap-2 mb-1.5">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Поручение
-            </span>
-            <div className="flex items-center gap-1">
-              {(
-                [
-                  { id: "personal", label: "Личные" },
-                  { id: "template", label: "Шаблон" },
-                ] as const
-              ).map((tab) => {
-                const isActive = activeMode === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => handleModeChange(tab.id)}
-                    className={cn(
-                      "px-2 py-0.5 rounded-md text-[11px] font-medium border transition-colors cursor-pointer outline-none! focus:outline-none!",
-                      isActive
-                        ? "bg-blue-50 border-blue-200 text-blue-700 dark:bg-th-accent-900/35 dark:border-th-accent-600/50 dark:text-th-accent-300"
-                        : "bg-white border-slate-200 text-slate-500 hover:text-slate-700 hover:bg-slate-50 dark:bg-th-raised dark:border-th-high dark:text-slate-400 dark:hover:bg-th-high dark:hover:text-slate-200",
-                    )}
-                  >
-                    {tab.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="h-[74px]">
-            <If is={readOnly}>
-              <p className="text-sm text-slate-800 dark:text-slate-200 whitespace-pre-wrap line-clamp-3">
-                {text || "—"}
-              </p>
-            </If>
-            <If is={!readOnly && activeMode === "template" && templates.length > 0}>
-              <div className="grid grid-cols-2 gap-1.5 h-full content-start">
-                {templates.slice(0, 4).map((tpl) => (
-                  <button
-                    key={tpl}
-                    type="button"
-                    title={tpl}
-                    onClick={() => onTextChange?.(tpl)}
-                    className={cn(
-                      "h-[34px] text-left text-[11px] px-2.5 rounded-lg border transition-colors cursor-pointer truncate outline-none!",
-                      text === tpl
-                        ? "bg-th-accent-50 border-th-accent-300 text-th-accent-700 dark:bg-th-accent-900/35 dark:border-th-accent-600/60 dark:text-th-accent-300"
-                        : "bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100 hover:border-slate-300 dark:bg-th-raised dark:border-th-high dark:text-slate-300 dark:hover:bg-th-high dark:hover:border-th-higher",
-                    )}
-                  >
-                    {tpl}
-                  </button>
-                ))}
-              </div>
-            </If>
-            <If is={!readOnly && (activeMode === "personal" || templates.length === 0)}>
-              <textarea
-                value={text}
-                onChange={(e) => onTextChange?.(e.target.value)}
-                placeholder="Введите текст поручения..."
-                className="w-full h-full bg-transparent border-0 p-0 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none resize-none leading-snug"
-              />
-            </If>
-          </div>
-        </div>
+        <AssignmentTextCard
+          activeMode={activeMode}
+          onModeChange={handleModeChange}
+          readOnly={readOnly}
+          templates={templates}
+          text={text}
+          onTextChange={onTextChange}
+        />
 
         {/* Статус и Срок */}
-        <div className="grid grid-cols-1 sm:grid-cols-5 gap-2">
-          <div className={cn(CARD_CLS, "sm:col-span-3")}>
-            <span className={LABEL_CLS}>Статус</span>
-            <If is={readOnly || statusOptions.length === 0}>
-              <p className="text-sm font-medium text-slate-800 dark:text-slate-100">
-                {activeStatusLabel || "—"}
-              </p>
-            </If>
-            <If is={!readOnly && statusOptions.length > 0}>
-              <div className="flex items-center gap-1.5">
-                {statusOptions.map((opt) => {
-                  const isActive = status === opt.value;
-                  return (
-                    <button
-                      key={opt.value}
-                      type="button"
-                      onClick={() => onStatusChange?.(opt.value)}
-                      className={cn(
-                        "px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all cursor-pointer whitespace-nowrap",
-                        isActive
-                          ? "bg-th-accent-600 border-th-accent-600 text-white shadow-sm"
-                          : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50 dark:bg-th-raised dark:border-th-high dark:text-slate-300 dark:hover:bg-th-high",
-                      )}
-                    >
-                      {opt.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </If>
-          </div>
-
-          <div className={cn(CARD_CLS, "sm:col-span-2")}>
-            <span className={LABEL_CLS}>Срок</span>
-            <If is={readOnly}>
-              <p className="text-sm font-semibold text-red-600 dark:text-red-400">
-                {deadline ? dayjs(deadline).format("DD.MM.YYYY") : "—"}
-              </p>
-            </If>
-            <If is={!readOnly}>
-              <DatePicker
-                value={deadline ? dayjs(deadline) : null}
-                onChange={(d) => onDeadlineChange?.(d ? d.format("YYYY-MM-DD") : "")}
-                format="DD.MM.YYYY"
-                placeholder="Выберите дату"
-                variant="borderless"
-                className="w-full! p-0! [&_.ant-picker-input>input]:text-red-600! dark:[&_.ant-picker-input>input]:text-red-400! [&_.ant-picker-input>input]:font-medium! [&_.ant-picker-input>input]:text-sm!"
-              />
-            </If>
-          </div>
-        </div>
+        <AssignmentStatusDeadline
+          readOnly={readOnly}
+          status={status}
+          statusOptions={statusOptions}
+          activeStatusLabel={activeStatusLabel}
+          onStatusChange={onStatusChange}
+          deadline={deadline}
+          onDeadlineChange={onDeadlineChange}
+        />
 
         {/* Создать задачу для исполнителя */}
         <If is={!readOnly && typeof onShouldCreateTaskChange === "function"}>
@@ -273,74 +170,7 @@ export const AssignmentResolutionModal = ({
 
         {/* Электронная цифровая подпись */}
         <If is={Boolean(signature)}>
-          <div className={CARD_CLS}>
-            <span className={LABEL_CLS}>Электронная цифровая подпись</span>
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 min-w-0">
-                <Avatar
-                  colleague={{
-                    id: signature?.signer.id,
-                    name: signature?.signer.fullName,
-                    photo: signature?.signer.photo,
-                    initials: signerInitials,
-                  }}
-                  className="w-8 h-8 text-xs"
-                  allowPreview={true}
-                />
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-xs font-medium text-slate-900 dark:text-slate-100 truncate">
-                      {signature?.signer.fullName}
-                    </span>
-                    <If is={signature?.isSigned !== false}>
-                      <Check size={14} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
-                    </If>
-                  </div>
-                  <If is={Boolean(signature?.dateText)}>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                      {signature?.dateText}
-                    </p>
-                  </If>
-                </div>
-              </div>
-              {signature?.onDetailsClick ? (
-                <button
-                  type="button"
-                  onClick={signature.onDetailsClick}
-                  className="px-3 py-1 rounded-full text-[11px] font-medium border border-emerald-200 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 transition-colors shrink-0 cursor-pointer outline-none!"
-                >
-                  Детали
-                </button>
-              ) : (
-                <Popover
-                  trigger="click"
-                  placement="topRight"
-                  content={
-                    <div className="text-xs space-y-1 max-w-[240px]">
-                      <p className="font-semibold text-slate-800 dark:text-slate-100">
-                        {signature?.signer.fullName}
-                      </p>
-                      <p className="text-slate-500 dark:text-slate-400">
-                        Статус ЭЦП: {signature?.isSigned !== false ? "Подтверждена" : "Не подписана"}
-                      </p>
-                      <If is={Boolean(signature?.dateText)}>
-                        <p className="text-slate-500 dark:text-slate-400">
-                          Дата: {signature?.dateText}
-                        </p>
-                      </If>
-                    </div>
-                  }
-                >
-                  <button
-                    type="button"
-                    className="px-3 py-1 rounded-full text-[11px] font-medium border border-emerald-200 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 transition-colors shrink-0 cursor-pointer outline-none!"
-                  >
-                    Детали
-                  </button>
-                </Popover>
-              )}
-            </div>
-          </div>
+          <AssignmentSignatureCard signature={signature} signerInitials={signerInitials} />
         </If>
 
         {/* Кнопки действий */}

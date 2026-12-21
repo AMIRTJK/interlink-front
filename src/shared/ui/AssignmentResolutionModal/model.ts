@@ -9,6 +9,11 @@ export interface IAssignmentPerson {
 
 export type TAssignmentTextMode = "personal" | "template";
 
+export const CARD_CLS =
+  "rounded-xl border border-slate-200/80 dark:border-th-high bg-white dark:bg-th-base/60 px-3 py-2";
+export const LABEL_CLS =
+  "text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1 block";
+
 export interface IAssignmentStatusOption {
   value: string;
   label: string;

@@ -4,7 +4,7 @@ import { ActionsMenu, If, Tooltip } from "@shared/ui";
 import { cn } from "@shared/lib";
 import { PeopleViewer } from "../PeopleViewer";
 import { HighlightOverlay } from "./HighlightOverlay";
-import { getLinkTypeInfo } from "./letterStatus";
+import { getLinkTypeInfo } from "./letterLinkType";
 import { getBadgeStyles } from "./badgeStyles";
 import { UnreadDot } from "./UnreadDot";
 import { isLetterUnread, getSubjectTone, UNREAD_BORDER_CLASS } from "./unreadLetter";
