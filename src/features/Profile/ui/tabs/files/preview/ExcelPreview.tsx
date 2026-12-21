@@ -28,7 +28,7 @@ export const ExcelPreview = ({
 				<div className="flex items-center gap-1 px-4 py-2 bg-slate-100 dark:bg-th-raised border-b border-slate-200 dark:border-th-high overflow-x-auto">
 					{excelSheets.map((sheet, idx) => (
 						<button
-							key={idx}
+							key={sheet.name}
 							type="button"
 							onClick={() => handleSheetSelect(idx, sheet.html)}
 							className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap ${

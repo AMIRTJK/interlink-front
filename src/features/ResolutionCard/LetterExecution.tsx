@@ -8,6 +8,16 @@ import { If } from '@shared/ui';
 import tjkLog from '../../../public/images/tjk.jpg'
 import './LetterExecution.css';
 
+const withStableKeys = <T,>(items: T[], getBaseKey: (item: T) => string) => {
+    const counts = new Map<string, number>();
+    return items.map((item) => {
+        const base = getBaseKey(item);
+        const count = (counts.get(base) ?? 0) + 1;
+        counts.set(base, count);
+        return { key: count === 1 ? base : `${base}-${count}`, item };
+    });
+};
+
 export const LetterExecution: React.FC<ILetterExecutionProps> = ({
     position = "ДОЛЖНОСТЬ ОТСУТСТВУЕТ",
     name = "ФИО ОТСУТСТВУЕТ",
@@ -25,6 +35,18 @@ export const LetterExecution: React.FC<ILetterExecutionProps> = ({
     executors = [{}],
     emblemUrl = tjkLog
 }) => {
+    const keyedAttachments = withStableKeys(
+        attachments ?? [],
+        (file) => file.url || file.name || "attachment",
+    );
+    const keyedExecutors = withStableKeys(
+        executors ?? [],
+        (executor) =>
+            [executor.name, executor.position, executor.avatarUrl]
+                .filter(Boolean)
+                .join("|") || "executor",
+    );
+
     return (
         <div className="letter-execution">
             <div className="letter-execution__header">
@@ -51,17 +73,17 @@ export const LetterExecution: React.FC<ILetterExecutionProps> = ({
                     <span><span className="date-line">{footerDate?.year}</span>с.</span>
                 </div>
             </div>
-            <If is={!!attachments?.length}>
+            <If is={keyedAttachments.length > 0}>
                 <div className="letter-execution__attachments">
-                    {attachments?.map((file, idx) => (
-                        <AttachmentItem key={idx} {...file} />
+                    {keyedAttachments.map(({ key, item }) => (
+                        <AttachmentItem key={key} {...item} />
                     ))}
                 </div>
             </If>
-            <If is={!!executors?.length}>
+            <If is={keyedExecutors.length > 0}>
                 <div className="letter-execution__executors">
-                    {executors?.map((executor, idx) => (
-                        <ExecutorCard key={idx} {...executor} />
+                    {keyedExecutors.map(({ key, item }) => (
+                        <ExecutorCard key={key} {...item} />
                     ))}
                 </div>
             </If>

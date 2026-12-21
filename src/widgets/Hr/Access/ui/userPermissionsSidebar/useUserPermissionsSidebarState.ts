@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { useGetQuery, useMutationQuery } from "@shared/lib";
 import { ApiRoutes } from "@shared/api";
 import type { IAccessUser } from "../../model";
@@ -19,22 +19,31 @@ const samePermList = (a: string[], b: string[]) => {
   return b.every((item) => setA.has(item));
 };
 
+const parseUserPermissions = (userPermsData: unknown) => {
+  const dataObj = userPermsData as
+    | {
+        data?: {
+          direct_permissions?: unknown;
+          denied_permissions?: unknown;
+          role_permissions?: unknown;
+        };
+        direct_permissions?: unknown;
+        denied_permissions?: unknown;
+        role_permissions?: unknown;
+      }
+    | undefined;
+  const rawUserPerms = dataObj?.data || dataObj;
+  return {
+    direct: extractPermNames(rawUserPerms?.direct_permissions),
+    denied: extractPermNames(rawUserPerms?.denied_permissions),
+    role: extractPermNames(rawUserPerms?.role_permissions),
+  };
+};
+
 export function useUserPermissionsSidebarState({
   user,
   allSystemPermissions,
 }: IProps) {
-  const [directPermissionsState, setDirectPermissionsState] = useState<string[]>([]);
-  const [deniedPermissionsState, setDeniedPermissionsState] = useState<string[]>([]);
-  const [serverDirect, setServerDirect] = useState<string[]>([]);
-  const [serverDenied, setServerDenied] = useState<string[]>([]);
-  const [roleGrantedPermissions, setRoleGrantedPermissions] = useState<string[]>([]);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [sidebarPage, setSidebarPage] = useState(1);
-
-  useEffect(() => {
-    setSidebarPage(1);
-  }, [user, searchQuery]);
-
   const userPermsUrl = user
     ? ApiRoutes.GET_USER_PERMISSIONS.replace(":id", String(user.id))
     : undefined;
@@ -49,24 +58,42 @@ export function useUserPermissionsSidebarState({
     },
   });
 
+  const [directPermissionsState, setDirectPermissionsState] = useState<string[]>([]);
+  const [deniedPermissionsState, setDeniedPermissionsState] = useState<string[]>([]);
+  const [serverDirect, setServerDirect] = useState<string[]>([]);
+  const [serverDenied, setServerDenied] = useState<string[]>([]);
+  const [roleGrantedPermissions, setRoleGrantedPermissions] = useState<string[]>([]);
   const [isInitialized, setIsInitialized] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [sidebarPage, setSidebarPage] = useState(1);
 
-  useEffect(() => {
-    setIsInitialized(false);
-  }, [user?.id]);
+  const [prevPageKey, setPrevPageKey] = useState({ user, searchQuery });
+  if (prevPageKey.user !== user || prevPageKey.searchQuery !== searchQuery) {
+    setPrevPageKey({ user, searchQuery });
+    setSidebarPage(1);
+  }
 
-  useEffect(() => {
-    if (!userPermsData) return;
-    const rawUserPerms = userPermsData?.data || userPermsData;
-    const direct = extractPermNames(rawUserPerms?.direct_permissions);
-    const denied = extractPermNames(rawUserPerms?.denied_permissions);
-    setRoleGrantedPermissions(extractPermNames(rawUserPerms?.role_permissions));
-    setDirectPermissionsState(direct);
-    setDeniedPermissionsState(denied);
-    setServerDirect(direct);
-    setServerDenied(denied);
-    setIsInitialized(true);
-  }, [userPermsData]);
+  const userId = user?.id;
+  const [prevSync, setPrevSync] = useState<{
+    userId: number | undefined;
+    userPermsData: unknown;
+  }>({ userId, userPermsData: undefined });
+
+  if (prevSync.userId !== userId || prevSync.userPermsData !== userPermsData) {
+    const userChanged = prevSync.userId !== userId;
+    setPrevSync({ userId, userPermsData });
+    if (userPermsData) {
+      const parsed = parseUserPermissions(userPermsData);
+      setRoleGrantedPermissions(parsed.role);
+      setDirectPermissionsState(parsed.direct);
+      setDeniedPermissionsState(parsed.denied);
+      setServerDirect(parsed.direct);
+      setServerDenied(parsed.denied);
+      setIsInitialized(true);
+    } else if (userChanged) {
+      setIsInitialized(false);
+    }
+  }
 
   const isDataLoading = isUserPermsLoading || !isInitialized;
 

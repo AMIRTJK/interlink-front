@@ -16,10 +16,12 @@ const PER_PAGE = 7;
 
 export const TasksTable = ({ tasks, onOpen, onEdit, onDelete, userName }: IProps) => {
   const [page, setPage] = React.useState(1);
+  const [prevTasks, setPrevTasks] = React.useState(tasks);
 
-  React.useEffect(() => {
+  if (tasks !== prevTasks) {
+    setPrevTasks(tasks);
     setPage(1);
-  }, [tasks]);
+  }
 
   const totalPages = Math.max(1, Math.ceil(tasks.length / PER_PAGE));
   const safePage = Math.min(page, totalPages);

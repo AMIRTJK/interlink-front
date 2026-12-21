@@ -1,9 +1,17 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Form } from "antd";
 import { FilterType, useFilterValues } from "../FiltersContainer";
 import { useDynamicSearchParams, useGetQuery, sortCorrespondenceById } from "@shared/lib";
 import { transformFilterValues } from "./lib";
 import { DEFAULT_PAGE_SIZE, NUMERIC_FIELDS, IProps } from "./model";
+
+const defaultGetItemsFromResponse = (response: unknown) => {
+  const data = (response as { data?: unknown } | undefined)?.data;
+  if (!data) return [];
+  if (Array.isArray(data)) return data;
+  const nested = data as { data?: unknown[]; items?: unknown[] };
+  return nested.data ?? nested.items ?? [];
+};
 
 export function useUniversalTableState<RecordType = any, ResponseType = any>(
   props: IProps<RecordType, ResponseType>
@@ -23,13 +31,7 @@ export function useUniversalTableState<RecordType = any, ResponseType = any>(
   const [form] = Form.useForm();
 
   const getItemsFromResponse =
-    props.getItemsFromResponse ??
-    ((response: any) => {
-      const data = response?.data;
-      if (!data) return [];
-      if (Array.isArray(data)) return data;
-      return data.data ?? data.items ?? [];
-    });
+    props.getItemsFromResponse ?? defaultGetItemsFromResponse;
 
   const [activeFilters, setActiveFilters] = useState<Record<string, any>>({});
 
@@ -152,28 +154,30 @@ export function useUniversalTableState<RecordType = any, ResponseType = any>(
   useEffect(() => {
     if (!perPage) setParams("per_page", DEFAULT_PAGE_SIZE);
     if (!page) setParams("page", 1);
-  }, []);
+  }, [page, perPage, setParams]);
 
   const filtersSnapshot = useMemo(
     () => JSON.stringify(transformedFilters),
     [transformedFilters]
   );
 
+  const prevFiltersSnapshotRef = useRef(filtersSnapshot);
+
   useEffect(() => {
+    if (prevFiltersSnapshotRef.current === filtersSnapshot) return;
+    prevFiltersSnapshotRef.current = filtersSnapshot;
     if (autoFilter && page !== undefined && Number(page) !== 1) {
       setParams("page", 1);
     }
-  }, [filtersSnapshot, autoFilter]);
+  }, [filtersSnapshot, autoFilter, page, setParams]);
 
-  const rawTableData =
-    dataSource ??
-    getItemsFromResponse(data as ResponseType) ??
-    [];
-
-  const tableData = useMemo(
-    () => sortCorrespondenceById(rawTableData) as RecordType[],
-    [rawTableData]
-  );
+  const tableData = useMemo(() => {
+    const rawTableData =
+      dataSource ??
+      getItemsFromResponse(data as ResponseType) ??
+      [];
+    return sortCorrespondenceById(rawTableData) as RecordType[];
+  }, [dataSource, data, getItemsFromResponse]);
 
   const total = (data as any)?.data?.meta?.total || (data as any)?.data?.total || 0;
 

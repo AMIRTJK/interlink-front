@@ -59,11 +59,20 @@ export function getOccupancyColor(pct: number) {
 
 export function useAnimatedCounter(target: number, duration = 900, startDelay = 0) {
   const [count, setCount] = useState(0);
+  const [prevParams, setPrevParams] = useState({ target, duration, startDelay });
   const frameRef = useRef<number | null>(null);
   const startTimeRef = useRef<number | null>(null);
 
-  useEffect(() => {
+  if (
+    prevParams.target !== target ||
+    prevParams.duration !== duration ||
+    prevParams.startDelay !== startDelay
+  ) {
+    setPrevParams({ target, duration, startDelay });
     setCount(0);
+  }
+
+  useEffect(() => {
     startTimeRef.current = null;
     const timeout = setTimeout(() => {
       const animate = (ts: number) => {

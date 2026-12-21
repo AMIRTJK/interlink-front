@@ -29,27 +29,34 @@ export function useCreateRoleModalState({
   const [template, setTemplate] = React.useState("empty");
   const [colorId, setColorId] = React.useState<string | null>(null);
 
-  const resolveTemplatePerms = React.useCallback(
-    (tpl: string): PermModule[] => {
-      if (tpl === "empty") return buildPermModules(allPermNames, []);
-      const card = roleCards.find((c) => c.id === tpl);
-      return buildPermModules(allPermNames, card ? card.permissionNames : []);
-    },
-    [allPermNames, roleCards],
-  );
+  const resolveTemplatePerms = (tpl: string): PermModule[] => {
+    if (tpl === "empty") return buildPermModules(allPermNames, []);
+    const card = roleCards.find((c) => c.id === tpl);
+    return buildPermModules(allPermNames, card ? card.permissionNames : []);
+  };
 
   const [perms, setPerms] = React.useState<PermModule[]>(() =>
     resolveTemplatePerms("empty"),
   );
   const [collapsed, setCollapsed] = React.useState<Record<number, boolean>>({});
   const [activeModuleIdx, setActiveModuleIdx] = React.useState(0);
+  const [prevDeps, setPrevDeps] = React.useState({
+    template,
+    allPermNames,
+    roleCards,
+  });
   const scrollRef = React.useRef<HTMLDivElement>(null);
   const sectionRefs = React.useRef<(HTMLDivElement | null)[]>([]);
 
-  React.useEffect(() => {
+  if (
+    prevDeps.template !== template ||
+    prevDeps.allPermNames !== allPermNames ||
+    prevDeps.roleCards !== roleCards
+  ) {
+    setPrevDeps({ template, allPermNames, roleCards });
     setPerms(resolveTemplatePerms(template));
     setCollapsed({});
-  }, [template, resolveTemplatePerms]);
+  }
 
   const CREATE_ROLE_TEMPLATES = React.useMemo(
     () => [

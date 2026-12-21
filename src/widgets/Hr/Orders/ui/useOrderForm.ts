@@ -1,6 +1,12 @@
 import { useState, useRef, useEffect } from 'react';
 import dayjs from 'dayjs';
-import { IOrderRecord, TOrderStatus } from '../model';
+import { filterValidFiles, toast } from '@shared/lib';
+import {
+  IOrderRecord,
+  MAX_ORDER_ATTACHMENT_MB,
+  ORDER_ATTACHMENT_EXTENSIONS,
+  TOrderStatus,
+} from '../model';
 
 export interface IOrderPointItem {
   id: string;
@@ -56,7 +62,6 @@ export const useOrderForm = (
     initialRecord?.status === 'signed' || initialRecord?.status === 'approved'
   );
   const [attachments, setAttachments] = useState<IOrderAttachment[]>([]);
-  const attachInputRef = useRef<HTMLInputElement>(null);
   const nextIdRef = useRef(1);
   const removeTimersRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
 
@@ -70,7 +75,13 @@ export const useOrderForm = (
   
   const addAttachments = (fileList: FileList | null) => {
     if (!fileList || fileList.length === 0) return;
-    const newFiles: IOrderAttachment[] = Array.from(fileList).map((file) => ({
+    const { valid, errors } = filterValidFiles(Array.from(fileList), {
+      maxMb: MAX_ORDER_ATTACHMENT_MB,
+      ext: ORDER_ATTACHMENT_EXTENSIONS,
+    });
+    errors.forEach((error) => toast.error(error));
+    if (valid.length === 0) return;
+    const newFiles: IOrderAttachment[] = valid.map((file) => ({
       id: `att-${nextIdRef.current++}`,
       name: file.name,
       size: file.size,
@@ -80,7 +91,7 @@ export const useOrderForm = (
 
   const handleAttachInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     addAttachments(e.target.files);
-    if (attachInputRef.current) attachInputRef.current.value = '';
+    e.target.value = '';
   };
 
   const removeAttachment = (id: string) => {
@@ -126,7 +137,6 @@ export const useOrderForm = (
       ministerName, setMinisterName,
       ministerSigned, setMinisterSigned,
       attachments, setAttachments,
-      attachInputRef,
     },
     methods: {
       addAttachments,

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState } from "react";
 import { Modal, Select } from "antd";
 import { IApiFolder } from "./lib";
 
@@ -19,13 +19,17 @@ export const MoveToFolderModal = ({
   onConfirm,
   fileName,
 }: IProps) => {
-  const [selectedFolderId, setSelectedFolderId] = useState<string>("root");
+  const initialFolderId =
+    currentFolderId === null ? "root" : String(currentFolderId);
+  const [selectedFolderId, setSelectedFolderId] = useState<string>(initialFolderId);
+  const [prevSync, setPrevSync] = useState({ isOpen, currentFolderId });
 
-  useEffect(() => {
+  if (prevSync.isOpen !== isOpen || prevSync.currentFolderId !== currentFolderId) {
+    setPrevSync({ isOpen, currentFolderId });
     if (isOpen) {
-      setSelectedFolderId(currentFolderId === null ? "root" : String(currentFolderId));
+      setSelectedFolderId(initialFolderId);
     }
-  }, [isOpen, currentFolderId]);
+  }
 
   const handleConfirm = () => {
     const val = selectedFolderId === "root" ? null : Number(selectedFolderId);

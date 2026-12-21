@@ -1,4 +1,9 @@
-import { _axios, ApiRoutes, resolveMutationErrorMessage } from "@shared/api";
+import {
+  _axios,
+  ApiRoutes,
+  resolveMutationErrorMessage,
+  unwrapApiEnvelope,
+} from "@shared/api";
 import {
   useMutation,
   UseMutationOptions,
@@ -124,7 +129,7 @@ export const useMutationQuery = <
 
       const firstUrl = typeof url === "function" ? url(requestData) : url;
       
-      const firstResponse = await _axios<IApiResponse<TData>>({
+      const firstResponse = await _axios<IApiResponse<TData> | TData>({
         ...requestConfig?.(requestData),
         url: firstUrl,
         method,
@@ -134,15 +139,10 @@ export const useMutationQuery = <
         skipAuth,
       } as CustomAxiosRequestConfig);
 
-      const firstBody = firstResponse.data;
-
-      if (!firstBody.success) {
-        throw new Error(
-          firstBody.message || messages?.error || "Ошибка при выполнении операции",
-        );
-      }
-
-      const firstData = firstBody.data;
+      const firstData = unwrapApiEnvelope<TData>(
+        firstResponse.data,
+        messages?.error || "Ошибка при выполнении операции",
+      );
 
       if (secondQuery) {
         const secondUrl = typeof secondQuery.url === "function" 
@@ -154,7 +154,7 @@ export const useMutationQuery = <
           ? secondQuery.paramsFromFirst(firstData) 
           : undefined;
 
-        const secondResponse = await _axios<IApiResponse<TSecondData>>({
+        const secondResponse = await _axios<IApiResponse<TSecondData> | TSecondData>({
           url: secondUrl,
           method: secondMethod,
           [secondMethod === "POST" ? "data" : "params"]: secondParams,
@@ -162,13 +162,10 @@ export const useMutationQuery = <
           skipAuth,
         } as CustomAxiosRequestConfig);
 
-        const secondBody = secondResponse.data;
-
-        if (!secondBody.success) {
-          throw new Error(secondBody.message || "Ошибка при получении дополнительных данных");
-        }
-
-        return secondBody.data;
+        return unwrapApiEnvelope<TSecondData>(
+          secondResponse.data,
+          "Ошибка при получении дополнительных данных",
+        );
       }
 
       return firstData;

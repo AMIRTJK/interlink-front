@@ -38,7 +38,6 @@ export const usePointerActivity = () => {
   useEffect(() => {
     if (isFocusPinned) {
       clearTimer();
-      setIsActive(true);
       return;
     }
 
@@ -78,6 +77,7 @@ export const usePointerActivity = () => {
   // чтобы панель не зависала видимой после выбора темы кликом.
   const handleControlFocus = useCallback((event: FocusEvent<HTMLElement>) => {
     if (event.target instanceof HTMLElement && event.target.matches(":focus-visible")) {
+      setIsActive(true);
       setIsFocusPinned(true);
     }
   }, []);

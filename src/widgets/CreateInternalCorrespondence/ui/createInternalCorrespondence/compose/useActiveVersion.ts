@@ -27,6 +27,37 @@ type TParams = { location: Pick<Location, "state"> } & Pick<
     | "setCommentsOpen"
   >;
 
+interface INavVersionsState {
+  openVersions?: boolean;
+  targetVersionId?: number | string;
+  targetVersionNum?: string;
+}
+
+const resolveNavTargetVersionId = (
+  navState: INavVersionsState | undefined,
+  allVersions: TDocumentData["allVersions"],
+): string | number | null => {
+  if (!navState?.openVersions) return null;
+  if (navState.targetVersionId) {
+    return Number(navState.targetVersionId);
+  }
+  if (navState.targetVersionNum && allVersions.length > 0) {
+    const found = allVersions.find((v) => {
+      const candidate = v as {
+        id: string | number;
+        version?: string | number;
+        number?: string | number;
+      };
+      return (
+        String(candidate.version || candidate.number) ===
+        String(navState.targetVersionNum)
+      );
+    });
+    if (found) return found.id;
+  }
+  return null;
+};
+
 /**
  * Версия, открытая в редакторе: выбор, последняя версия, предупреждение о
  * версии согласования и переход к версии из navigate state.
@@ -46,12 +77,29 @@ export const useActiveVersion = ({
   setAttachmentsOpen,
   setCommentsOpen,
 }: TParams) => {
+  const navState = location.state as INavVersionsState | undefined;
   const initialActiveVersion =
-    signedVersionId ||
-    (allVersions.length > 0 ? allVersions[allVersions.length - 1].id : null);
+    resolveNavTargetVersionId(navState, allVersions) ??
+    (signedVersionId ||
+      (allVersions.length > 0 ? allVersions[allVersions.length - 1].id : null));
   const [activeVersionId, setActiveVersionId] = useState<
     string | number | null
   >(initialActiveVersion);
+  const [prevNavSync, setPrevNavSync] = useState({
+    locationState: location.state,
+    allVersions,
+  });
+
+  if (
+    prevNavSync.locationState !== location.state ||
+    prevNavSync.allVersions !== allVersions
+  ) {
+    setPrevNavSync({ locationState: location.state, allVersions });
+    const targetVersionId = resolveNavTargetVersionId(navState, allVersions);
+    if (targetVersionId !== null) {
+      setActiveVersionId(targetVersionId);
+    }
+  }
 
   const latestVersion = useMemo(
     () => (allVersions.length > 0 ? allVersions[allVersions.length - 1] : null),
@@ -111,35 +159,24 @@ export const useActiveVersion = ({
   }, [approvers, activeVersionId, allVersions.length, latestVersionId]);
 
   useEffect(() => {
-    const navState = location.state as
-      | {
-          openVersions?: boolean;
-          targetVersionId?: number | string;
-          targetVersionNum?: string;
-        }
-      | undefined;
+    const state = location.state as INavVersionsState | undefined;
+    if (!state?.openVersions) return;
 
-    if (navState?.openVersions) {
-      setVersionsOpen(true);
-      setApproversOpen(false);
-      setSignerOpen(false);
-      setIncomingOpen(false);
-      setAttachmentsOpen(false);
-      setCommentsOpen(false);
-
-      if (navState.targetVersionId) {
-        setActiveVersionId(Number(navState.targetVersionId));
-      } else if (navState.targetVersionNum && allVersions.length > 0) {
-        const found = allVersions.find(
-          (v: any) =>
-            String(v.version || v.number) === String(navState.targetVersionNum),
-        );
-        if (found) {
-          setActiveVersionId(found.id);
-        }
-      }
-    }
-  }, [location.state, allVersions]);
+    setVersionsOpen(true);
+    setApproversOpen(false);
+    setSignerOpen(false);
+    setIncomingOpen(false);
+    setAttachmentsOpen(false);
+    setCommentsOpen(false);
+  }, [
+    location.state,
+    setVersionsOpen,
+    setApproversOpen,
+    setSignerOpen,
+    setIncomingOpen,
+    setAttachmentsOpen,
+    setCommentsOpen,
+  ]);
 
   return {
     activeVersionId,

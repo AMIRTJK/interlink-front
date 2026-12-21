@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef } from "react";
+import { useState, useMemo } from "react";
 import { Shield, Loader2 } from "lucide-react";
 import { SetRoleDTO } from "@entities/hr";
 import { ApiRoutes } from "@shared/api";
@@ -10,10 +10,12 @@ import type { IOption } from "./setRoles/setRolesModel";
 
 export const SetUserRole = () => {
   const [selectedUserId, setSelectedUserId] = useState("");
+  const [selectedUserOption, setSelectedUserOption] = useState<IOption | null>(
+    null,
+  );
   const [selectedRoles, setSelectedRoles] = useState<string[]>([]);
   const [errors, setErrors] = useState({ user: false, roles: false });
   const [userSearch, setUserSearch] = useState("");
-  const seenUsersRef = useRef<Map<string, IOption>>(new Map());
 
   const handleUserSearch = useDebouncedCallback((q: unknown) => {
     setUserSearch(String(q ?? "").trim());
@@ -66,7 +68,6 @@ export const SetUserRole = () => {
         initials,
       };
     });
-    mapped.forEach((o) => seenUsersRef.current.set(o.value, o));
     return mapped;
   }, [usersData]);
 
@@ -111,9 +112,12 @@ export const SetUserRole = () => {
           <SingleSelect
             options={userOptions}
             value={selectedUserId}
-            selectedOption={seenUsersRef.current.get(selectedUserId) ?? null}
+            selectedOption={selectedUserOption}
             onChange={(v) => {
               setSelectedUserId(v);
+              const found = userOptions.find((o) => o.value === v);
+              if (found) setSelectedUserOption(found);
+              else if (!v) setSelectedUserOption(null);
               setErrors((p) => ({ ...p, user: false }));
             }}
             onSearch={handleUserSearch}

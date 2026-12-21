@@ -3,7 +3,6 @@ import { Form, Select } from "antd";
 import { DefaultOptionType } from "antd/es/select";
 import {
 	CSSProperties,
-	ReactElement,
 	useEffect,
 	useState,
 	useMemo,
@@ -72,19 +71,20 @@ export const SelectField = ({
 	const [searchTerm, setSearchTerm] = useState("");
 	const usedSearchParamKey = searchParamKey || "name";
 
-	const extraParamsString = useMemo(
-		() => JSON.stringify(extraParams || {}),
-		[extraParams],
-	);
+	const extraParamsString = JSON.stringify(extraParams || {});
+
+	const stableExtraParams = useMemo<
+		Record<string, string | number | boolean | undefined>
+	>(() => JSON.parse(extraParamsString), [extraParamsString]);
 
 	const queryParams = useMemo(
 		() => ({
 			...(props.showSearch && searchTerm
 				? { [usedSearchParamKey]: searchTerm }
 				: {}),
-			...extraParams,
+			...stableExtraParams,
 		}),
-		[props.showSearch, usedSearchParamKey, searchTerm, extraParamsString],
+		[props.showSearch, usedSearchParamKey, searchTerm, stableExtraParams],
 	);
 
 	const { data, refetch, isFetching } = useGetQuery<unknown>({

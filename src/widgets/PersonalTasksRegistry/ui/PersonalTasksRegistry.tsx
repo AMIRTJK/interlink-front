@@ -23,6 +23,7 @@ const cacheOptions = {
 const TASK_INVALIDATE_KEYS = [ApiRoutes.PERSONAL_TASKS, ApiRoutes.PERSONAL_ANALYTICS];
 
 const SEARCH_DEBOUNCE_MS = 400;
+const EMPTY_TASKS: IPersonalTask[] = [];
 
 export const PersonalTasksRegistry = memo(() => {
   const [searchQuery, setSearchQuery] = useState("");
@@ -90,9 +91,15 @@ export const PersonalTasksRegistry = memo(() => {
   const { user: currentUser } = useCurrentUser();
   const userData = tokenControl.getUserData();
   const userName = getUserName(currentUser || userData?.data?.user || userData?.user || userData?.data || userData);
-  const tasks: IPersonalTask[] = rawTasks?.data || [];
+  const tasks: IPersonalTask[] = useMemo(
+    () => rawTasks?.data || EMPTY_TASKS,
+    [rawTasks],
+  );
   const stats = useMemo(() => calculateStats(tasks), [tasks]);
-  const listTasks: IPersonalTask[] = debouncedSearch ? rawSearchedTasks?.data || [] : tasks;
+  const listTasks: IPersonalTask[] = useMemo(
+    () => (debouncedSearch ? rawSearchedTasks?.data || EMPTY_TASKS : tasks),
+    [debouncedSearch, rawSearchedTasks, tasks],
+  );
   const filteredTasks = useMemo(() => getFilteredTasks(listTasks, filterTab, sortConfig), [listTasks, filterTab, sortConfig]);
 
   const handleSortChange = useCallback((field: TSortField) => {

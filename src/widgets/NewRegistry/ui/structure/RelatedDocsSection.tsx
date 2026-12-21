@@ -59,7 +59,9 @@ export const RelatedDocsSection: React.FC<IRelatedDocsSectionProps> = ({
       <div className="flex items-center gap-3 overflow-x-auto py-1 px-1 scrollbar-thin scrollbar-thumb-slate-200 dark:scrollbar-thumb-slate-700">
         {hasPairs
           ? relatedDocuments!.map((rel, index) => (
-              <React.Fragment key={index}>
+              <React.Fragment
+                key={`${rel.incoming?.id ?? "none"}-${rel.outgoing?.id ?? "none"}-${rel.link_type ?? rel.type ?? "link"}`}
+              >
                 {index > 0 && (
                   <div className="flex items-center text-slate-300 dark:text-slate-600 shrink-0">
                     <ArrowRight size={18} className="stroke-[2]" />

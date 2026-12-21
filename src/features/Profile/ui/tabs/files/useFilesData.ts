@@ -26,9 +26,10 @@ export const useFilesData = (params: IFilesParams) => {
 
 	const folders = getArrayData(foldersQuery.data?.data);
 	const rawFilesData = filesQuery.data?.data;
-	const files: IApiFile[] = Array.isArray(rawFilesData)
-		? rawFilesData
-		: rawFilesData?.data ?? [];
+	const files = useMemo<IApiFile[]>(
+		() => (Array.isArray(rawFilesData) ? rawFilesData : (rawFilesData?.data ?? [])),
+		[rawFilesData],
+	);
 
 	const filesPagination = {
 		total: rawFilesData?.total ?? 0,
@@ -44,7 +45,7 @@ export const useFilesData = (params: IFilesParams) => {
 				manualOrderMap,
 				params.sort,
 			),
-		[rawSharedFilesData, params.sort, params.dir, manualOrderMap],
+		[rawSharedFilesData, params.sort, manualOrderMap],
 	);
 	const sharedFolders = getArrayData(sharedFoldersQuery.data?.data);
 
@@ -157,7 +158,7 @@ export const useFilesData = (params: IFilesParams) => {
 			manualOrderMap,
 			params.sort,
 		);
-	}, [files, params.sort, params.dir, manualOrderMap]);
+	}, [files, params.sort, manualOrderMap]);
 
 	const currentFiles = useMemo(() => {
 		const actId = params.activeFolderId;
@@ -168,7 +169,7 @@ export const useFilesData = (params: IFilesParams) => {
 			(f) => f.folder_id !== null && Number(f.folder_id) === Number(actId),
 		);
 		return sortByManualOrder(filtered, manualOrderMap, params.sort);
-	}, [files, params.activeFolderId, params.sort, params.dir, manualOrderMap]);
+	}, [files, params.activeFolderId, params.sort, manualOrderMap]);
 
 	const currentFolders = useMemo(() => {
 		const actId = params.activeFolderId;

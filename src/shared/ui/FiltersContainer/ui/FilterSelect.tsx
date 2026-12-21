@@ -1,4 +1,4 @@
-import { FC, useEffect, useState } from "react";
+import { FC, useState } from "react";
 import { IFilterItem } from "../model";
 import { Form, Select } from "antd";
 import { useDebouncedCallback, useDynamicSearchParams } from "@shared/lib";
@@ -9,8 +9,16 @@ interface IProps {
 
 export const FilterSelect: FC<IProps> = ({ config }) => {
   const { params, setParams } = useDynamicSearchParams();
-  const [value, setValue] = useState<string | undefined>(undefined);
   const { placeholder, name, options = [] } = config;
+  const urlValue = params[name];
+  const [value, setValue] = useState<string | undefined>(urlValue);
+  const [prevUrlValue, setPrevUrlValue] = useState<string | undefined>(urlValue);
+
+  // Синхронизация с URL (например, при сбросе фильтров)
+  if (prevUrlValue !== urlValue) {
+    setPrevUrlValue(urlValue);
+    setValue(urlValue);
+  }
 
   const debouncedChange = useDebouncedCallback((val: unknown) => {
     setParams(name, val);
@@ -21,11 +29,6 @@ export const FilterSelect: FC<IProps> = ({ config }) => {
     // Если пользователь стер значение, отправляем пустую строку или undefined
     debouncedChange(selectedValue || undefined);
   };
-
-  // Синхронизация с URL (например, при сбросе фильтров)
-  useEffect(() => {
-    setValue(params[name]);
-  }, [params[name]]);
 
   return (
     <Form.Item name={name} noStyle>

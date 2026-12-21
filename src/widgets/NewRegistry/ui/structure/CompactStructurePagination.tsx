@@ -50,23 +50,26 @@ export const CompactStructurePagination: React.FC<ICompactStructurePaginationPro
           <ChevronLeft size={13} />
         </button>
 
-        {Array.from({ length: totalPages }, (_, index) => (
-          <button
-            key={index}
-            type="button"
-            onClick={() => onPageChange(index)}
-            aria-label={`Страница структуры ${index + 1}`}
-            aria-current={index === pageIndex}
-            className={cn(
-              "min-w-[22px] h-6 px-1.5 rounded-md text-[11px] font-bold transition-all cursor-pointer border",
-              index === pageIndex
-                ? "bg-th-accent-600 border-th-accent-600 text-white shadow-xs"
-                : "bg-white dark:bg-th-raised border-slate-200 dark:border-th-higher text-slate-500 dark:text-slate-300 hover:border-th-accent-400 hover:text-th-accent-600 dark:hover:text-th-accent-400",
-            )}
-          >
-            {index + 1}
-          </button>
-        ))}
+        {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNumber) => {
+          const targetIndex = pageNumber - 1;
+          return (
+            <button
+              key={`page-${pageNumber}`}
+              type="button"
+              onClick={() => onPageChange(targetIndex)}
+              aria-label={`Страница структуры ${pageNumber}`}
+              aria-current={targetIndex === pageIndex}
+              className={cn(
+                "min-w-[22px] h-6 px-1.5 rounded-md text-[11px] font-bold transition-all cursor-pointer border",
+                targetIndex === pageIndex
+                  ? "bg-th-accent-600 border-th-accent-600 text-white shadow-xs"
+                  : "bg-white dark:bg-th-raised border-slate-200 dark:border-th-higher text-slate-500 dark:text-slate-300 hover:border-th-accent-400 hover:text-th-accent-600 dark:hover:text-th-accent-400",
+              )}
+            >
+              {pageNumber}
+            </button>
+          );
+        })}
 
         <button
           type="button"

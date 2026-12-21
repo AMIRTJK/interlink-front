@@ -1,4 +1,4 @@
-import { FC, useEffect, useState } from "react";
+import { ChangeEvent, FC, useState } from "react";
 import { IFilterItem } from "../model";
 import { Form, Input } from "antd";
 import { useDebouncedCallback, useDynamicSearchParams } from "@shared/lib";
@@ -10,28 +10,28 @@ interface IProps {
 export const FilterInput: FC<IProps> = ({ config }) => {
   const { params, setParams } = useDynamicSearchParams();
 
-  const [value, setValue] = useState("");
-
   const { placeholder, name, inputProps } = config;
+  const urlValue = params[name] ?? "";
+  const [value, setValue] = useState(urlValue);
+  const [prevUrlValue, setPrevUrlValue] = useState(urlValue);
+
+  if (prevUrlValue !== urlValue) {
+    setPrevUrlValue(urlValue);
+    setValue(urlValue);
+  }
 
   const currentPlaceholder = Array.isArray(placeholder)
     ? placeholder[0]
     : placeholder;
 
-  const debouncedChange = useDebouncedCallback((value: unknown) => {
-    setParams(name, value);
+  const debouncedChange = useDebouncedCallback((val: unknown) => {
+    setParams(name, val);
   }, 400);
 
-  const handleChange = (e: any) => {
+  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     setValue(e.target.value);
     debouncedChange(e.target.value);
   };
-
-  useEffect(() => {
-    if (params[name] !== value) {
-      setValue(params[name]);
-    }
-  }, []);
 
   return (
     <Form.Item name={name} noStyle>

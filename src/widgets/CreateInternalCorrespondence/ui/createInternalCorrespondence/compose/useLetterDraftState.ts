@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 
-import { toast } from "@shared/lib";
+import { filterValidFiles, toast } from "@shared/lib";
 
 import {
   ATTACHMENT_EXTENSIONS,
@@ -26,26 +26,21 @@ export const useLetterDraftState = () => {
     // Сбрасываем input сразу: иначе повторный выбор того же файла не даст change.
     e.target.value = "";
 
-    const accepted: AttachedFile[] = [];
-    // Лимит общий на письмо, поэтому считаем и уже загруженные вложения.
-    let freeSlots = MAX_ATTACHMENTS - attachments.length;
+    const { valid, errors } = filterValidFiles(picked, {
+      maxMb: MAX_ATTACHMENT_SIZE_MB,
+      ext: ATTACHMENT_EXTENSIONS,
+    });
+    errors.forEach((error) => toast.error(error));
 
-    for (const f of picked) {
+    // Лимит общий на письмо, поэтому считаем и уже загруженные вложения.
+    const freeSlots = Math.max(0, MAX_ATTACHMENTS - attachments.length);
+    if (valid.length > freeSlots) {
+      toast.error(`К письму можно прикрепить не больше ${MAX_ATTACHMENTS} файлов`);
+    }
+
+    const accepted: AttachedFile[] = valid.slice(0, freeSlots).map((f) => {
       const ext = f.name.split(".").pop()?.toLowerCase() ?? "";
-      if (!ATTACHMENT_EXTENSIONS.includes(ext)) {
-        toast.error(`«${f.name}»: недопустимый формат файла`);
-        continue;
-      }
-      if (f.size > MAX_ATTACHMENT_SIZE_MB * 1024 * 1024) {
-        toast.error(`«${f.name}»: файл больше ${MAX_ATTACHMENT_SIZE_MB} МБ`);
-        continue;
-      }
-      if (freeSlots <= 0) {
-        toast.error(`К письму можно прикрепить не больше ${MAX_ATTACHMENTS} файлов`);
-        break;
-      }
-      freeSlots -= 1;
-      accepted.push({
+      return {
         id: `f-${Date.now()}-${f.name}`,
         name: f.name,
         size: formatFileSize(f.size),
@@ -53,8 +48,8 @@ export const useLetterDraftState = () => {
         // Сам файл держим в стейте до сохранения — он уйдёт на бэкенд
         // вместе с письмом (multipart), отдельной загрузки вложений нет.
         file: f,
-      });
-    }
+      };
+    });
 
     if (accepted.length) setAttachments((prev) => [...prev, ...accepted]);
   };

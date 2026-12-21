@@ -21,27 +21,21 @@ import { useRoleUserCounts } from "./useRoleUserCounts";
 
 export function useRolesViewState() {
   const { toasts, addToast, removeToast } = useToasts();
-  const [selectedRoleId, setSelectedRoleId] = React.useState<string | null>(
-    null,
-  );
+  const [selectedRoleId, setSelectedRoleId] = React.useState<string | null>(null);
   const [drawerOpen, setDrawerOpen] = React.useState(true);
   const [isFirstOpen, setIsFirstOpen] = React.useState(false);
   const [pulsingCardId, setPulsingCardId] = React.useState<string | null>(null);
   const [viewMode, setViewMode] = React.useState<RolesViewMode>(() => {
     try {
       const saved = localStorage.getItem(ROLES_VIEW_MODE_STORAGE_KEY);
-      if (saved === "block" || saved === "registry") {
-        return saved;
-      }
+      if (saved === "block" || saved === "registry") return saved;
     } catch {
       // ignore
     }
     return "block";
   });
   const [viewTransitioning, setViewTransitioning] = React.useState(false);
-  const [checkedUsers, setCheckedUsers] = React.useState<Set<string>>(
-    new Set(),
-  );
+  const [checkedUsers, setCheckedUsers] = React.useState<Set<string>>(() => new Set());
   const [searchQuery, setSearchQuery] = React.useState("");
   const [currentPage, setCurrentPage] = React.useState(1);
   const [showCreateRole, setShowCreateRole] = React.useState(false);
@@ -111,21 +105,21 @@ export function useRolesViewState() {
     [rolesList, allPermNames, roleUserCounts],
   );
 
-  // Выбор первой роли по умолчанию
-  React.useEffect(() => {
-    if (roleCards.length > 0 && selectedRoleId === null && drawerOpen) {
-      setSelectedRoleId(roleCards[0].id);
-    }
-  }, [roleCards, selectedRoleId, drawerOpen]);
+  // Выбор первой роли по умолчанию и сброс пагинации при смене фильтров
+  const firstRoleId = roleCards[0]?.id ?? null;
+  if (firstRoleId !== null && selectedRoleId === null && drawerOpen) {
+    setSelectedRoleId(firstRoleId);
+  }
 
-  const selectedCard =
-    roleCards.find((c) => c.id === selectedRoleId) ?? null;
+  const [prevPageKey, setPrevPageKey] = React.useState({ selectedRoleId, searchQuery });
+  if (prevPageKey.selectedRoleId !== selectedRoleId || prevPageKey.searchQuery !== searchQuery) {
+    setPrevPageKey({ selectedRoleId, searchQuery });
+    if (currentPage !== 1) setCurrentPage(1);
+  }
+
+  const selectedCard = roleCards.find((c) => c.id === selectedRoleId) ?? null;
   const selectedRoleName = selectedCard?.name ?? null;
   const isRoleFiltered = drawerOpen && selectedRoleName !== null;
-
-  React.useEffect(() => {
-    setCurrentPage(1);
-  }, [selectedRoleId, searchQuery]);
 
   // Пользователи (для таблицы) — фильтр по выбранной роли + поиск
   const usersParams = React.useMemo(() => {
@@ -149,14 +143,8 @@ export function useRolesViewState() {
     },
   });
 
-  const rawUsers = React.useMemo(
-    () => unwrapList<IAdminUser>(usersData),
-    [usersData],
-  );
-  const displayedUsers = React.useMemo(
-    () => rawUsers.map(adaptTableUser),
-    [rawUsers],
-  );
+  const rawUsers = React.useMemo(() => unwrapList<IAdminUser>(usersData), [usersData]);
+  const displayedUsers = React.useMemo(() => rawUsers.map(adaptTableUser), [rawUsers]);
   const totalUsers = React.useMemo(() => {
     const d = usersData as
       | { data?: { total?: number }; total?: number }

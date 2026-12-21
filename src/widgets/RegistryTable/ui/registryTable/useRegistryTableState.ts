@@ -11,6 +11,11 @@ interface IParams {
   extraParams?: Record<string, unknown>;
 }
 
+interface IRegistryLocationState {
+  openBookModal?: boolean;
+  savedCorrespondenceId?: string | number;
+}
+
 export const useRegistryTableState = ({ type, extraParams }: IParams) => {
   const tabFromParams = extraParams?.tab;
 
@@ -19,11 +24,16 @@ export const useRegistryTableState = ({ type, extraParams }: IParams) => {
   const initialTab =
     typeof tabFromParams === "string" ? tabFromParams : defaultTab;
 
-  const [currentTab, setCurrentTab] = useState(initialTab);
-  const [correspondenceId, setCorrespondenceId] = useState<string | number>();
-
   const navigate = useNavigate();
   const location = useLocation();
+  const locationState = location.state as IRegistryLocationState | null;
+  const shouldOpenBookModal = Boolean(locationState?.openBookModal);
+  const savedCorrespondenceId = locationState?.savedCorrespondenceId;
+
+  const [currentTab, setCurrentTab] = useState(initialTab);
+  const [correspondenceId, setCorrespondenceId] = useState<string | number | undefined>(() =>
+    shouldOpenBookModal && savedCorrespondenceId ? savedCorrespondenceId : undefined,
+  );
 
   const [searchParams] = useSearchParams();
   const folderId = searchParams.get("folderId");
@@ -87,7 +97,18 @@ export const useRegistryTableState = ({ type, extraParams }: IParams) => {
 
   const showExpandRow = type.includes("internal");
 
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(shouldOpenBookModal);
+  const [prevLocationState, setPrevLocationState] = useState(location.state);
+
+  if (location.state !== prevLocationState) {
+    setPrevLocationState(location.state);
+    if (shouldOpenBookModal) {
+      setIsModalOpen(true);
+      if (savedCorrespondenceId) {
+        setCorrespondenceId(savedCorrespondenceId);
+      }
+    }
+  }
 
   const handleOpenModal = () => {
     setIsModalOpen(true);
@@ -98,15 +119,10 @@ export const useRegistryTableState = ({ type, extraParams }: IParams) => {
   };
 
   useEffect(() => {
-    if (location.state && (location.state as any).openBookModal) {
-      setIsModalOpen(true);
-      if ((location.state as any).savedCorrespondenceId) {
-        setCorrespondenceId((location.state as any).savedCorrespondenceId);
-      }
-
+    if (shouldOpenBookModal) {
       window.history.replaceState({}, document.title);
     }
-  }, [location.state]);
+  }, [shouldOpenBookModal, location.state]);
 
   const handleNavigateToExecution = (fromModal = false) => {
     navigate(

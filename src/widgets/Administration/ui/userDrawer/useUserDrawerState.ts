@@ -20,6 +20,19 @@ const samePermList = (a: string[], b: string[]) => {
   return b.every((item) => setA.has(item));
 };
 
+const parseUserPerms = (userPermsData: unknown) => {
+  const raw =
+    (userPermsData as { data?: Record<string, unknown> } | undefined)?.data ||
+    (userPermsData as Record<string, unknown> | undefined);
+  if (!raw) return null;
+  return {
+    roles: extractPermNames(raw.roles),
+    rolePerms: extractPermNames(raw.role_permissions),
+    direct: extractPermNames(raw.direct_permissions),
+    denied: extractPermNames(raw.denied_permissions),
+  };
+};
+
 export function useUserDrawerState({
   user,
   allPermNames,
@@ -37,28 +50,49 @@ export function useUserDrawerState({
     options: { enabled: !!user.id, refetchOnWindowFocus: false, staleTime: 0 },
   });
 
-  const [perms, setPerms] = React.useState<PermModule[] | null>(null);
-  const [staggerGen, setStaggerGen] = React.useState(0);
-  const [resolvedRoles, setResolvedRoles] = React.useState<string[]>(user.roles);
-  const [rolePermNames, setRolePermNames] = React.useState<string[]>([]);
-  const [serverDirect, setServerDirect] = React.useState<string[]>([]);
-  const [serverDenied, setServerDenied] = React.useState<string[]>([]);
+  const parsed = React.useMemo(
+    () => parseUserPerms(userPermsData),
+    [userPermsData],
+  );
+  const resolvedRoles = parsed?.roles.length ? parsed.roles : user.roles;
+  const rolePermNames = parsed?.rolePerms ?? [];
 
-  React.useEffect(() => {
-    const raw = userPermsData?.data || userPermsData;
-    if (!raw) return;
-    const roles = extractPermNames((raw as { roles?: unknown })?.roles);
-    const rolePerms = extractPermNames((raw as { role_permissions?: unknown })?.role_permissions);
-    const direct = extractPermNames((raw as { direct_permissions?: unknown })?.direct_permissions);
-    const denied = extractPermNames((raw as { denied_permissions?: unknown })?.denied_permissions);
-    if (roles.length) setResolvedRoles(roles);
-    setRolePermNames(rolePerms);
-    setServerDirect(direct);
-    setServerDenied(denied);
-    setPerms(applyEffectiveState(baseSkeleton, new Set(rolePerms), direct, denied));
-    setStaggerGen((g) => g + 1);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userPermsData]);
+  const [perms, setPerms] = React.useState<PermModule[] | null>(() =>
+    parsed
+      ? applyEffectiveState(
+          baseSkeleton,
+          new Set(parsed.rolePerms),
+          parsed.direct,
+          parsed.denied,
+        )
+      : null,
+  );
+  const [staggerGen, setStaggerGen] = React.useState(0);
+  const [serverDirect, setServerDirect] = React.useState<string[]>(
+    () => parsed?.direct ?? [],
+  );
+  const [serverDenied, setServerDenied] = React.useState<string[]>(
+    () => parsed?.denied ?? [],
+  );
+  const [prevUserPermsData, setPrevUserPermsData] =
+    React.useState(userPermsData);
+
+  if (prevUserPermsData !== userPermsData) {
+    setPrevUserPermsData(userPermsData);
+    if (parsed) {
+      setServerDirect(parsed.direct);
+      setServerDenied(parsed.denied);
+      setPerms(
+        applyEffectiveState(
+          baseSkeleton,
+          new Set(parsed.rolePerms),
+          parsed.direct,
+          parsed.denied,
+        ),
+      );
+      setStaggerGen((g) => g + 1);
+    }
+  }
 
   const updateDirectM = useMutationQuery({
     url: () => ApiRoutes.UPDATE_USER_DIRECT_PERMISSIONS.replace(":id", user.id),

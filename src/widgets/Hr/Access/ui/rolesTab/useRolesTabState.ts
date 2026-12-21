@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { Modal } from "antd";
 import { useGetQuery, useMutationQuery } from "@shared/lib";
 import { ApiRoutes } from "@shared/api";
@@ -7,22 +7,13 @@ import { normalizeAccessUsers } from "../../lib";
 import type { IAccessUser } from "../../model";
 import { useRoleUserCounts } from "./useRoleUserCounts";
 
-export function useRolesTabState() {
-  const [selectedRole, setSelectedRole] = useState<{
-    id: number;
-    name: string;
-    permissions?: string[] | { name: string }[];
-  } | null>(null);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [isCreateOpen, setIsCreateOpen] = useState(false);
-  const [isCreateUiPermOpen, setIsCreateUiPermOpen] = useState(false);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [rolesPage, setRolesPage] = useState(1);
-  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
-  const [viewingUser, setViewingUser] = useState<IAccessUser | null>(null);
-  const [editingUser, setEditingUser] = useState<IAdminUser | null>(null);
-  const [isFormOpen, setIsFormOpen] = useState(false);
+interface IRoleListItem {
+  id: number;
+  name: string;
+  permissions?: string[] | { name: string }[];
+}
 
+export function useRolesTabState() {
   const { data: rolesData } = useGetQuery({
     url: ApiRoutes.GET_ROLES,
     useToken: true,
@@ -45,13 +36,54 @@ export function useRolesTabState() {
     const raw = (rolesData?.data?.data ||
       rolesData?.data ||
       rolesData ||
-      []) as {
-      id: number;
-      name: string;
-      permissions?: string[] | { name: string }[];
-    }[];
+      []) as IRoleListItem[];
     return Array.isArray(raw) ? raw : [];
   }, [rolesData]);
+
+  const [selectedRole, setSelectedRole] = useState<IRoleListItem | null>(() =>
+    rolesList.length > 0 ? rolesList[0] : null,
+  );
+  const [searchQuery, setSearchQuery] = useState("");
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [isCreateUiPermOpen, setIsCreateUiPermOpen] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [rolesPage, setRolesPage] = useState(1);
+  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  const [viewingUser, setViewingUser] = useState<IAccessUser | null>(null);
+  const [editingUser, setEditingUser] = useState<IAdminUser | null>(null);
+  const [isFormOpen, setIsFormOpen] = useState(false);
+
+  const [prevRolesCount, setPrevRolesCount] = useState(rolesList.length);
+  if (prevRolesCount !== rolesList.length) {
+    setPrevRolesCount(rolesList.length);
+    setRolesPage(1);
+  }
+
+  const [prevRolesList, setPrevRolesList] = useState(rolesList);
+  if (prevRolesList !== rolesList) {
+    setPrevRolesList(rolesList);
+    if (rolesList.length > 0) {
+      const next = !selectedRole
+        ? rolesList[0]
+        : (rolesList.find((r) => r.id === selectedRole.id) ?? selectedRole);
+      if (next !== selectedRole) {
+        setSelectedRole(next);
+      }
+    }
+  }
+
+  const selectedRoleId = selectedRole?.id;
+  const [prevUsersFilter, setPrevUsersFilter] = useState({
+    roleId: selectedRoleId,
+    search: searchQuery,
+  });
+  if (
+    prevUsersFilter.roleId !== selectedRoleId ||
+    prevUsersFilter.search !== searchQuery
+  ) {
+    setPrevUsersFilter({ roleId: selectedRoleId, search: searchQuery });
+    setCurrentPage(1);
+  }
 
   const roleUserCounts = useRoleUserCounts(rolesList);
 
@@ -59,24 +91,6 @@ export function useRolesTabState() {
     const start = (rolesPage - 1) * 6;
     return rolesList.slice(start, start + 6);
   }, [rolesList, rolesPage]);
-
-  useEffect(() => {
-    setRolesPage(1);
-  }, [rolesList.length]);
-
-  // Функциональный апдейтер: выбранная роль берётся из state, а не из
-  // замыкания, поэтому эффекту достаточно зависеть от списка ролей.
-  useEffect(() => {
-    if (rolesList.length === 0) return;
-    setSelectedRole((prev) => {
-      if (!prev) return rolesList[0];
-      return rolesList.find((r) => r.id === prev.id) ?? prev;
-    });
-  }, [rolesList]);
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [selectedRole?.id, searchQuery]);
 
   const { data: usersData, isLoading: usersLoading } = useGetQuery({
     url: ApiRoutes.GET_USERS,

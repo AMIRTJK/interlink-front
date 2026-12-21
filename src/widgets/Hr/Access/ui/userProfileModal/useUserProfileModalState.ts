@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { Modal } from "antd";
 import { IAccessUser } from "../../model";
 import { extractPermNames } from "../../lib";
@@ -49,10 +49,7 @@ export function useUserProfileModalState({
 
   const isDataLoading = isLoading || !isInitialized;
 
-  useEffect(() => {
-    if (isInitialized || !detailData || !userPermsData || rolesList.length === 0) {
-      return;
-    }
+  if (!isInitialized && detailData && userPermsData && rolesList.length > 0) {
     const rawRoles = detailData?.data?.roles || detailData?.roles;
     const roleNames: string[] = extractPermNames(rawRoles);
     if (roleNames.length) {
@@ -69,7 +66,7 @@ export function useUserProfileModalState({
     setServerDirect(direct);
     setServerDenied(denied);
     setIsInitialized(true);
-  }, [detailData, userPermsData, isInitialized, rolesList]);
+  }
 
   const { updateRolesM, updateDirectM, updateDeniedM, updateStatusM } =
     useUserProfileMutations(user.id, userPermsUrl);

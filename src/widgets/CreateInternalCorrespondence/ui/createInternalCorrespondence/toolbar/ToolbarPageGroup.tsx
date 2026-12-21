@@ -84,7 +84,7 @@ export const ToolbarPageGroup = ({
         <input
           ref={wordInputRef}
           type="file"
-          accept=".docx,.doc,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+          accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
           className="hidden"
           onChange={handleImportWord}
         />

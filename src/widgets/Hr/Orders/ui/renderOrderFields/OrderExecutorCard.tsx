@@ -1,6 +1,7 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { X, UploadCloud, FileText, ShieldCheck } from 'lucide-react';
 import { Select } from 'antd';
+import { ORDER_ATTACHMENT_ACCEPT } from '../../model';
 import {
   SectionTitle,
   OrderUserOptionLabel,
@@ -24,8 +25,18 @@ export const OrderExecutorCard = ({
   executorsLoading,
   onExecutorSearch,
 }: IProps) => {
-  const seenRef = useRef<Map<number, IOrderUserOption>>(new Map());
-  executors.forEach((u) => seenRef.current.set(u.id, u));
+  const attachInputRef = useRef<HTMLInputElement>(null);
+  const [cachedExecutor, setCachedExecutor] = useState<IOrderUserOption | null>(null);
+  const matchedExecutor = executors.find((u) => u.id === state.executorId) ?? null;
+
+  if (
+    matchedExecutor &&
+    (cachedExecutor?.id !== matchedExecutor.id ||
+      cachedExecutor.name !== matchedExecutor.name ||
+      cachedExecutor.photo !== matchedExecutor.photo)
+  ) {
+    setCachedExecutor(matchedExecutor);
+  }
 
   return (
   <div className="w-full lg:w-[320px] flex flex-col gap-6 shrink-0">
@@ -36,7 +47,11 @@ export const OrderExecutorCard = ({
           <label className={labelCls}>ВЫБРАТЬ ИСПОЛНИТЕЛЯ *</label>
           <Select
             value={state.executorId || undefined}
-            onChange={(val) => state.setExecutorId(val)}
+            onChange={(val) => {
+              state.setExecutorId(val);
+              const picked = executors.find((u) => u.id === val) ?? null;
+              if (picked) setCachedExecutor(picked);
+            }}
             placeholder="Выберите исполнителя"
             style={selectStyle}
             options={executors.map((u) => ({ value: u.id, label: u.name, user: u }))}
@@ -44,7 +59,7 @@ export const OrderExecutorCard = ({
             labelRender={(props) => {
               const user =
                 executors.find((u) => u.id === props.value) ??
-                seenRef.current.get(Number(props.value));
+                (cachedExecutor?.id === Number(props.value) ? cachedExecutor : undefined);
               return user ? <OrderUserOptionLabel user={user} size="sm" /> : props.label;
             }}
             showSearch
@@ -65,8 +80,15 @@ export const OrderExecutorCard = ({
 
       <div className="border-t border-slate-100 mt-6 pt-6 dark:border-th-high">
         <SectionTitle num={4} title="ЗАГРУЗИТЬ ПРИЛОЖЕНИЕ" />
-        <input type="file" multiple ref={state.attachInputRef} onChange={methods.handleAttachInputChange} className="hidden" />
-        <div onClick={() => state.attachInputRef.current?.click()} className="border-2 border-dashed border-th-accent-200 bg-th-accent-50/50 hover:bg-th-accent-50 rounded-xl p-5 text-center cursor-pointer transition-colors group dark:bg-th-accent-900/35 dark:hover:bg-th-accent-900/50 dark:border-th-accent-800/50">
+        <input
+          type="file"
+          multiple
+          accept={ORDER_ATTACHMENT_ACCEPT}
+          ref={attachInputRef}
+          onChange={methods.handleAttachInputChange}
+          className="hidden"
+        />
+        <div onClick={() => attachInputRef.current?.click()} className="border-2 border-dashed border-th-accent-200 bg-th-accent-50/50 hover:bg-th-accent-50 rounded-xl p-5 text-center cursor-pointer transition-colors group dark:bg-th-accent-900/35 dark:hover:bg-th-accent-900/50 dark:border-th-accent-800/50">
           <UploadCloud size={28} className="text-th-accent-500 dark:text-th-accent-400 mx-auto mb-2 group-hover:scale-110 transition-transform" />
           <p className="text-th-accent-600 dark:text-th-accent-400 font-medium text-[13px] mb-1">Нажмите для выбора файла</p>
           <p className="text-[10px] text-th-accent-400/80 uppercase">PDF, DOC, DOCX, JPG, PNG (макс. 10 МБ)</p>

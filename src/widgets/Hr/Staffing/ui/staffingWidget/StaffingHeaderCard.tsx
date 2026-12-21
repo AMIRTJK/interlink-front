@@ -65,7 +65,7 @@ export function StaffingHeaderCard({
           <input
             ref={pdfInputRef}
             type="file"
-            accept=".pdf"
+            accept=".pdf,application/pdf"
             className="hidden"
             onChange={onPdfChange}
           />

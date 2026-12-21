@@ -1,7 +1,7 @@
 # Продакшен-качество — трекер прогресса
 
 Аудит и план: [docs/AUDIT-2026-12-18.md](../AUDIT-2026-12-18.md).
-Ветка: `am` (долгоживущая). PR [AMIRTJK/interlink-front#546](https://github.com/AMIRTJK/interlink-front/pull/546) с аудитом уже смержен; этапы 1–4 и первая половина 6 закоммичены в 2f206fa9, завершение этапа 6 — отдельным коммитом и PR. Новый PR — только по просьбе пользователя.
+Ветка: `am` (долгоживущая). Смержены в `main`: #546 (аудит), #547 (этапы 1–4 + первая волна 6), #548 (завершение этапа 6), #549 (этап 5 + первая часть этапов 7 и 10). Новый PR — только по просьбе пользователя.
 
 ## Как продолжить (для следующей сессии / другого аккаунта)
 
@@ -31,12 +31,12 @@
 | 2 | Удаление CKEditor | ✅ закоммичено (2f206fa9) |
 | 3 | Зелёная сборка и CI | ✅ закоммичено (2f206fa9) |
 | 4 | Обновления в рамках мажоров и чистка | ✅ закоммичено (2f206fa9) |
-| 5 / 5б | Инструменты и строгость (TS 6, ESLint 10, boundaries) | ✅ 5 сделан (см. журнал 21.12, этап 5); prettier/stylelint — ждёт решения пользователя; 5б не начат |
-| 6 | Размер файлов (83 файла, §9.4 аудита) | ✅ смержено (PR #548) (вторая волна — 6 параллельных агентов, 21.12). Больше 250 строк остались только файлы-данные (`translations.ts`, `entities/hr/model.ts`, `api-routes.ts`, `CIC/lib/constants.ts`, `shared/config/theme.ts`, `app/styles/theme.css` — последние два читают тесты в `tests/`) и 4 файла на пороге 255–259 строк (`useChatData.ts`, `useRolesViewState.ts`, `ModernTopBar.tsx`, `ConversationMediaTab.tsx`) |
-| 7 | Баги и надёжность | 🟡 основная часть выполнена (В-6, В-8, С-2, С-3 база + зона 3, С-6, С-8, С-13, баги из находок этапа 6/второй волны; `react-hooks/refs` 88→10, `immutability`/`use-memo` → 0). Остаток: С-1 (`zod` — ждёт решения), логирование ошибок (Sentry?), доподключение `validateFile` в Зонах 1–2, остаточные `set-state-in-effect` (53) и `refs` (10) |
-| 8 | Производительность | не начат — **сначала Lighthouse desktop** |
+| 5 / 5б | Инструменты и строгость (TS 6, ESLint 10, boundaries) | ✅ 5 смержен в #549 (`b5e83225`); prettier/stylelint — ждёт решения пользователя; 5б не начат |
+| 6 | Размер файлов (83 файла, §9.4 аудита) | ✅ смержено (PR #548). Больше 250 строк остались файлы-данные (`translations.ts`, `entities/hr/model.ts`, `api-routes.ts`, `CIC/lib/constants.ts`, `shared/config/theme.ts`, `app/styles/theme.css`) и файлы на пороге 251–259 строк (`useChatData.ts`, `useRolesViewState.ts`, `ModernTopBar.tsx`, `ConversationMediaTab.tsx`, `CreateGroupModal.tsx`, `RegistryLayout.tsx`) |
+| 7 | Баги и надёжность | ✅ завершён (PR #549 + завершающий PR этапа 7): В-6, В-8, С-1 (нормализатор `unwrapApiEnvelope` + `parseCurrentUser` без `zod`), С-2, С-3 (`validateFile` во всех точках загрузки), С-5 (**`react-hooks/*` = 0 ошибок / 0 предупреждений**, React Compiler разблокирован), С-6, С-8, С-13. Ждут решения пользователя: установка `zod` 4.6.7 и внешний сервис логирования (Sentry?) |
+| 8 | Производительность | не начат — **сначала Lighthouse desktop** (блокер React Compiler снят: `react-hooks/*` = 0) |
 | 9 | Мажорные обновления | не начат |
-| 10 | Качество кода и архитектура | 🟡 частично выполнен вместе с этапом 7: нативные `title` → `<Tooltip>`, `aria-label`, `AppRoutes`/`ApiRoutes`, тёмные токены Administration/OrgTree/tasksTable/AssignmentResolutionModal, `console.log` → 0, `boundaries/dependencies` 65→40. Бэклог: оставшиеся 40 нарушений FSD, `getInitials` в `shared/lib`, `cn()` (Н-5), `base.css`/дубли CSS `ModuleMenu`/`Navbar`, мёртвые моки `DocumentDrawer` |
+| 10 | Качество кода и архитектура | 🟡 частично смержен в #549 (`title` → `<Tooltip>`, `aria-label`, `AppRoutes`/`ApiRoutes`, тёмные токены, `console.log` → 0, `boundaries/dependencies` 65→40). Бэклог: 40 нарушений FSD, 15 `only-export-components`, 69 `no-unused-vars`, `getInitials` в `@shared/lib`, `cn()` (Н-5), `base.css`/дубли CSS `ModuleMenu`/`Navbar`, мёртвые `src/shared/lib/utils/` и `DocumentDrawer` |
 | 11 | Обновление AGENTS.md | не начат (CKEditor из AGENTS.md уже убран в этапе 2) |
 
 ## Проверки на 21.12.2026 (после этапов 1–4)
@@ -86,7 +86,43 @@
 
 ### 21.12.2026
 
-**Этапы 5 + 7 + часть 10 — ревью, доделка и финальная сверка (21.12)**
+**Завершение этапа 7 — `react-hooks` = 0, `validateFile` везде, нормализатор API и ключи С-13 (21.12, 4 параллельных агента)**
+- **Проверки после завершения (весь проект):**
+  - `npm run typecheck` — **0 ошибок** (TS 6.0.3, `tsconfig.json` и `tsconfig.node.json`).
+  - `npx eslint src` — **575 ошибок / 0 предупреждений** (было 651 / 30 после #549 и 832 / 76 после этапа 5):
+    - **Все правила `react-hooks/*` = 0 ошибок и 0 предупреждений** (`set-state-in-effect`: 53→0, `refs`: 10→0, `exhaustive-deps`: 30→0; `immutability`/`use-memo`/`rules-of-hooks` = 0). Блокер для подключения **React Compiler** (этап 8) полностью снят.
+    - Осталось ровно 4 правила во всём `src/`: `@typescript-eslint/no-explicit-any` (451), `@typescript-eslint/no-unused-vars` (69), `boundaries/dependencies` (40), `react-refresh/only-export-components` (15).
+  - Статическая проверка диффа (90 файлов): 0 добавленных `eslint-disable` (3 старых удалены), 0 `console.log`, 0 `debugger`, 0 запрещённых серых тёмных поверхностей.
+  - Сборка, тесты и браузер **не запускались** — проверить руками ключевые экраны: модалки/дроверы Administration, Hr (Access, Orders, Staffing, форма сотрудника), чат (отправка вложений, превью ссылок, оптимистичные сообщения, AI-панель), превью/версии/импорт Word в CIC, профиль (файлы/превью, часы DesktopMode, выбор исполнителей, виза), календарь (погода/SkyVideo/сетка), реестры (`NewRegistry`, `RegistryTable`, `PersonalTasksRegistry`, `RegistrySidebar`), `AuthWelcome`, `BookModal`.
+- **Что сделано по 4 зонам (90 файлов, из них 3 новых):**
+  - **Агент A (`Administration`, `Chat`, `TaskRegistry` — 18 файлов):**
+    - С-5: убраны все 14 `set-state-in-effect` и 1 `exhaustive-deps` (`useCreateRoleModalState`, `useRoleDrawerState`, `useRolesViewState`, `useUserDrawerState`, `useUserProfileModalState`, `useUsersViewState`, `useLinkPreview`, `useContactsWithThreadUnread`, `useFloatingChatDate`, `useOptimisticMessages`, `AIPanel`).
+    - С-3: вынесен общий хук `Chat/lib/useComposerFileUpload.ts` и константы лимитов (20 МБ вложения / 5 МБ аватар); подключены `validateFile`/`filterValidFiles` + `toast.error` в `CreateGroupModal`, `MessageComposer`, `ModernComposer`, `ReliefComposer`, `TaskAttachmentsDropzone`.
+  - **Агент B (`features/Hr`, `widgets/Hr`, `CreateInternalCorrespondence` — 26 файлов):**
+    - С-5: убраны все 15 `set-state-in-effect`, 8 `refs` и 4 `exhaustive-deps` (`CustomDatePicker`, `SetRoles`, `useEmployeeFormModalState`, `useRolePermissionsSidebarState`, `useRolesTabState`, `useUserPermissionsSidebarState`, `useUserProfileModalState`, `OrderExecutorCard`, `OrderRequisitesCard`, `Staffing/lib.ts`, `useActiveVersion`, `useLocationStatePrefill`, `useSavedDocumentPrefill`, `usePreviewPagination` + вынос `extractPreviewStamp.ts`).
+    - С-3: подключены `validateFile`/`filterValidFiles` в `PhotoUploadField`, `PassportSide`, `OrderExecutorCard`/`useOrderForm`, `Staffing/ui` + `StaffingHeaderCard`, `useLetterDraftState`, `ToolbarPageGroup`/`useWordImport`; все 4 нативных `alert()` в `useWordImport.ts` заменены на `toast.error()`.
+  - **Агент C (`features/{Profile,SelectExecutors,visa-form,CreateVisa,Login,ResolutionCard}`, `shared` — 25 файлов):**
+    - С-5: убраны все 10 `set-state-in-effect`, 2 `refs` (`WatchHands`/`useClockHands`/`ClockBg`) и 18 `exhaustive-deps` (`usePointerActivity`, `FilesHeaderSearch`, `FolderActionsModal`, `MoveToFolderModal`, `useFilePreview`, `useFilesData`, `useFilesSelection`, `useSelectExecutorsState`, `useVisaFormState`, `useCurrentUser`, `FilterDate`, `FilterInput`, `FilterSelect`, `useUniversalTableState`, `SelectField`).
+    - С-1 (без `zod`): создан `src/shared/api/unwrapApiEnvelope.ts` (обрабатывает `{ success, message, data }`, `{ data }` без `success`, прямые объекты/массивы и `204`) и подключён в обоих запросах `useMutationQuery.ts`; в `useCurrentUser.ts` разбор `auth/me` переведён на строгий `parseCurrentUser` без `any`.
+    - С-13: стабильные `key` в `CreateVisa/renderJsx.tsx`, `ExcelPreview.tsx`, `PptxPreview.tsx`, `ResolutionCard/LetterExecution.tsx`.
+  - **Агент D (`AuthWelcome`, `BookModal`, `Calendar`, `NewRegistry`, `PersonalTasksRegistry`, `RegistrySidebar`, `RegistryTable`, `CorrespondenceForm` — 21 файл):**
+    - С-5: убраны все 14 `set-state-in-effect` и 7 `exhaustive-deps` (`AuthWelcome`, `useBookDocumentViewer`, `useBookDragAndZoom`, `useWeather` на `useSyncExternalStore`, `SkyVideo` через `key={src}`, `TimeGrid`, `useCompactStructure`, `NewRegistry`, `RegistryLayout`, `StructureTimelinePanel`, `CreateTaskModal`, `PersonalTasksRegistry`, `TasksTable`, `SidebarItem`, `RegistryTable`, `useRegistryTableState`).
+    - С-13: стабильные `key` в `CalendarSidebar`, `CustomStepper`, `FilterDrawer`, `RelatedDocsSection`, `CompactStructurePagination`.
+- **Точка продолжения (для следующей сессии):**
+  1. **Этап 10 (Качество кода и архитектура — дозакрыть):**
+     - **40 нарушений FSD (`boundaries/dependencies`):** 24 в `CreateInternalCorrespondence`/`InternalCorrespondenceIncomingView` (вынос общих модулей в `entities/correspondence`), 15 в прочих слоях (`features/Profile → widgets`, `features/tasks → widgets/tasksTable`, `features/Calendar → features/tasks`, `entities/login → entities/hr`, `pages/Auth → pages/modules`, межвиджетные импорты `NewRegistry`/`RegistryTable`/`DocView`/`CorrespondenceForm`/`layout`), 1 в `Hr`/`Administration` (проверить `npx eslint src --format json`).
+     - Вынести общий `getInitials` в `@shared/lib` (убрать 3 копии в `Chat`, `Hr/Access`, `Administration`).
+     - Закрыть 15 `react-refresh/only-export-components` и 69 `@typescript-eslint/no-unused-vars`.
+     - Удалить неиспользуемую папку `src/shared/lib/utils/` (перекрыта файлом `utils.ts`).
+     - По согласованию / с визуальной проверкой: перевод `cn()` на `tailwind-merge` (Н-5), чистка `.text-white`/`.header` в `base.css`, сведение дублей CSS `ModuleMenu`/`Navbar`, удаление мёртвых моковых компонентов `DocumentDrawer`/`DrawerEcpSection`/`OrgStructureModal` в CIC, проверка заглушек `onSave={() => {}}` в `StaffingModals.tsx`.
+  2. **Этап 8 (Производительность) — строго после замера Lighthouse desktop + ручного профилирования в браузере:**
+     - Убрать «всё в vendor» в `vite.config.ts`, перевести воркер `pdf.js` на локальный, ленивые `pdfjs-dist` и `mammoth` в `BookModal`, фоновое видео входа (В-5), вариативный Inter и `loading`/`width`/`height` на `<img>` (С-12), N+1 `useRoleUserCounts`, **Vite 8** + **React Compiler** (`react-hooks/*` уже = 0!).
+  3. **Этап 9 (Мажорные обновления):** TanStack Query 5 (+ фабрики ключей), React Router 8 (убрать `react-router-dom`), `pdfjs-dist` 6 + `react-pdf` 11, `lucide-react` 1.x (после проверки release notes), опционально `motion` 15.
+  4. **Этап 11:** обновить `AGENTS.md` под финальный стек и правила.
+  5. **Подэтап 5б (постепенно):** `noUncheckedIndexedAccess` и чистка 451 `no-explicit-any` по модулям.
+  6. **Открытые решения пользователя:** `zod` 4.6.7 (для схем С-1), сервис логирования ошибок (Sentry?), `prettier`/`stylelint` (подключить или удалить), фоновое видео входа (картинка или сжатое видео), нужна ли поддержка старого `.xls`.
+
+**Этапы 5 + 7 + часть 10 — ревью, доделка и финальная сверка (21.12, смержено в PR #549)**
 - Все 3 зоны проверены и доделаны тремя параллельными субагентами поверх незакоммиченных правок прерванной сессии.
 - **Проверки после завершения:**
   - `npm run typecheck` — **0 ошибок** (TS 6.0.3, оба `tsconfig`).

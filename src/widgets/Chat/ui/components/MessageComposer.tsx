@@ -2,13 +2,14 @@ import React from "react";
 import { AnimatePresence } from "framer-motion";
 import { Smile, Paperclip, Clock3, Mic, Send, Upload } from "lucide-react";
 import { If } from "@shared/ui";
-import type { EmojiCategory } from "../../model";
+import { CHAT_ATTACHMENT_ACCEPT, type EmojiCategory } from "../../model";
 import { Translations } from "../../lib/translations";
 import { EmojiPicker } from "./EmojiPicker";
 import { SchedulePicker } from "./SchedulePicker";
 import { VoiceRecorder } from "./VoiceRecorder";
 import { useAutoResizeTextarea } from "../../lib/useAutoResizeTextarea";
 import { useComposerDropzone } from "../../lib/useComposerDropzone";
+import { useComposerFileUpload } from "../../lib/useComposerFileUpload";
 
 const INPUT_MAX_ROWS = 5;
 
@@ -70,7 +71,11 @@ export const MessageComposer = ({
   onAttachFiles,
 }: IProps) => {
   const textareaRef = useAutoResizeTextarea(input, INPUT_MAX_ROWS);
-  const { isDraggingOver, dropHandlers } = useComposerDropzone(onAttachFiles);
+  const { handleAttachFiles, handleFileInputChange } = useComposerFileUpload({
+    onFileChange,
+    onAttachFiles,
+  });
+  const { isDraggingOver, dropHandlers } = useComposerDropzone(handleAttachFiles);
 
   return (
     <div
@@ -137,8 +142,8 @@ export const MessageComposer = ({
               type="file"
               multiple
               className="hidden"
-              onChange={onFileChange}
-              accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.txt,.zip"
+              onChange={handleFileInputChange}
+              accept={CHAT_ATTACHMENT_ACCEPT}
             />
 
             <textarea
@@ -165,7 +170,7 @@ export const MessageComposer = ({
 
                 if (files.length > 0 && onAttachFiles) {
                   e.preventDefault();
-                  onAttachFiles(files);
+                  handleAttachFiles(files);
                 }
               }}
               className="flex-1 bg-transparent outline-none text-sm px-2 py-2 resize-none leading-relaxed text-[var(--th-text)] placeholder:text-[var(--th-text-faint)]"

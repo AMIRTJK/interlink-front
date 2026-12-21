@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Search, X } from "lucide-react";
 import { If } from "@shared/ui";
 
@@ -9,10 +9,12 @@ interface IProps {
 
 export const FilesHeaderSearch = ({ searchQuery, onSearchChange }: IProps) => {
 	const [localSearch, setLocalSearch] = useState(searchQuery);
+	const [prevSearchQuery, setPrevSearchQuery] = useState(searchQuery);
 
-	useEffect(() => {
+	if (prevSearchQuery !== searchQuery) {
+		setPrevSearchQuery(searchQuery);
 		setLocalSearch(searchQuery);
-	}, [searchQuery]);
+	}
 
 	return (
 		<div className="relative w-full sm:w-64">

@@ -22,27 +22,38 @@ export function useRoleDrawerState({
   onSaved,
   addToast,
 }: IUseRoleDrawerStateProps) {
-  const [perms, setPerms] = React.useState<PermModule[]>(() =>
-    clonePerms(role.perms),
-  );
-  const [staggerGen, setStaggerGen] = React.useState(0);
-
   const { data: roleDetailData } = useGetQuery({
     url: ApiRoutes.GET_ROLE.replace(":id", role.id),
     useToken: true,
     options: { enabled: !!role.id, refetchOnWindowFocus: false, staleTime: 0 },
   });
 
-  React.useEffect(() => {
-    const fresh = (roleDetailData?.data || roleDetailData) as
-      | { permissions?: unknown }
-      | undefined;
-    if (!fresh) return;
-    const freshNames = extractPermNames(fresh.permissions);
-    setPerms(buildPermModules(allPermNames, freshNames));
-    setStaggerGen((g) => g + 1);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [roleDetailData, allPermNames.length]);
+  const freshRole = (roleDetailData?.data || roleDetailData) as
+    | { permissions?: unknown }
+    | undefined;
+
+  const [perms, setPerms] = React.useState<PermModule[]>(() =>
+    freshRole
+      ? buildPermModules(allPermNames, extractPermNames(freshRole.permissions))
+      : clonePerms(role.perms),
+  );
+  const [staggerGen, setStaggerGen] = React.useState(0);
+  const [prevSync, setPrevSync] = React.useState({
+    roleDetailData,
+    allPermNamesLen: allPermNames.length,
+  });
+
+  if (
+    prevSync.roleDetailData !== roleDetailData ||
+    prevSync.allPermNamesLen !== allPermNames.length
+  ) {
+    setPrevSync({ roleDetailData, allPermNamesLen: allPermNames.length });
+    if (freshRole) {
+      const freshNames = extractPermNames(freshRole.permissions);
+      setPerms(buildPermModules(allPermNames, freshNames));
+      setStaggerGen((g) => g + 1);
+    }
+  }
 
   const updateRoleM = useMutationQuery({
     url: () => ApiRoutes.UPDATE_ROLE.replace(":id", role.id),

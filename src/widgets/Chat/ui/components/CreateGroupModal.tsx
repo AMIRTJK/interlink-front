@@ -2,7 +2,8 @@ import React, { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { Users, X, Search, Loader2, Check } from "lucide-react";
 import { If } from "@shared/ui";
-import { useDebouncedCallback } from "@shared/lib";
+import { toast, useDebouncedCallback, validateFile } from "@shared/lib";
+import { CHAT_AVATAR_MAX_MB } from "../../model";
 import { useChatUsers } from "../../api";
 import {
   getUserAvatarSource,
@@ -16,7 +17,10 @@ import { Translations } from "../../lib/translations";
 // Уходит multipart-запросом POST /chat/conversations/group.
 
 const SEARCH_DEBOUNCE_MS = 350;
-const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
+const AVATAR_VALIDATION_OPTIONS = {
+  maxMb: CHAT_AVATAR_MAX_MB,
+  mime: ["image/*"],
+} as const;
 
 interface IProps {
   onClose: () => void;
@@ -132,8 +136,19 @@ export const CreateGroupModal = ({
               className="hidden"
               onChange={(e) => {
                 const file = e.target.files?.[0] ?? null;
-                // Бэкенд принимает аватар до 5 МБ — лишний запрос не делаем.
-                setAvatar(file && file.size <= MAX_AVATAR_BYTES ? file : null);
+                if (!file) {
+                  setAvatar(null);
+                  return;
+                }
+                // Бэкенд принимает изображение до 5 МБ — лишний запрос не делаем.
+                const check = validateFile(file, AVATAR_VALIDATION_OPTIONS);
+                if (!check.ok) {
+                  toast.error(check.error);
+                  e.target.value = "";
+                  setAvatar(null);
+                  return;
+                }
+                setAvatar(file);
               }}
             />
             <span className="underline">{t.groupAvatarLabel}</span>

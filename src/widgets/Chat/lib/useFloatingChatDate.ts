@@ -16,7 +16,14 @@ export const useFloatingChatDate = ({
   hideDelayMs = 1200,
 }: IUseScrollActivityOptions = {}) => {
   const [isScrolling, setIsScrolling] = useState(false);
+  const [prevConversationId, setPrevConversationId] =
+    useState(activeConversationId);
   const hideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  if (prevConversationId !== activeConversationId) {
+    setPrevConversationId(activeConversationId);
+    if (isScrolling) setIsScrolling(false);
+  }
 
   const handleScroll = useCallback(() => {
     setIsScrolling(true);
@@ -31,15 +38,10 @@ export const useFloatingChatDate = ({
   }, [hideDelayMs]);
 
   useEffect(() => {
-    setIsScrolling(false);
-    if (hideTimerRef.current) clearTimeout(hideTimerRef.current);
-  }, [activeConversationId]);
-
-  useEffect(() => {
     return () => {
       if (hideTimerRef.current) clearTimeout(hideTimerRef.current);
     };
-  }, []);
+  }, [activeConversationId]);
 
   return {
     isScrolling,

@@ -216,3 +216,9 @@ export const CHAT_PERMISSIONS = {
   GROUP_MANAGE: "chat.group.manage",
   DELETE: "chat.delete",
 } as const;
+
+/** Клиентские лимиты загрузки файлов в чате (итоговая проверка — на бэкенде). */
+export const CHAT_ATTACHMENT_MAX_MB = 20;
+export const CHAT_AVATAR_MAX_MB = 5;
+export const CHAT_ATTACHMENT_ACCEPT =
+  "image/*,video/*,audio/*,.pdf,.doc,.docx,.txt,.zip";

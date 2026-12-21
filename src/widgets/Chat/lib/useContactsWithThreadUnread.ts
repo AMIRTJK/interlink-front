@@ -12,12 +12,30 @@ export const useContactsWithThreadUnread = (data: ReturnType<typeof useChatData>
   // Непрочитанные ответы в ветках суммируются со счётчиком основного тела чата,
   // чтобы беседа во вкладке чатов подсвечивала новые сообщения в тредах.
   const contacts = useMemo<Contact[]>(() => {
+    const activeThreadCounts = new Map<string, number>();
+    data.messages.forEach((message) => {
+      if (message.threadCount) {
+        activeThreadCounts.set(message.id, message.threadCount);
+      }
+    });
+
     return data.contacts.map((contact) => {
       const convId = Number(contact.id);
-      let threadUnread = 0;
+      const merged = new Map<string, number>();
 
       getCachedThreadCounts(queryClient, convId).forEach((count, messageId) => {
-        if (count > 0) threadUnread += getUnreadThreadCount(String(messageId), count);
+        merged.set(String(messageId), count);
+      });
+
+      if (convId === data.activeConversationId) {
+        activeThreadCounts.forEach((count, messageId) => {
+          merged.set(messageId, Math.max(merged.get(messageId) ?? 0, count));
+        });
+      }
+
+      let threadUnread = 0;
+      merged.forEach((count, messageId) => {
+        if (count > 0) threadUnread += getUnreadThreadCount(messageId, count);
       });
 
       if (threadUnread === 0) return contact;
@@ -26,8 +44,8 @@ export const useContactsWithThreadUnread = (data: ReturnType<typeof useChatData>
         unreadCount: (contact.unreadCount ?? 0) + threadUnread,
       };
     });
-    // data.messages — сигнал, что кэш лент обновился.
   }, [
+    data.activeConversationId,
     data.contacts,
     data.messages,
     getUnreadThreadCount,

@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { Modal } from "antd";
 import { ApiRoutes } from "@shared/api";
 import { useGetQuery, useMutationQuery } from "@shared/lib";
@@ -19,19 +19,29 @@ interface IProps {
   onClose: () => void;
 }
 
+const extractRolePermissions = (roleDetailData: unknown): string[] => {
+  const dataObj = roleDetailData as
+    | { data?: { permissions?: unknown }; permissions?: unknown }
+    | undefined;
+  const freshRole = dataObj?.data || dataObj;
+  const list: string[] = [];
+  if (freshRole && Array.isArray(freshRole.permissions)) {
+    freshRole.permissions.forEach((p: unknown) => {
+      const name =
+        typeof p === "string"
+          ? p
+          : (p as { name?: string } | null)?.name;
+      if (name) list.push(name);
+    });
+  }
+  return list;
+};
+
 export function useRolePermissionsSidebarState({
   role,
   allSystemPermissions,
   onClose,
 }: IProps) {
-  const [rolePermissionsState, setRolePermissionsState] = useState<string[]>([]);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [sidebarPage, setSidebarPage] = useState(1);
-
-  useEffect(() => {
-    setSidebarPage(1);
-  }, [role, searchQuery]);
-
   const { data: roleDetailData } = useGetQuery({
     url: role ? ApiRoutes.GET_ROLE.replace(":id", String(role.id)) : undefined,
     useToken: true,
@@ -42,17 +52,23 @@ export function useRolePermissionsSidebarState({
     },
   });
 
-  useEffect(() => {
-    const freshRole = roleDetailData?.data || roleDetailData;
-    const list: string[] = [];
-    if (freshRole && Array.isArray(freshRole.permissions)) {
-      freshRole.permissions.forEach((p: any) => {
-        const name = typeof p === "string" ? p : p?.name;
-        if (name) list.push(name);
-      });
-    }
-    setRolePermissionsState(list);
-  }, [roleDetailData]);
+  const [rolePermissionsState, setRolePermissionsState] = useState<string[]>(
+    () => extractRolePermissions(roleDetailData),
+  );
+  const [prevRoleDetailData, setPrevRoleDetailData] = useState(roleDetailData);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [sidebarPage, setSidebarPage] = useState(1);
+  const [prevPageKey, setPrevPageKey] = useState({ role, searchQuery });
+
+  if (prevPageKey.role !== role || prevPageKey.searchQuery !== searchQuery) {
+    setPrevPageKey({ role, searchQuery });
+    setSidebarPage(1);
+  }
+
+  if (prevRoleDetailData !== roleDetailData) {
+    setPrevRoleDetailData(roleDetailData);
+    setRolePermissionsState(extractRolePermissions(roleDetailData));
+  }
 
   const updateRoleM = useMutationQuery({
     url: () =>

@@ -162,9 +162,9 @@ export const FilterDrawer = ({
                     show: { opacity: 1, transition: { staggerChildren: 0.08 } },
                   }}
                 >
-                  {configItems.map((item: any, index: number) => (
+                  {configItems.map((item: any) => (
                     <FilterField
-                      key={index}
+                      key={item.name}
                       item={item}
                       localFilters={localFilters}
                       onChange={handleChange}

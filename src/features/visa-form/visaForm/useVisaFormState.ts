@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Form, message, type FormInstance } from "antd";
 import { tokenControl, useGetQuery, useMutationQuery } from "@shared/lib";
 import { ApiRoutes } from "@shared/api";
@@ -39,7 +39,7 @@ export const useVisaFormState = ({
   onSuccess,
   onClose,
 }: IParams): IResult => {
-  const [isFormValid, setIsFormValid] = useState(false);
+  const [areFieldsFilled, setAreFieldsFilled] = useState(false);
   const [form] = Form.useForm();
 
   const { data: usersData } = useGetQuery({
@@ -78,16 +78,10 @@ export const useVisaFormState = ({
     allValues: { due_at: unknown; note: string; status: string },
   ) => {
     const { due_at, note, status } = allValues;
-    const isValid = !!due_at && !!note && !!status && hasSelection;
-    setIsFormValid(isValid);
+    setAreFieldsFilled(Boolean(due_at) && Boolean(note) && Boolean(status));
   };
 
-  useEffect(() => {
-    const values = form.getFieldsValue(["due_at", "note", "status"]);
-    const isValid =
-      !!values.due_at && !!values.note && !!values.status && hasSelection;
-    setIsFormValid(isValid);
-  }, [hasSelection, form]);
+  const isFormValid = areFieldsFilled && hasSelection;
 
   const { mutate } = useMutationQuery<CreateAssignmentRequest>({
     url: ApiRoutes.ASSIGNMENTS_CORRESPONDENCE,
@@ -135,6 +129,7 @@ export const useVisaFormState = ({
         onSuccess: () => {
           if (onSuccess) onSuccess();
           form.resetFields();
+          setAreFieldsFilled(false);
         },
       });
     });

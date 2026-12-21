@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, type RefObject } from "react";
 
 const DEG_PER_SECOND = 6;
 const TICK_TRANSITION = "transform 220ms cubic-bezier(0.35, 1.9, 0.55, 1)";
@@ -8,11 +8,11 @@ const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
  * Стрелки крутятся прямой записью transform в DOM, без React-состояния:
  * раз в секунду перерисовываются только три элемента, а не дерево экрана.
  */
-export const useClockHands = () => {
-  const hourRef = useRef<SVGGElement>(null);
-  const minuteRef = useRef<SVGGElement>(null);
-  const secondRef = useRef<SVGGElement>(null);
-
+export const useClockHands = (
+  hourRef: RefObject<SVGGElement | null>,
+  minuteRef: RefObject<SVGGElement | null>,
+  secondRef: RefObject<SVGGElement | null>,
+) => {
   useEffect(() => {
     const reducedMotion = window.matchMedia(REDUCED_MOTION_QUERY);
     let timeoutId: ReturnType<typeof setTimeout>;
@@ -50,7 +50,5 @@ export const useClockHands = () => {
     apply(true);
     schedule();
     return () => clearTimeout(timeoutId);
-  }, []);
-
-  return { hourRef, minuteRef, secondRef };
+  }, [hourRef, minuteRef, secondRef]);
 };

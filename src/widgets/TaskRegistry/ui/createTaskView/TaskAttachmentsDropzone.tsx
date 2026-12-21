@@ -2,6 +2,9 @@ import * as React from "react";
 import { Upload, Download, Trash2, X, FileIcon } from "lucide-react";
 import type { Attachment, Task } from "../../model/types";
 import { If } from "@shared/ui";
+import { filterValidFiles, toast } from "@shared/lib";
+
+const MAX_TASK_ATTACHMENT_MB = 20;
 
 interface TaskAttachmentsDropzoneProps {
   attachments: Attachment[];
@@ -35,13 +38,21 @@ export function TaskAttachmentsDropzone({
 }: TaskAttachmentsDropzoneProps) {
   const [isDragOver, setIsDragOver] = React.useState(false);
 
+  const handleFilesSelected = (files: File[]) => {
+    if (!files.length) return;
+    const { valid, errors } = filterValidFiles(files, {
+      maxMb: MAX_TASK_ATTACHMENT_MB,
+    });
+    errors.forEach((error) => toast.error(error));
+    if (valid.length > 0) {
+      onAddNewFiles(valid);
+    }
+  };
+
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     setIsDragOver(false);
-    const files = Array.from(e.dataTransfer.files || []);
-    if (files.length) {
-      onAddNewFiles(files);
-    }
+    handleFilesSelected(Array.from(e.dataTransfer.files || []));
   };
 
   return (
@@ -85,9 +96,7 @@ export function TaskAttachmentsDropzone({
           onChange={(e) => {
             const files = Array.from(e.target.files || []);
             e.target.value = "";
-            if (files.length) {
-              onAddNewFiles(files);
-            }
+            handleFilesSelected(files);
           }}
         />
       </div>

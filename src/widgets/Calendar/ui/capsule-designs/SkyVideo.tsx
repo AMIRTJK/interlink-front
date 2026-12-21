@@ -56,21 +56,11 @@ interface IProps {
   isActive: boolean;
 }
 
-/** Живой фон капсулы: монтируется только у активной капсулы (сегодня или под курсором). */
-export const SkyVideo = ({ kind, isActive }: IProps) => {
+const SkyVideoPlayer = ({ src }: { src: string }) => {
   const [isReady, setIsReady] = useState(false);
-  const isReducedMotion = usePrefersReducedMotion();
-  const isDark = useIsDarkMode();
-  const src = (isDark ? SKY_VIDEOS_DARK : SKY_VIDEOS)[kind];
 
-  useEffect(() => setIsReady(false), [src, isActive]);
-
-  if (!isActive || !src || isReducedMotion) return null;
-
-  // Пока ролик грузится, видна статичная картинка фона — проявляем видео только с первым кадром.
   return (
     <video
-      key={src}
       src={src}
       autoPlay
       muted
@@ -81,4 +71,16 @@ export const SkyVideo = ({ kind, isActive }: IProps) => {
       className={`sky-card__video ${isReady ? "sky-card__video--ready" : ""}`}
     />
   );
+};
+
+/** Живой фон капсулы: монтируется только у активной капсулы (сегодня или под курсором). */
+export const SkyVideo = ({ kind, isActive }: IProps) => {
+  const isReducedMotion = usePrefersReducedMotion();
+  const isDark = useIsDarkMode();
+  const src = (isDark ? SKY_VIDEOS_DARK : SKY_VIDEOS)[kind];
+
+  if (!isActive || !src || isReducedMotion) return null;
+
+  // Пока ролик грузится, видна статичная картинка фона — проявляем видео только с первым кадром.
+  return <SkyVideoPlayer key={src} src={src} />;
 };

@@ -56,11 +56,12 @@ export const useComposerLinkPreview = (text: string) => {
   const url = extractFirstUrl(text);
   const [debouncedUrl, setDebouncedUrl] = useState<string | null>(null);
 
+  if (!url && debouncedUrl !== null) {
+    setDebouncedUrl(null);
+  }
+
   useEffect(() => {
-    if (!url) {
-      setDebouncedUrl(null);
-      return;
-    }
+    if (!url) return;
 
     const timer = setTimeout(() => setDebouncedUrl(url), TYPING_PAUSE_MS);
     return () => clearTimeout(timer);

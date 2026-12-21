@@ -2,10 +2,11 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence } from "framer-motion";
 import { Mic, Paperclip, Send, Smile, Upload } from "lucide-react";
 import { If } from "@shared/ui";
-import type { EmojiCategory } from "../../../model";
+import { CHAT_ATTACHMENT_ACCEPT, type EmojiCategory } from "../../../model";
 import type { Translations } from "../../../lib/translations";
 import { useAutoResizeTextarea } from "../../../lib/useAutoResizeTextarea";
 import { useComposerDropzone } from "../../../lib/useComposerDropzone";
+import { useComposerFileUpload } from "../../../lib/useComposerFileUpload";
 import { EmojiPicker } from "../../components/EmojiPicker";
 import { VoiceRecorder } from "../../components/VoiceRecorder";
 import { ReliefActionButton } from "./ReliefActionButton";
@@ -57,7 +58,11 @@ export const ReliefComposer = ({
   onAttachFiles,
 }: IProps) => {
   const textareaRef = useAutoResizeTextarea(input, INPUT_MAX_ROWS);
-  const { isDraggingOver, dropHandlers } = useComposerDropzone(onAttachFiles);
+  const { handleAttachFiles, handleFileInputChange } = useComposerFileUpload({
+    onFileChange,
+    onAttachFiles,
+  });
+  const { isDraggingOver, dropHandlers } = useComposerDropzone(handleAttachFiles);
   const isSendDisabled = (!input.trim() && !hasPendingFiles) || !canSend;
 
   // Отскок кнопки отправки из макета. Класс снимаем по таймеру: анимация
@@ -133,8 +138,8 @@ export const ReliefComposer = ({
               type="file"
               multiple
               className="hidden"
-              onChange={onFileChange}
-              accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.txt,.zip"
+              onChange={handleFileInputChange}
+              accept={CHAT_ATTACHMENT_ACCEPT}
             />
 
             <div className="relative flex items-center">
@@ -183,7 +188,7 @@ export const ReliefComposer = ({
 
               if (files.length > 0 && onAttachFiles) {
                 e.preventDefault();
-                onAttachFiles(files);
+                handleAttachFiles(files);
               }
             }}
             className="flex-1 min-w-0 bg-transparent outline-none text-sm leading-[18px] py-1.5 resize-none text-[var(--th-text)] placeholder:text-[var(--th-text-muted)]"
