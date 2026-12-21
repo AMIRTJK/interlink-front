@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, LayoutGrid } from 'lucide-react';
 import { IStaffingDepartment, IEmployee } from '../../model';
 import { EmployeePickerModal } from './EmployeePickerModal';
 import { If } from '@shared/ui/If';
+import { useBodyScrollLockWithGutter } from './lib/useBodyScrollLockWithGutter';
 import { AddDeptManagerSlot } from './addDeptModal/AddDeptManagerSlot';
 import { AddDeptCuratorSlot } from './addDeptModal/AddDeptCuratorSlot';
 
@@ -40,24 +41,7 @@ export const AddDeptModal = ({
   const [managerPickerOpen, setManagerPickerOpen] = useState(false);
   const [error, setError] = useState('');
 
-  React.useEffect(() => {
-    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
-    const currentCount = Number(document.body.getAttribute('data-modal-count') || 0);
-    if (currentCount === 0) {
-      document.body.style.paddingRight = `${scrollbarWidth}px`;
-      document.body.style.overflow = 'hidden';
-    }
-    document.body.setAttribute('data-modal-count', String(currentCount + 1));
-    return () => {
-      const nextCount = Number(document.body.getAttribute('data-modal-count') || 1) - 1;
-      document.body.setAttribute('data-modal-count', String(nextCount));
-      if (nextCount <= 0) {
-        document.body.style.overflow = '';
-        document.body.style.paddingRight = '';
-        document.body.removeAttribute('data-modal-count');
-      }
-    };
-  }, []);
+  useBodyScrollLockWithGutter();
 
   const selectedCuratorEmp = employees.find((e) => e.id === curatorId) ?? null;
   const selectedManagerEmp = employees.find((e) => e.id === managerId) ?? null;

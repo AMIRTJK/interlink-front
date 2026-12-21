@@ -1,10 +1,11 @@
 import { useState, useMemo, useEffect } from "react";
 import { Modal } from "antd";
 import { useGetQuery, useMutationQuery } from "@shared/lib";
-import { ApiRoutes, _axios } from "@shared/api";
+import { ApiRoutes } from "@shared/api";
 import type { IAdminUser } from "@entities/hr";
 import { normalizeAccessUsers } from "../../lib";
 import type { IAccessUser } from "../../model";
+import { useRoleUserCounts } from "./useRoleUserCounts";
 
 export function useRolesTabState() {
   const [selectedRole, setSelectedRole] = useState<{
@@ -52,33 +53,7 @@ export function useRolesTabState() {
     return Array.isArray(raw) ? raw : [];
   }, [rolesData]);
 
-  const [roleUserCounts, setRoleUserCounts] = useState<Record<string, number>>({});
-
-  useEffect(() => {
-    if (rolesList.length === 0) return;
-    let cancelled = false;
-
-    Promise.all(
-      rolesList.map((r) =>
-        _axios
-          .get(ApiRoutes.GET_USERS, { params: { role: r.name, per_page: 1 } })
-          .then((res) => {
-            const body = res.data;
-            const total = body?.data?.total ?? body?.total ?? 0;
-            return [r.name, total] as const;
-          })
-          .catch(() => [r.name, 0] as const),
-      ),
-    ).then((results) => {
-      if (!cancelled) {
-        setRoleUserCounts(Object.fromEntries(results));
-      }
-    });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [rolesList]);
+  const roleUserCounts = useRoleUserCounts(rolesList);
 
   const paginatedRoles = useMemo(() => {
     const start = (rolesPage - 1) * 6;

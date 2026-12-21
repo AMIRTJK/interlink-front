@@ -1,11 +1,11 @@
 import React, { useMemo, useEffect, useState } from "react";
 import { Modal, Form, ConfigProvider } from "antd";
 import { Loader2 } from "lucide-react";
-import { tokenControl, useGetQuery, useMutationQuery } from "@shared/lib";
+import { useMutationQuery } from "@shared/lib";
 import { ApiRoutes } from "@shared/api";
 import { THEMES } from "@widgets/layout/ui/designSettings";
 import { EventFormFields } from "./ui/EventFormFields";
-import type { IParticipantUser } from "./ui/EventParticipantsSelect";
+import { useEventParticipantUsers } from "./lib/useEventParticipantUsers";
 import dayjs, { Dayjs } from "dayjs";
 import "./create-event-modal.css";
 import { THEME_EVENT_COLOR } from "./eventColors";
@@ -44,66 +44,7 @@ export const CreateTaskModal = ({
 		return () => window.removeEventListener("storage", onStorage);
 	}, []);
 
-	const userParams = useMemo(() => ({ per_page: 100 }), []);
-	const cacheOptions = useMemo(
-		() => ({
-			staleTime: 5 * 60 * 1000,
-			refetchOnWindowFocus: false,
-		}),
-		[],
-	);
-
-	const { data: usersData, isLoading: isFetchingUsers } = useGetQuery<any>({
-		url: ApiRoutes.GET_USERS,
-		params: userParams,
-		useToken: true,
-		options: cacheOptions,
-	});
-
-	const usersList = useMemo<IParticipantUser[]>(() => {
-		if (!usersData) return [];
-		const items = Array.isArray(usersData?.data?.data)
-			? usersData.data.data
-			: Array.isArray(usersData?.data)
-				? usersData.data
-				: Array.isArray(usersData)
-					? usersData
-					: [];
-
-		const currentUserId = tokenControl.getUserId();
-
-		return items
-			.filter((user: any) => {
-				if (currentUserId && String(user.id) === String(currentUserId)) {
-					return false;
-				}
-				if (user.position === "Super Administrator") {
-					return false;
-				}
-				return true;
-			})
-			.map((user: any) => {
-			const name = String(user.full_name || user.name || "Без имени");
-			const rawPhoto =
-				user.photo_path || user.photo_url || user.avatar || user.photo;
-			return {
-				id: user.id,
-				name,
-				role: String(
-					user.position || user.role || user.organization?.short_name || "",
-				),
-				initials: (
-					name
-						.split(/\s+/)
-						.filter(Boolean)
-						.map((p: string) => p[0])
-						.slice(0, 2)
-						.join("") || "?"
-				).toUpperCase(),
-				photo: rawPhoto,
-			};
-		});
-	}, [usersData]);
+	const { usersList, isFetchingUsers } = useEventParticipantUsers();
 
 	const { mutate: addEventMutate, isLoading: isSubmitting } = useMutationQuery({
 		method: mode === "edit" ? "PUT" : "POST",

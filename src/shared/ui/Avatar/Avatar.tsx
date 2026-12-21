@@ -2,43 +2,8 @@ import { useState, type MouseEvent, type WheelEvent } from "react";
 import { createPortal } from "react-dom";
 import { Search, X, ZoomIn, ZoomOut, RotateCcw, User } from "lucide-react";
 import { cn } from "@shared/lib";
-
-const API_HOST = (
-  (typeof import.meta !== "undefined" &&
-    (import.meta as any).env?.VITE_API_URL) ||
-  ""
-).replace(/\/+$/, "");
-
-export const resolvePhotoUrl = (raw?: string | null): string => {
-  if (!raw || typeof raw !== "string") return "";
-  const trimmed = raw.trim();
-  if (!trimmed) return "";
-  if (
-    trimmed.startsWith("http://") ||
-    trimmed.startsWith("https://") ||
-    trimmed.startsWith("blob:") ||
-    trimmed.startsWith("data:")
-  ) {
-    return trimmed;
-  }
-  const clean = trimmed.replace(/^\/+/, "");
-  if (clean.startsWith("storage/")) {
-    return `${API_HOST}/${clean}`;
-  }
-  if (clean.startsWith("user-photos/")) {
-    return `${API_HOST}/storage/${clean}`;
-  }
-  return `${API_HOST}/${clean}`;
-};
-
-export interface IUserAvatarItem {
-  id?: string | number;
-  name?: string;
-  role?: string;
-  initials?: string;
-  color?: string;
-  photo?: string | null;
-}
+import { resolvePhotoUrl } from "./lib";
+import type { IUserAvatarItem } from "./model";
 
 interface IAvatarProps {
   colleague?: IUserAvatarItem | null;

@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Landmark, Network } from 'lucide-react';
 import { ISubOrganization, IEmployee, ORG_TYPES } from '../../model';
 import { EmployeePickerModal } from './EmployeePickerModal';
 import { If } from '@shared/ui/If';
+import { useBodyScrollLock } from './lib/useBodyScrollLock';
 import { EditOrgCuratorPickerSlot } from './editOrgModal/EditOrgCuratorPickerSlot';
 
 export interface IEditOrgModalProps {
@@ -37,19 +38,7 @@ export const EditOrgModal = ({
   const [pickerOpen, setPickerOpen] = useState(false);
   const [error, setError] = useState('');
 
-  React.useEffect(() => {
-    const currentCount = Number(document.body.getAttribute('data-modal-count') || 0);
-    document.body.setAttribute('data-modal-count', String(currentCount + 1));
-    document.body.style.overflow = 'hidden';
-    return () => {
-      const nextCount = Number(document.body.getAttribute('data-modal-count') || 1) - 1;
-      document.body.setAttribute('data-modal-count', String(nextCount));
-      if (nextCount <= 0) {
-        document.body.style.overflow = '';
-        document.body.removeAttribute('data-modal-count');
-      }
-    };
-  }, []);
+  useBodyScrollLock();
 
   const selectedEmp = employees.find((e) => e.id === curatorId) ?? null;
 

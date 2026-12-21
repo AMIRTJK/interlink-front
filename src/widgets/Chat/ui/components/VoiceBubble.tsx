@@ -1,11 +1,11 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useMemo } from "react";
 import { Loader2, Square } from "lucide-react";
-import { toast } from "@shared/lib";
-import { chatUrls, fetchPrivateMedia } from "../../api";
 import { formatDuration } from "../../lib/chatHelpers";
 import { getHoverGlow, withHoverGlow } from "../../lib/messageBubbleStyle";
 import { AttachmentStatusBadge } from "./AttachmentStatusBadge";
 import type { Message } from "../../model";
+import { buildBars } from "../../lib/voiceWaveform";
+import { useVoicePlayer } from "../../lib/useVoicePlayer";
 
 interface VoiceBubbleProps {
   /** Длительность записи в секундах — запасной источник для шкалы. */
@@ -28,19 +28,6 @@ interface VoiceBubbleProps {
   sendingLabel: string;
 }
 
-const BAR_COUNT = 20;
-
-/**
- * Форма волны — оформление, а не реальный анализ звука. Считаем её от id
- * вложения, чтобы у каждого сообщения был свой рисунок, но он не прыгал на
- * каждом ререндере (раньше высоты брались из `Math.random()` прямо в теле).
- */
-const buildBars = (seed: number) =>
-  Array.from({ length: BAR_COUNT }, (_, i) => {
-    const noise = Math.abs(Math.sin((seed + 1) * 12.9898 + i * 78.233)) % 1;
-    return 0.3 + Math.sin(i * 0.8) * 0.4 + noise * 0.3;
-  });
-
 export const VoiceBubble: React.FC<VoiceBubbleProps> = ({
   duration,
   attachmentId,
@@ -53,128 +40,13 @@ export const VoiceBubble: React.FC<VoiceBubbleProps> = ({
   sendingLabel,
 }) => {
   const isPending = status === "pending";
-  const [playing, setPlaying] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [progress, setProgress] = useState(0);
-  // Длительность из самого файла: у записи с телефона она может отличаться от
-  // присланной бэкендом, а webm от MediaRecorder её вовсе не содержит.
-  const [mediaDuration, setMediaDuration] = useState(0);
-
-  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const { playing, isLoading, progress, mediaDuration, handleToggle, handleSeek } =
+    useVoicePlayer(attachmentId, mimeType);
 
   const bars = useMemo(() => buildBars(attachmentId ?? 0), [attachmentId]);
 
   const totalSeconds =
     mediaDuration > 0 ? mediaDuration : duration > 0 ? duration : 1;
-
-  useEffect(
-    () => () => {
-      // object-URL живёт в общем кэше вложений — здесь только глушим звук.
-      audioRef.current?.pause();
-      audioRef.current = null;
-    },
-    [],
-  );
-
-  const attachAudio = useCallback((element: HTMLAudioElement) => {
-    // Пока идёт замер длительности, позиция скачет к концу файла — прогресс в
-    // это время не трогаем, иначе шкала дёргается на полную и обратно.
-    let isProbing = false;
-
-    const applyDuration = () => {
-      if (!Number.isFinite(element.duration) || element.duration <= 0) return false;
-      setMediaDuration(element.duration);
-      if (isProbing) {
-        isProbing = false;
-        element.currentTime = 0;
-      }
-      return true;
-    };
-
-    element.addEventListener("loadedmetadata", () => {
-      if (applyDuration()) return;
-      // webm из MediaRecorder не содержит длительности в заголовке: браузер
-      // отдаёт Infinity, пока не дочитает поток до конца. Перемотка в заведомо
-      // недостижимую точку заставляет его досчитать реальное значение.
-      isProbing = true;
-      element.currentTime = 1e101;
-    });
-    element.addEventListener("durationchange", applyDuration);
-
-    element.addEventListener("timeupdate", () => {
-      if (isProbing) return;
-      const total =
-        Number.isFinite(element.duration) && element.duration > 0
-          ? element.duration
-          : 0;
-      setProgress(total > 0 ? (element.currentTime / total) * 100 : 0);
-    });
-    element.addEventListener("ended", () => {
-      setPlaying(false);
-      setProgress(0);
-      element.currentTime = 0;
-    });
-    element.addEventListener("error", () => {
-      setPlaying(false);
-      toast.error("Не удалось воспроизвести голосовое сообщение");
-    });
-  }, []);
-
-  const handleToggle = useCallback(async () => {
-    const existing = audioRef.current;
-
-    if (existing) {
-      if (existing.paused) {
-        setPlaying(true);
-        await existing.play().catch(() => setPlaying(false));
-      } else {
-        existing.pause();
-        setPlaying(false);
-      }
-      return;
-    }
-
-    if (!attachmentId) {
-      toast.error("Файл голосового сообщения недоступен");
-      return;
-    }
-
-    // Файл тянем по первому нажатию: грузить все голосовые ленты сразу незачем.
-    setIsLoading(true);
-    const objectUrl = await fetchPrivateMedia(
-      chatUrls.attachment(attachmentId, true),
-      mimeType,
-    );
-    setIsLoading(false);
-
-    if (!objectUrl) {
-      toast.error("Не удалось загрузить голосовое сообщение");
-      return;
-    }
-
-    const element = new Audio(objectUrl);
-    attachAudio(element);
-    audioRef.current = element;
-
-    setPlaying(true);
-    await element.play().catch(() => setPlaying(false));
-  }, [attachmentId, mimeType, attachAudio]);
-
-  const handleSeek = useCallback(
-    (index: number) => {
-      const element = audioRef.current;
-      if (!element) return;
-      const ratio = (index + 0.5) / BAR_COUNT;
-      const total =
-        Number.isFinite(element.duration) && element.duration > 0
-          ? element.duration
-          : 0;
-      if (!total) return;
-      element.currentTime = total * ratio;
-      setProgress(ratio * 100);
-    },
-    [],
-  );
 
   const playedBars = Math.floor((bars.length * progress) / 100);
   const playedSeconds = Math.min(

@@ -1,2 +1,3 @@
-export { Avatar, resolvePhotoUrl } from "./Avatar";
-export type { IUserAvatarItem } from "./Avatar";
+export { Avatar } from "./Avatar";
+export { resolvePhotoUrl } from "./lib";
+export type { IUserAvatarItem } from "./model";

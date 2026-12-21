@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Network, Landmark } from 'lucide-react';
 import { ISubOrganization, IEmployee, ORG_TYPES } from '../../model';
 import { EmployeePickerModal } from './EmployeePickerModal';
 import { If } from '@shared/ui/If';
+import { useBodyScrollLockWithGutter } from './lib/useBodyScrollLockWithGutter';
 import { OrgCuratorPickerSlot } from './addOrgModal/OrgCuratorPickerSlot';
+import { AddOrgModalHeader } from './addOrgModal/AddOrgModalHeader';
 
 export interface IAddOrgModalProps {
   onClose: () => void;
@@ -37,24 +38,7 @@ export const AddOrgModal = ({
   const [pickerOpen, setPickerOpen] = useState(false);
   const [error, setError] = useState('');
 
-  React.useEffect(() => {
-    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
-    const currentCount = Number(document.body.getAttribute('data-modal-count') || 0);
-    if (currentCount === 0) {
-      document.body.style.paddingRight = `${scrollbarWidth}px`;
-      document.body.style.overflow = 'hidden';
-    }
-    document.body.setAttribute('data-modal-count', String(currentCount + 1));
-    return () => {
-      const nextCount = Number(document.body.getAttribute('data-modal-count') || 1) - 1;
-      document.body.setAttribute('data-modal-count', String(nextCount));
-      if (nextCount <= 0) {
-        document.body.style.overflow = '';
-        document.body.style.paddingRight = '';
-        document.body.removeAttribute('data-modal-count');
-      }
-    };
-  }, []);
+  useBodyScrollLockWithGutter();
 
   const selectedEmp = employees.find((e) => e.id === curatorId) ?? null;
 
@@ -90,39 +74,7 @@ export const AddOrgModal = ({
       <div
         className={`relative ${cardBg} rounded-3xl shadow-2xl w-full max-w-md overflow-hidden z-50`}
       >
-        <div
-          className="px-6 py-5"
-          style={{
-            background: isMain
-              ? 'linear-gradient(135deg,#b45309,#d97706 50%,#f59e0b)'
-              : 'linear-gradient(135deg,#4f46e5,#7c3aed)',
-          }}
-        >
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-2xl bg-white/20 flex items-center justify-center">
-                <If is={isMain}>
-                  <Landmark size={16} className="text-white" />
-                </If>
-                <If is={!isMain}>
-                  <Network size={16} className="text-white" />
-                </If>
-              </div>
-              <div>
-                <h2 className="text-base font-bold text-white">Новая организация</h2>
-                <p className="text-xs text-white/60 mt-0.5">
-                  {isMain ? 'Вышестоящая организация' : 'Подведомственная'}
-                </p>
-              </div>
-            </div>
-            <button
-              onClick={onClose}
-              className="p-2 rounded-xl hover:bg-white/20 text-white/70 hover:text-white transition-colors"
-            >
-              <X size={16} />
-            </button>
-          </div>
-        </div>
+        <AddOrgModalHeader isMain={isMain} onClose={onClose} />
         <div className="px-6 py-5 space-y-4">
           <div
             className={`flex items-center justify-between p-3.5 rounded-2xl border transition-all ${toggleInfoBg}`}

@@ -1,28 +1,13 @@
 import React from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import { StampZoomOverlay } from "@widgets/CreateInternalCorrespondence/ui/createInternalCorrespondence/StampZoomOverlay";
-import { cn } from "@shared/lib";
 import { If } from "@shared/ui";
-import { ApproversPanel } from "./ApproversPanel";
-import { SignersPanel } from "./SignersPanel";
-import { VersionsPanel } from "./VersionsPanel";
-import { TaskPanel } from "./TaskPanel";
-import { AttachmentsPanel } from "./AttachmentsPanel";
 import { FilePreviewModal } from "@features/Profile";
 import {
   createApiFileFromAttachedFile,
-  downloadAttachment,
   CORRESPONDENCE_ATTACHMENT_PREVIEW_NOTICE,
 } from "@widgets/CreateInternalCorrespondence";
 
-import {
-  contentStyle,
-  CONTENT_CLASS,
-  PAGE_WIDTH,
-  PAGE_HEIGHT,
-  PAGE_PAD_H,
-  PAGE_PAD_V,
-} from "./lib";
+import { PAGE_WIDTH, PAGE_HEIGHT } from "./lib";
 
 import { IncomingPreviewModalProps } from "./incomingPreviewModal/incomingPreviewModalModel";
 import { useIncomingPreviewState } from "./incomingPreviewModal/useIncomingPreviewState";
@@ -33,6 +18,8 @@ import { PreviewActiveApproverPopover } from "./incomingPreviewModal/PreviewActi
 import { PreviewThumbnailsSidebar } from "./incomingPreviewModal/PreviewThumbnailsSidebar";
 import { PreviewFullApproversDrawer } from "./incomingPreviewModal/PreviewFullApproversDrawer";
 import { PreviewStatusBar } from "./incomingPreviewModal/PreviewStatusBar";
+import { PreviewSidePanels } from "./incomingPreviewModal/PreviewSidePanels";
+import { PreviewPageSheet } from "./incomingPreviewModal/PreviewPageSheet";
 import "./incomingPreviewModal/previewTheme.css";
 
 export const IncomingPreviewModal: React.FC<IncomingPreviewModalProps> = (props) => {
@@ -174,178 +161,23 @@ export const IncomingPreviewModal: React.FC<IncomingPreviewModalProps> = (props)
                 }}
               >
                 <If is={idx === 0}>
-                  <div
-                    ref={state.panelsGroupRef}
-                    style={{
-                      position: "absolute",
-                      top: 0,
-                      left: 0,
-                      right: 0,
-                      height: 0,
-                      zIndex: 500,
-                      willChange: "transform",
-                    }}
-                  >
-                    <SignersPanel
-                      isOpen={state.signersOpen}
-                      hideTab={panelsInToolbar}
-                      onOpen={state.openSigners}
-                      onClose={() => state.setSignersOpen(false)}
-                      signatures={signatures}
-                    />
-                    <ApproversPanel
-                      isOpen={state.approversOpen}
-                      hideTab={panelsInToolbar}
-                      onOpen={state.openApprovers}
-                      onClose={() => state.setApproversOpen(false)}
-                      approvals={approvals}
-                      activeVersionId={activeVersionId}
-                    />
-                    <If is={!panelsInToolbar}>
-                      <div className="absolute z-20 left-0 -translate-x-full" style={{ top: 10 }}>
-                        <motion.button
-                          onClick={() =>
-                            state.showTaskPanel
-                              ? state.setShowTaskPanel(false)
-                              : state.openTask()
-                          }
-                          whileHover={{ scale: 1.02 }}
-                          transition={{
-                            type: "spring",
-                            stiffness: 300,
-                            damping: 24,
-                          }}
-                          className={cn(
-                            "bg-white border border-slate-200 border-r-0 rounded-l-xl shadow-md px-2 py-3 h-[160px] flex flex-col items-center gap-1.5 select-none transition-all duration-200 cursor-pointer dark:bg-th-raised dark:border-th-high",
-                            state.showTaskPanel ? "bg-slate-50 dark:bg-th-base" : "hover:bg-slate-50 dark:hover:bg-th-high"
-                          )}
-                          aria-label="Поручение"
-                        >
-                          <span className="w-2.5 h-2.5 rounded-full flex-shrink-0 bg-th-accent-500" />
-                          <span
-                            style={{
-                              writingMode: "vertical-rl",
-                              textOrientation: "mixed",
-                              fontSize: 11,
-                              fontWeight: 600,
-                              color: "var(--icvp-text-3)",
-                              letterSpacing: "0.08em",
-                            }}
-                          >
-                            Поручение
-                          </span>
-                        </motion.button>
-                      </div>
-                    </If>
-                    <VersionsPanel
-                      isOpen={state.versionsOpen}
-                      hideTab={panelsInToolbar}
-                      onOpen={state.openVersions}
-                      onClose={() => state.setVersionsOpen(false)}
-                      versions={versions}
-                      activeVersionId={activeVersionId}
-                      onSelectVersion={(versionId) => {
-                        if (onSelectVersion) {
-                          onSelectVersion(versionId);
-                        }
-                      }}
-                    />
-                    <AnimatePresence>
-                      <If is={state.showTaskPanel}>
-                        <TaskPanel
-                          onClose={() => state.setShowTaskPanel(false)}
-                          correspondenceId={correspondenceId || ""}
-                        />
-                      </If>
-                    </AnimatePresence>
-                    <AttachmentsPanel
-                      isOpen={state.attachmentsOpen}
-                      hideTab={panelsInToolbar}
-                      onOpen={state.openAttachments}
-                      onClose={() => state.setAttachmentsOpen(false)}
-                      attachments={state.mappedAttachments}
-                      onPreview={(file) => state.setPreviewAttachment(file)}
-                      onDownload={(file) => downloadAttachment(file)}
-                    />
-                  </div>
+                  <PreviewSidePanels
+                    state={state}
+                    panelsInToolbar={panelsInToolbar}
+                    signatures={signatures}
+                    approvals={approvals}
+                    versions={versions}
+                    activeVersionId={activeVersionId}
+                    onSelectVersion={onSelectVersion}
+                    correspondenceId={correspondenceId}
+                  />
                 </If>
-                <div
-                  style={{
-                    width: PAGE_WIDTH,
-                    height: PAGE_HEIGHT,
-                    transform: `scale(${state.zoom})`,
-                    transformOrigin: "top left",
-                    transition: "transform 0.15s ease",
-                  }}
-                >
-                  <div
-                    className="ui-doc-paper"
-                    style={{
-                      position: "relative",
-                      width: PAGE_WIDTH,
-                      height: PAGE_HEIGHT,
-                      background: "white",
-                      boxShadow: "0 4px 32px rgba(0,0,0,0.12)",
-                      padding: `${PAGE_PAD_V}px ${PAGE_PAD_H}px`,
-                      boxSizing: "border-box",
-                      overflow: "hidden",
-                    }}
-                  >
-                    <div
-                      className={CONTENT_CLASS}
-                      style={{ ...contentStyle(fontSize), height: "100%" }}
-                      dangerouslySetInnerHTML={{ __html: pageHtml }}
-                    />
-
-                    <If
-                      is={Boolean(
-                        state.stamp &&
-                          state.stamp.pageIndex === idx &&
-                          state.stamp.html
-                      )}
-                    >
-                      <div
-                        onClick={(e) => {
-                          const src = e.currentTarget
-                            .querySelector("img")
-                            ?.getAttribute("src");
-                          if (src) state.setZoomedStampSrc(src);
-                        }}
-                        title="Нажмите, чтобы посмотреть в полном размере"
-                        style={{
-                          position: "absolute",
-                          left: PAGE_PAD_H + (state.stamp?.x ?? 0),
-                          top: PAGE_PAD_V + (state.stamp?.y ?? 0),
-                          width: state.stamp?.width,
-                          height: "auto",
-                          overflow: "hidden",
-                          cursor: "zoom-in",
-                          zIndex: 50,
-                        }}
-                        dangerouslySetInnerHTML={{
-                          __html: state.stamp?.html || "",
-                        }}
-                      />
-                    </If>
-
-                    <span
-                      style={{
-                        position: "absolute",
-                        bottom: 24,
-                        left: 0,
-                        right: 0,
-                        textAlign: "center",
-                        fontSize: 11,
-                        color: "#94a3b8",
-                        fontFamily: "system-ui, sans-serif",
-                        userSelect: "none",
-                        pointerEvents: "none",
-                      }}
-                    >
-                      Страница {idx + 1} из {state.sheets.length}
-                    </span>
-                  </div>
-                </div>
+                <PreviewPageSheet
+                  state={state}
+                  pageHtml={pageHtml}
+                  idx={idx}
+                  fontSize={fontSize}
+                />
               </div>
             ))}
           </div>

@@ -1,12 +1,12 @@
 # Продакшен-качество — трекер прогресса
 
 Аудит и план: [docs/AUDIT-2026-12-18.md](../AUDIT-2026-12-18.md).
-Ветка: `am` (долгоживущая). PR [AMIRTJK/interlink-front#546](https://github.com/AMIRTJK/interlink-front/pull/546) с аудитом уже смержен; работа этапов 1–4 и начало 6 **не закоммичены** — лежат в рабочем каталоге. Новый PR — только по просьбе пользователя.
+Ветка: `am` (долгоживущая). PR [AMIRTJK/interlink-front#546](https://github.com/AMIRTJK/interlink-front/pull/546) с аудитом уже смержен; этапы 1–4 и первая половина 6 закоммичены в 2f206fa9, завершение этапа 6 — отдельным коммитом и PR. Новый PR — только по просьбе пользователя.
 
 ## Как продолжить (для следующей сессии / другого аккаунта)
 
 1. Прочитать `AGENTS.md`, аудит и этот файл целиком.
-2. `git status` — все незакоммиченные изменения относятся к этапам ниже со статусом «сделано, не закоммичено».
+2. `git status` и `git log` — что уже закоммичено, что лежит в рабочем каталоге.
 3. Проверки после этапа: `npm run typecheck` и `npm run lint` (пользователь разрешил их после каждого этапа в этой кампании). Сборку, тесты, dev-сервер и браузер — только по просьбе пользователя.
 4. **Перед этапом 8 обязательно:** по просьбе пользователя запустить Lighthouse (desktop) в браузере и зафиксировать исходный балл производительности (сейчас пользователь видит 55%). Повторить замер после этапа 8.
    **Требование пользователя к этапу 8:** цель — не «зелёные цифры», а фактическая скорость. Система должна «летать»: интерфейс реагирует мгновенно, без лагов и зависаний. Проверять руками в браузере по реальным сценариям: вход, реестры с большими списками, открытие и прокрутка письма, редактор, чат, переключение вкладок и модалок, превью файлов. Профайлер React DevTools и вкладка Performance в Chrome (длинные задачи, лишние ререндеры, layout thrashing) — на каждом сценарии до и после. Lighthouse — только как дополнительный ориентир.
@@ -27,12 +27,12 @@
 | № | Этап | Статус |
 |---|---|---|
 | 0 | Аудит | ✅ закоммичено (33a648f7), смержено в #546 |
-| 1 | Фронтовая безопасность | ✅ сделано, не закоммичено |
-| 2 | Удаление CKEditor | ✅ сделано, не закоммичено |
-| 3 | Зелёная сборка и CI | ✅ сделано, не закоммичено |
-| 4 | Обновления в рамках мажоров и чистка | ✅ сделано, не закоммичено |
+| 1 | Фронтовая безопасность | ✅ закоммичено (2f206fa9) |
+| 2 | Удаление CKEditor | ✅ закоммичено (2f206fa9) |
+| 3 | Зелёная сборка и CI | ✅ закоммичено (2f206fa9) |
+| 4 | Обновления в рамках мажоров и чистка | ✅ закоммичено (2f206fa9) |
 | 5 / 5б | Инструменты и строгость (TS 6, ESLint 10, boundaries) | не начат |
-| 6 | Размер файлов (83 файла, §9.4 аудита) | ⏳ красная зона закрыта, кроме `CreateInternalCorrespondence.tsx` (3289 строк, не начат; `Chat/lib/translations.ts` 530 — файл-данные, исключение). Жёлтая зона: Administration сделан целиком, в TaskRegistry разбиты useCreateTaskState, ProtocolAgendaTable, TaskListView; осталось 49 файлов 250–400 строк (список: команда в разделе «Проверки»). Не закоммичено |
+| 6 | Размер файлов (83 файла, §9.4 аудита) | ✅ сделано (вторая волна — 6 параллельных агентов, 21.12). Больше 250 строк остались только файлы-данные (`translations.ts`, `entities/hr/model.ts`, `api-routes.ts`, `CIC/lib/constants.ts`, `shared/config/theme.ts`, `app/styles/theme.css` — последние два читают тесты в `tests/`) и два файла на пороге: `Chat/lib/useChatData.ts` 258, `CIC/.../screen/ComposeDetailsForm.tsx` 251 |
 | 7 | Баги и надёжность | не начат |
 | 8 | Производительность | не начат — **сначала Lighthouse desktop** |
 | 9 | Мажорные обновления | не начат |
@@ -65,6 +65,22 @@
 - Hex-цвета без тёмной темы в Administration; `console.log` в `useMessageNavigation`, `MessageReplyQuote`; group-hover в `ProtocolParticipantsField`; неиспользуемый проп `subject` в `PreviewModal`.
 - `DocumentDrawer`/`DrawerEcpSection` на моковых данных.
 - TaskRegistry: кнопка «Прикрепить файл» в строке повестки без `onClick`; ширины колонок шапки и строк повестки не совпадают; склонение «N исполнителя»; дата по умолчанию через `toISOString()` (UTC — ночью подставится вчерашний день); id строк через `Date.now()`; `setSecretaryId` внутри апдейтера; неиспользуемый `colleagues` в `useCreateTaskState`; `dropdownStyle` (antd 6).
+
+## Проверки на 21.12.2026 (после второй волны этапа 6)
+
+- `npm run typecheck` — 0 ошибок.
+- `eslint src` — 762 ошибки (как после первой волны) / 76 предупреждений (было 55). Прирост — `react-hooks/exhaustive-deps`: сеттеры и ref'ы, переданные в вынесенные хуки параметрами, линтер не считает стабильными. Поведение не меняется.
+- Проверка сохранности: скрипт сравнил строки 54 изменённых файлов из `HEAD` с изменёнными + 127 новыми файлами. 85 «пропавших» строк разобраны: добавленный `export` у вынесенного, переименования при выносе (`toggleUser`→`onToggle`, `handleDownload`→`downloadAttachment`, `data.x`→параметр), снятые IIFE, `useMemo`-обёртки над вынесенными чистыми функциями, 5 копий блокировки скролла в Hr-модалках сведены в 2 хука (побайтно одинаковые тела). `CreateInternalCorrespondence.tsx` (3289 → 61 строка + 37 хуков в `compose/` и 14 компонентов в `screen/`) собран скриптом из диапазонов строк HEAD: в теле компонента 0 расхождений.
+- Найдено и исправлено после агентов: в `Chat/api/chatRealtimeEvents.ts` у `EVENTS` не было `export` (белый экран в dev).
+- Визуально экраны не проверялись — проверка пользователем: создание/подписание письма, чат, просмотр входящего, Hr, реестры, календарь, профиль.
+
+### Находки второй волны (не исправлены, §15)
+
+- **Вероятные баги:** `CreateRoleModal` проверяет `createRoleM.isPending` (в Query v4 у мутации `isLoading`) — кнопка может не блокироваться при отправке; `EditOrgModal.onSave` не передаёт `curatorId`; в CIC тело запроса сохранения собирается дважды, во втором (`signaturesConfirm.onSuccess`) нет `folder_id`/`system_folder`; хардкод даты и серийного номера в предпросмотре ЭЦП (`03.02.2026`, `SN-2026-…`); `useStaffing` — `organization_id: 1`.
+- **CIC:** `setEditorContent` получает неочищенный content в `compose/useCompareCanvasSync.ts` (2 места), `useVersionSwitching.ts`, `useVersionAutoload.ts`; `UserDropdown` создаётся в рендере (перемонтирование); мёртвое состояние (`showIncomingSearch`, `selectedAuthorId`, `filteredVersions`, `setFolder`…); нечестные deps автозагрузки версии; глубокий импорт из `InternalCorrespondenceIncomingView/lib`.
+- **Производительность (этап 8):** `pdfjs-dist` и `mammoth` в BookModal подключены статически; `console.log` в рендере `MessageList`; N+1 запросов `GET_USERS` по ролям в `useRoleUserCounts` (прямой `_axios`).
+- **§11:** нативный `title` (Chat, Avatar, AssignmentTextCard, PreviewPageSheet, EventParticipantsSelect, DocumentListItem, EmployeePicker); кнопки без `aria-label`; акцент `blue-*`/`indigo-*`/hex (AssignmentResolutionModal, AnalyticsCharts, OrgTree, tasksTable `#0037AF`, CreateRoleHeader); глобальные `.text-white`/`.header` в `base.css`.
+- **Архитектура/дубли:** хардкод путей вместо `AppRoutes` (AppRouter, `useIncomingViewState`, `useDraftMutations`); `getInitials` ×3, `ATOMIC` ×2, `ME` ×2, события Reverb ×2; `useChatRealtime` и `useGlobalChatRealtime` подписываются на одни каналы; `features/Calendar` импортирует из `widgets`; `alert()` и `setTimeout(onRefresh)` в DrawerActionsModal; `key` по индексу.
 
 ## Журнал
 

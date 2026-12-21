@@ -3,6 +3,7 @@ import { toast } from "@shared/lib";
 import { TOPIC_CLOSED_TEXT } from "../api/topics";
 import { ME, type Message, type MessageAttachment } from "../model";
 import { formatFileSize, formatMessageTime } from "./chatFormat";
+import { createClientUuid, toChatId } from "./chatIds";
 import type { useChatData } from "./useChatData";
 import type { useChatUiState } from "./useChatUiState";
 
@@ -14,16 +15,7 @@ import type { useChatUiState } from "./useChatUiState";
 type TChatUi = ReturnType<typeof useChatUiState>;
 type TChatData = ReturnType<typeof useChatData>;
 
-/** Один и тот же uuid при повторе отправки защищает от дубля на бэкенде. */
-const createClientUuid = () =>
-  typeof crypto !== "undefined" && "randomUUID" in crypto
-    ? crypto.randomUUID()
-    : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
-
-export const toChatId = (value: string | null | undefined) => {
-  const parsed = Number(value);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
-};
+export { toChatId } from "./chatIds";
 
 export const useChatComposer = (ui: TChatUi, data: TChatData) => {
   const {

@@ -84,3 +84,63 @@ export function useAnimatedCounter(target: number, duration = 900, startDelay = 
 
   return count;
 }
+
+export function calcStaffingTotals(organizations: ISubOrganization[]) {
+  let totalDepts = 0,
+    totalPositions = 0,
+    totalSlots = 0,
+    totalOccupied = 0,
+    totalVacant = 0,
+    totalFot = 0;
+
+  organizations.forEach((org) => {
+    totalDepts += org.departments.length; // Подсчитываем количество отделов
+
+    org.departments.forEach((dept) =>
+      dept.positions.forEach((pos) => {
+        totalPositions++;
+        totalSlots += pos.slots;
+        totalOccupied += pos.occupied;
+        totalVacant += pos.vacant;
+        totalFot += pos.salary * pos.slots;
+      }),
+    );
+  });
+
+  // Расчитываем процент укомплектованности (защита от деления на 0)
+  const occupancyPct =
+    totalSlots > 0 ? Math.round((totalOccupied / totalSlots) * 100) : 0;
+
+  return {
+    totalDepts,
+    totalPositions,
+    totalSlots,
+    totalOccupied,
+    totalVacant,
+    totalFot,
+    occupancyPct,
+  };
+}
+
+export function filterStaffingOrgs(organizations: ISubOrganization[], search: string) {
+  if (!search.trim()) return organizations;
+  const q = search.toLowerCase();
+  return organizations
+    .map((org) => ({
+      ...org,
+      departments: org.departments
+        .map((d) => ({
+          ...d,
+          positions: d.positions.filter((p) =>
+            p.name.toLowerCase().includes(q),
+          ),
+        }))
+        .filter(
+          (d) => d.name.toLowerCase().includes(q) || d.positions.length > 0,
+        ),
+    }))
+    .filter(
+      (org) =>
+        org.name.toLowerCase().includes(q) || org.departments.length > 0,
+    );
+}

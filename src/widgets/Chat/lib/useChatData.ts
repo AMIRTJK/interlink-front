@@ -1,24 +1,19 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import { tokenControl, useCurrentUser, type ICurrentUserPermissions } from "@shared/lib";
 import {
   useChatConversation,
   useChatConversations,
   useChatCounters,
   useChatMessages,
-  useChatRealtime,
   useChatSignals,
   useChatThread,
   useConversationActions,
   useMessageActions,
 } from "../api";
-import { isMessageInTopic, parseEventTopicId, parseTopicId } from "../api/topics";
-import type { Contact, IChatMessageEvent, Message } from "../model";
-import { ME } from "../model";
+import { isMessageInTopic, parseTopicId } from "../api/topics";
+import type { Contact, Message } from "../model";
 import {
-  getAttachmentPreviewSource,
-  getConversationAvatarSource,
   getUserAvatarSource,
-  isOptimisticMatch,
   mapConversation,
   mapMessage,
   normalizeMembers,
@@ -26,9 +21,16 @@ import {
   type IChatLabels,
   type IMapContext,
 } from "./chatMappers";
+import { collectMediaSources } from "./chatAvatarSources";
 import { useAuthorizedMedia } from "./useAuthorizedMedia";
 import { useConversationTopics } from "./useConversationTopics";
 import { sortFavoritesFirst } from "./favoriteContacts";
+import {
+  readLastActiveConversationId,
+  useActiveConversationId,
+} from "./useActiveConversationId";
+import { useOptimisticMessages } from "./useOptimisticMessages";
+import { useConversationRealtime } from "./useConversationRealtime";
 
 // ─── Владелец серверных данных чата ──────────────────────────────────────────
 // Собирает беседы, ленту сообщений и действия над ними, приводит ответы к
@@ -50,35 +52,6 @@ const toId = (value: string | null) => {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
 };
 
-/**
- * Превью и запись оптимистичного сообщения показываются из локального blob-URL:
- * когда сообщение уходит из списка (пришло с сервера либо отправка не удалась),
- * ссылку освобождаем, иначе файл остаётся в памяти до перезагрузки страницы.
- * Повторный вызов безопасен — `revokeObjectURL` на освобождённой ссылке ничего
- * не делает.
- */
-const revokeOptimisticPreviews = (msg: Message) => {
-  const attachments = msg.attachments ?? (msg.attachment ? [msg.attachment] : []);
-  attachments.forEach((attachment) => {
-    [attachment.preview, attachment.url].forEach((value) => {
-      if (value?.startsWith("blob:")) URL.revokeObjectURL(value);
-    });
-  });
-};
-
-const LAST_ACTIVE_CHAT_KEY = "chat:last-active-conversation-id";
-
-const readLastActiveConversationId = (): number | null => {
-  try {
-    const raw = localStorage.getItem(LAST_ACTIVE_CHAT_KEY);
-    if (!raw) return null;
-    const parsed = Number(raw);
-    return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
-  } catch {
-    return null;
-  }
-};
-
 export const useChatData = ({
   isEnabled,
   search,
@@ -94,19 +67,7 @@ export const useChatData = ({
     (user as (ICurrentUserPermissions & { organization_id?: number }) | undefined)
       ?.organization_id ?? null;
 
-  const [activeConversationId, setActiveConversationId] = useState<number | null>(
-    readLastActiveConversationId,
-  );
-
-  useEffect(() => {
-    if (activeConversationId) {
-      try {
-        localStorage.setItem(LAST_ACTIVE_CHAT_KEY, String(activeConversationId));
-      } catch (e) {
-        console.error("Не удалось сохранить последний открытый чат:", e);
-      }
-    }
-  }, [activeConversationId]);
+  const [activeConversationId, setActiveConversationId] = useActiveConversationId();
 
   const { conversations, isLoading: isLoadingChats, isError: isChatsError } =
     useChatConversations(search, isEnabled);
@@ -162,23 +123,18 @@ export const useChatData = ({
   );
 
   // Аватары и превью — приватные файлы, их надо забрать с токеном до отрисовки.
-  const mediaSources = useMemo(() => {
-    const sources: (string | null)[] = [];
-    conversations.forEach((conversation) =>
-      sources.push(getConversationAvatarSource(conversation, currentUserId)),
-    );
-    if (activeDetails) {
-      sources.push(getConversationAvatarSource(activeDetails, currentUserId));
-      activeMembers.forEach((member) => sources.push(getUserAvatarSource(member)));
-    }
-    [...rawMessages, ...rawThread].forEach((message) => {
-      sources.push(getUserAvatarSource(message.sender));
-      (message.attachments ?? []).forEach((attachment) =>
-        sources.push(getAttachmentPreviewSource(attachment)),
-      );
-    });
-    return sources;
-  }, [conversations, activeDetails, activeMembers, rawMessages, rawThread, currentUserId]);
+  const mediaSources = useMemo(
+    () =>
+      collectMediaSources(
+        conversations,
+        activeDetails,
+        activeMembers,
+        rawMessages,
+        rawThread,
+        currentUserId,
+      ),
+    [conversations, activeDetails, activeMembers, rawMessages, rawThread, currentUserId],
+  );
 
   const media = useAuthorizedMedia(mediaSources);
 
@@ -202,39 +158,13 @@ export const useChatData = ({
     return contacts.find((c) => c.id === String(activeConversationId)) ?? null;
   }, [activeDetails, contacts, activeConversationId, mapContext]);
 
-  const [optimisticMessages, setOptimisticMessages] = useState<Message[]>([]);
-
-  useEffect(() => {
-    setOptimisticMessages((prev) => {
-      prev.forEach(revokeOptimisticPreviews);
-      return prev.length ? [] : prev;
+  const { messages, addOptimisticMessage, removeOptimisticMessage } =
+    useOptimisticMessages({
+      activeConversationId,
+      activeTopicId,
+      rawMessages,
+      mapContext,
     });
-  }, [activeConversationId]);
-
-  // Оптимистичное сообщение помечаем верхней границей уже известной ленты:
-  // сопоставление с сервером (`isOptimisticMatch`) должно смотреть только на то,
-  // что придёт после отправки.
-  const addOptimisticMessage = useCallback(
-    (msg: Message) => {
-      const knownMaxId = rawMessages.reduce(
-        (max, message) => Math.max(max, Number(message.id) || 0),
-        0,
-      );
-      setOptimisticMessages((prev) => [
-        ...prev,
-        { ...msg, optimisticAfterId: knownMaxId },
-      ]);
-    },
-    [rawMessages],
-  );
-
-  const removeOptimisticMessage = useCallback((tempId: string) => {
-    setOptimisticMessages((prev) => {
-      const target = prev.find((m) => m.id === tempId);
-      if (target) revokeOptimisticPreviews(target);
-      return prev.filter((m) => m.id !== tempId);
-    });
-  }, []);
 
   const currentUserAvatar = useMemo(
     () =>
@@ -245,48 +175,6 @@ export const useChatData = ({
       ),
     [user, mapContext, labels.you],
   );
-
-  // Оптимистичное сообщение живёт до своего появления в серверной ленте: как
-  // только бэкенд его вернул, показываем серверную версию — с реальным статусом
-  // вместо часов «отправляется».
-  useEffect(() => {
-    if (!optimisticMessages.length || !rawMessages.length) return;
-    const serverMsgs = rawMessages
-      .filter(
-        (message) =>
-          !message.is_deleted_for_everyone && !message.is_deleted_for_me,
-      )
-      .map((message) => mapMessage(message, mapContext));
-    // Сравниваем только внутри топика: такой же текст в соседнем — другое сообщение.
-    const settled = optimisticMessages.filter(
-      (opt) =>
-        isMessageInTopic(opt.topicId, activeTopicId) &&
-        serverMsgs.some((s) => isOptimisticMatch(opt, s)),
-    );
-    if (!settled.length) return;
-    settled.forEach(revokeOptimisticPreviews);
-    setOptimisticMessages((prev) =>
-      prev.filter((opt) => !settled.includes(opt)),
-    );
-  }, [rawMessages, mapContext, optimisticMessages, activeTopicId]);
-
-  const messages = useMemo<Message[]>(() => {
-    const serverMsgs = rawMessages
-      .filter(
-        (message) =>
-          !message.is_deleted_for_everyone && !message.is_deleted_for_me,
-      )
-      .map((message) => mapMessage(message, mapContext));
-    if (!optimisticMessages.length) return serverMsgs;
-
-    const pendingOptimistic = optimisticMessages.filter(
-      (opt) =>
-        isMessageInTopic(opt.topicId, activeTopicId) &&
-        !serverMsgs.some((s) => isOptimisticMatch(opt, s)),
-    );
-
-    return [...serverMsgs, ...pendingOptimistic];
-  }, [rawMessages, mapContext, optimisticMessages, activeTopicId]);
 
   const threadMessages = useMemo<Message[]>(
     () =>
@@ -304,30 +192,13 @@ export const useChatData = ({
   const { notifyTyping, stopTyping, markRead, markDelivered } =
     useChatSignals(activeConversationId);
 
-  // Через ref: смена топика не должна переподписывать каналы realtime.
-  const activeTopicIdRef = useRef(activeTopicId);
-  useEffect(() => {
-    activeTopicIdRef.current = activeTopicId;
-  }, [activeTopicId]);
-
-  const handleIncomingMessage = useCallback(
-    (event: IChatMessageEvent) => {
-      const messageId = event.message?.id ?? event.message_id;
-      if (messageId) markDelivered(messageId);
-      // Прочитанным сразу считается только сообщение открытого топика: сообщение
-      // соседнего топика человек ещё не видел.
-      if (isMessageInTopic(parseEventTopicId(event), activeTopicIdRef.current)) {
-        markRead();
-      }
-    },
-    [markDelivered, markRead],
-  );
-
-  const { typingUserIds } = useChatRealtime({
+  const { typingUserIds } = useConversationRealtime({
     currentUserId,
     organizationId,
     conversationId: isEnabled ? activeConversationId : null,
-    onIncomingMessage: handleIncomingMessage,
+    activeTopicId,
+    markDelivered,
+    markRead,
   });
 
   // Открытие беседы или топика снимает непрочитанное — и на бэкенде, и в счётчиках.
