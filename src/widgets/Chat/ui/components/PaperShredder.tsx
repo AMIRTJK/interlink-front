@@ -20,7 +20,9 @@ export const PaperShredder: React.FC<PaperShredderProps> = ({
   onComplete,
 }) => {
   const onCompleteRef = useRef(onComplete);
-  onCompleteRef.current = onComplete;
+  useEffect(() => {
+    onCompleteRef.current = onComplete;
+  }, [onComplete]);
 
   useEffect(() => {
     const timer = setTimeout(() => onCompleteRef.current(), 1400);

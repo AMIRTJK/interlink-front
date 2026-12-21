@@ -73,7 +73,7 @@ export function OrgTreeNodeDept({
           }
           className={`cursor-pointer rounded-xl border shadow-sm transition-all select-none ${deptCardBg}`}
           style={{
-            borderColor: isSelected ? bColor : dark ? '#374151' : '#e2e8f0',
+            borderColor: isSelected ? bColor : dark ? 'var(--th-dark-high)' : '#e2e8f0',
             borderTopColor: bColor,
             borderTopWidth: 3,
             width: cardW,

@@ -1,5 +1,5 @@
-import { useEffect, useLayoutEffect, useState } from "react";
-import { StampZoomOverlay } from "@widgets/CreateInternalCorrespondence/ui/createInternalCorrespondence/StampZoomOverlay";
+import { useEffect, useMemo, useState } from "react";
+import { StampZoomOverlay } from "@widgets/CreateInternalCorrespondence";
 import {
   paginateHtml,
   contentStyle,
@@ -9,8 +9,8 @@ import {
   PAGE_PAD_H,
   PAGE_PAD_V,
   PAGE_GAP,
-  type StampInfo,
 } from "./lib";
+import { Tooltip } from "@shared/ui";
 
 // Read-only постраничный рендер тела письма для просмотра входящего.
 // Разбивку и позиционирование штампа считает paginateHtml (см. ./lib), чтобы
@@ -23,18 +23,14 @@ export const DocumentCanvas = ({
   html?: string | null;
   fontSize?: number;
 }) => {
-  const [pages, setPages] = useState<string[]>([]);
-  const [stamp, setStamp] = useState<StampInfo>(null);
+  const { pages, stamp } = useMemo(
+    () => paginateHtml(html, fontSize),
+    [html, fontSize],
+  );
 
   // Просмотр вшитого штампа ЭЦП в полном размере — поведение 1-в-1 с исходящим
   // письмом: по клику берём src картинки штампа и показываем крупно в модалке.
   const [zoomedStampSrc, setZoomedStampSrc] = useState<string | null>(null);
-
-  useLayoutEffect(() => {
-    const result = paginateHtml(html, fontSize);
-    setPages(result.pages);
-    setStamp(result.stamp);
-  }, [html, fontSize]);
 
   useEffect(() => {
     if (!zoomedStampSrc) return;
@@ -87,26 +83,27 @@ export const DocumentCanvas = ({
             {/* Рисунок ЭЦП на своей странице. Кликабелен — открывает подпись в
                 полном размере, как в исходящем письме. */}
             {stamp && stamp.pageIndex === index && stamp.html && (
-              <div
-                onClick={(e) => {
-                  const src = e.currentTarget
-                    .querySelector("img")
-                    ?.getAttribute("src");
-                  if (src) setZoomedStampSrc(src);
-                }}
-                title="Нажмите, чтобы посмотреть в полном размере"
-                style={{
-                  position: "absolute",
-                  left: PAGE_PAD_H + stamp.x,
-                  top: PAGE_PAD_V + stamp.y,
-                  width: stamp.width,
-                  height: "auto",
-                  overflow: "hidden",
-                  cursor: "zoom-in",
-                  zIndex: 50,
-                }}
-                dangerouslySetInnerHTML={{ __html: stamp.html }}
-              />
+              <Tooltip title="Нажмите, чтобы посмотреть в полном размере">
+                <div
+                  onClick={(e) => {
+                    const src = e.currentTarget
+                      .querySelector("img")
+                      ?.getAttribute("src");
+                    if (src) setZoomedStampSrc(src);
+                  }}
+                  style={{
+                    position: "absolute",
+                    left: PAGE_PAD_H + stamp.x,
+                    top: PAGE_PAD_V + stamp.y,
+                    width: stamp.width,
+                    height: "auto",
+                    overflow: "hidden",
+                    cursor: "zoom-in",
+                    zIndex: 50,
+                  }}
+                  dangerouslySetInnerHTML={{ __html: stamp.html }}
+                />
+              </Tooltip>
             )}
 
             <span

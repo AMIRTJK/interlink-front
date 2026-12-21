@@ -21,7 +21,7 @@ export const BookRightPanel: React.FC<BookRightPanelProps> = ({
   return (
     <div className="content">
       <div className="modal-header-half">
-        <button className="close-btn" onClick={onClose}>
+        <button type="button" className="close-btn" onClick={onClose} aria-label="Закрыть">
           <svg
             width="14"
             height="14"
@@ -63,9 +63,9 @@ export const BookRightPanel: React.FC<BookRightPanelProps> = ({
         </div>
 
         <div className="attachments-grid">
-          {FILES.map((file, idx) => (
+          {FILES.map((file) => (
             <div
-              key={idx}
+              key={file.name}
               className={`file-card ${currentFile.type === file.type ? "active" : ""}`}
               onClick={() => onFileSelect(file)}
             >

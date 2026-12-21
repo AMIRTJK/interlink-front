@@ -1,6 +1,7 @@
 import { Tooltip } from "@shared/ui";
 import type { Task } from "../../model/types";
 import { Avatar } from "../Avatar";
+import { formatAssigneesCount } from "../../lib/helpers";
 
 interface IProps {
 	task: Task;
@@ -60,7 +61,7 @@ export const TaskAssigneeCell = ({ task }: IProps) => (
 							{`${task.assignees[0].name.split(" ")[0]} +${task.assignees.length - 1}`}
 						</span>
 						<span className="text-[10px] text-slate-400 font-medium truncate max-w-[180px]">
-							{`${task.assignees.length} исполнителя`}
+							{formatAssigneesCount(task.assignees.length)}
 						</span>
 					</div>
 				</div>

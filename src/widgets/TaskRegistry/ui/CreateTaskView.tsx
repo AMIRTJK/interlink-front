@@ -108,7 +108,6 @@ export const CreateTaskView = ({
     removeSubRow,
     toggleParticipant,
   } = useCreateTaskState({
-    colleagues,
     onCreate,
     editTask,
     onUpdate,

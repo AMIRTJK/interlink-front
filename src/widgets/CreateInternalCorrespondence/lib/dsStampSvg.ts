@@ -55,8 +55,8 @@ export function buildDSStampSvg(
   const match = validUntil.match(
     /(?:аз|from|с)?\s*([\d.]+)\s*(?:то|to|по|-)\s*([\d.]+)/i,
   );
-  const fromDate = match ? match[1] : "30.03.2026";
-  const toDate = match ? match[2] : "30.03.2027";
+  const fromDate = match ? match[1] : signedAt || "—";
+  const toDate = match ? match[2] : "—";
 
   const escName = escapeXml(name);
   const escSerial = escapeXml(certSerial);

@@ -1,6 +1,7 @@
 import { Check, CheckCheck, Clock3 } from "lucide-react";
 import type { Message } from "../../model";
 import type { IChatThemePresentation } from "../../model/chatThemes";
+import { Tooltip } from "@shared/ui";
 
 // Время сообщения и статус отправки. Место зависит от оформления: в классическом
 // подпись вжата в правый нижний угол пузыря, в остальных стоит отдельной
@@ -58,29 +59,30 @@ export const MessageMeta = ({
     <span className={wrapperClass}>
       <span>{time}</span>
       {isMe && (
-        <span
-          className={`inline-flex items-center ml-0.5 ${isBadge ? "gap-0.5" : ""}`}
-          title={status}
-        >
-          {isPending ? (
-            isBadge ? (
-              <span className="chat-relief-tick chat-relief-tick--pending">
-                <Clock3 className="w-2.5 h-2.5 animate-pulse" strokeWidth={3} />
-              </span>
+        <Tooltip title={status}>
+          <span
+            className={`inline-flex items-center ml-0.5 ${isBadge ? "gap-0.5" : ""}`}
+          >
+            {isPending ? (
+              isBadge ? (
+                <span className="chat-relief-tick chat-relief-tick--pending">
+                  <Clock3 className="w-2.5 h-2.5 animate-pulse" strokeWidth={3} />
+                </span>
+              ) : (
+                <Clock3 className={`w-3 h-3 animate-pulse ${iconColor}`} />
+              )
+            ) : isBadge ? (
+              <>
+                <TickBadge />
+                {isDoubleTick && <TickBadge />}
+              </>
+            ) : isDoubleTick ? (
+              <CheckCheck className={`${ICON_CLASS} ${iconColor}`} />
             ) : (
-              <Clock3 className={`w-3 h-3 animate-pulse ${iconColor}`} />
-            )
-          ) : isBadge ? (
-            <>
-              <TickBadge />
-              {isDoubleTick && <TickBadge />}
-            </>
-          ) : isDoubleTick ? (
-            <CheckCheck className={`${ICON_CLASS} ${iconColor}`} />
-          ) : (
-            <Check className={`${ICON_CLASS} ${iconColor}`} />
-          )}
-        </span>
+              <Check className={`${ICON_CLASS} ${iconColor}`} />
+            )}
+          </span>
+        </Tooltip>
       )}
     </span>
   );

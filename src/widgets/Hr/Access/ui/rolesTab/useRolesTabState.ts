@@ -64,15 +64,14 @@ export function useRolesTabState() {
     setRolesPage(1);
   }, [rolesList.length]);
 
+  // Функциональный апдейтер: выбранная роль берётся из state, а не из
+  // замыкания, поэтому эффекту достаточно зависеть от списка ролей.
   useEffect(() => {
-    if (rolesList.length > 0 && !selectedRole) {
-      setSelectedRole(rolesList[0]);
-    } else if (rolesList.length > 0 && selectedRole) {
-      const updated = rolesList.find((r) => r.id === selectedRole.id);
-      if (updated) {
-        setSelectedRole(updated);
-      }
-    }
+    if (rolesList.length === 0) return;
+    setSelectedRole((prev) => {
+      if (!prev) return rolesList[0];
+      return rolesList.find((r) => r.id === prev.id) ?? prev;
+    });
   }, [rolesList]);
 
   useEffect(() => {

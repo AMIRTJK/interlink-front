@@ -55,7 +55,9 @@ export const ForwardModal: React.FC<ForwardModalProps> = ({
           </h3>
         </div>
         <button
+          type="button"
           onClick={onClose}
+          aria-label={t.cancel}
           className="w-7 h-7 rounded-full flex items-center justify-center transition-all duration-200 ease-in-out hover:scale-110 hover:bg-[var(--th-hover-bg-strong)] text-[var(--th-text-muted)] hover:text-[var(--th-text)]"
         >
           <X className="w-4 h-4" />

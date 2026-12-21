@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Modal, Avatar } from "antd";
 import { XCircle } from "lucide-react";
-import { If } from "@shared/ui";
+import { If, Tooltip } from "@shared/ui";
 import {
   REJECTION_TYPE_LABELS,
   type IRejection,
@@ -70,12 +70,11 @@ export const RejectionViewer = ({ rejection, rejections }: IProps) => {
         onClick={handleOpen}
         className="group flex items-center gap-1.5 cursor-pointer hover:text-rose-600 transition-colors"
       >
-        <span
-          className="truncate text-gray-700 dark:text-slate-200"
-          title={reason || undefined}
-        >
-          {reason || "Без причины"}
-        </span>
+        <Tooltip title={reason || undefined}>
+          <span className="truncate text-gray-700 dark:text-slate-200">
+            {reason || "Без причины"}
+          </span>
+        </Tooltip>
         <If is={othersCount > 0}>
           <span className="flex-shrink-0 text-xs font-medium bg-rose-50 text-rose-600 px-1.5 py-0.5 rounded-md group-hover:bg-rose-100 transition-colors dark:bg-rose-950/40 dark:text-rose-300">
             +{othersCount}

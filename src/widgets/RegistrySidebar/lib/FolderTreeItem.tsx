@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import sidebarArrow from '../../../assets/icons/sidebarArrow.svg?raw'
 import { PlusOutlined } from "@ant-design/icons";
 import { cn } from "@shared/lib/utils";
+import { Tooltip } from "@shared/ui";
 import { FolderActions } from "./FolderActions";
 
 interface IProps {
@@ -62,9 +63,11 @@ export const FolderTreeItem: React.FC<IProps> = ({ item, depth = 0, onSelect }) 
                         </div>
                     </div>
                     <div className="flex flex-col flex-1 min-w-0 leading-tight">
-                         <span className="text-sm font-bold text-gray-800 truncate" title={item.folderName || item.label}>
-                            {item.folderName || item.label}
-                         </span>
+                         <Tooltip title={item.folderName || item.label}>
+                           <span className="text-sm font-bold text-gray-800 truncate">
+                              {item.folderName || item.label}
+                           </span>
+                         </Tooltip>
                          <span className="text-[10px] text-gray-400">
                             № {item.count || item.key?.split('-').pop() || '0'}
                          </span>

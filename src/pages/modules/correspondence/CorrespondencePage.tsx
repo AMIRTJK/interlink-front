@@ -1,10 +1,19 @@
 import { useCorrespondenceRoute, cn } from "@shared/lib";
-import { If } from "@shared/ui";
+import { BlockErrorFallback, ErrorBoundary, If, Loader } from "@shared/ui";
 import { RegistrySidebar } from "@widgets/RegistrySidebar";
-import { Outlet } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { Outlet, useLocation } from "react-router-dom";
+import { Suspense, useState, useEffect } from "react";
+
+const renderCorrespondenceFallback = (reset: () => void) => (
+  <BlockErrorFallback
+    title="Не удалось открыть документ или реестр"
+    description="Боковая панель продолжает работать: выберите другой раздел или попробуйте ещё раз."
+    onRetry={reset}
+  />
+);
 
 export const CorrespondencePage = () => {
+  const { pathname } = useLocation();
   const { isDetailView, shouldHideUI } = useCorrespondenceRoute();
 
   const [variant, setVariant] = useState<"horizontal" | "vertical">(() => {
@@ -47,7 +56,15 @@ export const CorrespondencePage = () => {
       </If>
       <main className="flex-1 min-w-0 h-full overflow-hidden">
         <div className={cn("h-full w-full mx-auto space-y-4", !shouldHideUI && "pb-6")}>
-          <Outlet />
+          <ErrorBoundary
+            name="correspondence-route"
+            resetKey={pathname}
+            fallback={renderCorrespondenceFallback}
+          >
+            <Suspense fallback={<Loader />}>
+              <Outlet />
+            </Suspense>
+          </ErrorBoundary>
         </div>
       </main>
     </div>

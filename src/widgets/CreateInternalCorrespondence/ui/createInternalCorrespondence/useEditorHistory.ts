@@ -70,7 +70,7 @@ export const useEditorHistory = ({
       const caret = editor ? (getCaretCharOffset(editor)?.offset ?? null) : null;
       return { html: cleanHtml ?? getCleanEditorHtml(), caret };
     },
-    [getCleanEditorHtml],
+    [editorRef, getCleanEditorHtml],
   );
 
   // Фиксация шага: если документ изменился с прошлого шага — прошлое состояние
@@ -142,7 +142,7 @@ export const useEditorHistory = ({
         suppressHistoryRef.current = false;
       }
     },
-    [getCleanEditorHtml],
+    [editorRef, getCleanEditorHtml, paginateEditorRef, setEditorContent, setPageCount],
   );
 
   const undoEdit = useCallback(() => {
@@ -165,6 +165,7 @@ export const useEditorHistory = ({
   }, [
     commitHistoryNow,
     applyHistoryState,
+    editorRef,
     getCleanEditorHtml,
     syncHistoryFlags,
   ]);
@@ -185,6 +186,7 @@ export const useEditorHistory = ({
   }, [
     commitHistoryNow,
     applyHistoryState,
+    editorRef,
     getCleanEditorHtml,
     syncHistoryFlags,
   ]);

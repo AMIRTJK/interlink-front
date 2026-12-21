@@ -1,6 +1,7 @@
 import React from 'react';
 import { Search, Plus, List, LayoutGrid, GitBranch, Network } from 'lucide-react';
 import type { TStaffingViewMode } from '../../model';
+import { Tooltip } from "@shared/ui";
 
 interface IProps {
   dark?: boolean;
@@ -61,14 +62,15 @@ export function StaffingTopControls({
       </div>
       <div className={`flex items-center rounded-xl border p-1 gap-0.5 ${viewToggleBg}`}>
         {viewModes.map(({ mode, Icon, label }) => (
-          <button
-            key={mode}
-            onClick={() => onViewModeChange(mode)}
-            title={label}
-            className={`p-2 rounded-lg transition-all ${viewToggleActive(mode)}`}
-          >
-            <Icon size={14} />
-          </button>
+          <Tooltip key={mode} title={label}>
+            <button
+              onClick={() => onViewModeChange(mode)}
+              className={`p-2 rounded-lg transition-all ${viewToggleActive(mode)}`}
+              aria-label={label}
+            >
+              <Icon size={14} />
+            </button>
+          </Tooltip>
         ))}
       </div>
       <div className="ml-auto flex items-center gap-2">

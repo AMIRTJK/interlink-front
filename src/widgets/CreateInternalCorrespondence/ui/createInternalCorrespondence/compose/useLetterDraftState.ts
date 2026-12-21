@@ -10,12 +10,14 @@ import {
 import { formatFileSize } from "../../../lib/utils";
 import type { AttachedFile } from "../../../types";
 
+const DEFAULT_DRAFT_FOLDER: string | number = "drafts";
+
 /** Тема, вложения и папка сохраняемого письма. */
 export const useLetterDraftState = () => {
   const [subject, setSubject] = useState("");
   const [attachments, setAttachments] = useState<AttachedFile[]>([]);
   const [previewAttachment, setPreviewAttachment] = useState<AttachedFile | null>(null);
-  const [folder, setFolder] = useState<string | number>("drafts");
+  const folder = DEFAULT_DRAFT_FOLDER;
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
@@ -65,7 +67,6 @@ export const useLetterDraftState = () => {
     previewAttachment,
     setPreviewAttachment,
     folder,
-    setFolder,
     handleFileChange,
   };
 };

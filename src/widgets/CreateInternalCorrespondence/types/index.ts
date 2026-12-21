@@ -90,6 +90,8 @@ export interface Approver {
   versionId?: number | string | null;
   /** Готовая подпись версии решения, например «Версия 3.0». */
   versionLabel?: string | null;
+  certSerial?: string | null;
+  validUntil?: string | null;
 }
 
 export interface FinalSigner {
@@ -103,6 +105,9 @@ export interface FinalSigner {
   dsLoading: boolean;
   dsDeclined?: boolean;
   declineReason?: string;
+  signedAt?: string | null;
+  certSerial?: string | null;
+  validUntil?: string | null;
 }
 
 export interface OrgStructureNode {

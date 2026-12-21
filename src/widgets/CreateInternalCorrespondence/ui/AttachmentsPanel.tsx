@@ -2,7 +2,7 @@ import React, { useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Paperclip, X, Eye, Download, FileText, AlertCircle } from "lucide-react";
 import { cn } from "@shared/lib";
-import { If } from "@shared/ui";
+import { If, Tooltip } from "@shared/ui";
 import type { AttachedFile } from "../types";
 import { useAutoPositionDrawer } from "../lib/useAutoPositionDrawer";
 import { PANEL_TAB_TOP, PANEL_DRAWER_TOP_IN_TOOLBAR } from "../lib/constants";
@@ -161,12 +161,13 @@ export const AttachmentsPanel: React.FC<IProps> = ({
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-1.5">
-                          <p
-                            className="text-xs font-semibold text-slate-900 truncate group-hover:text-th-accent-600 transition-colors dark:text-slate-100"
-                            title={file.name}
-                          >
-                            {file.name}
-                          </p>
+                          <Tooltip title={file.name}>
+                            <p
+                              className="text-xs font-semibold text-slate-900 truncate group-hover:text-th-accent-600 transition-colors dark:text-slate-100"
+                            >
+                              {file.name}
+                            </p>
+                          </Tooltip>
                           <If is={!!file.file}>
                             <span className="px-1.5 py-0.5 bg-amber-100 text-amber-700 text-[9px] font-bold rounded-md flex-shrink-0 dark:bg-amber-900/35 dark:text-amber-400">
                               Новое
@@ -177,42 +178,48 @@ export const AttachmentsPanel: React.FC<IProps> = ({
                           {[file.type, file.size].filter(Boolean).join(" · ")}
                         </p>
                       </div>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onPreview(file);
-                        }}
-                        title="Просмотр"
-                        className="text-slate-400 hover:text-th-accent-600 transition-colors flex-shrink-0 cursor-pointer"
-                      >
-                        <Eye size={13} />
-                      </button>
-                      <If is={!!file.url}>
+                      <Tooltip title="Просмотр">
                         <button
                           type="button"
                           onClick={(e) => {
                             e.stopPropagation();
-                            onDownload(file);
+                            onPreview(file);
                           }}
-                          title="Скачать"
+                          aria-label="Просмотр"
                           className="text-slate-400 hover:text-th-accent-600 transition-colors flex-shrink-0 cursor-pointer"
                         >
-                          <Download size={13} />
+                          <Eye size={13} />
                         </button>
+                      </Tooltip>
+                      <If is={!!file.url}>
+                        <Tooltip title="Скачать">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onDownload(file);
+                            }}
+                            aria-label="Скачать"
+                            className="text-slate-400 hover:text-th-accent-600 transition-colors flex-shrink-0 cursor-pointer"
+                          >
+                            <Download size={13} />
+                          </button>
+                        </Tooltip>
                       </If>
                       <If is={!isReadOnly && !!onRemove}>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onRemove?.(file);
-                          }}
-                          title="Удалить файл"
-                          className="text-slate-400 hover:text-rose-500 transition-colors flex-shrink-0 cursor-pointer"
-                        >
-                          <X size={13} />
-                        </button>
+                        <Tooltip title="Удалить файл">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onRemove?.(file);
+                            }}
+                            aria-label="Удалить файл"
+                            className="text-slate-400 hover:text-rose-500 transition-colors flex-shrink-0 cursor-pointer"
+                          >
+                            <X size={13} />
+                          </button>
+                        </Tooltip>
                       </If>
                     </div>
                   </div>

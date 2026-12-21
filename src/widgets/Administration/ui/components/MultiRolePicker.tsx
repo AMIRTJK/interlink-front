@@ -1,6 +1,7 @@
 import * as React from "react";
 import { X, Plus, ChevronDown } from "lucide-react";
 import { T, getRoleColor } from "../../theme/tokens";
+import { Tooltip } from "@shared/ui";
 
 export function MultiRolePicker({
   selectedRoles,
@@ -60,30 +61,38 @@ export function MultiRolePicker({
               onClick={() => onActiveRoleClick && onActiveRoleClick(role)}
             >
               <span>{role}</span>
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  toggleRole(role);
-                }}
-                style={{
-                  background: "none",
-                  border: "none",
-                  cursor: selectedRoles.length === 1 ? "not-allowed" : "pointer",
-                  color: cfg.text,
-                  opacity: selectedRoles.length === 1 ? 0.35 : 0.6,
-                  display: "flex",
-                  alignItems: "center",
-                  padding: 1,
-                  borderRadius: 3,
-                }}
+              <Tooltip
                 title={
                   selectedRoles.length === 1
                     ? "Нельзя удалить единственную роль"
                     : `Убрать роль «${role}»`
                 }
               >
-                <X size={10} strokeWidth={2.5} />
-              </button>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    toggleRole(role);
+                  }}
+                  style={{
+                    background: "none",
+                    border: "none",
+                    cursor: selectedRoles.length === 1 ? "not-allowed" : "pointer",
+                    color: cfg.text,
+                    opacity: selectedRoles.length === 1 ? 0.35 : 0.6,
+                    display: "flex",
+                    alignItems: "center",
+                    padding: 1,
+                    borderRadius: 3,
+                  }}
+                  aria-label={
+                    selectedRoles.length === 1
+                      ? "Нельзя удалить единственную роль"
+                      : `Убрать роль «${role}»`
+                  }
+                >
+                  <X size={10} strokeWidth={2.5} />
+                </button>
+              </Tooltip>
             </div>
           );
         })}
@@ -98,7 +107,7 @@ export function MultiRolePicker({
               gap: 6,
               padding: "5px 11px",
               borderRadius: 6,
-              border: "1.5px dashed #CBD5E1",
+              border: `1.5px dashed ${T.border}`,
               background: "transparent",
               color: T.textSecondary,
               fontSize: 12,

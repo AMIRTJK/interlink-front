@@ -13,10 +13,7 @@ import type { TEditorDocState } from "./useEditorDocState";
 import type { TPageLayout } from "./usePageLayout";
 import type { TSideModes } from "./useSideModes";
 
-type TParams = Pick<
-  TDocumentData,
-  "allVersions" | "signedVersionObj" | "signedVersionId"
-> &
+type TParams = Pick<TDocumentData, "allVersions" | "signedVersionObj"> &
   Pick<TActiveVersion, "activeVersionId" | "setActiveVersionId" | "latestVersionId"> &
   Pick<TPageLayout, "applyDocLayout"> &
   Pick<
@@ -35,7 +32,6 @@ type TParams = Pick<
 export const useVersionAutoload = ({
   allVersions,
   signedVersionObj,
-  signedVersionId,
   activeVersionId,
   setActiveVersionId,
   latestVersionId,
@@ -74,8 +70,9 @@ export const useVersionAutoload = ({
       const incomingCleanHtml = cleanEditorArtifacts(targetVersion.content);
 
       if (isNewVersionId && currentCleanHtml !== incomingCleanHtml) {
-        editorRef.current.innerHTML = sanitizeHtml(targetVersion.content);
-        setEditorContent(targetVersion.content);
+        const safeContent = sanitizeHtml(targetVersion.content);
+        editorRef.current.innerHTML = safeContent;
+        setEditorContent(safeContent);
         setHasLocalEdits(false);
         // Пагинируем синхронно, не дожидаясь rAF-цепочки от setEditorContent:
         // она может не сработать (React пропускает рендер при равном значении
@@ -88,13 +85,24 @@ export const useVersionAutoload = ({
         resetHistory();
       }
     }
-  }, [allVersions, signedVersionObj, signedVersionId]);
+  }, [
+    allVersions,
+    signedVersionObj,
+    applyDocLayout,
+    editorRef,
+    paginateEditorRef,
+    resetHistory,
+    setActiveVersionId,
+    setEditorContent,
+    setHasLocalEdits,
+    setPageCount,
+  ]);
 
   useEffect(() => {
     if (showVersionCompareSides && allVersions.length < 2) {
       setShowVersionCompareSides(false);
     }
-  }, [showVersionCompareSides, allVersions.length]);
+  }, [showVersionCompareSides, allVersions.length, setShowVersionCompareSides]);
 
   // Слева режим сравнения всегда держит актуальную версию, поэтому справа по
   // умолчанию ставим предыдущую — иначе обе колонки показывали бы один и тот
@@ -113,5 +121,12 @@ export const useVersionAutoload = ({
       return;
     }
     setActiveVersionId(allVersions[allVersions.length - 2].id);
-  }, [showVersionCompareSides, allVersions, latestVersionId, activeVersionId]);
+  }, [
+    showVersionCompareSides,
+    allVersions,
+    latestVersionId,
+    activeVersionId,
+    hasPickedCompareVersionRef,
+    setActiveVersionId,
+  ]);
 };

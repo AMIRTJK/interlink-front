@@ -2,9 +2,15 @@ import { Component, ReactNode, ErrorInfo } from "react";
 import { AppRoutes } from "@shared/config";
 import { tokenControl } from "@shared/lib/tokenControl";
 
+type TFallbackRender = (reset: () => void) => ReactNode;
+
 interface IProps {
   children: ReactNode;
-  fallback?: ReactNode;
+  fallback?: ReactNode | TFallbackRender;
+  /** Смена значения сбрасывает упавшую границу — например, `pathname` маршрута. */
+  resetKey?: unknown;
+  /** Подпись в консоли, чтобы по логу было понятно, какой блок упал. */
+  name?: string;
 }
 
 interface IState {
@@ -20,7 +26,13 @@ export class ErrorBoundary extends Component<IProps, IState> {
     return { hasError: true };
   }
 
-  public componentDidCatch(error: Error, _errorInfo: ErrorInfo) {
+  public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+    console.error(
+      `[ErrorBoundary${this.props.name ? `: ${this.props.name}` : ""}]`,
+      error,
+      errorInfo.componentStack,
+    );
+
     if (error.name === "NotFoundError" || error.message?.includes("insertBefore")) {
       const token = tokenControl.get();
       if (!token && window.location.pathname !== AppRoutes.LOGIN) {
@@ -28,6 +40,16 @@ export class ErrorBoundary extends Component<IProps, IState> {
       }
     }
   }
+
+  public componentDidUpdate(prevProps: IProps) {
+    if (this.state.hasError && prevProps.resetKey !== this.props.resetKey) {
+      this.reset();
+    }
+  }
+
+  private reset = () => {
+    this.setState({ hasError: false });
+  };
 
   private handleReload = () => {
     window.location.reload();
@@ -37,9 +59,15 @@ export class ErrorBoundary extends Component<IProps, IState> {
     window.location.replace("/");
   };
 
+  private renderFallback() {
+    const { fallback } = this.props;
+    if (typeof fallback === "function") return fallback(this.reset);
+    return fallback;
+  }
+
   public render() {
     return this.state.hasError ? (
-      this.props.fallback ?? (
+      this.renderFallback() ?? (
         <div className="min-h-screen flex items-center justify-center bg-th-base text-white p-6">
           <div className="max-w-md w-full bg-th-raised border border-th-high rounded-3xl p-8 shadow-2xl text-center">
             <div className="w-16 h-16 bg-red-500/10 text-red-400 rounded-2xl flex items-center justify-center mx-auto mb-4 text-2xl font-bold">

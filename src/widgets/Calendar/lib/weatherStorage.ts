@@ -12,14 +12,18 @@ export const loadLocationStorage = (): { lat: number; lon: number } => {
 	try {
 		const raw = localStorage.getItem(LOCATION_STORAGE_KEY);
 		if (raw) return JSON.parse(raw);
-	} catch {}
+	} catch {
+		// localStorage недоступен или данные повреждены
+	}
 	return { lat: DUSHANBE_LAT, lon: DUSHANBE_LON };
 };
 
 export const saveLocationStorage = (lat: number, lon: number) => {
 	try {
 		localStorage.setItem(LOCATION_STORAGE_KEY, JSON.stringify({ lat, lon }));
-	} catch {}
+	} catch {
+		// localStorage недоступен или данные повреждены
+	}
 };
 
 export const loadWeatherStorage = (): IWeatherState | null => {
@@ -30,7 +34,9 @@ export const loadWeatherStorage = (): IWeatherState | null => {
 		if (Date.now() - parsed.savedAt < WEATHER_CACHE_TTL_MS && parsed.state) {
 			return parsed.state;
 		}
-	} catch {}
+	} catch {
+		// localStorage недоступен или данные повреждены
+	}
 	return null;
 };
 
@@ -40,5 +46,7 @@ export const saveWeatherStorage = (state: IWeatherState) => {
 			WEATHER_CACHE_KEY,
 			JSON.stringify({ savedAt: Date.now(), state }),
 		);
-	} catch {}
+	} catch {
+		// localStorage недоступен или данные повреждены
+	}
 };

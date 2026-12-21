@@ -1,6 +1,5 @@
 import type { IAdminUser } from "@entities/hr";
 import type { ExtUser, TableUser } from "../../model";
-import { mockLastActivity } from "../mock";
 import { mapStatus } from "./translations";
 import { getInitials, formatJoinedDate, extractPermNames } from "./formatters";
 
@@ -39,7 +38,8 @@ export function adaptExtUser(u: IAdminUser): ExtUser {
     department: department(u),
     roles: extractPermNames(u.roles),
     status: mapStatus(u.status || u.hr_status),
-    lastActivity: mockLastActivity(u.id), // MOCK: нет API last_activity
+    // API не отдаёт время последней активности — не выдумываем его.
+    lastActivity: "—",
     avatarInitials: getInitials(fio) || "—",
     photoUrl: u.photo_url || null,
     joinedDate: formatJoinedDate(u.created_at),

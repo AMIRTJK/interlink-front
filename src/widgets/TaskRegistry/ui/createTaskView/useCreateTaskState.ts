@@ -1,7 +1,6 @@
 import * as React from "react";
 import type {
   Attachment,
-  Colleague,
   Priority,
   Task,
   TaskPayload,
@@ -9,19 +8,18 @@ import type {
   TaskType,
 } from "../../model/types";
 import { toDateInput, toAssigneeIds } from "./createTaskViewModel";
+import { toLocalDateInput } from "../../lib/helpers";
 import { buildProtocolPayloads } from "./protocolPayloads";
 import { useProtocolAgendaState } from "./useProtocolAgendaState";
 import { useProtocolSignersState } from "./useProtocolSignersState";
 
 interface IUseCreateTaskStateProps {
-  colleagues: Colleague[];
   onCreate: (payloads: TaskPayload[], files?: File[]) => Promise<void>;
   editTask?: Task | null;
   onUpdate?: (id: number, payload: TaskPayload, files?: File[]) => Promise<void>;
 }
 
 export function useCreateTaskState({
-  colleagues,
   onCreate,
   editTask,
   onUpdate,
@@ -53,7 +51,7 @@ export function useCreateTaskState({
 
   const [formStatus, setFormStatus] = React.useState<TaskStatus>(initialStatus);
   const [formDueDate, setFormDueDate] = React.useState(
-    editTask ? toDateInput(editTask.dueDate) : new Date().toISOString().split("T")[0],
+    editTask ? toDateInput(editTask.dueDate) : toLocalDateInput(),
   );
   const [formProgress, setFormProgress] = React.useState<number>(
     editTask?.progress ?? 0,

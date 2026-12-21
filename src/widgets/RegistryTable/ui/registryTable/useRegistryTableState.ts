@@ -126,8 +126,6 @@ export const useRegistryTableState = ({ type, extraParams }: IParams) => {
   };
 
   const handleNavigateToLetter = (record: CorrespondenceResponse) => {
-    console.log(type);
-
     const route = type.includes("external-incoming")
       ? AppRoutes.CORRESPONDENCE_INCOMING_SHOW
       : type.includes("internal-incoming")

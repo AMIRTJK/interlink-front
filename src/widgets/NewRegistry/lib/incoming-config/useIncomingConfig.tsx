@@ -19,9 +19,9 @@ import { CORRESPONDENCE_INVALIDATE_KEYS } from "@shared/config";
 import { FileArrowRight, FileArrowLeft } from "@shared/ui";
 import { RegistryConfig } from "../types";
 import { getIncomingFilters } from "../filters.config";
-import { RecipientsViewer } from "@widgets/NewRegistry/ui";
+import { RecipientsViewer } from "../../ui/RecipientsViewer";
 
-import { getLetterTypeName } from "@widgets/RegistryTable/lib/getCorrespondenceLinkTypeLabel";
+import { getLetterTypeName } from "@entities/correspondence";
 
 export const useIncomingConfig = (type: string): RegistryConfig => {
   const isInternal = type.includes("internal");

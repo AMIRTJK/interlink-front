@@ -1,6 +1,6 @@
 import "./style.css";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import dayjs from "dayjs";
 import "dayjs/locale/ru";
 
@@ -95,6 +95,15 @@ export const RegistryLayout = ({
   const [ripples, setRipples] = useState<
     Array<{ id: number; x: number; y: number }>
   >([]);
+  const rippleTimersRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
+
+  useEffect(() => {
+    const timers = rippleTimersRef.current;
+    return () => {
+      timers.forEach((timer) => clearTimeout(timer));
+      timers.clear();
+    };
+  }, []);
 
   const hasActiveFilters = Object.values(currentFilters).some((v) => !!v);
 
@@ -111,9 +120,11 @@ export const RegistryLayout = ({
     const id = Date.now();
 
     setRipples((prev) => [...prev, { id, x, y }]);
-    setTimeout(() => {
+    const timer = setTimeout(() => {
+      rippleTimersRef.current.delete(timer);
       setRipples((prev) => prev.filter((r) => r.id !== id));
     }, 600);
+    rippleTimersRef.current.add(timer);
     onCreate();
   };
 

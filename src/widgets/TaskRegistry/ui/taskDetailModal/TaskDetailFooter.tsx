@@ -1,7 +1,7 @@
 import * as React from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Trash2, Pencil, AlertTriangle, X } from "lucide-react";
-import { If } from "@shared/ui";
+import { If, Tooltip } from "@shared/ui";
 import type { Task } from "../../model/types";
 
 interface IProps {
@@ -56,14 +56,16 @@ export function TaskDetailFooter({
                   >
                     {busy ? "Удаление..." : "Удалить"}
                   </button>
-                  <button
-                    onClick={() => onConfirmDeleteChange(false)}
-                    disabled={busy}
-                    className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-rose-100/60 dark:hover:bg-rose-900/40 rounded-xl transition-colors cursor-pointer"
-                    title="Отмена"
-                  >
-                    <X size={15} />
-                  </button>
+                  <Tooltip title="Отмена">
+                    <button
+                      onClick={() => onConfirmDeleteChange(false)}
+                      disabled={busy}
+                      className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-rose-100/60 dark:hover:bg-rose-900/40 rounded-xl transition-colors cursor-pointer"
+                      aria-label="Отмена"
+                    >
+                      <X size={15} />
+                    </button>
+                  </Tooltip>
                 </div>
               </motion.div>
             ) : (

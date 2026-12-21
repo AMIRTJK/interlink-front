@@ -2,10 +2,12 @@ import { useLayoutEffect, useState, type RefObject } from "react";
 import { sanitizeHtml } from "@shared/lib";
 import type { PageOrientation } from "../../types";
 import {
+  ATOMIC,
+  BLOCK_TAGS,
   structuralBreakBefore,
   wordBoundaryBefore,
 } from "../../../InternalCorrespondenceIncomingView/lib";
-import { ATOMIC, BLOCK_TAGS, PAGE_GAP, type IPreviewStamp } from "./model";
+import { PAGE_GAP, type IPreviewStamp } from "./model";
 
 interface IProps {
   measureRef: RefObject<HTMLDivElement | null>;

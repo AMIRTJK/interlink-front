@@ -120,7 +120,7 @@ export function ProtocolParticipantsField({
                               e.preventDefault();
                               onToggleParticipant(col.id);
                             }}
-                            className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-slate-50 dark:hover:bg-th-high/60 transition-colors text-left cursor-pointer"
+                            className="group w-full flex items-center gap-3 px-4 py-2.5 hover:bg-slate-50 dark:hover:bg-th-high/60 transition-colors text-left cursor-pointer"
                           >
                             <Avatar colleague={col} className="w-7 h-7 text-[10px]" allowPreview={false} />
                             <div className="min-w-0 flex-1">
@@ -155,13 +155,16 @@ export function ProtocolParticipantsField({
                     <span className="inline-flex items-center gap-2 pl-1.5 pr-2.5 py-1 bg-white dark:bg-th-raised border border-slate-200/80 dark:border-white/10 rounded-full shadow-2xs text-xs font-bold text-[#1e2548] dark:text-slate-100">
                       <Avatar colleague={col} className="w-5 h-5 text-[8px]" allowPreview={false} />
                       <span className="truncate max-w-[140px]">{col.name}</span>
-                      <button
-                        type="button"
-                        onClick={() => onToggleParticipant(id)}
-                        className="text-slate-400 hover:text-rose-500 transition-colors cursor-pointer p-0.5 rounded-full"
-                      >
-                        <X size={12} />
-                      </button>
+                      <Tooltip title="Удалить">
+                        <button
+                          type="button"
+                          onClick={() => onToggleParticipant(id)}
+                          aria-label={`Удалить участника ${col.name}`}
+                          className="text-slate-400 hover:text-rose-500 transition-colors cursor-pointer p-0.5 rounded-full"
+                        >
+                          <X size={12} />
+                        </button>
+                      </Tooltip>
                     </span>
                   </Tooltip>
                 );

@@ -72,7 +72,17 @@ export const usePanelsGroupScrollFollow = ({
       headerRO.disconnect();
       group.style.transform = "";
     };
-  }, [id, pageCount, orientation, formExpanded, panelsInToolbar]);
+  }, [
+    id,
+    pageCount,
+    orientation,
+    formExpanded,
+    panelsInToolbar,
+    pageCanvasRef,
+    panelsGroupRef,
+    rootScrollRef,
+    stickyHeaderRef,
+  ]);
 };
 
 interface INavPaneParams extends IScrollFollowRefs, IScrollFollowLayout {
@@ -133,5 +143,15 @@ export const useNavPaneScrollFollow = ({
       headerRO.disconnect();
       wrap.style.transform = "";
     };
-  }, [navPaneEnabled, pageCount, orientation, formExpanded, panelsInToolbar]);
+  }, [
+    navPaneEnabled,
+    pageCount,
+    orientation,
+    formExpanded,
+    panelsInToolbar,
+    navPaneWrapRef,
+    pageCanvasRef,
+    rootScrollRef,
+    stickyHeaderRef,
+  ]);
 };

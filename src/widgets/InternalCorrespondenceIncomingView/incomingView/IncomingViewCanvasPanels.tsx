@@ -31,9 +31,7 @@ interface IProps {
   setShowTaskPanel: (val: boolean) => void;
   openTask: () => void;
   assignmentsCount: number;
-  isVisorsAvailable: boolean;
   visorsOpen: boolean;
-  openVisors: () => void;
   setVisorsOpen: (val: boolean) => void;
   visors: any[];
   attachmentsOpen: boolean;
@@ -71,9 +69,7 @@ export const IncomingViewCanvasPanels: React.FC<IProps> = ({
   setShowTaskPanel,
   openTask,
   assignmentsCount,
-  isVisorsAvailable,
   visorsOpen,
-  openVisors,
   setVisorsOpen,
   visors,
   attachmentsOpen,

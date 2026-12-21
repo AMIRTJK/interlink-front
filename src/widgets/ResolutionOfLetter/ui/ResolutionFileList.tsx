@@ -1,4 +1,5 @@
 import { FileTextOutlined, DownloadOutlined, PlusOutlined } from '@ant-design/icons';
+import { Tooltip } from '@shared/ui';
 
 interface IProps {
     files: any[];
@@ -14,25 +15,40 @@ export const ResolutionFileList: React.FC<IProps> = ({ files, onRemove, isAllowe
             {files.map((file) => (
                 <div key={file.id} className="resolution__file-card">
                     <div className="resolution__file-info">
-                        <FileTextOutlined style={{ color: '#003eb3', fontSize: '20px' }} />
-                        <a 
-                            href={file.url} 
-                            target="_blank" 
-                            rel="noopener noreferrer" 
-                            className="resolution__file-name"
-                            title={file.original_name}
-                        >
-                            {file.original_name}
-                        </a>
+                        <FileTextOutlined style={{ color: 'var(--th-accent-600)', fontSize: '20px' }} />
+                        <Tooltip title={file.original_name}>
+                            <a 
+                                href={file.url} 
+                                target="_blank" 
+                                rel="noopener noreferrer" 
+                                className="resolution__file-name"
+                            >
+                                {file.original_name}
+                            </a>
+                        </Tooltip>
                     </div>
                     <div className="resolution__file-actions">
-                        <a href={file.url} download={file.original_name} className="resolution__file-download">
-                            <DownloadOutlined />
-                        </a>
+                        <Tooltip title="Скачать">
+                            <a
+                                href={file.url}
+                                download={file.original_name}
+                                aria-label="Скачать файл"
+                                className="resolution__file-download"
+                            >
+                                <DownloadOutlined />
+                            </a>
+                        </Tooltip>
                         {isAllowed && (
-                            <div className="resolution__file-remove" onClick={() => onRemove(file.id)}>
-                                <PlusOutlined style={{ transform: 'rotate(45deg)', fontSize: '14px' }} />
-                            </div>
+                            <Tooltip title="Удалить">
+                                <button
+                                    type="button"
+                                    aria-label="Удалить файл"
+                                    className="resolution__file-remove"
+                                    onClick={() => onRemove(file.id)}
+                                >
+                                    <PlusOutlined style={{ transform: 'rotate(45deg)', fontSize: '14px' }} />
+                                </button>
+                            </Tooltip>
                         )}
                     </div>
                 </div>

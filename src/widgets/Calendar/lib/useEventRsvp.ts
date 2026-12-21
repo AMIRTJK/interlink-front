@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from "react";
 import { useCurrentUser } from "@shared/lib";
-import type { ICalendarEvent } from "@shared/lib/hooks/useCalendarEvents";
+import type { ICalendarEvent } from "./useCalendarEvents";
 import { useEventResponse, type TEventRsvp } from "../api/useEventResponse";
 
 /**

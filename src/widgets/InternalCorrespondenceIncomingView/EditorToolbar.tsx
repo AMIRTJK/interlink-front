@@ -52,14 +52,18 @@ const TBtn = ({
   title: string;
   children: React.ReactNode;
 }) => (
-  <button
-    type="button"
-    title={title}
-    disabled
-    className="p-1.5 rounded transition-colors flex-shrink-0 text-slate-300 cursor-not-allowed"
-  >
-    {children}
-  </button>
+  <Tooltip title={title}>
+    <span className="inline-flex flex-shrink-0">
+      <button
+        type="button"
+        aria-label={title}
+        disabled
+        className="p-1.5 rounded transition-colors flex-shrink-0 text-slate-300 cursor-not-allowed"
+      >
+        {children}
+      </button>
+    </span>
+  </Tooltip>
 );
 
 const Divider = () => (
@@ -145,24 +149,30 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({
           <Minus size={14} />
         </TBtn>
         <Divider />
-        <button
-          type="button"
-          disabled
-          title="Новая страница (недоступно при просмотре)"
-          className="flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-semibold transition-colors border flex-shrink-0 bg-slate-50 border-slate-100 text-slate-300 cursor-not-allowed dark:bg-th-base dark:border-th-high"
-        >
-          <FilePlus2 size={14} />
-          <span>Новая страница</span>
-        </button>
-        <button
-          type="button"
-          disabled
-          title="Ориентация страницы (недоступно при просмотре)"
-          className="flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-semibold transition-colors border flex-shrink-0 bg-slate-50 border-slate-100 text-slate-300 cursor-not-allowed dark:bg-th-base dark:border-th-high"
-        >
-          <Monitor size={16} />
-          <span>Книжный</span>
-        </button>
+        <Tooltip title="Новая страница (недоступно при просмотре)">
+          <span className="inline-flex flex-shrink-0">
+            <button
+              type="button"
+              disabled
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-semibold transition-colors border flex-shrink-0 bg-slate-50 border-slate-100 text-slate-300 cursor-not-allowed dark:bg-th-base dark:border-th-high"
+            >
+              <FilePlus2 size={14} />
+              <span>Новая страница</span>
+            </button>
+          </span>
+        </Tooltip>
+        <Tooltip title="Ориентация страницы (недоступно при просмотре)">
+          <span className="inline-flex flex-shrink-0">
+            <button
+              type="button"
+              disabled
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-semibold transition-colors border flex-shrink-0 bg-slate-50 border-slate-100 text-slate-300 cursor-not-allowed dark:bg-th-base dark:border-th-high"
+            >
+              <Monitor size={16} />
+              <span>Книжный</span>
+            </button>
+          </span>
+        </Tooltip>
         <Divider />
         {/* Активный элемент просмотра: вынести разделы (цилиндры) наверх */}
         <label className="flex items-center gap-2 cursor-pointer select-none text-xs font-semibold text-slate-600 ml-1 dark:text-slate-300">

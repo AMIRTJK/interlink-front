@@ -1,4 +1,9 @@
 import { EDITOR_BASE_FONT_SIZE } from "../../../lib/constants";
+import {
+  buildFallbackCertSerial,
+  buildFallbackCertValidity,
+  formatDSStampDate,
+} from "../../../lib/utils";
 import { PreviewModal } from "../../PreviewModal";
 import { StampZoomOverlay } from "../StampZoomOverlay";
 import type { TComposeVm } from "../compose/useCreateInternalCorrespondence";
@@ -7,7 +12,6 @@ type TProps = Pick<
   TComposeVm,
   | "showPreview"
   | "setShowPreview"
-  | "subject"
   | "editorContent"
   | "previewPages"
   | "previewStamp"
@@ -25,7 +29,6 @@ type TProps = Pick<
 export const ComposeOverlays = ({
   showPreview,
   setShowPreview,
-  subject,
   editorContent,
   previewPages,
   previewStamp,
@@ -41,7 +44,6 @@ export const ComposeOverlays = ({
   <>
     {showPreview && (
       <PreviewModal
-        subject={subject}
         editorHtml={editorContent}
         pages={previewPages}
         stamp={previewStamp}
@@ -52,9 +54,15 @@ export const ComposeOverlays = ({
         stampPos={stampPos}
         stampSize={stampSize}
         stampSignerName={finalSigner?.name || "Неизвестно"}
-        stampCertSerial={`SN-2026-${finalSigner?.initials}-84201`}
-        stampSignedAt="03.02.2026"
-        stampValidUntil="аз 20.03.2025 то 20.03.2026"
+        stampCertSerial={
+          finalSigner?.certSerial ||
+          buildFallbackCertSerial(finalSigner?.initials, finalSigner?.id)
+        }
+        stampSignedAt={formatDSStampDate(finalSigner?.signedAt)}
+        stampValidUntil={
+          finalSigner?.validUntil ||
+          buildFallbackCertValidity(finalSigner?.signedAt)
+        }
         attachments={attachments}
       />
     )}

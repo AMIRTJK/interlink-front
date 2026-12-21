@@ -10,7 +10,7 @@ import { CreateTaskModal } from "./CreateTaskModal";
 import { TaskDetailsModal } from "./TaskDetailsModal";
 import type { IPersonalTask, TFilterTab, TSortField, ISortConfig } from "../model/types";
 import { getUserName, calculateStats, getFilteredTasks } from "./lib";
-import { THEMES } from "@widgets/layout/ui/designSettings";
+import { THEMES, THEME_STORAGE_KEY, readThemeKey } from "@shared/config";
 import { SectionEnter } from "./SectionEnter";
 import "./style.css";
 
@@ -32,11 +32,11 @@ export const PersonalTasksRegistry = memo(() => {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
   const [activeTask, setActiveTask] = useState<IPersonalTask | null>(null);
-  const [themeKey, setThemeKey] = useState(() => localStorage.getItem("currentTheme") || "emerald");
+  const [themeKey, setThemeKey] = useState(readThemeKey);
 
   useEffect(() => {
     const handleStorage = (e: StorageEvent) => {
-      if (e.key === "currentTheme" && e.newValue) {
+      if (e.key === THEME_STORAGE_KEY && e.newValue) {
         setThemeKey(e.newValue);
       }
     };

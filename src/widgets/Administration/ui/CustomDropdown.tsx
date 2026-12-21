@@ -55,7 +55,7 @@ export const CustomDropdown = ({
           border: `1px solid ${isOpen ? T.accent : T.border}`,
           borderRadius: 8,
           fontSize: 13,
-          color: value ? T.textPrimary : "#94A3B8",
+          color: value ? T.textPrimary : T.textFaint,
           cursor: "pointer",
           transition: "border-color 0.15s, box-shadow 0.15s",
           boxShadow: isOpen ? `0 0 0 2px rgb(var(--th-accent-rgb)/0.125)` : "none",
@@ -78,7 +78,7 @@ export const CustomDropdown = ({
         </span>
         <ChevronDown
           size={14}
-          color={value ? T.textSecondary : "#94A3B8"}
+          color={value ? T.textSecondary : T.textFaint}
           style={{
             transform: isOpen ? "rotate(180deg)" : "rotate(0deg)",
             transition: "transform 0.15s",

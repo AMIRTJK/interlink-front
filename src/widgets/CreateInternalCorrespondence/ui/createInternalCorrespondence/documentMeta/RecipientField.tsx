@@ -3,6 +3,7 @@ import { X } from "lucide-react";
 
 import { cn } from "../../../lib/utils";
 import type { RecipientOption } from "../../../types";
+import { Tooltip } from "@shared/ui";
 
 interface IProps {
   wrapperClassName: string;
@@ -39,14 +40,15 @@ export const RecipientField = ({
         <label className="text-sm font-semibold text-slate-500 pt-2 dark:text-slate-400">
           {label}
         </label>
-        <button
-          type="button"
-          onClick={onPickFromRegistry}
-          className="flex items-center justify-center px-1.5 py-1 rounded-lg text-[10px] font-semibold text-th-accent-600 bg-th-accent-50 hover:bg-th-accent-100 border border-th-accent-200 transition-colors w-16 cursor-pointer dark:bg-th-accent-900/35 dark:text-th-accent-400 dark:border-th-accent-800/50"
-          title="Выбрать получателей из реестра"
-        >
-          Выбрать
-        </button>
+        <Tooltip title="Выбрать получателей из реестра">
+          <button
+            type="button"
+            onClick={onPickFromRegistry}
+            className="flex items-center justify-center px-1.5 py-1 rounded-lg text-[10px] font-semibold text-th-accent-600 bg-th-accent-50 hover:bg-th-accent-100 border border-th-accent-200 transition-colors w-16 cursor-pointer dark:bg-th-accent-900/35 dark:text-th-accent-400 dark:border-th-accent-800/50"
+          >
+            Выбрать
+          </button>
+        </Tooltip>
       </div>
       <div className="flex-1 relative overflow-visible">
         <div className="flex flex-wrap gap-2 mb-2">
@@ -61,6 +63,7 @@ export const RecipientField = ({
               <span>{r.initials}</span>
               <span>{r.name}</span>
               <button
+                aria-label="Убрать получателя"
                 onClick={() => onRemove(r)}
                 className="opacity-60 hover:opacity-100 transition-opacity ml-0.5"
               >

@@ -1,6 +1,7 @@
 import { T } from "../../theme/tokens";
 import { ToggleSwitch } from "../components";
 import type { PermModule } from "../../model";
+import { Tooltip } from "@shared/ui";
 
 interface IProps {
   currentOverridePerms: PermModule[];
@@ -96,10 +97,10 @@ export function UserProfileAccessModules({
                           padding: "4px 8px",
                           borderRadius: 6,
                           background: customized
-                            ? "#FFFBEB"
+                            ? T.warningSoft
                             : "transparent",
                           border: customized
-                            ? "1px solid #FDE68A"
+                            ? `1px solid ${T.warningBorder}`
                             : "1px solid transparent",
                           transition: "all 0.15s",
                         }}
@@ -112,24 +113,25 @@ export function UserProfileAccessModules({
                           }}
                         >
                           {customized && (
-                            <span
-                              style={{
-                                width: 5,
-                                height: 5,
-                                borderRadius: "50%",
-                                background: T.warning,
-                                display: "inline-block",
-                                flexShrink: 0,
-                              }}
-                              title="Изменено от стандарта"
-                            />
+                            <Tooltip title="Изменено от стандарта">
+                              <span
+                                style={{
+                                  width: 5,
+                                  height: 5,
+                                  borderRadius: "50%",
+                                  background: T.warning,
+                                  display: "inline-block",
+                                  flexShrink: 0,
+                                }}
+                              />
+                            </Tooltip>
                           )}
                           <span
                             style={{
                               fontSize: 12,
                               color: sp.value
                                 ? T.textPrimary
-                                : "#94A3B8",
+                                : T.textFaint,
                               fontWeight: sp.value ? 500 : 400,
                             }}
                           >

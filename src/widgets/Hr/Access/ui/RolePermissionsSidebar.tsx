@@ -2,6 +2,7 @@ import React from "react";
 import { Check, Trash2, Search } from "lucide-react";
 import { Input } from "antd";
 import { motion, AnimatePresence } from "framer-motion";
+import { Tooltip } from "@shared/ui";
 import { useRolePermissionsSidebarState } from "./rolePermissionsSidebar/useRolePermissionsSidebarState";
 import { RolePermissionsHeader } from "./rolePermissionsSidebar/RolePermissionsHeader";
 import { RolePermissionsGroupList } from "./rolePermissionsSidebar/RolePermissionsGroupList";
@@ -101,13 +102,17 @@ export const RolePermissionsSidebar = ({
               <Check size={14} />
               <span>{"Сохранить"}</span>
             </button>
-            <button
-              onClick={handleDelete}
-              disabled={isDeletePending}
-              className="flex items-center justify-center p-2.5 rounded-xl text-rose-500 hover:text-rose-600 bg-rose-50 hover:bg-rose-100/60 disabled:opacity-60 transition-colors dark:bg-rose-900/35"
-            >
-              <Trash2 size={15} />
-            </button>
+            <Tooltip title="Удалить роль">
+              <button
+                type="button"
+                onClick={handleDelete}
+                disabled={isDeletePending}
+                aria-label="Удалить роль"
+                className="flex items-center justify-center p-2.5 rounded-xl text-rose-500 hover:text-rose-600 bg-rose-50 hover:bg-rose-100/60 disabled:opacity-60 transition-colors dark:bg-rose-900/35"
+              >
+                <Trash2 size={15} />
+              </button>
+            </Tooltip>
           </div>
         </motion.div>
       </AnimatePresence>

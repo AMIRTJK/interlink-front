@@ -52,5 +52,5 @@ export const useComposeReplyPrefill = ({
     if (composeMode === "reply" && sourceLetter.creator?.id != null) {
       setTo([recipientFromComposeCreator(sourceLetter.creator)]);
     }
-  }, [composeMode, sourceLetter]);
+  }, [composeMode, sourceLetter, composeAppliedRef, setSubject, setTo]);
 };

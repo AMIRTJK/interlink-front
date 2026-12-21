@@ -1,14 +1,10 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 
 import { ApiRoutes } from "@shared/api";
 import { useGetQuery } from "@shared/lib";
 
 import { STAMP_ATTR } from "../../../lib/constants";
-import {
-  buildVersionAuthors,
-  collectRevokedVersionIds,
-  mapDocumentVersions,
-} from "../versionsLib";
+import { collectRevokedVersionIds, mapDocumentVersions } from "../versionsLib";
 
 interface IParams {
   id?: string | number;
@@ -63,9 +59,8 @@ export const useDocumentData = ({ id }: IParams) => {
       mapDocumentVersions({
         rawVersions: versionsResponse?.data?.versions || [],
         revokedVersionIds,
-        hasSignedWorkflowSignature,
       }),
-    [versionsResponse, revokedVersionIds, hasSignedWorkflowSignature],
+    [versionsResponse, revokedVersionIds],
   );
 
   const signedVersionId = useMemo(() => {
@@ -89,24 +84,6 @@ export const useDocumentData = ({ id }: IParams) => {
     [allVersions, signedVersionId],
   );
 
-  // Список уникальных авторов для выпадающего фильтра
-  const versionAuthors = useMemo(
-    () => buildVersionAuthors(allVersions),
-    [allVersions],
-  );
-
-  const [selectedAuthorId, setSelectedAuthorId] = useState<
-    string | number | null
-  >(null);
-  const [showAuthorDropdown, setShowAuthorDropdown] = useState(false);
-
-  const filteredVersions = useMemo(() => {
-    if (!selectedAuthorId) return allVersions;
-    return allVersions.filter(
-      (v: any) => v.author.id === String(selectedAuthorId),
-    );
-  }, [allVersions, selectedAuthorId]);
-
   return {
     rawWorkflowData,
     refetchWorkflow,
@@ -115,12 +92,6 @@ export const useDocumentData = ({ id }: IParams) => {
     allVersions,
     signedVersionId,
     signedVersionObj,
-    versionAuthors,
-    selectedAuthorId,
-    setSelectedAuthorId,
-    showAuthorDropdown,
-    setShowAuthorDropdown,
-    filteredVersions,
   };
 };
 

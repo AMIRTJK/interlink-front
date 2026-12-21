@@ -115,5 +115,9 @@ export const useForwardQuoteSync = ({
     editorContent,
     getCleanEditorHtml,
     resetHistory,
+    editorRef,
+    paginateEditorRef,
+    setEditorContent,
+    setPageCount,
   ]);
 };

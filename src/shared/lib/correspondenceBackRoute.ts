@@ -22,7 +22,7 @@ export const determineCorrespondenceBackRoute = ({
   if (
     fromState &&
     typeof fromState === "string" &&
-    fromState.startsWith("/modules/correspondence")
+    fromState.startsWith(AppRoutes.CORRESPONDENCE)
   ) {
     return fromState;
   }

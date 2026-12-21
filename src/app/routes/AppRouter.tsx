@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { Loader } from "@shared/ui/Loader";
 import PrivateRoute from "./PrivateRoute";
 import WelcomeRoute from "./WelcomeRoute";
-import { TabNavigation } from "@widgets/TabNavigation/ui/TabNavigation";
+import { TabNavigation } from "@widgets/TabNavigation";
 import { renderCorrespondenceRoutes } from "./correspondenceRoutes";
 import {
   Auth,
@@ -52,7 +52,7 @@ export const AppRouter = () => {
           />
 
           {/* Публичный маршрут */}
-          <Route path="/auth/login" element={<Auth />} />
+          <Route path={AppRoutes.LOGIN} element={<Auth />} />
 
           {/* Экран приветствия сразу после входа */}
           <Route element={<WelcomeRoute />}>
@@ -66,7 +66,7 @@ export const AppRouter = () => {
           <Route element={<PrivateRoute />}>
             {/* Профиль */}
             <Route element={<ProfileLayout />}>
-              <Route path="/profile" element={<ProfilePage />}>
+              <Route path={AppRoutes.PROFILE} element={<ProfilePage />}>
                 <Route path="tasks" element={<TasksPage />} />
                 <Route path="calendar" element={<CalendarPage />} />
                 <Route path="analytics" element={<AnalyticsPage />} />
@@ -75,7 +75,7 @@ export const AppRouter = () => {
             </Route>
 
             {/* Модули */}
-            <Route path="/modules" element={<MainLayout />}>
+            <Route path={AppRoutes.MODULES} element={<MainLayout />}>
               <Route path="hr" element={<HrLayoutPage />}>
                 <Route index element={<Navigate to="employees" replace />} />
                 <Route path="employees" element={<HrEmployeesPage />} />

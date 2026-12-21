@@ -6,7 +6,7 @@ import {
 } from "@widgets/CorrespondenceForm";
 import { Spin } from "antd";
 import { ApiRoutes } from "@shared/api";
-import { AppRoutes } from "@shared/config";
+import { ErrorBoundary, renderBlockErrorFallback } from "@shared/ui";
 import {
   useCorrespondenceRoute,
   useGetQuery,
@@ -60,8 +60,8 @@ export const ShowCorrespondencePage: React.FC<ShowCorrespondencePageProps> = ({
     });
   };
 
-  const handleFinish = (values: CorrespondenceFormData) => {
-    console.log("Updating:", values);
+  const handleFinish = (_values: CorrespondenceFormData) => {
+    // Редактирование внешней корреспонденции на экране просмотра не подключено к API.
   };
 
   if (isLoading) return <Spin />;
@@ -115,38 +115,56 @@ export const ShowCorrespondencePage: React.FC<ShowCorrespondencePageProps> = ({
             status: "на резолюции",
           };
       return (
-        <InternalCorrespondenceIncomingView
-          item={incomingItem}
-          onBack={handleBack}
-        />
+        <ErrorBoundary
+          name="correspondence-view"
+          resetKey={id}
+          fallback={renderBlockErrorFallback}
+        >
+          <InternalCorrespondenceIncomingView
+            item={incomingItem}
+            onBack={handleBack}
+          />
+        </ErrorBoundary>
       );
     }
 
     // Во всех остальных внутренних случаях (исходящие/черновики) рендерим форму редактора
     return (
-      <CreateInternalCorrespondence
-        id={id}
-        initialData={data}
-        onBack={handleBack}
-      />
+      <ErrorBoundary
+        name="correspondence-editor"
+        resetKey={id}
+        fallback={renderBlockErrorFallback}
+      >
+        <CreateInternalCorrespondence
+          id={id}
+          initialData={data}
+          onBack={handleBack}
+        />
+      </ErrorBoundary>
     );
   }
 
   return (
     <div className="h-full flex flex-col gap-4">
       <div className="flex-1 h-full overflow-hidden">
-        <CorrespondenceForm
-          type={type}
-          title={title}
-          initialValues={data}
-          onFinish={handleFinish}
-          onBack={handleBack}
-          isReadOnly={false}
-          isLoading={isLoading}
-          isAllowed={true}
-          initialExecutionOpen={shouldOpenExecution}
-          variant="view"
-        />
+        <ErrorBoundary
+          name="correspondence-view"
+          resetKey={id}
+          fallback={renderBlockErrorFallback}
+        >
+          <CorrespondenceForm
+            type={type}
+            title={title}
+            initialValues={data}
+            onFinish={handleFinish}
+            onBack={handleBack}
+            isReadOnly={false}
+            isLoading={isLoading}
+            isAllowed={true}
+            initialExecutionOpen={shouldOpenExecution}
+            variant="view"
+          />
+        </ErrorBoundary>
       </div>
     </div>
   );

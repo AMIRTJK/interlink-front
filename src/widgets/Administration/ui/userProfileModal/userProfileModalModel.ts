@@ -1,4 +1,14 @@
-import type { PermModule } from "../../model";
+import type { HistoryItem, PermModule, SessionInfo } from "../../model";
+
+// Под статистику профиля, сессии и историю действий у бэкенда пока нет API:
+// вместо выдуманных цифр показываем, что данных нет.
+export const PROFILE_STATS_NO_DATA: { label: string; value: string }[] = [
+  { label: "Документов", value: "—" },
+  { label: "Поручений", value: "—" },
+  { label: "Сессий", value: "—" },
+];
+export const NO_SESSIONS: SessionInfo[] = [];
+export const NO_HISTORY: HistoryItem[] = [];
 
 export const ACCESS_LEVEL_ITEMS: { label: string; perm: string }[] = [
   { label: "Личный кабинет — Просмотр", perm: "users.view" },

@@ -30,7 +30,9 @@ export function UserPermissionsHeader({
         </div>
       </div>
       <button
+        type="button"
         onClick={onClose}
+        aria-label="Закрыть"
         className="p-1 rounded-full hover:bg-slate-50 text-slate-400 hover:text-slate-600 transition-colors dark:hover:bg-th-high"
       >
         <X size={16} />

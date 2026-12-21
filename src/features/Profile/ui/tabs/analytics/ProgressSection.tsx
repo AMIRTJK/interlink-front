@@ -1,7 +1,7 @@
 import { memo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ResponsiveContainer } from "recharts";
-import { ChartEmptyState } from "@shared/ui";
+import { ChartEmptyState, Tooltip } from "@shared/ui";
 import { AnalyticsChartSwitcher, ChartType } from "./AnalyticsChartSwitcher";
 import { ProgressChart } from "./AnalyticsCharts";
 import type { IProgressDatum } from "./lib";
@@ -86,12 +86,11 @@ export const ProgressSection = memo(
 															className="w-2 h-2 rounded-full shrink-0"
 															style={{ backgroundColor: item.statusColor }}
 														/>
-														<span
-															className="font-semibold text-zinc-700 dark:text-slate-200 truncate"
-															title={item.fullTitle}
-														>
-															{item.fullTitle}
-														</span>
+														<Tooltip title={item.fullTitle}>
+															<span className="font-semibold text-zinc-700 dark:text-slate-200 truncate">
+																{item.fullTitle}
+															</span>
+														</Tooltip>
 													</div>
 													<span className="font-bold text-zinc-800 dark:text-slate-100 shrink-0 tabular-nums">
 														{item.progress}%

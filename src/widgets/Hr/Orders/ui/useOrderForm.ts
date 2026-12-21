@@ -1,4 +1,5 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
+import dayjs from 'dayjs';
 import { IOrderRecord, TOrderStatus } from '../model';
 
 export interface IOrderPointItem {
@@ -20,7 +21,7 @@ export const useOrderForm = (
   const [orderType, setOrderType] = useState(initialRecord?.type ?? '');
   const [orderNumber] = useState(initialRecord?.number ?? `ПР-2026-00${orderCounter}`);
   const [orderDate, setOrderDate] = useState(
-    initialRecord?.orderDate || initialRecord?.date || new Date().toISOString().split('T')[0]
+    initialRecord?.orderDate || initialRecord?.date || dayjs().format('YYYY-MM-DD')
   );
   
   const [organizationId, setOrganizationId] = useState<number | null>(
@@ -56,11 +57,21 @@ export const useOrderForm = (
   );
   const [attachments, setAttachments] = useState<IOrderAttachment[]>([]);
   const attachInputRef = useRef<HTMLInputElement>(null);
+  const nextIdRef = useRef(1);
+  const removeTimersRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
+
+  useEffect(() => {
+    const timers = removeTimersRef.current;
+    return () => {
+      timers.forEach((timer) => clearTimeout(timer));
+      timers.clear();
+    };
+  }, []);
   
   const addAttachments = (fileList: FileList | null) => {
     if (!fileList || fileList.length === 0) return;
-    const newFiles: IOrderAttachment[] = Array.from(fileList).map((file, i) => ({
-      id: `att-${Date.now()}-${i}-${Math.random().toString(36).slice(2, 7)}`,
+    const newFiles: IOrderAttachment[] = Array.from(fileList).map((file) => ({
+      id: `att-${nextIdRef.current++}`,
       name: file.name,
       size: file.size,
     }));
@@ -79,7 +90,7 @@ export const useOrderForm = (
   const addPoint = () => {
     setOrderPoints((prev) => [
       ...prev,
-      { id: `point-${Date.now()}`, value: '', removing: false },
+      { id: `point-new-${nextIdRef.current++}`, value: '', removing: false },
     ]);
   };
 
@@ -93,9 +104,11 @@ export const useOrderForm = (
     setOrderPoints((prev) =>
       prev.map((p) => (p.id === id ? { ...p, removing: true } : p))
     );
-    setTimeout(() => {
+    const timer = setTimeout(() => {
+      removeTimersRef.current.delete(timer);
       setOrderPoints((prev) => prev.filter((p) => p.id !== id));
     }, 280);
+    removeTimersRef.current.add(timer);
   };
 
   return {

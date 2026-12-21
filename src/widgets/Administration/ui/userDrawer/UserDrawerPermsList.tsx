@@ -78,7 +78,7 @@ export function UserDrawerPermsList({
                         <span
                           style={{
                             fontSize: 12,
-                            color: sp.value ? T.textPrimary : "#94A3B8",
+                            color: sp.value ? T.textPrimary : T.textFaint,
                             fontWeight: sp.value ? 500 : 400,
                           }}
                         >

@@ -74,14 +74,14 @@ export function AgendaAssigneeCell({
             maxTagCount={1}
             maxTagPlaceholder={(omitted) => `+${omitted.length}`}
             popupMatchSelectWidth={false}
-            dropdownStyle={{ minWidth: 280 }}
+            styles={{ popup: { root: { minWidth: 280 } } }}
             optionLabelProp="shortLabel"
             filterOption={(input, option) =>
               Boolean((option as any)?.searchStr?.includes(input.toLowerCase()))
             }
             options={colleagueOptions}
             size="small"
-            className="w-full text-xs font-bold [&_.ant-select-selector]:bg-white! dark:[&_.ant-select-selector]:bg-slate-800! [&_.ant-select-selector]:border-th-accent-600/20! dark:[&_.ant-select-selector]:border-white/10! [&_.ant-select-selection-item]:text-[#1e2548]! dark:[&_.ant-select-selection-item]:text-slate-100! [&_.ant-select-selector]:rounded-2xl!"
+            className="w-full text-xs font-bold [&_.ant-select-selector]:bg-white! dark:[&_.ant-select-selector]:bg-th-raised! [&_.ant-select-selector]:border-th-accent-600/20! dark:[&_.ant-select-selector]:border-white/10! [&_.ant-select-selection-item]:text-[#1e2548]! dark:[&_.ant-select-selection-item]:text-slate-100! [&_.ant-select-selector]:rounded-2xl!"
           />
         </Tooltip>
       )}

@@ -96,7 +96,7 @@ export function RolePermsModuleNav({
             <span
               style={{
                 fontSize: 10,
-                color: active > 0 ? accent : "#94A3B8",
+                color: active > 0 ? accent : T.textFaint,
                 fontWeight: 600,
               }}
             >

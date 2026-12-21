@@ -167,6 +167,7 @@ export const IncomingLettersPanel = ({
                         </p>
                       </div>
                       <button
+                        aria-label="Убрать письмо"
                         type="button"
                         onClick={() => onRemoveLetter(letter.id)}
                         className="text-slate-300 hover:text-rose-400 transition-colors flex-shrink-0 cursor-pointer"

@@ -10,8 +10,8 @@ import {
   WELCOME_TIMEOUT_MS,
 } from "@shared/config";
 import { If, Logo } from "@shared/ui";
-import { THEMES } from "@widgets/layout/ui/designSettings";
-import { useDesignSettings } from "@widgets/layout/ui/useDesignSettings";
+import { THEMES } from "@shared/config";
+import { useDesignSettings } from "@shared/lib";
 import { resolveUserName, useProfileWarmup, useReducedMotion } from "./lib";
 import { TWarmupImport } from "./model";
 import { SkipButton } from "./ui/SkipButton";

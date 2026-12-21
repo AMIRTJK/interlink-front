@@ -59,13 +59,17 @@ export function AddDeptManagerSlot({
             </p>
           </div>
           <button
+            type="button"
             onClick={onClear}
+            aria-label="Убрать руководителя"
             className={`p-1 rounded-lg transition-colors ${personActionCls}`}
           >
             <X size={13} />
           </button>
           <button
+            type="button"
             onClick={onOpenPicker}
+            aria-label="Изменить руководителя"
             className={`p-1 rounded-lg transition-colors ${personActionCls}`}
           >
             <Pencil size={13} />

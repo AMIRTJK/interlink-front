@@ -1,10 +1,9 @@
 import { useState } from "react";
-import { tokenControl, useLogout } from "@shared/lib";
+import { tokenControl, useLogout, useDesignSettings } from "@shared/lib";
 import { useNotificationCounters } from "@features/notifications";
 import { useSessionLock } from "@features/Profile/ui/DesktopMode";
 import { LogoutConfirmModal } from "./LogoutConfirmModal";
 import { useLayoutMode } from "./useLayoutMode";
-import { useDesignSettings } from "./useDesignSettings";
 import { HeaderActionButtons } from "./header/HeaderActionButtons";
 import type { TPopupPlacement } from "./header/headerModel";
 

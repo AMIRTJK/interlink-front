@@ -1,6 +1,9 @@
+import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { Clock, Shield, Check, FileType } from "lucide-react";
 import { cn } from "../../lib/utils";
+
+const ECP_APPLY_DELAY_MS = 1500;
 
 interface IProps {
   ecpApplied: boolean;
@@ -16,20 +19,34 @@ export const DrawerEcpSection = ({
   onEcpLoading,
   onEcpApplied,
   onShowAppendix,
-}: IProps) => (
+}: IProps) => {
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(
+    () => () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    },
+    [],
+  );
+
+  const handleApply = () => {
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    onEcpLoading(true);
+    timerRef.current = window.setTimeout(() => {
+      timerRef.current = null;
+      onEcpLoading(false);
+      onEcpApplied(true);
+    }, ECP_APPLY_DELAY_MS);
+  };
+
+  return (
     <div className="pt-2">
       <p className="text-[9px] font-semibold text-slate-400 uppercase tracking-widest mb-2">
         Электронная подпись
       </p>
       {!ecpApplied ? (
         <button
-          onClick={() => {
-            onEcpLoading(true);
-            setTimeout(() => {
-              onEcpLoading(false);
-              onEcpApplied(true);
-            }, 1500);
-          }}
+          onClick={handleApply}
           disabled={ecpLoading}
           className={cn(
             "w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg text-xs font-semibold transition-all border",
@@ -77,4 +94,5 @@ export const DrawerEcpSection = ({
         </div>
       )}
     </div>
-);
+  );
+};

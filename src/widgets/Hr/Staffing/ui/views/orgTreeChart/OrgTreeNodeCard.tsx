@@ -140,10 +140,13 @@ export function OrgTreeNodeCard({
           </If>
         </div>
         <button
+          type="button"
           onClick={(e) => {
             e.stopPropagation();
             onToggleOrg(org.id);
           }}
+          aria-label={isExpanded ? 'Свернуть отделы' : 'Развернуть отделы'}
+          aria-expanded={isExpanded}
           className={`absolute -bottom-3 left-1/2 -translate-x-1/2 w-6 h-6 rounded-full border-2 flex items-center justify-center shadow-sm transition-colors z-10 ${
             dark
               ? 'bg-th-raised border-th-higher text-gray-400 hover:border-th-accent-500'

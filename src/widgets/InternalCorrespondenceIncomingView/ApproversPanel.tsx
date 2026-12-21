@@ -66,6 +66,9 @@ export const ApproversPanel = ({
       gradientTo: grad.to,
       signed: isSigned,
       signedAt: signedDateStr,
+      signedAtRaw: app.signed_at || app.updated_at || null,
+      certSerial: app.cert_serial || app.certificate_serial || null,
+      validUntil: app.cert_valid_until || app.valid_until || null,
       // Версия решения приходит прямо в записи согласования из /workflow.
       versionLabel: resolveApprovalVersionLabel(app),
     };
@@ -73,7 +76,7 @@ export const ApproversPanel = ({
 
   const historyEvents = filteredApprovals
     .filter((app: any) => app.status === "approved")
-    .map((app: any) => {
+    .map((app: any, idx: number) => {
       const name = (app.approver || app.user)?.full_name || "Сотрудник";
       const dateVal = app.signed_at || app.updated_at;
       let dateStr = "";
@@ -83,6 +86,7 @@ export const ApproversPanel = ({
         dateStr = `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
       }
       return {
+        id: String(app.id ?? `${name}-${dateStr}-${idx}`),
         label: `${name} согласовал(а)`,
         date: dateStr,
       };

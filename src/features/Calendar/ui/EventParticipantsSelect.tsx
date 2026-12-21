@@ -74,13 +74,13 @@ export const EventParticipantsSelect = ({
           inputRef.current?.focus();
           setIsOpen(true);
         }}
-        className="relative flex items-center gap-1.5 flex-nowrap overflow-hidden w-full h-10 bg-zinc-100 dark:bg-th-raised hover:bg-zinc-200/70 dark:hover:bg-th-high/60 focus-within:bg-zinc-50 dark:focus-within:bg-th-raised border border-zinc-200 dark:border-white/10 focus-within:border-th-accent-500 rounded-2xl pl-2.5 pr-9 transition-all duration-200 cursor-text"
+        className="relative flex items-center gap-1.5 flex-nowrap overflow-hidden w-full h-10 bg-zinc-100 dark:bg-th-raised hover:bg-zinc-200/70 dark:hover:bg-th-high/60 focus-within:bg-zinc-50 dark:focus-within:bg-th-raised border border-zinc-200 dark:border-th-high/50 focus-within:border-th-accent-500 rounded-2xl pl-2.5 pr-9 transition-all duration-200 cursor-text"
       >
         {!isSearching && visibleSelectedUsers.length > 0 && (
           <div className="flex items-center gap-1.5 min-w-0 shrink">
             {visibleSelectedUsers.map((u) => (
               <Tooltip key={u.id} title={`${u.name} — ${u.role || "Сотрудник"}`}>
-                <span className="inline-flex items-center gap-1.5 pl-1 pr-1.5 py-0.5 bg-white dark:bg-th-high/80 border border-slate-200/90 dark:border-white/10 rounded-full shadow-2xs text-[11px] font-semibold text-slate-800 dark:text-slate-100 min-w-0">
+                <span className="inline-flex items-center gap-1.5 pl-1 pr-1.5 py-0.5 bg-white dark:bg-th-high/80 border border-slate-200/90 dark:border-th-high/50 rounded-full shadow-2xs text-[11px] font-semibold text-slate-800 dark:text-slate-100 min-w-0">
                   <Avatar colleague={u} className="w-4.5 h-4.5 text-[8px] shrink-0" />
                   <span className="truncate max-w-[125px]">{u.name}</span>
                   <button
@@ -132,6 +132,7 @@ export const EventParticipantsSelect = ({
         <input
           ref={inputRef}
           type="text"
+          aria-label="Поиск участников"
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
@@ -159,19 +160,21 @@ export const EventParticipantsSelect = ({
         />
 
         {query ? (
-          <button
-            type="button"
-            onMouseDown={(e) => e.stopPropagation()}
-            onClick={(e) => {
-              e.stopPropagation();
-              setQuery("");
-              inputRef.current?.focus();
-            }}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-rose-500 transition-colors cursor-pointer p-0.5"
-            title="Очистить"
-          >
-            <X size={14} />
-          </button>
+          <Tooltip title="Очистить">
+            <button
+              type="button"
+              onMouseDown={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                setQuery("");
+                inputRef.current?.focus();
+              }}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-rose-500 transition-colors cursor-pointer p-0.5"
+              aria-label="Очистить поиск"
+            >
+              <X size={14} />
+            </button>
+          </Tooltip>
         ) : (
           <Search size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 pointer-events-none" />
         )}
@@ -185,7 +188,7 @@ export const EventParticipantsSelect = ({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.12 }}
-              className="absolute z-50 left-0 right-0 top-full mt-1.5 bg-white dark:bg-th-raised border border-slate-200 dark:border-white/10 rounded-2xl shadow-2xl overflow-hidden py-1"
+              className="absolute z-50 left-0 right-0 top-full mt-1.5 bg-white dark:bg-th-raised border border-slate-200 dark:border-th-high/50 rounded-2xl shadow-2xl overflow-hidden py-1"
             >
               <div
                 className="max-h-[124px] overflow-y-auto divide-y divide-slate-100/60 dark:divide-white/5"

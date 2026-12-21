@@ -1,14 +1,12 @@
 import React, { useState } from "react";
-import { pdfjs } from "react-pdf";
 import { DocPreview } from "./ui/DocPreview";
 import { DocSidebar } from "./ui/DocSidebar";
 import { IDocFile, IDocView } from "./model";
 import { Modal } from "antd";
 import { AnimatePresence, motion } from "framer-motion";
-import { If } from "@shared/ui";
+import { ErrorBoundary, If, renderBlockErrorFallback } from "@shared/ui";
 import { LetterExecution } from "@features/ResolutionCard";
 import "./style.css";
-pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.js`;
 
 export const DocView: React.FC<IDocView> = ({
   // files = [],
@@ -87,10 +85,16 @@ export const DocView: React.FC<IDocView> = ({
           <div className="face back">
             <h1 className="text-2xl">123</h1>
             <div style={{ height: "100%", overflow: "auto" }}>
-              <DocPreview
-                fileUrl={mockFiles[0].url}
-                docName={mockFiles[0].name}
-              />
+              <ErrorBoundary
+                name="doc-preview"
+                resetKey={activeFile?.url}
+                fallback={renderBlockErrorFallback}
+              >
+                <DocPreview
+                  fileUrl={mockFiles[0].url}
+                  docName={mockFiles[0].name}
+                />
+              </ErrorBoundary>
             </div>
           </div>
         </div>

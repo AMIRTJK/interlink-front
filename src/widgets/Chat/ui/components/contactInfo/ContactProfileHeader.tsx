@@ -3,6 +3,7 @@ import { Contact } from "../../../model";
 import { Translations } from "../../../lib/translations";
 import { buildInitialsAvatar } from "../../../lib/chatFormat";
 import { OnlineIndicator } from "../OnlineIndicator";
+import { Tooltip } from "@shared/ui";
 
 interface IProps {
   contact: Contact;
@@ -83,30 +84,33 @@ export const ContactProfileHeader = ({
         {quickActions.map((action) => {
           const isDisabled = !action.onClick;
           return (
-            <button
-              key={action.label}
-              disabled={isDisabled}
-              onClick={action.onClick}
-              aria-label={action.label}
-              aria-pressed={action.isActive}
-              title={isDisabled ? "Звонки временно недоступны" : undefined}
-              className={`flex flex-col items-center gap-1 group ${isDisabled ? "opacity-40 cursor-not-allowed" : ""}`}
-            >
-              <div
-                className={`w-10 h-10 rounded-full flex items-center justify-center transition-all duration-200 ease-in-out ${isDisabled ? "" : "group-hover:scale-110"} ${action.isActive ? "text-[var(--th-on-accent)]" : "text-[var(--th-accent-text)]"}`}
-                style={{
-                  background: action.isActive
-                    ? "linear-gradient(135deg, rgb(var(--th-accent-rgb)), rgb(var(--th-accent-3-rgb)))"
-                    : "var(--th-accent-soft)",
-                  border: "1px solid var(--th-accent-border)",
-                }}
-              >
-                {action.icon}
-              </div>
-              <span className="max-w-16 text-center leading-tight text-[10px] text-[var(--th-text-faint)]">
-                {action.label}
+            <Tooltip key={action.label} title={isDisabled ? "Звонки временно недоступны" : undefined}>
+              {/* Подсказку держит обёртка: у отключённой кнопки нет событий наведения. */}
+              <span className="inline-flex">
+                <button
+                  disabled={isDisabled}
+                  onClick={action.onClick}
+                  aria-label={action.label}
+                  aria-pressed={action.isActive}
+                  className={`flex flex-col items-center gap-1 group ${isDisabled ? "opacity-40 cursor-not-allowed" : ""}`}
+                >
+                  <div
+                    className={`w-10 h-10 rounded-full flex items-center justify-center transition-all duration-200 ease-in-out ${isDisabled ? "" : "group-hover:scale-110"} ${action.isActive ? "text-[var(--th-on-accent)]" : "text-[var(--th-accent-text)]"}`}
+                    style={{
+                      background: action.isActive
+                        ? "linear-gradient(135deg, rgb(var(--th-accent-rgb)), rgb(var(--th-accent-3-rgb)))"
+                        : "var(--th-accent-soft)",
+                      border: "1px solid var(--th-accent-border)",
+                    }}
+                  >
+                    {action.icon}
+                  </div>
+                  <span className="max-w-16 text-center leading-tight text-[10px] text-[var(--th-text-faint)]">
+                    {action.label}
+                  </span>
+                </button>
               </span>
-            </button>
+            </Tooltip>
           );
         })}
       </div>

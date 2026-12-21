@@ -4,7 +4,7 @@ import { X } from "lucide-react";
 import { If } from "@shared/ui";
 import type { PageOrientation, AttachedFile } from "../types";
 import {
-  createApiFileFromAttachedFile,
+  useAttachmentPreviewFile,
   CORRESPONDENCE_ATTACHMENT_PREVIEW_NOTICE,
 } from "../lib/utils";
 import { FilePreviewModal } from "@features/Profile";
@@ -41,7 +41,6 @@ export const PreviewModal = ({
   stampValidUntil,
   attachments,
 }: {
-  subject: string;
   editorHtml: string;
   pages?: string[];
   stamp?: IPreviewStamp | null;
@@ -64,7 +63,6 @@ export const PreviewModal = ({
   const contentHeight = pageHeight - PAGE_PAD_V * 2;
   const CONTENT_STYLE = contentStyle(fontSize);
 
-
   const measureRef = useRef<HTMLDivElement>(null);
   // Вьюпорт прокрутки — нужен, чтобы «По размеру» считал зум по реальной
   // доступной области, а не по приблизительной window.innerHeight.
@@ -72,6 +70,7 @@ export const PreviewModal = ({
   const [currentPage, setCurrentPage] = useState(0);
   const [showAttachments, setShowAttachments] = useState(false);
   const [previewAttachment, setPreviewAttachment] = useState<AttachedFile | null>(null);
+  const previewFile = useAttachmentPreviewFile(previewAttachment);
 
   const { pages, activeStamp } = usePreviewPagination({
     measureRef,
@@ -95,22 +94,9 @@ export const PreviewModal = ({
   const usingProvidedPages = !!(providedPages && providedPages.length);
 
   const {
-    zoom,
-    scaleInput,
-    zoomIn,
-    zoomOut,
-    zoomToFit,
-    handleScaleInputChange,
-    handleScaleInputFocus,
-    handleScaleInputBlur,
-    handleScaleInputKeyDown,
-  } = usePreviewZoom({
-    scrollRef,
-    pageWidth,
-    pageHeight,
-    sheetsCount: sheets.length,
-    orientation,
-  });
+    zoom, scaleInput, zoomIn, zoomOut, zoomToFit,
+    handleScaleInputChange, handleScaleInputFocus, handleScaleInputBlur, handleScaleInputKeyDown,
+  } = usePreviewZoom({ scrollRef, pageWidth, pageHeight, sheetsCount: sheets.length, orientation });
 
   usePreviewKeyboard({ onClose, sheetsCount: sheets.length, setCurrentPage });
 
@@ -154,6 +140,8 @@ export const PreviewModal = ({
             />
 
             <button
+              type="button"
+              aria-label="Закрыть"
               onClick={onClose}
               className="flex items-center gap-2 px-4 py-2 bg-th-high hover:bg-th-higher border border-th-higher text-white text-sm font-medium rounded-xl transition-colors"
             >
@@ -239,7 +227,7 @@ export const PreviewModal = ({
         />
         <If is={!!previewAttachment}>
           <FilePreviewModal
-            file={createApiFileFromAttachedFile(previewAttachment)}
+            file={previewFile}
             onClose={() => setPreviewAttachment(null)}
             unavailableNotice={CORRESPONDENCE_ATTACHMENT_PREVIEW_NOTICE}
           />

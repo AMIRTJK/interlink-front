@@ -27,12 +27,14 @@ export const ParagraphSettingsModal = ({
   onClose,
 }: IProps) => {
   const [fmt, setFmt] = useState<IParagraphFormat>(initial);
+  const [prevSync, setPrevSync] = useState({ open, initial });
 
   // Диалог всегда открывается на состоянии текущего абзаца: правки прошлого
   // открытия не должны «прилипать» к следующему.
-  useEffect(() => {
+  if (prevSync.open !== open || prevSync.initial !== initial) {
+    setPrevSync({ open, initial });
     if (open) setFmt(initial);
-  }, [open, initial]);
+  }
 
   useEffect(() => {
     if (!open) return;

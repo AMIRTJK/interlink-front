@@ -1,4 +1,4 @@
-import { useState, memo } from "react";
+import { useState, useRef, useEffect, memo } from "react";
 import { Search, Plus } from "lucide-react";
 import { If } from "@shared/ui/If";
 import type { TSortField, ISortConfig } from "../model/types";
@@ -29,6 +29,13 @@ export const RegistryHeader = memo(({
   activeTheme,
 }: IProps) => {
   const [sortOpen, setSortOpen] = useState(false);
+  const blurTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (blurTimerRef.current) clearTimeout(blurTimerRef.current);
+    };
+  }, []);
 
   return (
     <div className="px-6! py-4! border-b! border-zinc-200/50! dark:border-th-high/50! flex! items-center! gap-3! flex-wrap!">
@@ -54,7 +61,10 @@ export const RegistryHeader = memo(({
         <button
           type="button"
           onClick={() => setSortOpen(!sortOpen)}
-          onBlur={() => setTimeout(() => setSortOpen(false), 200)}
+          onBlur={() => {
+            if (blurTimerRef.current) clearTimeout(blurTimerRef.current);
+            blurTimerRef.current = setTimeout(() => setSortOpen(false), 200);
+          }}
           className="flex! items-center! gap-2! sm:w-44! px-4! py-2! rounded-2xl! bg-zinc-100! dark:bg-th-raised! ui-glass-soft text-sm! font-medium! text-zinc-600! dark:text-zinc-300! hover:bg-zinc-200! dark:hover:bg-th-high! transition-colors! border-0! cursor-pointer! bg-transparent!"
         >
           <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-funnel"><path d="M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z"></path></svg>

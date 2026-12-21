@@ -104,7 +104,12 @@ export const EmployeesAnalyticsModal = ({ employees, onClose, onExport }: IProps
               )}
               Excel
             </button>
-            <button onClick={onClose} className="p-1.5 text-slate-400 hover:text-slate-600">
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Закрыть"
+              className="p-1.5 text-slate-400 hover:text-slate-600"
+            >
               <X size={18} />
             </button>
           </div>

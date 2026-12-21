@@ -1,13 +1,16 @@
-import { useEffect, useRef } from "react";
+import { useEffect, type RefObject } from "react";
+
+interface IRefs {
+  scrollRef: RefObject<HTMLDivElement | null>;
+  canvasRef: RefObject<HTMLDivElement | null>;
+  panelsGroupRef: RefObject<HTMLDivElement | null>;
+}
 
 export function usePreviewPanelsFollow(
   html: string | null | undefined,
-  zoom: number
+  zoom: number,
+  { scrollRef, canvasRef, panelsGroupRef }: IRefs
 ) {
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLDivElement>(null);
-  const panelsGroupRef = useRef<HTMLDivElement>(null);
-
   useEffect(() => {
     const scroller = scrollRef.current;
     const canvas = canvasRef.current;
@@ -41,7 +44,5 @@ export function usePreviewPanelsFollow(
       canvasRO.disconnect();
       group.style.transform = "";
     };
-  }, [html, zoom]);
-
-  return { scrollRef, canvasRef, panelsGroupRef };
+  }, [html, zoom, scrollRef, canvasRef, panelsGroupRef]);
 }

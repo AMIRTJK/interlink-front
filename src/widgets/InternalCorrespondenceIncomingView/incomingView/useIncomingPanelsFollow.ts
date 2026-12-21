@@ -1,21 +1,24 @@
-import { useRef, useEffect } from "react";
+import { useEffect, type RefObject } from "react";
 
 interface IParams {
   documentBody: string;
   isResolvingBody: boolean;
   panelsInToolbar: boolean;
+  rootScrollRef: RefObject<HTMLDivElement | null>;
+  stickyHeaderRef: RefObject<HTMLDivElement | null>;
+  canvasRef: RefObject<HTMLDivElement | null>;
+  panelsGroupRef: RefObject<HTMLDivElement | null>;
 }
 
 export function useIncomingPanelsFollow({
   documentBody,
   isResolvingBody,
   panelsInToolbar,
+  rootScrollRef,
+  stickyHeaderRef,
+  canvasRef,
+  panelsGroupRef,
 }: IParams) {
-  const rootScrollRef = useRef<HTMLDivElement>(null);
-  const stickyHeaderRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLDivElement>(null);
-  const panelsGroupRef = useRef<HTMLDivElement>(null);
-
   useEffect(() => {
     if (isResolvingBody) return;
     const scroller = rootScrollRef.current;
@@ -52,7 +55,13 @@ export function useIncomingPanelsFollow({
       canvasRO.disconnect();
       group.style.transform = "";
     };
-  }, [documentBody, isResolvingBody, panelsInToolbar]);
-
-  return { rootScrollRef, stickyHeaderRef, canvasRef, panelsGroupRef };
+  }, [
+    documentBody,
+    isResolvingBody,
+    panelsInToolbar,
+    rootScrollRef,
+    stickyHeaderRef,
+    canvasRef,
+    panelsGroupRef,
+  ]);
 }

@@ -1,6 +1,7 @@
 import "./style.css";
 import React from "react";
 import { sanitizeHtml } from "@shared/lib";
+import { ErrorBoundary, renderBlockErrorFallback } from "@shared/ui";
 import { BookModalProps } from "./bookModal/bookModalModel";
 import { useBookDocumentViewer } from "./bookModal/useBookDocumentViewer";
 import { BookCoverFront } from "./bookModal/BookCoverFront";
@@ -80,37 +81,43 @@ export const BookModal: React.FC<BookModalProps> = ({
               <div className="modal-title">Документ от Название компании</div>
             </div>
             <div className="body-half body-left">
-              <div
-                className="viewer-viewport"
-                id="viewport"
-                ref={viewportRef}
-                onMouseDown={handleMouseDown}
-                onMouseLeave={stopDrag}
-                onMouseUp={stopDrag}
-                onMouseMove={handleMouseMove}
+              <ErrorBoundary
+                name="book-preview"
+                resetKey={currentFile.name}
+                fallback={renderBlockErrorFallback}
               >
-                <div id="viewerWrapper" ref={wrapperRef}>
-                  {isLoading && <div className="loader"></div>}
-                  {error && (
-                    <div
-                      style={{
-                        color: "red",
-                        padding: "30px",
-                        textAlign: "center",
-                      }}
-                    >
-                      {error}
-                    </div>
-                  )}
+                <div
+                  className="viewer-viewport"
+                  id="viewport"
+                  ref={viewportRef}
+                  onMouseDown={handleMouseDown}
+                  onMouseLeave={stopDrag}
+                  onMouseUp={stopDrag}
+                  onMouseMove={handleMouseMove}
+                >
+                  <div id="viewerWrapper" ref={wrapperRef}>
+                    {isLoading && <div className="loader"></div>}
+                    {error && (
+                      <div
+                        style={{
+                          color: "red",
+                          padding: "30px",
+                          textAlign: "center",
+                        }}
+                      >
+                        {error}
+                      </div>
+                    )}
 
-                  {!isPdf && htmlContent && (
-                    <div
-                      className={`rendered-paper ${currentFile.type === "doc" ? "doc-mode" : "xls-mode"}`}
-                      dangerouslySetInnerHTML={{ __html: sanitizeHtml(htmlContent) }}
-                    />
-                  )}
+                    {!isPdf && htmlContent && (
+                      <div
+                        className={`rendered-paper ${currentFile.type === "doc" ? "doc-mode" : "xls-mode"}`}
+                        dangerouslySetInnerHTML={{ __html: sanitizeHtml(htmlContent) }}
+                      />
+                    )}
+                  </div>
                 </div>
-              </div>
+              </ErrorBoundary>
 
               {/* ПАНЕЛЬ УПРАВЛЕНИЯ */}
               <BookControls

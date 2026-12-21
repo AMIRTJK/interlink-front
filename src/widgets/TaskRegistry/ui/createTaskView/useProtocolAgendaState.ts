@@ -2,6 +2,10 @@ import * as React from "react";
 import type { BatchRow, SubRow } from "../../model/types";
 import { MAX_BATCH_ROWS, createEmptyBatchRow } from "./protocolPayloads";
 
+// Монотонный счётчик: исключает коллизии id при быстрых кликах в одну миллисекунду.
+let nextAgendaItemId = 2;
+const generateAgendaItemId = () => nextAgendaItemId++;
+
 export function useProtocolAgendaState() {
   const [batchRows, setBatchRows] = React.useState<BatchRow[]>([
     createEmptyBatchRow(1),
@@ -12,7 +16,7 @@ export function useProtocolAgendaState() {
   const filledBatchCount = batchRows.filter((r) => r.title.trim() !== "").length;
   const addBatchRow = () => {
     if (batchRows.length < MAX_BATCH_ROWS) {
-      setBatchRows((prev) => [...prev, createEmptyBatchRow(Date.now())]);
+      setBatchRows((prev) => [...prev, createEmptyBatchRow(generateAgendaItemId())]);
     }
   };
   const removeBatchRow = (id: number) => {
@@ -36,7 +40,7 @@ export function useProtocolAgendaState() {
       ...prev,
       [rowId]: [
         ...(prev[rowId] || []),
-        { id: Date.now() + Math.floor(Math.random() * 1000), title: "" },
+        { id: generateAgendaItemId(), title: "" },
       ],
     }));
   };

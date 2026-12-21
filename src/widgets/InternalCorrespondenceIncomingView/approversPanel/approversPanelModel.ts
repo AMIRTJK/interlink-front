@@ -8,6 +8,9 @@ export interface DocApproverItem {
   gradientTo: string;
   signed: boolean;
   signedAt: string;
+  signedAtRaw?: string | null;
+  certSerial?: string | null;
+  validUntil?: string | null;
   /** Версия, на которой принято решение: «Версия 3.0» либо null. */
   versionLabel: string | null;
 }

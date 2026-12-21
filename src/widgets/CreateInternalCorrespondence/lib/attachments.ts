@@ -1,4 +1,4 @@
-import { _axios } from "@shared/api";
+import { ApiRoutes, _axios } from "@shared/api";
 import { getEnvVar } from "@shared/config";
 import { toast } from "@shared/lib";
 import type { AttachedFile } from "../types";
@@ -20,11 +20,15 @@ export const mapServerAttachment = (
   let downloadUrl = raw?.download_url || raw?.downloadUrl || undefined;
 
   if (correspondenceId && raw?.id) {
+    const baseDownloadUrl = ApiRoutes.DOWNLOAD_INTERNAL_ATTACHMENT.replace(
+      ":correspondenceId",
+      String(correspondenceId),
+    ).replace(":attachmentId", String(raw.id));
     if (!downloadUrl) {
-      downloadUrl = `/api/v1/internal-correspondences/${correspondenceId}/attachments/${raw.id}/download`;
+      downloadUrl = baseDownloadUrl;
     }
     if (!previewUrl) {
-      previewUrl = `/api/v1/internal-correspondences/${correspondenceId}/attachments/${raw.id}/download?inline=1`;
+      previewUrl = `${baseDownloadUrl}?inline=1`;
     }
   }
 
@@ -96,7 +100,15 @@ export const downloadAttachment = async (file: AttachedFile): Promise<void> => {
 export const CORRESPONDENCE_ATTACHMENT_PREVIEW_NOTICE =
   "Не удалось загрузить предпросмотр файла или файл отсутствует. Попробуйте скачать файл.";
 
-export const createApiFileFromAttachedFile = (file?: AttachedFile | null): any => {
+/**
+ * `objectUrl` — готовая blob-ссылка на локальный файл. Без неё ссылка
+ * создаётся здесь и никем не освобождается: из рендера вызывайте
+ * `useAttachmentPreviewFile`, он сам создаёт и отзывает ссылку.
+ */
+export const createApiFileFromAttachedFile = (
+  file?: AttachedFile | null,
+  objectUrl?: string,
+): any => {
   if (!file) return null;
   const name = file.name || "";
   const ext = name.split(".").pop()?.toLowerCase() || "";
@@ -105,7 +117,7 @@ export const createApiFileFromAttachedFile = (file?: AttachedFile | null): any =
   let downloadUrl = "";
 
   if (file.file) {
-    previewUrl = URL.createObjectURL(file.file);
+    previewUrl = objectUrl ?? URL.createObjectURL(file.file);
     downloadUrl = previewUrl;
   } else if (file.previewUrl || file.downloadUrl) {
     previewUrl = toAbsoluteUrl(file.previewUrl || file.downloadUrl || "");

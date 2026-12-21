@@ -22,21 +22,30 @@ export const RecipientSelectModal = ({
   availableUsers,
   initialTo,
   initialCc,
-  isLoading,
   onSearchChange,
   onSave,
 }: IProps) => {
-  const [selectedToIds, setSelectedToIds] = useState<string[]>([]);
-  const [selectedCcIds, setSelectedCcIds] = useState<string[]>([]);
+  const [selectedToIds, setSelectedToIds] = useState<string[]>(() =>
+    open ? initialTo.map((u) => u.id) : [],
+  );
+  const [selectedCcIds, setSelectedCcIds] = useState<string[]>(() =>
+    open ? initialCc.map((u) => u.id) : [],
+  );
   const [search, setSearch] = useState("");
+  const [prevSync, setPrevSync] = useState({ open, initialTo, initialCc });
 
-  useEffect(() => {
+  if (
+    prevSync.open !== open ||
+    prevSync.initialTo !== initialTo ||
+    prevSync.initialCc !== initialCc
+  ) {
+    setPrevSync({ open, initialTo, initialCc });
     if (open) {
       setSelectedToIds(initialTo.map((u) => u.id));
       setSelectedCcIds(initialCc.map((u) => u.id));
       setSearch("");
     }
-  }, [open, initialTo, initialCc]);
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -93,6 +102,7 @@ export const RecipientSelectModal = ({
                 Выбор получателей
               </h3>
               <button
+                aria-label="Закрыть"
                 type="button"
                 onClick={onClose}
                 className="rounded-lg p-1.5 text-slate-400 dark:text-zinc-500 hover:bg-slate-100 dark:hover:bg-th-raised hover:text-slate-700 dark:hover:text-zinc-200 transition-colors cursor-pointer"

@@ -129,8 +129,8 @@ export const FilesTypeChart = ({ typeBreakdown = [] }: IProps) => {
 					<YAxis axisLine={false} tickLine={false} tick={axisTick} width={24} />
 					<RechartsTooltip content={<FilesTypeTooltip />} cursor={{ fill: "rgba(148, 163, 184, 0.08)" }} />
 					<Bar dataKey="value" radius={[6, 6, 0, 0]}>
-						{chartData.map((entry, i) => (
-							<Cell key={`bar-${i}`} fill={entry.fill} />
+						{chartData.map((entry) => (
+							<Cell key={entry.name} fill={entry.fill} />
 						))}
 					</Bar>
 				</BarChart>
@@ -139,8 +139,8 @@ export const FilesTypeChart = ({ typeBreakdown = [] }: IProps) => {
 		return (
 			<PieChart>
 				<Pie data={chartData} cx="50%" cy="50%" innerRadius={55} outerRadius={95} paddingAngle={3} dataKey="value">
-					{chartData.map((entry, i) => (
-						<Cell key={`pie-${i}`} fill={entry.fill} />
+					{chartData.map((entry) => (
+						<Cell key={entry.name} fill={entry.fill} />
 					))}
 				</Pie>
 				<RechartsTooltip content={<FilesTypeTooltip />} />

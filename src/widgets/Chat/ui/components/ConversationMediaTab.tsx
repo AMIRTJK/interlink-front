@@ -2,7 +2,7 @@ import React, { useMemo, useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { Download, Eye, ImageIcon, Loader2, X } from "lucide-react";
-import { If } from "@shared/ui";
+import { If, Tooltip } from "@shared/ui";
 import { toast } from "@shared/lib";
 import {
   chatUrls,
@@ -117,28 +117,32 @@ export const ConversationMediaTab = ({
                 />
               </If>
               <div className="absolute inset-0 bg-[var(--th-scrim)] opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center gap-1.5 backdrop-blur-[2px]">
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setSelectedImage(item);
-                  }}
-                  title="Просмотреть"
-                  className="w-7 h-7 rounded-full bg-[rgb(var(--th-on-accent-rgb)/0.2)] hover:bg-[rgb(var(--th-on-accent-rgb)/0.35)] text-[var(--th-on-accent)] flex items-center justify-center transition-all hover:scale-110 shadow-md cursor-pointer"
-                >
-                  <Eye className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleDownload(item.id, item.name);
-                  }}
-                  title="Скачать"
-                  className="w-7 h-7 rounded-full bg-[rgb(var(--th-on-accent-rgb)/0.2)] hover:bg-[rgb(var(--th-on-accent-rgb)/0.35)] text-[var(--th-on-accent)] flex items-center justify-center transition-all hover:scale-110 shadow-md cursor-pointer"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                </button>
+                <Tooltip title="Просмотреть">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedImage(item);
+                    }}
+                    className="w-7 h-7 rounded-full bg-[rgb(var(--th-on-accent-rgb)/0.2)] hover:bg-[rgb(var(--th-on-accent-rgb)/0.35)] text-[var(--th-on-accent)] flex items-center justify-center transition-all hover:scale-110 shadow-md cursor-pointer"
+                    aria-label="Просмотреть"
+                  >
+                    <Eye className="w-3.5 h-3.5" />
+                  </button>
+                </Tooltip>
+                <Tooltip title="Скачать">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleDownload(item.id, item.name);
+                    }}
+                    className="w-7 h-7 rounded-full bg-[rgb(var(--th-on-accent-rgb)/0.2)] hover:bg-[rgb(var(--th-on-accent-rgb)/0.35)] text-[var(--th-on-accent)] flex items-center justify-center transition-all hover:scale-110 shadow-md cursor-pointer"
+                    aria-label="Скачать"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                  </button>
+                </Tooltip>
               </div>
             </div>
           ))}

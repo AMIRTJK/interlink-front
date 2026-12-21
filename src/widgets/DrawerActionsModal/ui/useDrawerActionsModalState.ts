@@ -7,6 +7,7 @@ import { ApiRoutes } from "@shared/api";
 import { CORRESPONDENCE_INVALIDATE_KEYS } from "@shared/config";
 import { correspondencePermissionsKey } from "@entities/correspondence";
 import { useModalState, useGetQuery, useMutationQuery } from "@shared/lib/hooks";
+import { toast } from "@shared/lib/toast";
 
 interface UseDrawerActionsModalStateParams {
   docId?: string;
@@ -137,33 +138,31 @@ export const useDrawerActionsModalState = ({
 
   const handleSave = () => {
     if (docId) {
+      // Затронутые ключи мутации инвалидируют сами; onRefresh зовём по факту
+      // успешного ответа, а не по таймеру «авось успело».
+      const refreshOptions = { onSuccess: () => onRefresh?.() };
+
       if (selectedSigners.length > 0) {
         const payload = {
           users: selectedSigners.map((s) => s.id),
         };
-        inviteSigner(payload);
+        inviteSigner(payload, refreshOptions);
       }
 
       if (selectedApprovers.length > 0) {
         const approverIds = selectedApprovers.map((item) => item.id);
-        inviteApprover({ users: approverIds });
+        inviteApprover({ users: approverIds }, refreshOptions);
       }
 
       const incomingId = selectedItems[0]?.id;
       if (incomingId) {
-        attachIncoming({ incoming_id: incomingId });
-      }
-
-      if (onRefresh) {
-        setTimeout(() => {
-          onRefresh();
-        }, 500);
+        attachIncoming({ incoming_id: incomingId }, refreshOptions);
       }
 
       setSelectedSigners([]);
       setSelectedApprovers([]);
     } else {
-      alert("Ошибка: ID документа не найден. Сначала сохраните черновик.");
+      toast.error("Ошибка: ID документа не найден. Сначала сохраните черновик.");
     }
     onClose();
   };

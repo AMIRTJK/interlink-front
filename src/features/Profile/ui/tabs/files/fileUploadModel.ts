@@ -14,6 +14,7 @@ export interface IUploadFileRequest {
 export const UPLOAD_FILES_FIELD = "files[]";
 export const UPLOAD_FOLDER_FIELD = "folder_id";
 export const UPLOAD_COMPLETE_PERCENT = 100;
+export const MAX_UPLOAD_FILE_MB = 100;
 
 export const UPLOAD_TEXTS = {
 	single: "Файл успешно загружен",

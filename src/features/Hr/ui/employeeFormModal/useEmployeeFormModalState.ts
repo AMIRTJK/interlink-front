@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import type { IAdminUser, IPassportOcrResponse } from "@entities/hr";
 import { ApiRoutes } from "@shared/api";
 import { useMutationQuery, tokenControl, toast } from "@shared/lib";
@@ -37,6 +37,14 @@ export function useEmployeeFormModalState({
   const [passport, setPassport] = useState<IPassportSides>(EMPTY_PASSPORT);
   const [passportMeta, setPassportMeta] = useState<IPassportMeta | null>(null);
   const [showForm, setShowForm] = useState(false);
+  const scrollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (scrollTimerRef.current) clearTimeout(scrollTimerRef.current);
+    },
+    [],
+  );
 
   const canProceed = !!passport.front;
   const formVisible = isEdit || showForm;
@@ -166,7 +174,8 @@ export function useEmployeeFormModalState({
     const errKeys = Object.keys(errs);
     if (errKeys.length > 0) {
       toast.error(`Проверьте форму: ${errs[errKeys[0]]}`);
-      setTimeout(() => {
+      if (scrollTimerRef.current) clearTimeout(scrollTimerRef.current);
+      scrollTimerRef.current = setTimeout(() => {
         const errorEl = document.querySelector(".hr-create-form .text-red-500");
         errorEl?.scrollIntoView({ behavior: "smooth", block: "center" });
       }, 50);

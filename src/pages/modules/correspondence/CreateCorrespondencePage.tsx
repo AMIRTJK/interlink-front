@@ -1,6 +1,6 @@
 import { ApiRoutes } from "@shared/api";
-import { AppRoutes } from "@shared/config";
 import { useMutationQuery, determineCorrespondenceBackRoute } from "@shared/lib";
+import { ErrorBoundary, renderBlockErrorFallback } from "@shared/ui";
 import {
   CorrespondenceForm,
   CorrespondenceFormData,
@@ -56,25 +56,33 @@ export const CreateCorrespondencePage = ({ type }: { type: string }) => {
 
   if (isInternal) {
     return (
-      <CreateInternalCorrespondence 
-        onBack={handleBack} 
-      />
+      <ErrorBoundary
+        name="correspondence-editor"
+        fallback={renderBlockErrorFallback}
+      >
+        <CreateInternalCorrespondence onBack={handleBack} />
+      </ErrorBoundary>
     );
   }
 
   return (
     <div className="h-full flex flex-col gap-4">
       <div className="flex-1 h-full overflow-hidden">
-        <CorrespondenceForm
-          type={type}
-          title={title}
-          onFinish={handleFinish}
-          onBack={handleBack}
-          isLoading={createLetterIsPending}
-          isReadOnly={false}
-          isAllowed={isAllowed}
-          variant="create"
-        />
+        <ErrorBoundary
+          name="correspondence-editor"
+          fallback={renderBlockErrorFallback}
+        >
+          <CorrespondenceForm
+            type={type}
+            title={title}
+            onFinish={handleFinish}
+            onBack={handleBack}
+            isLoading={createLetterIsPending}
+            isReadOnly={false}
+            isAllowed={isAllowed}
+            variant="create"
+          />
+        </ErrorBoundary>
       </div>
     </div>
   );

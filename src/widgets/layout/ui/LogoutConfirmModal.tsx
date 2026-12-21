@@ -17,10 +17,7 @@ export const LogoutConfirmModal = ({
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (!open) {
-      setLoading(false);
-      return;
-    }
+    if (!open) return;
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === "Escape" && !loading) onCancel();
     };
@@ -32,7 +29,11 @@ export const LogoutConfirmModal = ({
 
   const handleConfirm = async () => {
     setLoading(true);
-    await onConfirm();
+    try {
+      await onConfirm();
+    } finally {
+      setLoading(false);
+    }
   };
 
   return createPortal(

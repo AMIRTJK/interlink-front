@@ -1,4 +1,4 @@
-import { useCallback, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import type { Message } from "../model";
 import type { useChatUiState } from "./useChatUiState";
 
@@ -13,29 +13,26 @@ export const useMessageNavigation = (
 
   const highlightTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  useEffect(
+    () => () => {
+      if (highlightTimeoutRef.current) clearTimeout(highlightTimeoutRef.current);
+    },
+    [],
+  );
+
   const handleJumpToMessage = useCallback(
     (targetId: string | number, returnFromId?: string | number) => {
       const targetStr = String(targetId);
       const returnFromStr = returnFromId ? String(returnFromId) : null;
-      console.log("[handleJumpToMessage] EXECUTED", {
-        targetId,
-        returnFromId,
-        targetStr,
-        returnFromStr,
-        messageRefsKeys: Object.keys(messageRefs.current),
-      });
 
       // Всегда взводим возврат к сообщению и подсветку
       if (returnFromStr && returnFromStr !== targetStr) {
-        console.log("[handleJumpToMessage] Setting returnToMessageId:", returnFromStr);
         setReturnToMessageId(returnFromStr);
       }
-      console.log("[handleJumpToMessage] Setting targetHighlightedMessageId:", targetStr);
       setTargetHighlightedMessageId(targetStr);
 
       if (highlightTimeoutRef.current) clearTimeout(highlightTimeoutRef.current);
       highlightTimeoutRef.current = setTimeout(() => {
-        console.log("[handleJumpToMessage] Clearing highlight for", targetStr);
         setTargetHighlightedMessageId(null);
       }, 3000);
 
@@ -46,20 +43,13 @@ export const useMessageNavigation = (
         document.getElementById(`chat-msg-${targetStr}`) ||
         (scrollRef.current?.querySelector(`[data-msg-id="${targetStr}"]`) as HTMLDivElement | null);
 
-      console.log("[handleJumpToMessage] Found DOM element?", Boolean(el), el);
-
-      if (el) {
-        el.scrollIntoView({ behavior: "smooth", block: "center" });
-      } else {
-        console.warn("[handleJumpToMessage] Element NOT found in DOM for ID:", targetStr);
-      }
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
     },
     [messageRefs, scrollRef, setReturnToMessageId, setTargetHighlightedMessageId],
   );
 
   const handleReturnToMessage = useCallback(() => {
     const returnId = ui.returnToMessageId;
-    console.log("[handleReturnToMessage] EXECUTED, returnId:", returnId);
     if (!returnId) return;
 
     const returnStr = String(returnId);
@@ -76,8 +66,6 @@ export const useMessageNavigation = (
       messageRefs.current[Number(returnStr)] ||
       document.getElementById(`chat-msg-${returnStr}`) ||
       (scrollRef.current?.querySelector(`[data-msg-id="${returnStr}"]`) as HTMLDivElement | null);
-
-    console.log("[handleReturnToMessage] Found return DOM element?", Boolean(el), el);
 
     if (el) {
       el.scrollIntoView({ behavior: "smooth", block: "center" });

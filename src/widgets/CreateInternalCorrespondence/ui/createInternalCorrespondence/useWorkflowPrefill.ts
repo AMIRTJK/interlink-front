@@ -80,5 +80,5 @@ export const useWorkflowPrefill = ({
         }
       }
     }
-  }, [rawWorkflowData]);
+  }, [rawWorkflowData, setApprovers, setFinalSigner, setStampVisible]);
 };

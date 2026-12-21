@@ -13,6 +13,11 @@ import {
   resolvePhotoUrl,
 } from "./model";
 import { calcStaffingTotals, filterStaffingOrgs } from "./lib";
+import type { IStaffingStructureApi } from "@entities/hr";
+
+// Бэкенд отдаёт organization_id в ответе структуры; пока он не пришёл, остаётся
+// прежнее значение по умолчанию, чтобы не менять поведение создания.
+const FALLBACK_ORGANIZATION_ID = 1;
 
 export const useStaffing = () => {
   // Fetch structure
@@ -21,9 +26,14 @@ export const useStaffing = () => {
     useToken: true,
   });
 
+  const structure = (structureData?.data || structureData) as
+    | IStaffingStructureApi
+    | undefined;
+  const organizationId = structure?.organization_id ?? FALLBACK_ORGANIZATION_ID;
+
   const organizations = useMemo<ISubOrganization[]>(() => {
-    return normalizeStaffingStructure(structureData?.data || structureData);
-  }, [structureData]);
+    return normalizeStaffingStructure(structure);
+  }, [structure]);
 
   // Fetch employees list for pickers
   const { data: usersData } = useGetQuery({
@@ -143,7 +153,7 @@ export const useStaffing = () => {
     ) => {
       addOrgM.mutate(
         {
-          organization_id: 1, // Default main organization
+          organization_id: organizationId,
           name,
           short_name: shortName,
           type,
@@ -157,14 +167,14 @@ export const useStaffing = () => {
         },
       );
     },
-    [organizations.length, addOrgM],
+    [organizations.length, addOrgM, organizationId],
   );
 
   const handleAddPosition = useCallback(
     (orgId: number, deptId: number, pos: Omit<IStaffingPosition, "id">) => {
       addPositionM.mutate(
         {
-          organization_id: 1,
+          organization_id: organizationId,
           sub_organization_id: orgId,
           department_id: deptId,
           name: pos.name,
@@ -177,7 +187,7 @@ export const useStaffing = () => {
         },
       );
     },
-    [addPositionM],
+    [addPositionM, organizationId],
   );
 
   const handleAssignEmployee = useCallback(

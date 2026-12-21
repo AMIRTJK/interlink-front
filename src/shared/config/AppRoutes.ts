@@ -5,6 +5,7 @@ export const AppRoutes = {
 	PROFILE_TASKS: "/profile/tasks",
 	PROFILE_CALENDAR: "/profile/calendar",
 	PROFILE_ANALYTICS: "/profile/analytics",
+	PROFILE_FILES: "/profile/files",
 	MODULES: "/modules",
 	CORRESPONDENCE: "/modules/correspondence",
 	CORRESPONDENCE_EXTERNAL_INCOMING: "/modules/correspondence/external/incoming",
@@ -34,7 +35,6 @@ export const AppRoutes = {
 	INTERNAL_OUTGOING_CREATE: "/modules/correspondence/internal/outgoing/create",
 	INTERNAL_INCOMING_SHOW: "/modules/correspondence/internal/incoming/:id",
 	INTERNAL_OUTGOING_SHOW: "/modules/correspondence/internal/outgoing/:id",
-	// CORRESPONDENCE_INTERNAL: "/modules/correspondence/internal",
 	// HR module
 	HR: "/modules/hr",
 	TASKS: "/modules/tasks",

@@ -1,13 +1,13 @@
 import { motion } from "framer-motion";
 import { Construction } from "lucide-react";
-import { THEMES } from "@widgets/layout/ui/designSettings";
+import { THEMES, readThemeKey } from "@shared/config";
 
 interface IProps {
   title?: string;
 }
 
 export const DevelopmentStub = ({ title }: IProps) => {
-  const currentTheme = localStorage.getItem("currentTheme") || "emerald";
+  const currentTheme = readThemeKey();
   const activeTheme = THEMES[currentTheme] || THEMES.emerald;
 
   return (

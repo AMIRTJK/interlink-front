@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { If } from "@shared/ui";
+import { If, Tooltip } from "@shared/ui";
 import type { Contact } from "../../../model";
 import type { Translations } from "../../../lib/translations";
 import { buildInitialsAvatar } from "../../../lib/chatFormat";
@@ -59,52 +59,52 @@ export const ModernAvatarRail = ({
           const isActive = contact.id === activeContactId;
           const unread = contact.unreadCount ?? 0;
           return (
-            <button
-              key={contact.id}
-              type="button"
-              onClick={() => onContactSwitch(contact.id)}
-              aria-label={contact.name}
-              aria-current={isActive}
-              title={contact.name}
-              className="relative flex-shrink-0 p-1.5 rounded-2xl transition-transform duration-200 hover:scale-105"
-              style={
-                isActive
-                  ? { background: "var(--chat-modern-active)" }
-                  : {
-                      background: "var(--chat-modern-card)",
-                      boxShadow: "var(--th-shadow-soft)",
-                    }
-              }
-            >
-              <span className="relative block">
-                <img
-                  src={contact.avatar}
-                  alt=""
-                  width={44}
-                  height={44}
-                  loading="lazy"
-                  onError={(e) => {
-                    (e.currentTarget as HTMLImageElement).src =
-                      buildInitialsAvatar(contact.name);
-                  }}
-                  className="w-11 h-11 object-cover overflow-hidden rounded-full"
-                />
-                {contact.online && (
-                  <OnlineIndicator className="absolute bottom-0 right-0 z-20" />
-                )}
-                {unread > 0 && (
-                  <span
-                    className="absolute -top-1 -right-1 z-20 min-w-[18px] h-[18px] px-1 rounded-full text-[9px] font-bold flex items-center justify-center"
-                    style={{
-                      background: "var(--th-badge-unread)",
-                      color: "var(--chat-modern-on-color)",
+            <Tooltip key={contact.id} title={contact.name}>
+              <button
+                type="button"
+                onClick={() => onContactSwitch(contact.id)}
+                aria-label={contact.name}
+                aria-current={isActive}
+                className="relative flex-shrink-0 p-1.5 rounded-2xl transition-transform duration-200 hover:scale-105"
+                style={
+                  isActive
+                    ? { background: "var(--chat-modern-active)" }
+                    : {
+                        background: "var(--chat-modern-card)",
+                        boxShadow: "var(--th-shadow-soft)",
+                      }
+                }
+              >
+                <span className="relative block">
+                  <img
+                    src={contact.avatar}
+                    alt=""
+                    width={44}
+                    height={44}
+                    loading="lazy"
+                    onError={(e) => {
+                      (e.currentTarget as HTMLImageElement).src =
+                        buildInitialsAvatar(contact.name);
                     }}
-                  >
-                    {unread > 9 ? "9+" : unread}
-                  </span>
-                )}
-              </span>
-            </button>
+                    className="w-11 h-11 object-cover overflow-hidden rounded-full"
+                  />
+                  {contact.online && (
+                    <OnlineIndicator className="absolute bottom-0 right-0 z-20" />
+                  )}
+                  {unread > 0 && (
+                    <span
+                      className="absolute -top-1 -right-1 z-20 min-w-[18px] h-[18px] px-1 rounded-full text-[9px] font-bold flex items-center justify-center"
+                      style={{
+                        background: "var(--th-badge-unread)",
+                        color: "var(--chat-modern-on-color)",
+                      }}
+                    >
+                      {unread > 9 ? "9+" : unread}
+                    </span>
+                  )}
+                </span>
+              </button>
+            </Tooltip>
           );
         })}
       </div>

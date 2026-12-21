@@ -75,7 +75,9 @@ export function CreateUiPermissionModal({
             </h2>
           </div>
           <button
+            type="button"
             onClick={onClose}
+            aria-label="Закрыть"
             style={{
               background: "none",
               border: "none",

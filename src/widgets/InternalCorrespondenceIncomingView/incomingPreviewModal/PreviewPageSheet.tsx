@@ -1,5 +1,5 @@
 import React from "react";
-import { If } from "@shared/ui";
+import { If, Tooltip } from "@shared/ui";
 import {
   contentStyle,
   CONTENT_CLASS,
@@ -59,28 +59,29 @@ export const PreviewPageSheet: React.FC<IProps> = ({
               state.stamp.html
           )}
         >
-          <div
-            onClick={(e) => {
-              const src = e.currentTarget
-                .querySelector("img")
-                ?.getAttribute("src");
-              if (src) state.setZoomedStampSrc(src);
-            }}
-            title="Нажмите, чтобы посмотреть в полном размере"
-            style={{
-              position: "absolute",
-              left: PAGE_PAD_H + (state.stamp?.x ?? 0),
-              top: PAGE_PAD_V + (state.stamp?.y ?? 0),
-              width: state.stamp?.width,
-              height: "auto",
-              overflow: "hidden",
-              cursor: "zoom-in",
-              zIndex: 50,
-            }}
-            dangerouslySetInnerHTML={{
-              __html: state.stamp?.html || "",
-            }}
-          />
+          <Tooltip title="Нажмите, чтобы посмотреть в полном размере">
+            <div
+              onClick={(e) => {
+                const src = e.currentTarget
+                  .querySelector("img")
+                  ?.getAttribute("src");
+                if (src) state.setZoomedStampSrc(src);
+              }}
+              style={{
+                position: "absolute",
+                left: PAGE_PAD_H + (state.stamp?.x ?? 0),
+                top: PAGE_PAD_V + (state.stamp?.y ?? 0),
+                width: state.stamp?.width,
+                height: "auto",
+                overflow: "hidden",
+                cursor: "zoom-in",
+                zIndex: 50,
+              }}
+              dangerouslySetInnerHTML={{
+                __html: state.stamp?.html || "",
+              }}
+            />
+          </Tooltip>
         </If>
 
         <span

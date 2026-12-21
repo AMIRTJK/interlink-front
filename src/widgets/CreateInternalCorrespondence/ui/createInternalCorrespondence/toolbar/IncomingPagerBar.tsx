@@ -1,5 +1,7 @@
 import { ChevronLeft, ChevronRight, ExternalLink, Eye } from "lucide-react";
 
+import { AppRoutes } from "@shared/config";
+
 interface IProps {
   sourceId?: number | string | null;
   originalCurrent: number;
@@ -25,7 +27,10 @@ export const IncomingPagerBar = ({
             type="button"
             onClick={() =>
               window.open(
-                `/modules/correspondence/internal/incoming/${sourceId}`,
+                AppRoutes.INTERNAL_INCOMING_SHOW.replace(
+                  ":id",
+                  String(sourceId),
+                ),
                 "_blank",
                 "noopener,noreferrer",
               )
@@ -39,6 +44,7 @@ export const IncomingPagerBar = ({
         </>
       )}
       <button
+        aria-label="Предыдущая страница"
         type="button"
         onClick={() => setOriginalPage(Math.max(0, originalCurrent - 1))}
         disabled={originalCurrent === 0}
@@ -50,6 +56,7 @@ export const IncomingPagerBar = ({
         {originalCurrent + 1} / {originalTotal}
       </span>
       <button
+        aria-label="Следующая страница"
         type="button"
         onClick={() =>
           setOriginalPage(Math.min(originalTotal - 1, originalCurrent + 1))

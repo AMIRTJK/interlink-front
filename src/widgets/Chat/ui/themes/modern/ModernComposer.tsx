@@ -1,7 +1,7 @@
 import React from "react";
 import { AnimatePresence } from "framer-motion";
 import { Mic, Paperclip, SendHorizontal, Smile, Upload } from "lucide-react";
-import { If } from "@shared/ui";
+import { If, Tooltip } from "@shared/ui";
 import type { EmojiCategory } from "../../../model";
 import type { Translations } from "../../../lib/translations";
 import { useAutoResizeTextarea } from "../../../lib/useAutoResizeTextarea";
@@ -87,19 +87,20 @@ export const ModernComposer = ({
         />
       ) : (
         <>
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            aria-label={t.files}
-            title={t.files}
-            className="chat-modern-action w-9 h-9"
-            style={{
-              background: "var(--chat-modern-soft)",
-              color: "var(--th-text-muted)",
-            }}
-          >
-            <Paperclip className="w-4.5 h-4.5" />
-          </button>
+          <Tooltip title={t.files}>
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              aria-label={t.files}
+              className="chat-modern-action w-9 h-9"
+              style={{
+                background: "var(--chat-modern-soft)",
+                color: "var(--th-text-muted)",
+              }}
+            >
+              <Paperclip className="w-4.5 h-4.5" />
+            </button>
+          </Tooltip>
           <input
             ref={fileInputRef}
             type="file"
@@ -110,17 +111,18 @@ export const ModernComposer = ({
           />
 
           <div className="relative flex items-center">
-            <button
-              type="button"
-              onClick={() => setShowEmojiPicker((v) => !v)}
-              aria-label={t.smileys}
-              aria-pressed={showEmojiPicker}
-              title={t.smileys}
-              className="chat-modern-action w-9 h-9"
-              style={{ background: "var(--chat-modern-yellow)" }}
-            >
-              <Smile className="w-4.5 h-4.5" />
-            </button>
+            <Tooltip title={t.smileys}>
+              <button
+                type="button"
+                onClick={() => setShowEmojiPicker((v) => !v)}
+                aria-label={t.smileys}
+                aria-pressed={showEmojiPicker}
+                className="chat-modern-action w-9 h-9"
+                style={{ background: "var(--chat-modern-yellow)" }}
+              >
+                <Smile className="w-4.5 h-4.5" />
+              </button>
+            </Tooltip>
             <AnimatePresence>
               {showEmojiPicker && (
                 <EmojiPicker
@@ -162,28 +164,30 @@ export const ModernComposer = ({
             className="flex-1 min-w-0 bg-transparent outline-none text-sm px-2 py-2 resize-none leading-relaxed text-[var(--th-text)] placeholder:text-[var(--th-text-faint)]"
           />
 
-          <button
-            type="button"
-            onClick={() => setIsRecording(true)}
-            aria-label={t.recordVoice}
-            title={t.recordVoice}
-            className="chat-modern-action w-9 h-9"
-            style={{ background: "var(--chat-modern-red)" }}
-          >
-            <Mic className="w-4.5 h-4.5" />
-          </button>
+          <Tooltip title={t.recordVoice}>
+            <button
+              type="button"
+              onClick={() => setIsRecording(true)}
+              aria-label={t.recordVoice}
+              className="chat-modern-action w-9 h-9"
+              style={{ background: "var(--chat-modern-red)" }}
+            >
+              <Mic className="w-4.5 h-4.5" />
+            </button>
+          </Tooltip>
 
-          <button
-            type="button"
-            onClick={onSend}
-            disabled={isSendDisabled}
-            aria-label={t.newMessage}
-            title={t.newMessage}
-            className="chat-modern-action w-9 h-9"
-            style={{ background: "var(--chat-modern-blue)" }}
-          >
-            <SendHorizontal className="w-4.5 h-4.5" />
-          </button>
+          <Tooltip title={t.newMessage}>
+            <button
+              type="button"
+              onClick={onSend}
+              disabled={isSendDisabled}
+              aria-label={t.newMessage}
+              className="chat-modern-action w-9 h-9"
+              style={{ background: "var(--chat-modern-blue)" }}
+            >
+              <SendHorizontal className="w-4.5 h-4.5" />
+            </button>
+          </Tooltip>
         </>
       )}
     </div>

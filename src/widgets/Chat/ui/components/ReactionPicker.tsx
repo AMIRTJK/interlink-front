@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { QUICK_REACTIONS, EMOJI_CATEGORY_EMOJIS } from "../../model";
+import { Tooltip } from "@shared/ui";
 
 interface ReactionPickerProps {
   onSelect: (emoji: string) => void;
@@ -47,8 +48,8 @@ export const ReactionPicker: React.FC<ReactionPickerProps> = ({
     const viewportWidth = typeof window !== "undefined" ? window.innerWidth : 1200;
     const viewportHeight = typeof window !== "undefined" ? window.innerHeight : 800;
 
-    let leftPos = 12;
-    let topPos = 12;
+    let leftPos: number;
+    let topPos: number;
 
     if (targetRect) {
       if (isMe) {
@@ -103,17 +104,19 @@ export const ReactionPicker: React.FC<ReactionPickerProps> = ({
             <span>{emoji}</span>
           </button>
         ))}
-        <button
-          onClick={() => setIsExpanded((prev) => !prev)}
-          title={isExpanded ? "Свернуть" : "Все смайлики"}
-          className="w-8 h-8 flex items-center justify-center rounded-full transition-all duration-150 ease-in-out text-[var(--th-text-muted)] hover:bg-[var(--th-hover-bg-strong)] hover:text-[var(--th-text)]"
-        >
-          {isExpanded ? (
-            <ChevronUp className="w-4 h-4" />
-          ) : (
-            <ChevronDown className="w-4 h-4" />
-          )}
-        </button>
+        <Tooltip title={isExpanded ? "Свернуть" : "Все смайлики"}>
+          <button
+            onClick={() => setIsExpanded((prev) => !prev)}
+            className="w-8 h-8 flex items-center justify-center rounded-full transition-all duration-150 ease-in-out text-[var(--th-text-muted)] hover:bg-[var(--th-hover-bg-strong)] hover:text-[var(--th-text)]"
+            aria-label={isExpanded ? "Свернуть" : "Все смайлики"}
+          >
+            {isExpanded ? (
+              <ChevronUp className="w-4 h-4" />
+            ) : (
+              <ChevronDown className="w-4 h-4" />
+            )}
+          </button>
+        </Tooltip>
       </div>
 
       <AnimatePresence>

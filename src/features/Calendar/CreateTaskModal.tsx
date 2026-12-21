@@ -3,7 +3,7 @@ import { Modal, Form, ConfigProvider } from "antd";
 import { Loader2 } from "lucide-react";
 import { useMutationQuery } from "@shared/lib";
 import { ApiRoutes } from "@shared/api";
-import { THEMES } from "@widgets/layout/ui/designSettings";
+import { THEMES, THEME_STORAGE_KEY, readThemeKey } from "@shared/config";
 import { EventFormFields } from "./ui/EventFormFields";
 import { useEventParticipantUsers } from "./lib/useEventParticipantUsers";
 import dayjs, { Dayjs } from "dayjs";
@@ -29,14 +29,12 @@ export const CreateTaskModal = ({
 }: IProps) => {
 	const [form] = Form.useForm();
 	const activeColor = Form.useWatch("color", form);
-	const [themeKey, setThemeKey] = useState(
-		() => localStorage.getItem("currentTheme") || "emerald",
-	);
+	const [themeKey, setThemeKey] = useState(readThemeKey);
 	const activeTheme = THEMES[themeKey] || THEMES.emerald;
 
 	useEffect(() => {
 		const onStorage = (e: StorageEvent) => {
-			if (e.key === "currentTheme" && e.newValue) {
+			if (e.key === THEME_STORAGE_KEY && e.newValue) {
 				setThemeKey(e.newValue);
 			}
 		};

@@ -1,6 +1,7 @@
 import { Copy, Pencil, Trash2 } from "lucide-react";
-import { IEmployee, copyLogin, money, statusMeta } from "./model";
+import { IEmployee, copyLogin, statusMeta } from "./model";
 import { Avatar } from "./parts";
+import { Tooltip } from "@shared/ui";
 
 interface IProps {
   items: IEmployee[];
@@ -75,15 +76,16 @@ export const EmployeesTable = ({ items, onEdit, onDelete, onRowClick }: IProps) 
                   {e.raw.phone ? (
                     <div className="inline-flex items-center gap-1.5 group/login">
                       <span className="truncate">{e.raw.phone}</span>
-                      <button
-                        type="button"
-                        onClick={(ev) => copyLogin(e.raw.phone, ev)}
-                        className="p-1 rounded-md text-gray-400 hover:text-th-accent-600 hover:bg-th-accent-50 transition-colors shrink-0 cursor-pointer"
-                        title="Копировать логин"
-                        aria-label="Копировать логин"
-                      >
-                        <Copy size={13} />
-                      </button>
+                      <Tooltip title="Копировать логин">
+                        <button
+                          type="button"
+                          onClick={(ev) => copyLogin(e.raw.phone, ev)}
+                          className="p-1 rounded-md text-gray-400 hover:text-th-accent-600 hover:bg-th-accent-50 transition-colors shrink-0 cursor-pointer"
+                          aria-label="Копировать логин"
+                        >
+                          <Copy size={13} />
+                        </button>
+                      </Tooltip>
                     </div>
                   ) : (
                     "—"
@@ -91,20 +93,24 @@ export const EmployeesTable = ({ items, onEdit, onDelete, onRowClick }: IProps) 
                 </td>
                 <td className="px-4 py-3" onClick={(ev) => ev.stopPropagation()}>
                   <div className="flex items-center gap-1 justify-end">
-                    <button
-                      onClick={() => onEdit(e)}
-                      className="p-1.5 rounded-lg transition-colors text-th-accent-600 hover:bg-th-accent-50"
-                      title="Изменить"
-                    >
-                      <Pencil size={13} />
-                    </button>
-                    <button
-                      onClick={() => onDelete(e.id)}
-                      className="p-1.5 rounded-lg transition-colors text-red-500 hover:bg-red-50"
-                      title="Удалить"
-                    >
-                      <Trash2 size={13} />
-                    </button>
+                    <Tooltip title="Изменить">
+                      <button
+                        onClick={() => onEdit(e)}
+                        className="p-1.5 rounded-lg transition-colors text-th-accent-600 hover:bg-th-accent-50"
+                        aria-label="Изменить"
+                      >
+                        <Pencil size={13} />
+                      </button>
+                    </Tooltip>
+                    <Tooltip title="Удалить">
+                      <button
+                        onClick={() => onDelete(e.id)}
+                        className="p-1.5 rounded-lg transition-colors text-red-500 hover:bg-red-50"
+                        aria-label="Удалить"
+                      >
+                        <Trash2 size={13} />
+                      </button>
+                    </Tooltip>
                   </div>
                 </td>
               </tr>

@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from "react";
 import { motion } from "framer-motion";
-import { Loader, EmptyState } from "@shared/ui";
+import { Loader, EmptyState, ErrorBoundary, renderBlockErrorFallback } from "@shared/ui";
 import { useFilesAnalytics } from "./useFilesAnalytics";
 import { FilesKpiCards } from "./FilesKpiCards";
 import { FilesTypeChart } from "./FilesTypeChart";
@@ -127,10 +127,12 @@ export const FilesAnalytics = () => {
 			<div className={`flex flex-col gap-5 transition-opacity duration-200 ${isFetching ? "opacity-60" : "opacity-100"}`}>
 				<FilesKpiCards summary={data.summary} />
 
-				<div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-					<FilesTypeChart typeBreakdown={data.type_breakdown} />
-					<FilesVolumeChart uploadActivity={data.upload_activity} />
-				</div>
+				<ErrorBoundary name="files-charts" fallback={renderBlockErrorFallback}>
+					<div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+						<FilesTypeChart typeBreakdown={data.type_breakdown} />
+						<FilesVolumeChart uploadActivity={data.upload_activity} />
+					</div>
+				</ErrorBoundary>
 
 				<div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
 					<StorageCard storage={data.storage} />

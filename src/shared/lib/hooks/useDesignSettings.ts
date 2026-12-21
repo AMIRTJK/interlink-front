@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { tokenControl } from "@shared/lib";
+import { tokenControl } from "../tokenControl";
 import {
   BG_STORAGE_KEY,
   DESIGN_CHANGE_EVENT,

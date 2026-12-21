@@ -3,6 +3,7 @@ import { ConfigProvider, theme } from "antd";
 import { motion, AnimatePresence } from "framer-motion";
 import { Icons, Ui } from "../lib";
 import { SmartSearchUI, ISearchItem } from "@shared/ui/SmartSearchModal";
+import { PdfPreview } from "@shared/ui";
 import { TModalType, TModalConfig } from "./drawerActionsModalModel";
 
 interface SmartSearchModalContainerProps {
@@ -13,6 +14,14 @@ interface SmartSearchModalContainerProps {
   onClose: () => void;
   onConfirm: (ids: string[], items: ISearchItem[]) => void;
 }
+
+const renderDocPreview = (item: ISearchItem, isDarkMode?: boolean) => (
+  <PdfPreview
+    fileUrl={item.previewUrl || ""}
+    docName={item.title}
+    isDarkMode={isDarkMode}
+  />
+);
 
 export const SmartSearchModalContainer: React.FC<SmartSearchModalContainerProps> = ({
   isModalOpen,
@@ -117,6 +126,7 @@ export const SmartSearchModalContainer: React.FC<SmartSearchModalContainerProps>
             {...modalConfig}
             onConfirm={onConfirm}
             isDarkMode={isDarkMode}
+            renderPreview={renderDocPreview}
           />
         </div>
       </Ui.Modal>

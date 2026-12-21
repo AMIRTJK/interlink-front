@@ -1,13 +1,12 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { tokenControl, useLogout } from "@shared/lib";
+import { tokenControl, useLogout, useDesignSettings } from "@shared/lib";
 import { useNotificationCounters } from "@features/notifications";
 import { Logo } from "@shared/ui";
 import { AppRoutes, getEnvVar } from "@shared/config";
 import { useSessionLock } from "@features/Profile/ui/DesktopMode";
 import { LogoutConfirmModal } from "./LogoutConfirmModal";
 import { useLayoutMode } from "./useLayoutMode";
-import { useDesignSettings } from "./useDesignSettings";
 import { useProfileUser } from "./useProfileUser";
 import { HeaderActionButtons } from "./header/HeaderActionButtons";
 import { ModuleMenu } from "./ModuleMenu";
@@ -23,7 +22,9 @@ const resolvePhotoUrl = (path?: string | null): string => {
 
 export const BottomNav = () => {
   const { userData, userName, userSubtitle } = useProfileUser();
-  const [avatarError, setAvatarError] = useState(false);
+  const photoKey = `${userData?.photo_url ?? ""}|${userData?.photo_path ?? ""}`;
+  const [failedPhotoKey, setFailedPhotoKey] = useState<string | null>(null);
+  const avatarError = failedPhotoKey === photoKey;
   const { currentTheme, setCurrentTheme, currentBg, setCurrentBg } = useDesignSettings();
   const [layoutMode, setLayoutMode] = useLayoutMode();
   const [isDarkMode, setIsDarkMode] = useState<boolean>(() => tokenControl.getDarkMode());
@@ -33,8 +34,6 @@ export const BottomNav = () => {
   const [notifOpen, setNotifOpen] = useState(false);
   const { counters } = useNotificationCounters();
   const unreadCount = counters.unread;
-
-  useEffect(() => { setAvatarError(false); }, [userData?.photo_url, userData?.photo_path]);
 
   const toggleTheme = () => {
     setIsDarkMode((prev) => {
@@ -58,7 +57,7 @@ export const BottomNav = () => {
               src={avatarError ? userAvatar : (userData?.photo_url || resolvePhotoUrl(userData?.photo_path) || userAvatar)}
               alt="Аватар"
               className="w-11 h-11 rounded-[2.5rem] border-2 border-white/60 dark:border-th-base/60 object-cover shadow-lg"
-              onError={() => setAvatarError(true)}
+              onError={() => setFailedPhotoKey(photoKey)}
             />
             <span className="absolute top-0 right-0 flex h-3 w-3">
               <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60 animate-ping" />

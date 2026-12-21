@@ -26,7 +26,7 @@ export function UserProfileHeader({
   activeTab,
   setActiveTab,
   statusCfg,
-  roleCfg,
+  roleCfg: _roleCfg,
 }: IUserProfileHeaderProps) {
   return (
     <div
@@ -116,24 +116,26 @@ export function UserProfileHeader({
           >
             {user.email && (
               <>
-                <span style={{ fontSize: 12, color: "#94A3B8" }}>
+                <span style={{ fontSize: 12, color: T.textFaint }}>
                   {user.email}
                 </span>
                 <span style={{ color: T.border }}>·</span>
               </>
             )}
-            <span style={{ fontSize: 12, color: "#94A3B8" }}>
+            <span style={{ fontSize: 12, color: T.textFaint }}>
               {user.department}
             </span>
             <span style={{ color: T.border }}>·</span>
-            <span style={{ fontSize: 12, color: "#94A3B8" }}>
+            <span style={{ fontSize: 12, color: T.textFaint }}>
               <span>С </span>
               <span>{user.joinedDate}</span>
             </span>
           </div>
         </div>
         <button
+          type="button"
           onClick={onClose}
+          aria-label="Закрыть"
           style={{
             display: "flex",
             alignItems: "center",

@@ -3,7 +3,7 @@ import { Star, ChevronDown, Plus, Pencil, Trash2, UserCircle2 } from 'lucide-rea
 import { calcOrgTotals, getOccupancyColor } from '../../../lib';
 import { ProgressBar } from '../../components/ProgressBar';
 import { ISubOrganization } from '../../../model';
-import { If } from '@shared/ui/If';
+import { If, Tooltip } from '@shared/ui';
 import { IOrgCardTheme } from './orgCardTheme';
 
 interface IProps {
@@ -116,20 +116,31 @@ export const OrgCardHeader = ({
           <Plus size={12} />
           <span>Отдел</span>
         </button>
+        <Tooltip title="Редактировать организацию">
+          <button
+            type="button"
+            onClick={() => onEditOrg(org)}
+            aria-label="Редактировать организацию"
+            className={`p-2 rounded-xl transition-colors ${theme.editBtn}`}
+          >
+            <Pencil size={14} />
+          </button>
+        </Tooltip>
+        <Tooltip title="Удалить организацию">
+          <button
+            type="button"
+            onClick={() => onDeleteOrg(org.id)}
+            aria-label="Удалить организацию"
+            className={`p-2 rounded-xl transition-colors ${theme.deleteBtn}`}
+          >
+            <Trash2 size={14} />
+          </button>
+        </Tooltip>
         <button
-          onClick={() => onEditOrg(org)}
-          className={`p-2 rounded-xl transition-colors ${theme.editBtn}`}
-        >
-          <Pencil size={14} />
-        </button>
-        <button
-          onClick={() => onDeleteOrg(org.id)}
-          className={`p-2 rounded-xl transition-colors ${theme.deleteBtn}`}
-        >
-          <Trash2 size={14} />
-        </button>
-        <button
+          type="button"
           onClick={onToggleExpanded}
+          aria-label={expanded ? 'Свернуть организацию' : 'Развернуть организацию'}
+          aria-expanded={expanded}
           className={`p-2 rounded-xl transition-colors ${theme.chevronBtn}`}
         >
           <motion.div animate={{ rotate: expanded ? 0 : -90 }} transition={{ duration: 0.2 }}>

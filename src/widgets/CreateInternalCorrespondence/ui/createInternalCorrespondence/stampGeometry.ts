@@ -1,6 +1,9 @@
 import {
   buildDSStampSvg,
+  buildFallbackCertSerial,
+  buildFallbackCertValidity,
   dsStampHeightForWidth,
+  formatDSStampDate,
   generateQRMatrix,
 } from "../../lib/utils";
 
@@ -39,6 +42,9 @@ interface IEmbeddedStampParams {
   y: number;
   signerName: string;
   signerInitials: string;
+  signerId?: string | number;
+  certSerial?: string | null;
+  validUntil?: string | null;
 }
 
 // Вшитый в тело письма штамп ЭЦП: тот же SVG, что рисует React-компонент
@@ -50,14 +56,18 @@ export const buildEmbeddedStampHtml = ({
   y,
   signerName,
   signerInitials,
+  signerId,
+  certSerial: providedSerial,
+  validUntil: providedValidUntil,
 }: IEmbeddedStampParams) => {
   // Высоту всегда выводим из ширины по пропорциям макета, чтобы вшитая
   // картинка не искажалась относительно SVG (viewBox 760×333).
   const stampHeightVal = dsStampHeightForWidth(width);
   const widthStr = `${width}px`;
-  const currentDate = new Date().toLocaleDateString("ru-RU");
-  const certSerial = `SN-2026-${signerInitials}-84201`;
-  const validUntil = "аз 20.03.2025 то 20.03.2026";
+  const currentDate = formatDSStampDate();
+  const certSerial =
+    providedSerial || buildFallbackCertSerial(signerInitials, signerId);
+  const validUntil = providedValidUntil || buildFallbackCertValidity();
 
   const fullStampSvg = buildDSStampSvg({
     name: signerName,

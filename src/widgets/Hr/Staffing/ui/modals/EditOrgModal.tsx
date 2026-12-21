@@ -18,7 +18,8 @@ export interface IEditOrgModalProps {
     shortName: string,
     type: string,
     isMain: boolean,
-    curatorName: string
+    curatorName: string,
+    curatorId?: number | null
   ) => void;
 }
 
@@ -92,7 +93,9 @@ export const EditOrgModal = ({
               </div>
             </div>
             <button
+              type="button"
               onClick={onClose}
+              aria-label="Закрыть"
               className="p-2 rounded-xl hover:bg-white/20 text-white/70 hover:text-white transition-colors"
             >
               <X size={16} />
@@ -212,7 +215,8 @@ export const EditOrgModal = ({
                   shortName.trim() || name.trim(),
                   type,
                   isMain,
-                  curatorName
+                  curatorName,
+                  curatorId
                 );
               }}
               className="flex-1 py-3 rounded-2xl bg-th-accent-600 text-white text-sm font-semibold hover:bg-th-accent-700 transition-colors shadow-lg shadow-th-accent-900/20"

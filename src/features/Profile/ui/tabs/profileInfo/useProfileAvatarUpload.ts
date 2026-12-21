@@ -1,20 +1,23 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { ApiRoutes } from "@shared/api";
-import { tokenControl } from "@shared/lib";
+import { tokenControl, validateFile } from "@shared/lib";
 import { useMutationQuery } from "@shared/lib/hooks";
 import { toast } from "@shared/lib/toast";
 import { MAX_PHOTO_SIZE_MB } from "./profileInfoLib";
+
+const AVATAR_VALIDATION_OPTIONS = {
+	maxMb: MAX_PHOTO_SIZE_MB,
+	mime: ["image/*"],
+} as const;
 
 export const useProfileAvatarUpload = (photoDeps: {
 	photoUrl?: string | null;
 	photoPath?: string | null;
 }) => {
 	const fileInputRef = useRef<HTMLInputElement>(null);
-	const [avatarError, setAvatarError] = useState(false);
-
-	useEffect(() => {
-		setAvatarError(false);
-	}, [photoDeps.photoUrl, photoDeps.photoPath]);
+	const photoKey = `${photoDeps.photoUrl ?? ""}|${photoDeps.photoPath ?? ""}`;
+	const [failedPhotoKey, setFailedPhotoKey] = useState<string | null>(null);
+	const avatarError = failedPhotoKey === photoKey;
 
 	const { mutate: uploadAvatar, isPending: isUploading } =
 		useMutationQuery<FormData>({
@@ -38,10 +41,9 @@ export const useProfileAvatarUpload = (photoDeps: {
 		(e: React.ChangeEvent<HTMLInputElement>) => {
 			const file = e.target.files?.[0];
 			if (file) {
-				if (!file.type.startsWith("image/")) {
-					toast.error("Загрузите изображение (JPG, PNG или WEBP)");
-				} else if (file.size > MAX_PHOTO_SIZE_MB * 1024 * 1024) {
-					toast.error(`Файл больше ${MAX_PHOTO_SIZE_MB} MB`);
+				const check = validateFile(file, AVATAR_VALIDATION_OPTIONS);
+				if (!check.ok) {
+					toast.error(check.error);
 				} else {
 					const formData = new FormData();
 					formData.append("_method", "PATCH");
@@ -54,7 +56,10 @@ export const useProfileAvatarUpload = (photoDeps: {
 		[uploadAvatar],
 	);
 
-	const handleAvatarError = useCallback(() => setAvatarError(true), []);
+	const handleAvatarError = useCallback(
+		() => setFailedPhotoKey(photoKey),
+		[photoKey],
+	);
 
 	return {
 		fileInputRef,

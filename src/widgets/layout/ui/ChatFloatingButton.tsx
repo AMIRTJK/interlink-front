@@ -3,10 +3,9 @@ import { AnimatePresence, motion } from "framer-motion";
 import { MessageSquare } from "lucide-react";
 import { Tooltip } from "@shared/ui";
 import { AppRoutes } from "@shared/config";
-import { tokenControl } from "@shared/lib";
+import { tokenControl, useDesignSettings } from "@shared/lib";
 import { useChat, useChatCounters } from "@widgets/Chat";
 import { LayoutMode, THEMES } from "./designSettings";
-import { useDesignSettings } from "./useDesignSettings";
 import {
   useSidebarCollapsed,
   SIDEBAR_WIDTH,

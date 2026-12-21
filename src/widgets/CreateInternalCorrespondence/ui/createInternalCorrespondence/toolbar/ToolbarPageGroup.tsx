@@ -3,6 +3,7 @@ import { FilePlus2, FileType, Monitor } from "lucide-react";
 
 import { cn } from "../../../lib/utils";
 import type { PageOrientation } from "../../../types";
+import { Tooltip } from "@shared/ui";
 
 interface IProps {
   isReadOnly: boolean;
@@ -25,23 +26,26 @@ export const ToolbarPageGroup = ({
 }: IProps) => (
   <>
     <div className="w-px h-5 bg-slate-200 mx-1 flex-shrink-0 dark:bg-th-higher" />
-    <button
-      onMouseDown={(e) => {
-        e.preventDefault();
-        insertPageBreak();
-      }}
-      disabled={isReadOnly}
-      title="Разрыв страницы: текст после курсора начнётся с нового листа"
-      className={cn(
-        "flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-semibold transition-colors border flex-shrink-0",
-        isReadOnly
-          ? "bg-slate-50 border-slate-100 text-slate-300 cursor-not-allowed dark:bg-th-base dark:border-th-high"
-          : "bg-white border-slate-200 text-slate-600 hover:bg-slate-100 dark:bg-th-raised dark:border-th-high dark:text-slate-300 dark:hover:bg-th-high",
-      )}
-    >
-      <FilePlus2 size={14} />
-      <span>Новая страница</span>
-    </button>
+    <Tooltip title="Разрыв страницы: текст после курсора начнётся с нового листа">
+      <span className="inline-flex flex-shrink-0">
+        <button
+          onMouseDown={(e) => {
+            e.preventDefault();
+            insertPageBreak();
+          }}
+          disabled={isReadOnly}
+          className={cn(
+            "flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-semibold transition-colors border flex-shrink-0",
+            isReadOnly
+              ? "bg-slate-50 border-slate-100 text-slate-300 cursor-not-allowed dark:bg-th-base dark:border-th-high"
+              : "bg-white border-slate-200 text-slate-600 hover:bg-slate-100 dark:bg-th-raised dark:border-th-high dark:text-slate-300 dark:hover:bg-th-high",
+          )}
+        >
+          <FilePlus2 size={14} />
+          <span>Новая страница</span>
+        </button>
+      </span>
+    </Tooltip>
     <button
       onMouseDown={(e) => {
         e.preventDefault();

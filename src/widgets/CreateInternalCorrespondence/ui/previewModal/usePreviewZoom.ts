@@ -18,22 +18,19 @@ export const usePreviewZoom = ({
 }: IProps) => {
   const [zoom, setZoom] = useState(1);
   const [isScaleFocused, setIsScaleFocused] = useState(false);
-  const [scaleInput, setScaleInput] = useState("");
-
-  useEffect(() => {
-    if (!isScaleFocused) {
-      setScaleInput(`${Math.round(zoom * 100)}%`);
-    }
-  }, [zoom, isScaleFocused]);
+  const [draftScaleInput, setDraftScaleInput] = useState("");
+  const scaleInput = isScaleFocused
+    ? draftScaleInput
+    : `${Math.round(zoom * 100)}%`;
 
   const handleScaleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value.replace(/[^0-9%]/g, "");
-    setScaleInput(value);
+    setDraftScaleInput(value);
   };
 
   const handleScaleInputFocus = () => {
     setIsScaleFocused(true);
-    setScaleInput(Math.round(zoom * 100).toString());
+    setDraftScaleInput(Math.round(zoom * 100).toString());
   };
 
   const commitScale = (value: string) => {
@@ -42,21 +39,21 @@ export const usePreviewZoom = ({
       const clamped = Math.max(30, Math.min(300, numeric));
       setZoom(clamped / 100);
     } else {
-      setScaleInput(`${Math.round(zoom * 100)}%`);
+      setDraftScaleInput(`${Math.round(zoom * 100)}%`);
     }
   };
 
   const handleScaleInputBlur = () => {
     setIsScaleFocused(false);
-    commitScale(scaleInput);
+    commitScale(draftScaleInput);
   };
 
   const handleScaleInputKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter") {
-      commitScale(scaleInput);
+      commitScale(draftScaleInput);
       e.currentTarget.blur();
     } else if (e.key === "Escape") {
-      setScaleInput(`${Math.round(zoom * 100)}%`);
+      setDraftScaleInput(`${Math.round(zoom * 100)}%`);
       e.currentTarget.blur();
     }
   };
@@ -76,9 +73,9 @@ export const usePreviewZoom = ({
   };
 
   useEffect(() => {
-    if (sheetsCount) {
-      setTimeout(zoomToFit, 50);
-    }
+    if (!sheetsCount) return;
+    const timer = window.setTimeout(zoomToFit, 50);
+    return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sheetsCount, orientation]);
 

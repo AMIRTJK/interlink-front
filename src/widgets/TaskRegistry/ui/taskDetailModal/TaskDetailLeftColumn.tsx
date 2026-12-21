@@ -2,6 +2,7 @@ import * as React from "react";
 import { motion } from "framer-motion";
 import { FileIcon, Download, Paperclip } from "lucide-react";
 import type { Task } from "../../model/types";
+import { Tooltip } from "@shared/ui";
 
 interface IProps {
   task: Task;
@@ -84,18 +85,20 @@ export function TaskDetailLeftColumn({
                   <p className="text-[10px] text-slate-400">{file.size}</p>
                 </div>
                 <div className="flex items-center opacity-0 group-hover:opacity-100 transition-opacity">
-                  <button
-                    onClick={() => {
-                      if (task.rawId != null && file.rawId != null) {
-                        onDownloadAttachment?.(task.rawId, file.rawId, file.name);
-                      }
-                    }}
-                    disabled={task.rawId == null || file.rawId == null}
-                    className="p-2 hover:bg-slate-100 dark:hover:bg-th-high rounded-lg transition-all text-slate-400 hover:text-emerald-600 disabled:opacity-40"
-                    title="Скачать"
-                  >
-                    <Download size={16} />
-                  </button>
+                  <Tooltip title="Скачать">
+                    <button
+                      onClick={() => {
+                        if (task.rawId != null && file.rawId != null) {
+                          onDownloadAttachment?.(task.rawId, file.rawId, file.name);
+                        }
+                      }}
+                      disabled={task.rawId == null || file.rawId == null}
+                      className="p-2 hover:bg-slate-100 dark:hover:bg-th-high rounded-lg transition-all text-slate-400 hover:text-emerald-600 disabled:opacity-40"
+                      aria-label="Скачать"
+                    >
+                      <Download size={16} />
+                    </button>
+                  </Tooltip>
                 </div>
               </div>
             ))

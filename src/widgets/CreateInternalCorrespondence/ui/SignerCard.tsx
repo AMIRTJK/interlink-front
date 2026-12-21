@@ -11,6 +11,11 @@ import {
 } from "lucide-react";
 import { cn } from "@shared/lib";
 import { If } from "@shared/ui";
+import {
+  buildFallbackCertSerial,
+  buildFallbackCertValidity,
+  formatDSStampDate,
+} from "../lib/utils";
 import type { FinalSigner } from "../types";
 import { DSStampPreview } from "./DSStampPreview";
 import { ConfirmationModal } from "./ConfirmationModal";
@@ -47,9 +52,10 @@ export const SignerCard = ({
   // в полном размере, чтобы они выглядели идентично.
   const stampProps = {
     name: signer.name,
-    certSerial: `SN-2026-${signer.initials}-84201`,
-    signedAt: new Date().toLocaleDateString("ru-RU"),
-    validUntil: "аз 20.03.2025 то 20.03.2026",
+    certSerial:
+      signer.certSerial || buildFallbackCertSerial(signer.initials, signer.id),
+    signedAt: formatDSStampDate(signer.signedAt),
+    validUntil: signer.validUntil || buildFallbackCertValidity(signer.signedAt),
   };
 
   return (

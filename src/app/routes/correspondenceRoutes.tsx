@@ -1,7 +1,5 @@
-import { Suspense } from "react";
 import { Route, Navigate } from "react-router-dom";
 import { ApiRoutes } from "@shared/api";
-import { Loader } from "@shared/ui/Loader";
 import { InternalReadRedirect } from "./InternalReadRedirect";
 import {
   incomingParams,
@@ -131,17 +129,13 @@ export const renderCorrespondenceRoutes = () => (
         <Route
           path="create"
           element={
-            <Suspense fallback={<Loader fullScreen />}>
-              <CreateCorrespondencePage type="internal-outgoing" />
-            </Suspense>
+            <CreateCorrespondencePage type="internal-outgoing" />
           }
         />
         <Route
           path=":id"
           element={
-            <Suspense fallback={<Loader fullScreen />}>
-              <ShowCorrespondencePage type="internal-outgoing" />
-            </Suspense>
+            <ShowCorrespondencePage type="internal-outgoing" />
           }
         />
       </Route>

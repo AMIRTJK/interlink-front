@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useMemo } from "react";
+import { useState, useEffect, useMemo, type RefObject } from "react";
 import {
   mapServerAttachment,
   type AttachedFile,
@@ -13,7 +13,17 @@ import { usePreviewPanelsFollow } from "./usePreviewPanelsFollow";
 import { usePreviewScaleInput } from "./usePreviewScaleInput";
 import { usePreviewApproversLists } from "./usePreviewApproversLists";
 
-export function useIncomingPreviewState(props: IncomingPreviewModalProps) {
+interface IPreviewRefs {
+  scrollRef: RefObject<HTMLDivElement | null>;
+  canvasRef: RefObject<HTMLDivElement | null>;
+  panelsGroupRef: RefObject<HTMLDivElement | null>;
+  pageRefs: RefObject<(HTMLDivElement | null)[]>;
+}
+
+export function useIncomingPreviewState(
+  props: IncomingPreviewModalProps,
+  refs: IPreviewRefs
+) {
   const {
     html,
     fontSize = 14,
@@ -51,11 +61,9 @@ export function useIncomingPreviewState(props: IncomingPreviewModalProps) {
     [attachments, correspondenceId]
   );
 
-  const pageRefs = useRef<(HTMLDivElement | null)[]>([]);
-
   const panels = usePreviewPanelToggles(mappedAttachments);
 
-  const { scrollRef, canvasRef, panelsGroupRef } = usePreviewPanelsFollow(html, zoom);
+  usePreviewPanelsFollow(html, zoom, refs);
 
   const scale = usePreviewScaleInput(zoom, setZoom);
 
@@ -102,7 +110,7 @@ export function useIncomingPreviewState(props: IncomingPreviewModalProps) {
 
   const scrollToPage = (idx: number) => {
     setCurrentPage(idx);
-    pageRefs.current[idx]?.scrollIntoView({ behavior: "smooth", block: "start" });
+    refs.pageRefs.current[idx]?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   return {
@@ -132,10 +140,6 @@ export function useIncomingPreviewState(props: IncomingPreviewModalProps) {
     roleFilter,
     setRoleFilter,
     mappedAttachments,
-    scrollRef,
-    canvasRef,
-    panelsGroupRef,
-    pageRefs,
     openSigners: panels.openSigners,
     openApprovers: panels.openApprovers,
     openVersions: panels.openVersions,

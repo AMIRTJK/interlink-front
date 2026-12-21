@@ -6,6 +6,11 @@ import {
   OUTBOX_STATUS_LABEL,
   OUTBOX_STATUS_STYLE,
 } from "../lib/constants";
+import {
+  buildFallbackCertSerial,
+  buildFallbackCertValidity,
+  formatDSStampDate,
+} from "../lib/utils";
 import { OrgStructureModal } from "./OrgStructureModal";
 import { DSStampAppendix } from "./DSStampAppendix";
 import { INBOX_STATUS_STYLE } from "./documentDrawer/model";
@@ -95,9 +100,9 @@ export const DocumentDrawer = ({
           signerName={selectedExecutor?.name ?? "Неизвестно"}
           signerInitials={selectedExecutor?.initials ?? "?"}
           signerColor={selectedExecutor?.color ?? "bg-slate-100 text-slate-700 dark:bg-th-high dark:text-slate-200"}
-          certSerial={`SN-2026-${selectedExecutor?.initials ?? "??"}-84201`}
-          signedAt="03.02.2026"
-          validUntil="аз 20.03.2025 то 20.03.2026"
+          certSerial={buildFallbackCertSerial(selectedExecutor?.initials)}
+          signedAt={formatDSStampDate(item.date)}
+          validUntil={buildFallbackCertValidity(item.date)}
           onClose={() => setShowDSStampAppendix(false)}
         />
       )}

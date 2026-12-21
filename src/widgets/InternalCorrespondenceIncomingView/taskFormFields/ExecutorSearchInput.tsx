@@ -89,6 +89,7 @@ export const ExecutorSearchInput: React.FC<IProps> = ({
               {selectedExecutor.full_name}
             </span>
             <button
+              aria-label="Сбросить исполнителя"
               type="button"
               onClick={() => {
                 setSelectedExecutor(null);

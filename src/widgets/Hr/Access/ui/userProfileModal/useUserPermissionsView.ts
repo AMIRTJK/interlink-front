@@ -124,7 +124,7 @@ export function useUserPermissionsView({
 
   useEffect(() => {
     setAccessPage(1);
-  }, [relevantPermissions]);
+  }, [relevantPermissions, setAccessPage]);
 
   return {
     allSystemPermissions,

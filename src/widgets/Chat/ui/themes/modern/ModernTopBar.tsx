@@ -11,7 +11,7 @@ import {
   Video,
   X,
 } from "lucide-react";
-import { Can } from "@shared/ui";
+import { Can, Tooltip } from "@shared/ui";
 import type { Contact } from "../../../model";
 import { CHAT_PERMISSIONS } from "../../../model/constants";
 import type { Translations } from "../../../lib/translations";
@@ -145,77 +145,82 @@ export const ModernTopBar = ({
       </div>
 
       <div className="flex items-center gap-2 flex-shrink-0">
-        <button
-          type="button"
-          onClick={onTogglePinned}
-          disabled={!hasPinned}
-          aria-pressed={isPinnedShown}
-          title={t.pinnedMessage}
-          className={PILL_CLASS}
-          style={{
-            background: isPinnedShown
-              ? "var(--chat-modern-blue)"
-              : "var(--chat-modern-soft)",
-            color: isPinnedShown
-              ? "var(--chat-modern-on-color)"
-              : "var(--th-text-muted)",
-          }}
-        >
-          <Pin className="w-3.5 h-3.5 inline-block mr-1 -mt-0.5" />
-          {t.pinned}
-        </button>
-
-        <button
-          type="button"
-          onClick={onOpenThreads}
-          disabled={!hasThreads}
-          title={t.thread}
-          className={PILL_CLASS}
-          style={{
-            background: "var(--chat-modern-purple)",
-            color: "var(--chat-modern-on-color)",
-          }}
-        >
-          <MessagesSquare className="w-3.5 h-3.5 inline-block mr-1 -mt-0.5" />
-          {t.thread}
-        </button>
-
-        <Can permission={CHAT_PERMISSIONS.CREATE}>
+        <Tooltip title={t.pinnedMessage}>
           <button
             type="button"
-            onClick={onComposeOpen}
-            aria-label={t.newMessage}
-            title={t.newMessage}
-            className={`${PILL_CLASS} flex items-center`}
+            onClick={onTogglePinned}
+            disabled={!hasPinned}
+            aria-pressed={isPinnedShown}
+            className={PILL_CLASS}
             style={{
-              background: "var(--chat-modern-green)",
+              background: isPinnedShown
+                ? "var(--chat-modern-blue)"
+                : "var(--chat-modern-soft)",
+              color: isPinnedShown
+                ? "var(--chat-modern-on-color)"
+                : "var(--th-text-muted)",
+            }}
+            aria-label={t.pinnedMessage}
+          >
+            <Pin className="w-3.5 h-3.5 inline-block mr-1 -mt-0.5" />
+            {t.pinned}
+          </button>
+        </Tooltip>
+
+        <Tooltip title={t.thread}>
+          <button
+            type="button"
+            onClick={onOpenThreads}
+            disabled={!hasThreads}
+            className={PILL_CLASS}
+            style={{
+              background: "var(--chat-modern-purple)",
               color: "var(--chat-modern-on-color)",
             }}
+            aria-label={t.thread}
           >
-            <Plus className="w-4 h-4" />
+            <MessagesSquare className="w-3.5 h-3.5 inline-block mr-1 -mt-0.5" />
+            {t.thread}
           </button>
+        </Tooltip>
+
+        <Can permission={CHAT_PERMISSIONS.CREATE}>
+          <Tooltip title={t.newMessage}>
+            <button
+              type="button"
+              onClick={onComposeOpen}
+              aria-label={t.newMessage}
+              className={`${PILL_CLASS} flex items-center`}
+              style={{
+                background: "var(--chat-modern-green)",
+                color: "var(--chat-modern-on-color)",
+              }}
+            >
+              <Plus className="w-4 h-4" />
+            </button>
+          </Tooltip>
         </Can>
       </div>
 
       <div className="flex items-center gap-1.5 flex-shrink-0 ml-1">
         {actions.map(({ key, Icon, label, color, onClick, disabled, isActive }) => (
-          <button
-            key={key}
-            type="button"
-            onClick={onClick}
-            disabled={disabled}
-            aria-label={label}
-            aria-pressed={isActive}
-            title={label}
-            className={ACTION_CLASS}
-            style={{
-              background: color,
-              outline: isActive ? "2px solid var(--th-text-faint)" : undefined,
-              outlineOffset: isActive ? "2px" : undefined,
-            }}
-          >
-            <Icon className="w-4 h-4" />
-          </button>
+          <Tooltip key={key} title={label}>
+            <button
+              type="button"
+              onClick={onClick}
+              disabled={disabled}
+              aria-label={label}
+              aria-pressed={isActive}
+              className={ACTION_CLASS}
+              style={{
+                background: color,
+                outline: isActive ? "2px solid var(--th-text-faint)" : undefined,
+                outlineOffset: isActive ? "2px" : undefined,
+              }}
+            >
+              <Icon className="w-4 h-4" />
+            </button>
+          </Tooltip>
         ))}
 
         {onToggleExpand && (

@@ -146,6 +146,7 @@ export const PreviewFullApproversDrawer: React.FC<IProps> = ({
           />
           <If is={Boolean(panelSearch)}>
             <button
+              aria-label="Очистить поиск"
               onClick={() => onPanelSearchChange("")}
               style={{
                 position: "absolute",

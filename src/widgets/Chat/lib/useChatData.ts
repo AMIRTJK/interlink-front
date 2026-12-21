@@ -85,7 +85,7 @@ export const useChatData = ({
       ? conversations.some((c) => c.id === savedId)
       : false;
     setActiveConversationId(savedExists ? savedId : conversations[0].id);
-  }, [activeConversationId, conversations]);
+  }, [activeConversationId, conversations, setActiveConversationId]);
 
   const counters = useChatCounters(isEnabled);
   const { conversation: activeDetails } = useChatConversation(
@@ -221,7 +221,7 @@ export const useChatData = ({
       stopTyping();
       setActiveConversationId(id);
     },
-    [activeConversationId, stopTyping],
+    [activeConversationId, stopTyping, setActiveConversationId],
   );
 
   return {

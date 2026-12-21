@@ -1,15 +1,9 @@
 import { useMutationQuery } from "@shared/lib";
 import { ApiRoutes } from "@shared/api";
+import { useSetUserRolesMutation } from "../../lib/useSetUserRolesMutation";
 
 export function useUserProfileMutations(userId: string, userPermsUrl: string) {
-  const setUserRolesM = useMutationQuery({
-    url: () => ApiRoutes.SET_USER_ROLES,
-    method: "POST",
-    messages: {
-      suppressSuccessToast: true,
-      invalidate: [ApiRoutes.GET_USERS],
-    },
-  });
+  const setUserRolesM = useSetUserRolesMutation();
 
   const updateDirectM = useMutationQuery({
     url: () => ApiRoutes.UPDATE_USER_DIRECT_PERMISSIONS.replace(":id", userId),

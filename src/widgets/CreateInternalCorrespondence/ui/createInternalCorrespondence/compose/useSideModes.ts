@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
 import {
   paginateHtml,
@@ -34,15 +34,16 @@ export const useSideModes = ({ panelMode, panelSource, panelSourceBody }: TParam
     }
   };
 
-  useEffect(() => {
-    if (panelMode && panelSource) {
-      setShowOriginalLetterSides((prev) => {
-        if (prev === false) return false;
-        setShowVersionCompareSides(false);
-        return true;
-      });
+  const [prevSource, setPrevSource] = useState({ panelMode, panelSource });
+  if (
+    prevSource.panelMode !== panelMode ||
+    prevSource.panelSource !== panelSource
+  ) {
+    setPrevSource({ panelMode, panelSource });
+    if (panelMode && panelSource && showOriginalLetterSides) {
+      setShowVersionCompareSides(false);
     }
-  }, [panelMode, panelSource]);
+  }
 
   const [originalPage, setOriginalPage] = useState(0);
   const originalSheets = useMemo((): { pages: string[]; stamp: StampInfo } => {

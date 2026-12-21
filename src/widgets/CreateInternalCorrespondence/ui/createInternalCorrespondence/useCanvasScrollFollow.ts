@@ -27,9 +27,8 @@ export const useSideCanvasScrollFollow = ({
   sourceLetter,
 }: ISideCanvasParams) => {
   useEffect(() => {
-    const activeWrap = showOriginalLetterSides
-      ? originalCanvasWrapRef.current
-      : null;
+    if (!showOriginalLetterSides) return;
+    const activeWrap = originalCanvasWrapRef.current;
     if (!activeWrap) return;
     const scroller = rootScrollRef.current;
     const canvas = pageCanvasRef.current;
@@ -65,7 +64,15 @@ export const useSideCanvasScrollFollow = ({
       scroller.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
     };
-  }, [showOriginalLetterSides, composeMode, sourceLetter]);
+  }, [
+    showOriginalLetterSides,
+    composeMode,
+    sourceLetter,
+    originalCanvasWrapRef,
+    pageCanvasRef,
+    rootScrollRef,
+    stickyHeaderRef,
+  ]);
 };
 
 interface IOriginalCanvasParams extends IScrollFollowRefs, IScrollFollowLayout {
@@ -149,5 +156,9 @@ export const useOriginalCanvasScrollFollow = ({
     orientation,
     formExpanded,
     panelsInToolbar,
+    originalCanvasWrapRef,
+    pageCanvasRef,
+    rootScrollRef,
+    stickyHeaderRef,
   ]);
 };

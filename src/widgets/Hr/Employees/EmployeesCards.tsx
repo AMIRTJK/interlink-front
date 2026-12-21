@@ -1,6 +1,7 @@
 import { Pencil, Trash2, Copy, Mail, Phone, Building2 } from "lucide-react";
 import { IEmployee, copyLogin } from "./model";
 import { Avatar, StatusChip } from "./parts";
+import { Tooltip } from "@shared/ui";
 
 interface IProps {
   items: IEmployee[];
@@ -41,15 +42,16 @@ export const EmployeesCards = ({ items, onEdit, onDelete, onDuplicate, onCardCli
                 <Phone size={14} className="text-slate-400 shrink-0" /> {e.phone || "—"}
               </p>
               {e.phone && (
-                <button
-                  type="button"
-                  onClick={(ev) => copyLogin(e.phone, ev)}
-                  className="p-1 text-slate-400 hover:text-th-accent-600 hover:bg-th-accent-50 rounded transition-colors shrink-0"
-                  title="Копировать логин"
-                  aria-label="Копировать логин"
-                >
-                  <Copy size={13} />
-                </button>
+                <Tooltip title="Копировать логин">
+                  <button
+                    type="button"
+                    onClick={(ev) => copyLogin(e.phone, ev)}
+                    className="p-1 text-slate-400 hover:text-th-accent-600 hover:bg-th-accent-50 rounded transition-colors shrink-0"
+                    aria-label="Копировать логин"
+                  >
+                    <Copy size={13} />
+                  </button>
+                </Tooltip>
               )}
             </div>
           </div>
@@ -69,13 +71,15 @@ export const EmployeesCards = ({ items, onEdit, onDelete, onDuplicate, onCardCli
             >
               <Trash2 size={14} /> Удалить
             </button>
-            <button
-              onClick={() => onDuplicate(e)}
-              className="ml-auto p-1 text-slate-400 hover:text-slate-600"
-              title="Дублировать"
-            >
-              <Copy size={14} />
-            </button>
+            <Tooltip title="Дублировать">
+              <button
+                onClick={() => onDuplicate(e)}
+                className="ml-auto p-1 text-slate-400 hover:text-slate-600"
+                aria-label="Дублировать"
+              >
+                <Copy size={14} />
+              </button>
+            </Tooltip>
           </div>
         </div>
       ))}

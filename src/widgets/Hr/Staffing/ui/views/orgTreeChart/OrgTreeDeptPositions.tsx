@@ -15,8 +15,8 @@ export function OrgTreeDeptPositions({ dept, cardW, dark }: IProps): React.React
       className="rounded-xl border shadow-sm p-2 space-y-1"
       style={{
         width: cardW,
-        borderColor: dark ? '#374151' : '#e2e8f0',
-        backgroundColor: dark ? '#1e293b' : '#f8fafc',
+        borderColor: dark ? 'var(--th-dark-high)' : '#e2e8f0',
+        backgroundColor: dark ? 'var(--th-dark-raised)' : '#f8fafc',
       }}
     >
       {dept.positions.slice(0, 5).map((pos) => {

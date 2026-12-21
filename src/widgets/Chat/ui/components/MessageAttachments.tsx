@@ -10,6 +10,7 @@ import { VoiceBubble } from "./VoiceBubble";
 import { AttachmentStatusBadge } from "./AttachmentStatusBadge";
 import { AttachmentImageViewer } from "./attachments/AttachmentImageViewer";
 import { downloadAttachment } from "./attachments/downloadAttachment";
+import { Tooltip } from "@shared/ui";
 
 interface IProps {
   attachments: MessageAttachment[];
@@ -115,31 +116,33 @@ export const MessageAttachments = ({
                   onClick={() => setSelectedImage(attachment)}
                   className={`absolute inset-0 bg-[var(--th-scrim)] opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center gap-3.5 ${cornerRadiusClass}`}
                 >
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setSelectedImage(attachment);
-                    }}
-                    aria-label="Просмотреть изображение"
-                    title="Просмотреть"
-                    className="w-10 h-10 rounded-full bg-[rgb(var(--th-on-accent-rgb)/0.2)] hover:bg-[rgb(var(--th-on-accent-rgb)/0.35)] text-[var(--th-on-accent)] flex items-center justify-center transition-all duration-200 hover:scale-110 shadow-lg cursor-pointer"
-                  >
-                    <Eye className="w-5 h-5" />
-                  </button>
-                  <button
-                    type="button"
-                    disabled={isPending}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      downloadAttachment(attachment);
-                    }}
-                    aria-label="Скачать изображение"
-                    title="Скачать"
-                    className="w-10 h-10 rounded-full bg-[rgb(var(--th-on-accent-rgb)/0.2)] hover:bg-[rgb(var(--th-on-accent-rgb)/0.35)] text-[var(--th-on-accent)] flex items-center justify-center transition-all duration-200 hover:scale-110 shadow-lg cursor-pointer disabled:opacity-50 disabled:hover:scale-100 disabled:cursor-default"
-                  >
-                    <Download className="w-5 h-5" />
-                  </button>
+                  <Tooltip title="Просмотреть">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedImage(attachment);
+                      }}
+                      aria-label="Просмотреть изображение"
+                      className="w-10 h-10 rounded-full bg-[rgb(var(--th-on-accent-rgb)/0.2)] hover:bg-[rgb(var(--th-on-accent-rgb)/0.35)] text-[var(--th-on-accent)] flex items-center justify-center transition-all duration-200 hover:scale-110 shadow-lg cursor-pointer"
+                    >
+                      <Eye className="w-5 h-5" />
+                    </button>
+                  </Tooltip>
+                  <Tooltip title="Скачать">
+                    <button
+                      type="button"
+                      disabled={isPending}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        downloadAttachment(attachment);
+                      }}
+                      aria-label="Скачать изображение"
+                      className="w-10 h-10 rounded-full bg-[rgb(var(--th-on-accent-rgb)/0.2)] hover:bg-[rgb(var(--th-on-accent-rgb)/0.35)] text-[var(--th-on-accent)] flex items-center justify-center transition-all duration-200 hover:scale-110 shadow-lg cursor-pointer disabled:opacity-50 disabled:hover:scale-100 disabled:cursor-default"
+                    >
+                      <Download className="w-5 h-5" />
+                    </button>
+                  </Tooltip>
                 </div>
                 {/* Статус кладём после слоя с кнопками: тот перекрыл бы его при
                     наведении, а состояние отправки видно быть должно всегда. */}

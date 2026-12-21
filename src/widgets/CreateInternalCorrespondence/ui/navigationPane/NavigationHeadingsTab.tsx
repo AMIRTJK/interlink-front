@@ -1,6 +1,7 @@
 import { ChevronRight } from "lucide-react";
 import { cn } from "@shared/lib";
 import type { HeadingItem } from "./model";
+import { Tooltip } from "@shared/ui";
 
 interface IProps {
   headings: HeadingItem[];
@@ -54,20 +55,21 @@ export const NavigationHeadingsTab = ({
             >
               <ChevronRight size={12} />
             </button>
-            <button
-              type="button"
-              onClick={() => onGo(h.index)}
-              title={h.text}
-              className={cn(
-                "flex-1 text-left py-1 pr-2 text-xs leading-snug cursor-pointer truncate",
-                activeHeading === i
-                  ? "text-th-accent-700 font-semibold"
-                  : "text-slate-600 dark:text-slate-300",
-                h.level === 1 && "font-semibold",
-              )}
-            >
-              {h.text}
-            </button>
+            <Tooltip title={h.text}>
+              <button
+                type="button"
+                onClick={() => onGo(h.index)}
+                className={cn(
+                  "flex-1 text-left py-1 pr-2 text-xs leading-snug cursor-pointer truncate",
+                  activeHeading === i
+                    ? "text-th-accent-700 font-semibold"
+                    : "text-slate-600 dark:text-slate-300",
+                  h.level === 1 && "font-semibold",
+                )}
+              >
+                {h.text}
+              </button>
+            </Tooltip>
           </div>
         ),
       )

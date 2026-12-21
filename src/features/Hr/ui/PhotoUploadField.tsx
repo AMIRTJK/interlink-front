@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Camera, Trash2 } from "lucide-react";
-import { If } from "@shared/ui";
+import { If, Tooltip } from "@shared/ui";
 import { toast } from "@shared/lib";
 import { MAX_PHOTO_SIZE_MB } from "../lib";
 import { SectionTitle } from "./inputs";
@@ -75,13 +75,16 @@ export const PhotoUploadField = ({ initialUrl, onChange }: IPhotoUploadFieldProp
               {preview ? "Заменить фото" : "Загрузить фото"}
             </button>
             <If is={preview}>
-              <button
-                type="button"
-                onClick={onRemove}
-                className="flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-gray-200 dark:border-th-raised text-gray-400 hover:text-red-500 hover:border-red-200 text-sm font-medium transition-colors cursor-pointer"
-              >
-                <Trash2 size={14} />
-              </button>
+              <Tooltip title="Удалить фото">
+                <button
+                  type="button"
+                  onClick={onRemove}
+                  aria-label="Удалить фото"
+                  className="flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-gray-200 dark:border-th-raised text-gray-400 hover:text-red-500 hover:border-red-200 text-sm font-medium transition-colors cursor-pointer"
+                >
+                  <Trash2 size={14} />
+                </button>
+              </Tooltip>
             </If>
           </div>
           <p className="text-[11px] text-gray-400 dark:text-slate-600">Необязательно · JPG, PNG или WEBP</p>

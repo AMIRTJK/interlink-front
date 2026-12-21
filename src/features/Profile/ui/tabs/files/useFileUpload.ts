@@ -1,10 +1,11 @@
 import { useCallback, useRef, useState } from "react";
 import type { AxiosProgressEvent } from "axios";
-import { useMutationQuery } from "@shared/lib";
+import { filterValidFiles, useMutationQuery } from "@shared/lib";
 import { toast } from "@shared/lib/toast";
 import { ApiRoutes } from "@shared/api";
 import type { IApiFile } from "./lib";
 import {
+	MAX_UPLOAD_FILE_MB,
 	UPLOAD_COMPLETE_PERCENT,
 	UPLOAD_FILES_FIELD,
 	UPLOAD_FOLDER_FIELD,
@@ -76,9 +77,16 @@ export const useFileUpload = (activeFolderId: number | "all") => {
 	const uploadFiles = useCallback(
 		async (files: File[]) => {
 			if (isBusyRef.current || files.length === 0) return;
+
+			const { valid, errors } = filterValidFiles(files, {
+				maxMb: MAX_UPLOAD_FILE_MB,
+			});
+			errors.forEach((error) => toast.error(error));
+			if (valid.length === 0) return;
+
 			isBusyRef.current = true;
 
-			const items: IUploadingFile[] = files.map((file) => {
+			const items: IUploadingFile[] = valid.map((file) => {
 				nextIdRef.current += 1;
 				return {
 					id: `upload-${nextIdRef.current}`,
@@ -92,7 +100,7 @@ export const useFileUpload = (activeFolderId: number | "all") => {
 			// Ошибки показывает тостом сам useMutationQuery, здесь их только гасим,
 			// чтобы одна неудача не обрывала остальные загрузки пачки.
 			const results = await Promise.allSettled(
-				files.map((file, index) => {
+				valid.map((file, index) => {
 					const { id } = items[index];
 					return mutateAsync({
 						formData: buildUploadFormData(file, activeFolderId),

@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { Search, SlidersHorizontal, BarChart3, LayoutGrid, Table as TableIcon, Plus, X } from "lucide-react";
-import { If } from "@shared/ui";
+import { If, Tooltip } from "@shared/ui";
 import { EmployeesFilter } from "./EmployeesFilter";
 import { IEmployeesFilters, TEmployeesView } from "./model";
 
@@ -113,24 +113,28 @@ export const EmployeesToolbar = ({
 
       <div className="flex items-center gap-2">
         <div className="flex items-center ui-glass-soft bg-white border border-slate-200 rounded-xl p-0.5 h-11! dark:bg-th-raised dark:border-th-high">
-          <button
-            onClick={() => onView("table")}
-            className={`w-9 h-9 flex items-center justify-center rounded-lg transition-colors cursor-pointer ${
-              view === "table" ? "bg-th-accent-50 text-th-accent-600 dark:bg-th-accent-950/40 dark:text-th-accent-400" : "text-slate-400 hover:text-slate-600"
-            }`}
-            title="Таблица"
-          >
-            <TableIcon size={16} />
-          </button>
-          <button
-            onClick={() => onView("cards")}
-            className={`w-9 h-9 flex items-center justify-center rounded-lg transition-colors cursor-pointer ${
-              view === "cards" ? "bg-th-accent-50 text-th-accent-600 dark:bg-th-accent-950/40 dark:text-th-accent-400" : "text-slate-400 hover:text-slate-600"
-            }`}
-            title="Карточки"
-          >
-            <LayoutGrid size={16} />
-          </button>
+          <Tooltip title="Таблица">
+            <button
+              onClick={() => onView("table")}
+              className={`w-9 h-9 flex items-center justify-center rounded-lg transition-colors cursor-pointer ${
+                view === "table" ? "bg-th-accent-50 text-th-accent-600 dark:bg-th-accent-950/40 dark:text-th-accent-400" : "text-slate-400 hover:text-slate-600"
+              }`}
+              aria-label="Таблица"
+            >
+              <TableIcon size={16} />
+            </button>
+          </Tooltip>
+          <Tooltip title="Карточки">
+            <button
+              onClick={() => onView("cards")}
+              className={`w-9 h-9 flex items-center justify-center rounded-lg transition-colors cursor-pointer ${
+                view === "cards" ? "bg-th-accent-50 text-th-accent-600 dark:bg-th-accent-950/40 dark:text-th-accent-400" : "text-slate-400 hover:text-slate-600"
+              }`}
+              aria-label="Карточки"
+            >
+              <LayoutGrid size={16} />
+            </button>
+          </Tooltip>
         </div>
         <button
           onClick={onCreate}

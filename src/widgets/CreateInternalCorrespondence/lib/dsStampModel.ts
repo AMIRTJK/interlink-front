@@ -18,6 +18,47 @@ export const DS_STAMP_VIEW_H = 333;
 export const dsStampHeightForWidth = (width: number): number =>
   Math.round((width * DS_STAMP_VIEW_H) / DS_STAMP_VIEW_W);
 
+/** Форматирует дату подписания в DD.MM.YYYY; если даты ещё нет — текущая дата. */
+export const formatDSStampDate = (raw?: string | null): string => {
+  if (raw) {
+    const trimmed = raw.trim();
+    const datePart = trimmed.split(" ")[0];
+    if (/^\d{2}\.\d{2}\.\d{4}$/.test(datePart)) return datePart;
+    const parsed = new Date(trimmed);
+    if (!Number.isNaN(parsed.getTime())) {
+      return parsed.toLocaleDateString("ru-RU");
+    }
+  }
+  return new Date().toLocaleDateString("ru-RU");
+};
+
+/**
+ * Запасной серийный номер, пока бэкенд подтверждает подпись методом `simple`
+ * и не отдаёт реквизиты сертификата. Год берётся из текущей даты.
+ */
+export const buildFallbackCertSerial = (
+  initials?: string | null,
+  seed?: string | number | null,
+): string => {
+  const year = new Date().getFullYear();
+  const cleanInitials =
+    (initials || "XX").replace(/[^A-Za-zА-Яа-яЁё0-9]/g, "") || "XX";
+  const numericSeed = seed != null ? Number(seed) : NaN;
+  const suffix = Number.isFinite(numericSeed)
+    ? Math.abs(numericSeed * 317 + 10000)
+    : 84201;
+  return `SN-${year}-${cleanInitials}-${suffix}`;
+};
+
+/** Запасной срок действия (1 год от даты подписи), если бэкенд не прислал срок сертификата. */
+export const buildFallbackCertValidity = (signedAt?: string | null): string => {
+  const parsed = signedAt ? new Date(signedAt) : new Date();
+  const start = Number.isNaN(parsed.getTime()) ? new Date() : parsed;
+  const end = new Date(start);
+  end.setFullYear(end.getFullYear() + 1);
+  return `аз ${start.toLocaleDateString("ru-RU")} то ${end.toLocaleDateString("ru-RU")}`;
+};
+
 // Подписи штампа на трёх языках. Латиница/цифры рисуются шрифтом Orbitron,
 // кириллица — системным sans (в Orbitron нет кириллических глифов), ровно как
 // ведёт себя `font-family: Orbitron, sans-serif` в утверждённом макете.

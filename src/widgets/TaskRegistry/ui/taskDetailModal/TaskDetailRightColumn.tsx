@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Calendar } from "lucide-react";
 import { cn } from "@shared/lib";
-import { If, Tooltip } from "@shared/ui";
+import { If } from "@shared/ui";
 import type { Task } from "../../model/types";
 import { formatDueDate, getPriorityMeta, getStatusMeta, getCountdown } from "../../lib/helpers";
 import { CountdownTimer } from "../Countdown";

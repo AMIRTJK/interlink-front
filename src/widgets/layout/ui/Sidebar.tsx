@@ -1,14 +1,13 @@
 import { Link } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Layout, ChevronLeft, ChevronRight } from "lucide-react";
-import { AppRoutes } from "@shared/config";
-import { Logo } from "@shared/ui";
+import { AppRoutes, getEnvVar } from "@shared/config";
+import { Logo, Tooltip } from "@shared/ui";
 import { ModuleMenu } from "./ModuleMenu";
 import { SidebarSystemButtons } from "./SidebarSystemButtons";
 import { LayoutMode } from "./designSettings";
 import { useProfileUser } from "./useProfileUser";
 import { useSidebarCollapsed } from "./useSidebarCollapsed";
-import { getEnvVar } from "@shared/config";
 import userAvatar from "../../../assets/images/user-avatar.jpg";
 
 const resolvePhotoUrl = (path?: string | null): string => {
@@ -41,11 +40,9 @@ export const Sidebar = ({ side, themeGradient }: IProps) => {
   const [collapsed, setCollapsed] = useSidebarCollapsed();
 
   const { userData, userName, userSubtitle } = useProfileUser();
-  const [avatarError, setAvatarError] = useState(false);
-
-  useEffect(() => {
-    setAvatarError(false);
-  }, [userData?.photo_url, userData?.photo_path]);
+  const photoKey = `${userData?.photo_url ?? ""}|${userData?.photo_path ?? ""}`;
+  const [failedPhotoKey, setFailedPhotoKey] = useState<string | null>(null);
+  const avatarError = failedPhotoKey === photoKey;
 
   const isLeft = side === "left";
 
@@ -56,26 +53,31 @@ export const Sidebar = ({ side, themeGradient }: IProps) => {
       } shrink-0 self-start sticky top-4 transition-all duration-300 ease-in-out`}
     >
       <div className="relative ui-glass bg-white/40 dark:bg-th-base/40 backdrop-blur-3xl rounded-[2.5rem] border border-white/20 dark:border-th-high/30 shadow-lg flex flex-col h-[calc(100vh-2rem)] py-5 transition-all duration-300 ease-in-out">
-        <button
-          onClick={() => setCollapsed(!collapsed)}
+        <Tooltip
           title={collapsed ? "Развернуть" : "Свернуть"}
-          aria-label={collapsed ? "Развернуть меню" : "Свернуть меню"}
-          className={`absolute ${
-            isLeft ? "-right-3" : "-left-3"
-          } top-8 z-20 w-6 h-6 rounded-full bg-white dark:bg-th-raised border border-white/40 dark:border-th-high/50 shadow-md flex items-center justify-center text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors cursor-pointer`}
+          placement={isLeft ? "right" : "left"}
         >
-          {isLeft ? (
-            collapsed ? (
-              <ChevronRight size={14} />
-            ) : (
+          <button
+            type="button"
+            onClick={() => setCollapsed(!collapsed)}
+            aria-label={collapsed ? "Развернуть меню" : "Свернуть меню"}
+            className={`absolute ${
+              isLeft ? "-right-3" : "-left-3"
+            } top-8 z-20 w-6 h-6 rounded-full bg-white dark:bg-th-raised border border-white/40 dark:border-th-high/50 shadow-md flex items-center justify-center text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors cursor-pointer`}
+          >
+            {isLeft ? (
+              collapsed ? (
+                <ChevronRight size={14} />
+              ) : (
+                <ChevronLeft size={14} />
+              )
+            ) : collapsed ? (
               <ChevronLeft size={14} />
-            )
-          ) : collapsed ? (
-            <ChevronLeft size={14} />
-          ) : (
-            <ChevronRight size={14} />
-          )}
-        </button>
+            ) : (
+              <ChevronRight size={14} />
+            )}
+          </button>
+        </Tooltip>
 
         {/* Логотип */}
         <Link
@@ -116,7 +118,7 @@ export const Sidebar = ({ side, themeGradient }: IProps) => {
                 src={avatarError ? userAvatar : (userData?.photo_url || resolvePhotoUrl(userData?.photo_path) || userAvatar)}
                 alt="Аватар пользователя"
                 className="w-10 h-10 rounded-[2.5rem] border-2 border-white/60 dark:border-th-base/60 object-cover shadow-lg"
-                onError={() => setAvatarError(true)}
+                onError={() => setFailedPhotoKey(photoKey)}
               />
               <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-white/60 dark:border-th-base/60 bg-emerald-500" />
             </div>

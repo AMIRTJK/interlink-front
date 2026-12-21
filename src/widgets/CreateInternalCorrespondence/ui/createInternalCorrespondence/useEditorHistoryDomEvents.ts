@@ -35,7 +35,7 @@ export const useEditorHistoryDomEvents = ({
       editor.removeEventListener("keydown", noteCaretBeforeEdit, true);
       editor.removeEventListener("beforeinput", noteCaretBeforeEdit, true);
     };
-  }, [editorRef]);
+  }, [editorRef, caretBeforeEditRef, suppressHistoryRef]);
 
   // Перехват отмены из контекстного меню браузера / меню «Правка»: нативный
   // стек не используется, вместо него — наша история. Плюс IME: промежуточные
@@ -61,5 +61,5 @@ export const useEditorHistoryDomEvents = ({
       editor.removeEventListener("beforeinput", onBeforeInput);
       editor.removeEventListener("compositionend", onCompositionEnd);
     };
-  }, [undoEdit, redoEdit, commitHistoryNow]);
+  }, [editorRef, undoEdit, redoEdit, commitHistoryNow]);
 };

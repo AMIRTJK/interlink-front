@@ -5,7 +5,7 @@ import type { ProfileTab, ExtUserStatus } from "../../model";
 
 const STATUS_OPTIONS: { value: ExtUserStatus; dot: string; label: string }[] = [
   { value: "Активен", dot: T.success, label: "Активен" },
-  { value: "Неактивен", dot: "#94A3B8", label: "Неактивен" },
+  { value: "Неактивен", dot: T.textFaint, label: "Неактивен" },
   { value: "В отпуске", dot: T.warning, label: "В отпуске" },
   { value: "В командировке", dot: T.accent, label: "В командировке" },
 ];
@@ -147,7 +147,7 @@ export function UserProfileFooter({
                     width: "100%",
                     padding: "9px 14px",
                     border: "none",
-                    background: isActive ? "#EFF6FF" : "transparent",
+                    background: isActive ? T.accentSoft : "transparent",
                     cursor: "pointer",
                     fontFamily: T.font,
                     textAlign: "left",
@@ -159,7 +159,7 @@ export function UserProfileFooter({
                   }}
                   onMouseLeave={(e) => {
                     (e.currentTarget as HTMLButtonElement).style.background =
-                      isActive ? "#EFF6FF" : "transparent";
+                      isActive ? T.accentSoft : "transparent";
                   }}
                 >
                   <span

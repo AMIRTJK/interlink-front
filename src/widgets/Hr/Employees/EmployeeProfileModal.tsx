@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { IEmployee } from "./model";
 import { ActivityTab, DocsTab } from "./parts";
-import { If } from "@shared/ui";
+import { If, Tooltip } from "@shared/ui";
 import { EmployeeProfileHeader } from "./employeeProfileModal/EmployeeProfileHeader";
 import { EmployeeProfileInfoTab } from "./employeeProfileModal/EmployeeProfileInfoTab";
 
@@ -155,19 +155,25 @@ export const EmployeeProfileModal = ({
               <Pencil size={15} />
               <span>Редактировать</span>
             </button>
-            <button
-              onClick={() => onDelete(e.id)}
-              className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-red-200 text-red-500 hover:bg-red-50 text-sm font-semibold transition-colors"
-            >
-              <Trash2 size={15} />
-            </button>
-            <button
-              onClick={() => onDuplicate(e)}
-              className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-gray-200 text-gray-500 hover:bg-gray-50 text-sm font-semibold transition-colors dark:border-th-high dark:text-slate-400 dark:hover:bg-th-high"
-              title="Дублировать"
-            >
-              <Copy size={15} />
-            </button>
+            <Tooltip title="Удалить">
+              <button
+                type="button"
+                onClick={() => onDelete(e.id)}
+                className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-red-200 text-red-500 hover:bg-red-50 text-sm font-semibold transition-colors"
+                aria-label="Удалить"
+              >
+                <Trash2 size={15} />
+              </button>
+            </Tooltip>
+            <Tooltip title="Дублировать">
+              <button
+                onClick={() => onDuplicate(e)}
+                className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-gray-200 text-gray-500 hover:bg-gray-50 text-sm font-semibold transition-colors dark:border-th-high dark:text-slate-400 dark:hover:bg-th-high"
+                aria-label="Дублировать"
+              >
+                <Copy size={15} />
+              </button>
+            </Tooltip>
           </div>
         </div>
       </motion.div>

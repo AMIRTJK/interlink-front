@@ -54,7 +54,10 @@ export const AuthorshipOverlay = ({
   const safeHtml = useMemo(() => sanitizeHtml(html), [html]);
   const [hover, setHover] = useState<IHoverState | null>(null);
   const fragmentsRef = useRef(fragments);
-  fragmentsRef.current = fragments;
+
+  useEffect(() => {
+    fragmentsRef.current = fragments;
+  }, [fragments]);
 
   useEffect(() => {
     const host = hostRef.current;

@@ -22,5 +22,5 @@ export {
   structuralBreakBefore,
 } from "./incomingViewLib/incomingViewTruncate";
 
-export { paginateHtml } from "./incomingViewLib/paginateHtml";
+export { ATOMIC, BLOCK_TAGS, paginateHtml } from "./incomingViewLib/paginateHtml";
 export { downloadDocumentPdf } from "./incomingViewLib/downloadDocumentPdf";

@@ -1,8 +1,8 @@
 import { useRef } from "react";
 import { Upload, LayoutGrid, List, FolderPlus, Loader2 } from "lucide-react";
 import { If } from "@shared/ui";
-import { THEMES } from "@widgets/layout/ui/designSettings";
-import { useDesignSettings } from "@widgets/layout/ui/useDesignSettings";
+import { THEMES } from "@shared/config";
+import { useDesignSettings } from "@shared/lib";
 import type {
 	TFilesSort,
 	TFilesSortDir,

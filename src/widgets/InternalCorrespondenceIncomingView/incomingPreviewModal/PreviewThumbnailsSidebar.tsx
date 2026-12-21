@@ -30,6 +30,7 @@ export const PreviewThumbnailsSidebar: React.FC<IProps> = ({
         <button
           key={idx}
           type="button"
+          aria-label={`Страница ${idx + 1}`}
           onClick={() => onScrollToPage(idx)}
           style={{
             width: 60,

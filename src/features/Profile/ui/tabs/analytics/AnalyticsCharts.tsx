@@ -75,8 +75,8 @@ export const CategoricalChart = memo(({ type, data, stroke, gradId, onSelectInde
 		return (
 			<PieChart>
 				<Pie data={data} cx="50%" cy="50%" innerRadius={55} outerRadius={95} paddingAngle={3} dataKey="value" onClick={handleSliceClick}>
-					{data.map((entry, i) => (
-						<Cell key={`pie-${gradId}-${i}`} fill={entry.fill} style={clickableStyle} />
+					{data.map((entry) => (
+						<Cell key={entry.key} fill={entry.fill} style={clickableStyle} />
 					))}
 				</Pie>
 				<Tooltip content={<CustomChartTooltip unit="tasks" />} />
@@ -89,8 +89,8 @@ export const CategoricalChart = memo(({ type, data, stroke, gradId, onSelectInde
 			<YAxis axisLine={false} tickLine={false} tick={axisTick} allowDecimals={false} width={24} />
 			<Tooltip content={<CustomChartTooltip unit="tasks" />} cursor={{ fill: "rgba(148, 163, 184, 0.08)" }} />
 			<Bar dataKey="value" radius={[6, 6, 0, 0]}>
-				{data.map((entry, i) => (
-					<Cell key={`bar-${gradId}-${i}`} fill={entry.fill} />
+				{data.map((entry) => (
+					<Cell key={entry.key} fill={entry.fill} />
 				))}
 			</Bar>
 		</BarChart>
@@ -104,6 +104,19 @@ interface IProgressChartProps {
 
 const progressYAxisTick = { fontSize: 10, fill: "#9ca3af" } as const;
 const gridStroke = "rgba(148, 163, 184, 0.16)";
+// Оттенки акцента темы: прогресс-диаграмма одноцветная и красится цветом темы.
+const PROGRESS_PIE_COLORS = [
+	"var(--th-accent-500)",
+	"var(--th-accent-400)",
+	"var(--th-accent-300)",
+	"var(--th-accent-200)",
+	"var(--th-accent-600)",
+	"var(--th-accent-700)",
+	"var(--th-accent-800)",
+	"var(--th-accent-900)",
+	"var(--th-accent-950)",
+	"var(--th-accent-100)",
+];
 
 export const ProgressChart = memo(({ type, data }: IProgressChartProps) => {
 	const formatPercent = (v: number) => `${v}%`;
@@ -122,14 +135,13 @@ export const ProgressChart = memo(({ type, data }: IProgressChartProps) => {
 		);
 	}
 	if (type === "pie") {
-		const pieColors = ["#6366f1", "#8b5cf6", "#a78bfa", "#c4b5fd", "#818cf8", "#4f46e5", "#7c3aed", "#6d28d9", "#4338ca", "#3730a3"];
 		const totalProgress = data.reduce((sum, item) => sum + item.progress, 0);
 		const pieData = totalProgress > 0 ? data : [{ name: "Нет прогресса", progress: 1, fullTitle: "Прогресс 0%" }];
 		return (
 			<PieChart>
 				<Pie data={pieData} cx="50%" cy="50%" innerRadius={55} outerRadius={88} paddingAngle={totalProgress > 0 ? 3 : 0} dataKey="progress" stroke="none">
-					{pieData.map((_e, i) => (
-						<Cell key={`pg-pie-${i}`} fill={totalProgress > 0 ? pieColors[i % pieColors.length] : "rgba(148, 163, 184, 0.22)"} />
+					{pieData.map((e, i) => (
+						<Cell key={"id" in e ? e.id : "empty"} fill={totalProgress > 0 ? PROGRESS_PIE_COLORS[i % PROGRESS_PIE_COLORS.length] : "rgba(148, 163, 184, 0.22)"} />
 					))}
 				</Pie>
 				<Tooltip content={<CustomChartTooltip unit="percent" overrideZeroPercent={totalProgress === 0} />} />
@@ -141,7 +153,7 @@ export const ProgressChart = memo(({ type, data }: IProgressChartProps) => {
 			<defs>
 				<linearGradient id="mainProgressGrad" x1="0" y1="0" x2="0" y2="1">
 					<stop offset="5%" stopColor="var(--th-accent-500)" stopOpacity={0.3} />
-					<stop offset="95%" stopColor="#8b5cf6" stopOpacity={0} />
+					<stop offset="95%" stopColor="var(--th-accent-500)" stopOpacity={0} />
 				</linearGradient>
 			</defs>
 			<CartesianGrid strokeDasharray="3 3" vertical={false} stroke={gridStroke} />

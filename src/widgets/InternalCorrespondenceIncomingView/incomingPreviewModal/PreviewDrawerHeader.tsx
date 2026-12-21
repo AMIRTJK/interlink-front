@@ -28,6 +28,7 @@ export const PreviewDrawerHeader = ({ onClose }: IProps) => (
       Этапы обработки документа
     </span>
     <button
+      aria-label="Закрыть"
       type="button"
       onClick={onClose}
       style={{

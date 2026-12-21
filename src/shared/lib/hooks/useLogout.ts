@@ -10,6 +10,7 @@ export const useLogout = () => {
     try {
       await _axios.post(ApiRoutes.LOGOUT);
     } catch {
+      // Сессию очищаем локально даже при ошибке ответа сервера
     } finally {
       tokenControl.clearSession();
       welcomeStorage.clearPending();

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { Modal, Input, Button, ConfigProvider, theme } from "antd";
 import { Check } from "lucide-react";
 import {
@@ -26,13 +26,15 @@ export const ApprovalConfirmModal: React.FC<IApprovalConfirmModalProps> = ({
   approvalVersionWarning,
 }) => {
   const [comment, setComment] = useState("");
+  const [prevOpen, setPrevOpen] = useState(isOpen);
   const isDarkMode = useIsDarkMode();
 
-  useEffect(() => {
+  if (isOpen !== prevOpen) {
+    setPrevOpen(isOpen);
     if (isOpen) {
       setComment("");
     }
-  }, [isOpen]);
+  }
 
   const handleOk = async () => {
     await onConfirm(comment);

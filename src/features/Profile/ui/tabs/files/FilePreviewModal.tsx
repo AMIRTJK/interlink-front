@@ -1,4 +1,4 @@
-import { If } from "@shared/ui";
+import { If, ErrorBoundary, renderBlockErrorFallback } from "@shared/ui";
 import { IApiFile } from "./lib";
 import { PreviewStyles } from "./preview/PreviewStyles";
 import { PreviewHeader } from "./preview/PreviewHeader";
@@ -67,6 +67,7 @@ export const FilePreviewModal = ({
 						</If>
 
 						<If is={!isLoading}>
+						<ErrorBoundary name="file-preview" resetKey={file?.id} fallback={renderBlockErrorFallback}>
 							<MediaPreview
 								previewType={previewType}
 								blobUrl={blobUrl}
@@ -112,6 +113,7 @@ export const FilePreviewModal = ({
 									onDownload={handleDownload}
 								/>
 							</If>
+						</ErrorBoundary>
 						</If>
 					</div>
 

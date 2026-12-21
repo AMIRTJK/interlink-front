@@ -1,4 +1,5 @@
 import { Activity } from "lucide-react";
+import { EmptyState } from "@shared/ui";
 import { T } from "../../theme/tokens";
 import type { HistoryItem } from "../../model";
 
@@ -9,12 +10,21 @@ interface IUserProfileTabHistoryProps {
 export function UserProfileTabHistory({
   historyItems,
 }: IUserProfileTabHistoryProps) {
+  if (historyItems.length === 0) {
+    return (
+      <EmptyState
+        title="Нет данных об истории"
+        description="Сервер пока не передаёт журнал действий пользователя."
+      />
+    );
+  }
+
   return (
     <div style={{ padding: "20px 24px" }}>
       <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         {historyItems.map((h, idx) => (
           <div
-            key={idx}
+            key={`${h.time}-${h.action}-${idx}`}
             style={{ display: "flex", gap: 14 }}
           >
             <div
@@ -31,7 +41,7 @@ export function UserProfileTabHistory({
                   width: 28,
                   height: 28,
                   borderRadius: "50%",
-                  background: "#EFF6FF",
+                  background: T.accentSoft,
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -76,7 +86,7 @@ export function UserProfileTabHistory({
               <div
                 style={{
                   fontSize: 11,
-                  color: "#94A3B8",
+                  color: T.textFaint,
                   marginTop: 4,
                 }}
               >

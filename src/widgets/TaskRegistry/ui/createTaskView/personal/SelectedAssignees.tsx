@@ -49,14 +49,16 @@ export function SelectedAssignees({
                         {col.name.split(" ")[0]}
                       </span>
                     </Tooltip>
-                    <button
-                      type="button"
-                      onClick={() => onToggleAssignee(id)}
-                      className="text-[#9aa2c8] hover:text-rose-500 transition-colors cursor-pointer"
-                      title="Удалить"
-                    >
-                      <X size={12} />
-                    </button>
+                    <Tooltip title="Удалить">
+                      <button
+                        type="button"
+                        onClick={() => onToggleAssignee(id)}
+                        className="text-[#9aa2c8] hover:text-rose-500 transition-colors cursor-pointer"
+                        aria-label="Удалить"
+                      >
+                        <X size={12} />
+                      </button>
+                    </Tooltip>
                   </span>
                 );
               })}

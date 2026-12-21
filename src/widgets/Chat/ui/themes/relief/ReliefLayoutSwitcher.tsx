@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import type { LayoutPosition } from "../../../model";
+import { Tooltip } from "@shared/ui";
 
 // Переключатель края, к которому прижата панель бесед. В макете это не иконки,
 // а схема окна: рамка экрана и полоска на той стороне, куда встанет панель.
@@ -54,42 +55,42 @@ export const ReliefLayoutSwitcher = ({ layout, onChange }: IProps) => (
     {LAYOUT_BUTTONS.map(({ pos, label, bar }) => {
       const isActive = layout === pos;
       return (
-        <button
-          key={pos}
-          type="button"
-          onClick={() => onChange(pos)}
-          aria-label={label}
-          aria-pressed={isActive}
-          title={label}
-          // Переход только по transform: заливка и рамка приходят из токенов
-          // темы, и их анимация оставила бы кнопку в цвете прежней темы.
-          className="w-7 h-7 rounded-[7px] flex items-center justify-center cursor-pointer transition-transform duration-150 ease-out hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--chat-relief-indigo))]"
-          style={
-            isActive
-              ? {
-                  background: "var(--chat-relief-switch-thumb)",
-                  boxShadow: "var(--chat-relief-switch-thumb-shadow)",
-                }
-              : undefined
-          }
-        >
-          <span
-            aria-hidden="true"
-            className="grid w-[18px] h-[18px] grid-cols-3 grid-rows-3 rounded-[3px] p-px"
-            style={{
-              border: `1.4px solid ${
-                isActive
-                  ? "var(--chat-relief-switch-frame-active)"
-                  : "var(--chat-relief-switch-frame)"
-              }`,
-            }}
+        <Tooltip key={pos} title={label}>
+          <button
+            type="button"
+            onClick={() => onChange(pos)}
+            aria-label={label}
+            aria-pressed={isActive}
+            // Переход только по transform: заливка и рамка приходят из токенов
+            // темы, и их анимация оставила бы кнопку в цвете прежней темы.
+            className="w-7 h-7 rounded-[7px] flex items-center justify-center cursor-pointer transition-transform duration-150 ease-out hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--chat-relief-indigo))]"
+            style={
+              isActive
+                ? {
+                    background: "var(--chat-relief-switch-thumb)",
+                    boxShadow: "var(--chat-relief-switch-thumb-shadow)",
+                  }
+                : undefined
+            }
           >
             <span
-              className="rounded-[1.5px]"
-              style={{ ...bar, background: "var(--chat-relief-switch-bar)" }}
-            />
-          </span>
-        </button>
+              aria-hidden="true"
+              className="grid w-[18px] h-[18px] grid-cols-3 grid-rows-3 rounded-[3px] p-px"
+              style={{
+                border: `1.4px solid ${
+                  isActive
+                    ? "var(--chat-relief-switch-frame-active)"
+                    : "var(--chat-relief-switch-frame)"
+                }`,
+              }}
+            >
+              <span
+                className="rounded-[1.5px]"
+                style={{ ...bar, background: "var(--chat-relief-switch-bar)" }}
+              />
+            </span>
+          </button>
+        </Tooltip>
       );
     })}
   </div>

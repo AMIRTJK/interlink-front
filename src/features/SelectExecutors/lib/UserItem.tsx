@@ -32,7 +32,9 @@ export const UserItem: React.FC<UserItemProps> = ({ user, isSelected, isMain, on
                         </div>
                     )}
                 </div>
-            <h4 className="user__name text-center" title={user.full_name}>{user.full_name}</h4>
+            <Tooltip title={user.full_name}>
+                <h4 className="user__name text-center">{user.full_name}</h4>
+            </Tooltip>
             <span className="user__position text-center">
                 {user.roles?.[0]?.name || user.position || "Сотрудник"}
             </span>

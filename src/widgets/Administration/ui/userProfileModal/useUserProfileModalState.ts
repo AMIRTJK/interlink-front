@@ -30,6 +30,9 @@ export function useUserProfileModalState({
   const [serverDirect, setServerDirect] = React.useState<string[]>([]);
   const [serverDenied, setServerDenied] = React.useState<string[]>([]);
   const [permsInitialized, setPermsInitialized] = React.useState(false);
+  // Роли берём из ответа один раз: последующие перечитывания прав не должны
+  // затирать роли, которые пользователь уже поменял в модалке.
+  const rolesInitializedRef = React.useRef(false);
   const actionDropdownRef = React.useRef<HTMLDivElement>(null);
 
   useOutsideMouseDown(actionDropdownRef, () => setActionDropdownOpen(false));
@@ -49,7 +52,8 @@ export function useUserProfileModalState({
     if (!raw) return;
     setServerDirect(extractPermNames((raw as { direct_permissions?: unknown })?.direct_permissions));
     setServerDenied(extractPermNames((raw as { denied_permissions?: unknown })?.denied_permissions));
-    if (!permsInitialized) {
+    if (!rolesInitializedRef.current) {
+      rolesInitializedRef.current = true;
       const roles = extractPermNames((raw as { roles?: unknown })?.roles);
       if (roles.length) {
         setLocalRoles(roles);

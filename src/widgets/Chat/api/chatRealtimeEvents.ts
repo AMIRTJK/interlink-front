@@ -19,6 +19,21 @@ export const EVENTS = {
   presenceUpdated: ".chat.presence.updated",
 } as const;
 
+// Пока открыт экран чата, useChatRealtime сам инвалидирует список бесед и
+// счётчики по тем же событиям канала user.{id}. Глобальный слушатель в это время
+// не дублирует эти запросы: два invalidate подряд отправляют два запроса.
+let activeChatScreens = 0;
+
+export const chatScreenRealtime = {
+  enter: () => {
+    activeChatScreens += 1;
+  },
+  leave: () => {
+    activeChatScreens = Math.max(0, activeChatScreens - 1);
+  },
+  isActive: () => activeChatScreens > 0,
+};
+
 /** Пара «имя события Reverb → обработчик»: их вешаем и снимаем одинаково. */
 export type TEventBinding = [event: string, handler: (payload: never) => void];
 

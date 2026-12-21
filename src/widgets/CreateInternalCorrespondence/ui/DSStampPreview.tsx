@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Shield, X, Maximize2 } from "lucide-react";
 import { DSStamp } from "./DSStamp";
+import { Tooltip } from "@shared/ui";
 
 interface IProps {
   name: string;
@@ -42,19 +43,20 @@ export const DSStampPreview = ({
 
   return (
     <>
-      <div
-        className="relative group cursor-zoom-in"
-        onClick={() => setZoomOpen(true)}
-        title="Нажмите, чтобы посмотреть в полном размере"
-      >
-        <DSStamp {...stampProps} />
-        {/* Подсказка при наведении. pointer-events-none — чтобы не перехватывать
-            клики по пилюлям языка внутри штампа. */}
-        <div className="pointer-events-none absolute top-1 left-1 flex items-center gap-1 rounded-md bg-th-base/70 px-1.5 py-1 text-[9px] font-semibold text-white opacity-0 transition-opacity group-hover:opacity-100">
-          <Maximize2 size={10} />
-          <span>Увеличить</span>
+      <Tooltip title="Нажмите, чтобы посмотреть в полном размере">
+        <div
+          className="relative group cursor-zoom-in"
+          onClick={() => setZoomOpen(true)}
+        >
+          <DSStamp {...stampProps} />
+          {/* Подсказка при наведении. pointer-events-none — чтобы не перехватывать
+              клики по пилюлям языка внутри штампа. */}
+          <div className="pointer-events-none absolute top-1 left-1 flex items-center gap-1 rounded-md bg-th-base/70 px-1.5 py-1 text-[9px] font-semibold text-white opacity-0 transition-opacity group-hover:opacity-100">
+            <Maximize2 size={10} />
+            <span>Увеличить</span>
+          </div>
         </div>
-      </div>
+      </Tooltip>
 
       {createPortal(
         <AnimatePresence>

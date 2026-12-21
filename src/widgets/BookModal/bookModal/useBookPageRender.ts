@@ -1,4 +1,4 @@
-import { useEffect, type RefObject } from "react";
+import { useCallback, useEffect, type RefObject } from "react";
 import type { PDFDocumentProxy, PDFPageProxy } from "pdfjs-dist";
 import type { FileItem } from "./bookModalModel";
 
@@ -22,6 +22,16 @@ export const useBookPageRender = ({
   wrapperRef,
   viewportRef,
 }: IParams) => {
+  const updateAlignment = useCallback(() => {
+    if (wrapperRef.current && viewportRef.current) {
+      if (wrapperRef.current.scrollWidth > viewportRef.current.clientWidth) {
+        viewportRef.current.style.alignItems = "flex-start";
+      } else {
+        viewportRef.current.style.alignItems = "center";
+      }
+    }
+  }, [wrapperRef, viewportRef]);
+
   useEffect(() => {
     if (!pdfDoc) return;
 
@@ -62,22 +72,12 @@ export const useBookPageRender = ({
     return () => {
       isCancelled = true;
     };
-  }, [pdfDoc, pageNum, scale]);
-
-  const updateAlignment = () => {
-    if (wrapperRef.current && viewportRef.current) {
-      if (wrapperRef.current.scrollWidth > viewportRef.current.clientWidth) {
-        viewportRef.current.style.alignItems = "flex-start";
-      } else {
-        viewportRef.current.style.alignItems = "center";
-      }
-    }
-  };
+  }, [pdfDoc, pageNum, scale, wrapperRef, updateAlignment]);
 
   useEffect(() => {
     if (currentFile.type !== "pdf" && wrapperRef.current) {
       wrapperRef.current.style.zoom = String(scale);
       updateAlignment();
     }
-  }, [scale, currentFile.type, htmlContent]);
+  }, [scale, currentFile.type, htmlContent, wrapperRef, updateAlignment]);
 };

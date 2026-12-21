@@ -19,6 +19,7 @@ import type {
 import { markMessageDeletedInCache } from "./chatMessageCache";
 import { chatUrls } from "./chatUrls";
 import {
+  chatScreenRealtime,
   EVENTS,
   getConnection,
   type TEventBinding,
@@ -147,6 +148,7 @@ export const useChatRealtime = ({
     let echo: TEchoClient | null = null;
     let connection: TPusherConnection | null = null;
     let isCancelled = false;
+    let isScreenEntered = false;
 
     // После разрыва связи события за время простоя потеряны: перечитываем всё,
     // что видно на экране, — так требует контракт бэкенда.
@@ -170,6 +172,9 @@ export const useChatRealtime = ({
 
         connection = getConnection(instance);
         connection?.bind("connected", handleReconnect);
+
+        chatScreenRealtime.enter();
+        isScreenEntered = true;
       })
       .catch((error: unknown) => {
         console.error("Чат: не удалось подключиться к Reverb", error);
@@ -178,6 +183,7 @@ export const useChatRealtime = ({
     return () => {
       isCancelled = true;
       connection?.unbind("connected", handleReconnect);
+      if (isScreenEntered) chatScreenRealtime.leave();
 
       const instance = echo;
       if (instance) {

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
 import {
   paginateHtml,
@@ -36,9 +36,11 @@ export const useAuthorshipView = ({
   // сбрасывается, когда в холст кладут тело версии, и здесь — когда с бэкенда
   // приходит обновлённый список версий, то есть после сохранения.
   const [hasLocalEdits, setHasLocalEdits] = useState(false);
-  useEffect(() => {
-    setHasLocalEdits(false);
-  }, [allVersions]);
+  const [prevVersions, setPrevVersions] = useState(allVersions);
+  if (prevVersions !== allVersions) {
+    setPrevVersions(allVersions);
+    if (hasLocalEdits) setHasLocalEdits(false);
+  }
 
   const authorship = useAuthorship(
     allVersions,

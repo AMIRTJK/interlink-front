@@ -13,6 +13,7 @@ export const PreviewPagination = ({ currentPage, total, onPrev, onNext }: IProps
   onClick={(e) => e.stopPropagation()}
 >
   <button
+    aria-label="Предыдущая страница"
     disabled={currentPage === 0}
     onClick={onPrev}
     className="p-1.5 rounded-xl text-slate-200 hover:bg-th-high disabled:opacity-30 disabled:hover:bg-transparent transition-colors"
@@ -25,6 +26,7 @@ export const PreviewPagination = ({ currentPage, total, onPrev, onNext }: IProps
   </span>
 
   <button
+    aria-label="Следующая страница"
     disabled={currentPage === total - 1}
     onClick={onNext}
     className="p-1.5 rounded-xl text-slate-200 hover:bg-th-high disabled:opacity-30 disabled:hover:bg-transparent transition-colors"

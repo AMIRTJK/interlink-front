@@ -7,9 +7,9 @@ import { WeekView } from "./WeekView";
 import { DayView } from "./DayView";
 import { CreateTaskModal } from "@features/Calendar";
 import { EventDetailsModal } from "./EventDetailsModal";
-import type { ICalendarEvent } from "@shared/lib/hooks/useCalendarEvents";
-import { useCalendarEvents } from "@shared/lib/hooks/useCalendarEvents";
-import { useCalendarView } from "@shared/lib/hooks/useCalendarView";
+import type { ICalendarEvent } from "../lib/useCalendarEvents";
+import { useCalendarEvents } from "../lib/useCalendarEvents";
+import { useCalendarView } from "../lib/useCalendarView";
 import { useMutationQuery } from "@shared/lib";
 import { ApiRoutes } from "@shared/api";
 

@@ -2,7 +2,7 @@ import { useCallback, type Dispatch, type SetStateAction } from "react";
 import type { NavigateFunction } from "react-router-dom";
 
 import { ApiRoutes } from "@shared/api";
-import { CORRESPONDENCE_INVALIDATE_KEYS } from "@shared/config";
+import { AppRoutes, CORRESPONDENCE_INVALIDATE_KEYS } from "@shared/config";
 import { buildFormData, useMutationQuery } from "@shared/lib";
 
 import { mapServerAttachment } from "../../lib/utils";
@@ -40,7 +40,7 @@ export const useDraftMutations = ({
         setAttachments(saved.map((a: any) => mapServerAttachment(a, docId)));
       else setAttachments((prev) => prev.filter((a) => !a.file));
     },
-    [id],
+    [id, setAttachments],
   );
 
   const { mutate: createDraft, isPending: isCreating } = useMutationQuery<any>({
@@ -52,10 +52,13 @@ export const useDraftMutations = ({
         syncAttachmentsAfterSave(data);
         const newId = data?.item?.id;
         if (newId)
-          navigate(`/modules/correspondence/internal/outgoing/${newId}`, {
-            replace: true,
-            state: locationState,
-          });
+          navigate(
+            AppRoutes.INTERNAL_OUTGOING_SHOW.replace(":id", String(newId)),
+            {
+              replace: true,
+              state: locationState,
+            },
+          );
       },
     },
   });

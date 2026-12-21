@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Modal, Avatar } from "antd";
 import { Users } from "lucide-react";
+import { Tooltip } from "@shared/ui";
 
 // Пользователь, совершивший действие над письмом (ответил / переслал /
 // ознакомился). Дата приходит в action_at (ответ/пересылка) либо в
@@ -63,12 +64,11 @@ export const PeopleViewer = ({
         onClick={handleOpen}
         className="group flex items-center gap-1.5 cursor-pointer hover:text-th-accent-600 transition-colors"
       >
-        <span
-          className="truncate max-w-[120px] text-gray-700 dark:text-slate-200"
-          title={firstName}
-        >
-          {firstName}
-        </span>
+        <Tooltip title={firstName}>
+          <span className="truncate max-w-[120px] text-gray-700 dark:text-slate-200">
+            {firstName}
+          </span>
+        </Tooltip>
         {othersCount > 0 && (
           <span className="flex-shrink-0 text-xs font-medium bg-th-accent-50 text-th-accent-600 px-1.5 py-0.5 rounded-md group-hover:bg-th-accent-100 transition-colors dark:bg-th-accent-900/35 dark:text-th-accent-400">
             +{othersCount}

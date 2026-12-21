@@ -37,27 +37,31 @@ export const useCompareCanvasSync = ({
     if (showVersionCompareSides && latestVersion && latestVersion.content) {
       if (lastCompareSyncRef.current === latestVersionId) return;
       lastCompareSyncRef.current = latestVersionId;
-      if (editorRef.current && editorRef.current.innerHTML !== latestVersion.content) {
-        // Раскладку применяем вместе с телом: колонка набора должна совпасть с
-        // той, в которой версия сохранялась.
-        applyDocLayout(latestVersion.layout);
-        editorRef.current.innerHTML = sanitizeHtml(latestVersion.content);
-        setEditorContent(latestVersion.content);
-        setHasLocalEdits(false);
-        if (paginateEditorRef.current) {
-          const nextPageCount = paginateEditorRef.current();
-          setPageCount(nextPageCount);
+      if (editorRef.current) {
+        const safeContent = sanitizeHtml(latestVersion.content);
+        if (editorRef.current.innerHTML !== safeContent) {
+          // Раскладку применяем вместе с телом: колонка набора должна совпасть с
+          // той, в которой версия сохранялась.
+          applyDocLayout(latestVersion.layout);
+          editorRef.current.innerHTML = safeContent;
+          setEditorContent(safeContent);
+          setHasLocalEdits(false);
+          if (paginateEditorRef.current) {
+            const nextPageCount = paginateEditorRef.current();
+            setPageCount(nextPageCount);
+          }
         }
       }
     } else if (!showVersionCompareSides) {
       // Вышли из режима сравнения — сбрасываем метку, чтобы повторный вход снова
       // подтянул актуальную версию в правый холст.
       lastCompareSyncRef.current = null;
-      if (activeVersion && activeVersion.content) {
-        if (editorRef.current && editorRef.current.innerHTML !== activeVersion.content) {
+      if (activeVersion && activeVersion.content && editorRef.current) {
+        const safeContent = sanitizeHtml(activeVersion.content);
+        if (editorRef.current.innerHTML !== safeContent) {
           applyDocLayout(activeVersion.layout);
-          editorRef.current.innerHTML = sanitizeHtml(activeVersion.content);
-          setEditorContent(activeVersion.content);
+          editorRef.current.innerHTML = safeContent;
+          setEditorContent(safeContent);
           setHasLocalEdits(false);
           if (paginateEditorRef.current) {
             const nextPageCount = paginateEditorRef.current();
@@ -72,5 +76,10 @@ export const useCompareCanvasSync = ({
     latestVersionId,
     activeVersion,
     applyDocLayout,
+    editorRef,
+    paginateEditorRef,
+    setEditorContent,
+    setHasLocalEdits,
+    setPageCount,
   ]);
 };

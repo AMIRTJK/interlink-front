@@ -1,4 +1,4 @@
-import React, { useCallback } from "react";
+import React, { useCallback, useLayoutEffect } from "react";
 
 import { cleanEditorArtifacts } from "../editorCaret";
 import { syncEditorWhitespace } from "../editorWhitespace";
@@ -43,7 +43,7 @@ export const useEditorCore = ({
     const el = editorRef.current;
     if (!el) return "<p></p>";
     return cleanEditorArtifacts(el.innerHTML) || "<p></p>";
-  }, []);
+  }, [editorRef]);
 
   // Постраничная разбивка редактора: сама раскладка живёт в paginateEditorDom,
   // здесь остаётся геометрия листа и запоминание высоты для страховки на
@@ -57,8 +57,11 @@ export const useEditorCore = ({
     });
     lastPaginatedHeightRef.current = editor.scrollHeight;
     return pages;
-  }, [CONTENT_HEIGHT, PAGE_STRIDE]);
-  paginateEditorRef.current = paginateEditor;
+  }, [CONTENT_HEIGHT, PAGE_STRIDE, editorRef, lastPaginatedHeightRef]);
+
+  useLayoutEffect(() => {
+    paginateEditorRef.current = paginateEditor;
+  }, [paginateEditor, paginateEditorRef]);
 
   const {
     canUndo,
@@ -99,7 +102,7 @@ export const useEditorCore = ({
       // кнопок вручную сразу после команды.
       refreshActiveFmt();
     },
-    [commitHistoryNow, refreshActiveFmt],
+    [commitHistoryNow, editorRef, refreshActiveFmt],
   );
 
   const handleEditorInput = useCallback(
@@ -153,7 +156,7 @@ export const useEditorCore = ({
     // результат фиксируется по compositionend (см. useEditorHistory).
     if (!native?.isComposing) commitHistoryNow(cleanHtml);
     },
-    [getCleanEditorHtml, commitHistoryNow],
+    [commitHistoryNow, editorRef, getCleanEditorHtml, setEditorContent, setHasLocalEdits],
   );
 
   // После ручной правки DOM (слияние через границу, вставка разрыва) сразу
@@ -167,7 +170,7 @@ export const useEditorCore = ({
     setEditorContent(cleanHtml);
     // Дискретная правка DOM — сразу отдельный шаг истории изменений.
     commitHistoryNow(cleanHtml);
-  }, [paginateEditor, getCleanEditorHtml, commitHistoryNow]);
+  }, [commitHistoryNow, editorRef, getCleanEditorHtml, paginateEditor, setEditorContent, setPageCount]);
 
   const handleFontSize = (size: string) => {
     setShowFontSizeDropdown(false);

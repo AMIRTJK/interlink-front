@@ -216,13 +216,3 @@ export const CHAT_PERMISSIONS = {
   GROUP_MANAGE: "chat.group.manage",
   DELETE: "chat.delete",
 } as const;
-
-export const STORY_IMAGES = [
-  "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=300&q=80",
-  "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=300&q=80",
-  "https://images.unsplash.com/photo-1501854140801-50d01698950b?w=300&q=80",
-  "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=300&q=80",
-  "https://images.unsplash.com/photo-1472214103451-9374bd1c798e?w=300&q=80",
-  "https://images.unsplash.com/photo-1433086966358-54859d0ed716?w=300&q=80",
-  "https://images.unsplash.com/photo-1426604966848-d7adac402bff?w=300&q=80",
-];

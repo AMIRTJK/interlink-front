@@ -96,7 +96,7 @@ export function RoleDrawerPermModules({
                       <span
                         style={{
                           fontSize: 12,
-                          color: sp.value ? T.textPrimary : "#94A3B8",
+                          color: sp.value ? T.textPrimary : T.textFaint,
                           fontWeight: sp.value ? 500 : 400,
                         }}
                       >
@@ -153,7 +153,7 @@ export function RoleDrawerPermModules({
                             <span
                               style={{
                                 fontSize: 11,
-                                color: csp.value ? T.textPrimary : "#94A3B8",
+                                color: csp.value ? T.textPrimary : T.textFaint,
                                 fontWeight: csp.value ? 500 : 400,
                               }}
                             >

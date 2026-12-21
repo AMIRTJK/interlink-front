@@ -15,7 +15,7 @@ export const PAGE_GAP = 32;
 // CreateInternalCorrespondence (таблицы, рамки, отступы), иначе предпросмотр
 // будет отличаться от того, что видно в редакторе.
 export const CONTENT_CLASS =
-  "doc-preview-content max-w-full [&_*]:max-w-full [&_*]:!whitespace-pre-wrap [&_*]:break-words [&_img]:h-auto [&_table]:w-full [&_table]:table-auto [&_table]:border-collapse [&_td]:break-words [&_td]:align-top [&_td]:border [&_td]:border-slate-300 [&_td]:px-2 [&_td]:py-1 [&_th]:break-words [&_th]:align-top [&_th]:border [&_th]:border-slate-300 [&_th]:px-2 [&_th]:py-1";
+  "doc-preview-content max-w-full [&_*]:max-w-full [&_*]:whitespace-pre-wrap! [&_*]:break-words [&_img]:h-auto [&_table]:w-full [&_table]:table-auto [&_table]:border-collapse [&_td]:break-words [&_td]:align-top [&_td]:border [&_td]:border-slate-300 [&_td]:px-2 [&_td]:py-1 [&_th]:break-words [&_th]:align-top [&_th]:border [&_th]:border-slate-300 [&_th]:px-2 [&_th]:py-1";
 
 export const contentStyle = (fontSize: number): CSSProperties => ({
   fontFamily: "Times New Roman, serif",
@@ -27,36 +27,6 @@ export const contentStyle = (fontSize: number): CSSProperties => ({
   wordBreak: "break-word",
   whiteSpace: "pre-wrap",
 });
-
-export const ATOMIC = new Set(["TABLE", "IMG", "FIGURE", "SVG", "VIDEO", "CANVAS"]);
-
-export const BLOCK_TAGS = new Set([
-  "DIV",
-  "P",
-  "H1",
-  "H2",
-  "H3",
-  "H4",
-  "H5",
-  "H6",
-  "UL",
-  "OL",
-  "LI",
-  "TABLE",
-  "BLOCKQUOTE",
-  "PRE",
-  "FIGURE",
-  "HR",
-  "SECTION",
-  "ARTICLE",
-  "HEADER",
-  "FOOTER",
-  "ASIDE",
-  "NAV",
-  "TR",
-  "THEAD",
-  "TBODY",
-]);
 
 export const PREVIEW_SCROLL_CSS = `
     .preview-scroll { scrollbar-width: thin; scrollbar-color: rgba(148,163,184,0.5) transparent; }

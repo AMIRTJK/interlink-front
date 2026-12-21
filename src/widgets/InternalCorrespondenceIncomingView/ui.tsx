@@ -1,11 +1,11 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { If, PageScrollRail, VisorInviteNoticeModal } from "@shared/ui";
 import { downloadDocumentPdf } from "./lib";
 import { EditorToolbar } from "./EditorToolbar";
 import { IncomingPreviewModal } from "./IncomingPreviewModal";
 import { FilePreviewModal } from "@features/Profile";
 import {
-  createApiFileFromAttachedFile,
+  useAttachmentPreviewFile,
   downloadAttachment,
   CORRESPONDENCE_ATTACHMENT_PREVIEW_NOTICE,
   RelatedDocsBlock,
@@ -31,6 +31,12 @@ export const InternalCorrespondenceIncomingView = ({
     number | string | null
   >(null);
 
+  const actionMenuRef = useRef<HTMLDivElement>(null);
+  const rootScrollRef = useRef<HTMLDivElement>(null);
+  const stickyHeaderRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLDivElement>(null);
+  const panelsGroupRef = useRef<HTMLDivElement>(null);
+
   const data = useIncomingViewData(item, activeVersionId);
 
   const state = useIncomingViewState({
@@ -50,14 +56,21 @@ export const InternalCorrespondenceIncomingView = ({
     seenMutate: data.seenMutate,
     activeVersionId,
     setActiveVersionId,
+    actionMenuRef,
+    rootScrollRef,
+    stickyHeaderRef,
+    canvasRef,
+    panelsGroupRef,
   });
+
+  const previewFile = useAttachmentPreviewFile(state.previewAttachment);
 
   return (
     <div
-      ref={state.rootScrollRef}
+      ref={rootScrollRef}
       className="ui-scroll-rail-host flex-1 overflow-y-auto bg-[#F8FAFC] dark:bg-th-base h-screen w-full flex flex-col"
     >
-      <PageScrollRail scrollerRef={state.rootScrollRef} />
+      <PageScrollRail scrollerRef={rootScrollRef} />
       {/* Просмотр: полноэкранное модальное окно */}
       <If is={state.showPreview}>
         <IncomingPreviewModal
@@ -92,7 +105,7 @@ export const InternalCorrespondenceIncomingView = ({
         acknowledgedUsers={data.acknowledgedUsers}
         showActionMenu={state.showActionMenu}
         onToggleActionMenu={() => state.setShowActionMenu((v) => !v)}
-        actionMenuRef={state.actionMenuRef}
+        actionMenuRef={actionMenuRef}
         visibleActionItems={data.visibleActionItems}
         onActionClick={state.handleAction}
         onDownloadPdf={() =>
@@ -127,7 +140,7 @@ export const InternalCorrespondenceIncomingView = ({
       </If>
 
       {/* Тулбар просмотра и панели разделов */}
-      <div ref={state.stickyHeaderRef} className="sticky top-0 z-[70] bg-white dark:bg-th-raised">
+      <div ref={stickyHeaderRef} className="sticky top-0 z-[70] bg-white dark:bg-th-raised">
         <EditorToolbar
           panelsInToolbar={state.panelsInToolbar}
           onTogglePanelsInToolbar={state.setPanelsInToolbar}
@@ -139,8 +152,8 @@ export const InternalCorrespondenceIncomingView = ({
       <IncomingViewCanvasPanels
         isResolvingBody={data.isResolvingBody}
         documentBody={data.documentBody}
-        canvasRef={state.canvasRef}
-        panelsGroupRef={state.panelsGroupRef}
+        canvasRef={canvasRef}
+        panelsGroupRef={panelsGroupRef}
         panelsInToolbar={state.panelsInToolbar}
         signersOpen={state.signersOpen}
         openSigners={state.openSigners}
@@ -154,9 +167,7 @@ export const InternalCorrespondenceIncomingView = ({
         setShowTaskPanel={state.setShowTaskPanel}
         openTask={state.openTask}
         assignmentsCount={data.assignmentsCount}
-        isVisorsAvailable={data.isVisorsAvailable}
         visorsOpen={state.visorsOpen}
-        openVisors={state.openVisors}
         setVisorsOpen={state.setVisorsOpen}
         visors={data.visors}
         attachmentsOpen={state.attachmentsOpen}
@@ -179,7 +190,7 @@ export const InternalCorrespondenceIncomingView = ({
       {/* Модальное окно предпросмотра вложения */}
       <If is={!!state.previewAttachment}>
         <FilePreviewModal
-          file={createApiFileFromAttachedFile(state.previewAttachment!)}
+          file={previewFile}
           onClose={() => state.setPreviewAttachment(null)}
           unavailableNotice={CORRESPONDENCE_ATTACHMENT_PREVIEW_NOTICE}
         />

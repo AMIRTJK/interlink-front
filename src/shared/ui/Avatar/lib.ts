@@ -1,8 +1,4 @@
-const API_HOST = (
-  (typeof import.meta !== "undefined" &&
-    (import.meta as any).env?.VITE_API_URL) ||
-  ""
-).replace(/\/+$/, "");
+const API_HOST = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
 
 export const resolvePhotoUrl = (raw?: string | null): string => {
   if (!raw || typeof raw !== "string") return "";

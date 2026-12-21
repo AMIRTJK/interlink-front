@@ -13,6 +13,7 @@ import type { TIncomingPreviewState } from "./useIncomingPreviewState";
 
 interface IProps {
   state: TIncomingPreviewState;
+  panelsGroupRef: React.RefObject<HTMLDivElement | null>;
   panelsInToolbar: boolean;
   signatures: any[];
   approvals: any[];
@@ -24,6 +25,7 @@ interface IProps {
 
 export const PreviewSidePanels: React.FC<IProps> = ({
   state,
+  panelsGroupRef,
   panelsInToolbar,
   signatures,
   approvals,
@@ -34,7 +36,7 @@ export const PreviewSidePanels: React.FC<IProps> = ({
 }) => {
   return (
     <div
-      ref={state.panelsGroupRef}
+      ref={panelsGroupRef}
       style={{
         position: "absolute",
         top: 0,

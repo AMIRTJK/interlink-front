@@ -15,7 +15,6 @@ interface IProps {
 export const PreviewApproversQuickBar: React.FC<IProps> = ({
   previewSigners,
   previewApprovers,
-  activeApprover,
   signedCount,
   totalCount,
   onToggleApprover,
@@ -47,9 +46,9 @@ export const PreviewApproversQuickBar: React.FC<IProps> = ({
           >
             Подписывающий:
           </span>
-          {previewSigners.map((a, i) => (
+          {previewSigners.map((a) => (
             <button
-              key={`sig-${i}`}
+              key={a.id}
               type="button"
               onClick={() => onToggleApprover(a)}
               style={{
@@ -119,9 +118,9 @@ export const PreviewApproversQuickBar: React.FC<IProps> = ({
           >
             Согласующие:
           </span>
-          {previewApprovers.slice(0, 10).map((a, i) => (
+          {previewApprovers.slice(0, 10).map((a) => (
             <button
-              key={`app-${i}`}
+              key={a.id}
               type="button"
               onClick={() => onToggleApprover(a)}
               style={{

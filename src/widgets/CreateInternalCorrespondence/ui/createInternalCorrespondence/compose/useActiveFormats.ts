@@ -36,7 +36,7 @@ export const useActiveFormats = ({ editorRef, setFontSize }: TParams) => {
         return false;
       }
     };
-    let block = "";
+    let block: string;
     try {
       block = (document.queryCommandValue("formatBlock") || "").toLowerCase();
     } catch {
@@ -64,7 +64,7 @@ export const useActiveFormats = ({ editorRef, setFontSize }: TParams) => {
         keys.every((k) => prev[k] === next[k]);
       return same ? prev : next;
     });
-  }, []);
+  }, [editorRef, setFontSize]);
 
   useEffect(() => {
     document.addEventListener("selectionchange", refreshActiveFmt);

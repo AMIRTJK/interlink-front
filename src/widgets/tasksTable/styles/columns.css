@@ -19,9 +19,9 @@
 }
 
 .tasks-column.drag-over {
-  background-color: #f0f7ff; 
-  border-color: #0037AF;
-  box-shadow: 0 0 0 2px rgba(0, 55, 175, 0.1);
+  background-color: var(--th-accent-50);
+  border-color: var(--th-accent-600);
+  box-shadow: 0 0 0 2px rgb(var(--th-accent-rgb) / 0.1);
 }
 
 .tasks-column-header {
@@ -67,7 +67,7 @@
 }
 
 .add-task-btn:hover {
-  background: var(--color-primary);
+  background: var(--th-accent-600);
   color: white;
 }
 

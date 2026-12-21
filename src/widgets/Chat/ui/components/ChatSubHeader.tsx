@@ -4,6 +4,7 @@ import type { Contact } from "../../model";
 import { Translations } from "../../lib/translations";
 import { buildInitialsAvatar } from "../../lib/chatFormat";
 import { OnlineIndicator } from "./OnlineIndicator";
+import { Tooltip } from "@shared/ui";
 
 // Шапка открытой беседы: собеседник, его статус и действия над беседой.
 
@@ -77,44 +78,58 @@ export const ChatSubHeader = ({
         </div>
       </motion.div>
       <div className="flex items-center gap-1">
-        <button
-          onClick={onToggleSearch}
-          aria-label={t.searchMessages}
-          className={`w-9 h-9 rounded-full flex items-center justify-center transition-all duration-200 ease-in-out hover:scale-110 ${showMsgSearch ? "bg-[var(--th-selected-bg)] text-[var(--th-accent-text)]" : "text-[var(--th-text-muted)] hover:bg-[var(--th-hover-bg)]"}`}
-        >
-          <Search className="w-4.5 h-4.5" />
-        </button>
-        <button
-          disabled
-          aria-label={t.simulateCall}
-          title="Звонки временно недоступны"
-          className="w-9 h-9 rounded-full flex items-center justify-center opacity-40 cursor-not-allowed text-[var(--th-text-faint)]"
-        >
-          <Phone className="w-4.5 h-4.5" />
-        </button>
-        <button
-          disabled
-          aria-label={t.videoCall}
-          title="Видеозвонки временно недоступны"
-          className="w-9 h-9 rounded-full flex items-center justify-center opacity-40 cursor-not-allowed text-[var(--th-text-faint)]"
-        >
-          <Video className="w-4.5 h-4.5" />
-        </button>
-        <button
-          disabled
-          aria-label={t.audioCall}
-          title="Аудиозвонки временно недоступны"
-          className="w-9 h-9 rounded-full flex items-center justify-center opacity-40 cursor-not-allowed text-[var(--th-text-faint)]"
-        >
-          <Phone className="w-4.5 h-4.5" />
-        </button>
-        <button
-          onClick={onToggleDrawer}
-          aria-label={t.contactInfo}
-          className={`w-9 h-9 rounded-full flex items-center justify-center transition-all duration-200 ease-in-out hover:scale-110 ${showContactDrawer ? "bg-[var(--th-selected-bg)] text-[var(--th-accent-text)]" : "text-[var(--th-text-muted)] hover:bg-[var(--th-hover-bg)]"}`}
-        >
-          <UserCog className="w-4.5 h-4.5" />
-        </button>
+        <Tooltip title={t.searchMessages}>
+          <button
+            onClick={onToggleSearch}
+            aria-label={t.searchMessages}
+            className={`w-9 h-9 rounded-full flex items-center justify-center transition-all duration-200 ease-in-out hover:scale-110 ${showMsgSearch ? "bg-[var(--th-selected-bg)] text-[var(--th-accent-text)]" : "text-[var(--th-text-muted)] hover:bg-[var(--th-hover-bg)]"}`}
+          >
+            <Search className="w-4.5 h-4.5" />
+          </button>
+        </Tooltip>
+        <Tooltip title="Звонки временно недоступны">
+          {/* Подсказку держит обёртка: у отключённой кнопки нет событий наведения. */}
+          <span className="inline-flex">
+            <button
+              disabled
+              aria-label={t.simulateCall}
+              className="w-9 h-9 rounded-full flex items-center justify-center opacity-40 cursor-not-allowed text-[var(--th-text-faint)]"
+            >
+              <Phone className="w-4.5 h-4.5" />
+            </button>
+          </span>
+        </Tooltip>
+        <Tooltip title="Видеозвонки временно недоступны">
+          <span className="inline-flex">
+            <button
+              disabled
+              aria-label={t.videoCall}
+              className="w-9 h-9 rounded-full flex items-center justify-center opacity-40 cursor-not-allowed text-[var(--th-text-faint)]"
+            >
+              <Video className="w-4.5 h-4.5" />
+            </button>
+          </span>
+        </Tooltip>
+        <Tooltip title="Аудиозвонки временно недоступны">
+          <span className="inline-flex">
+            <button
+              disabled
+              aria-label={t.audioCall}
+              className="w-9 h-9 rounded-full flex items-center justify-center opacity-40 cursor-not-allowed text-[var(--th-text-faint)]"
+            >
+              <Phone className="w-4.5 h-4.5" />
+            </button>
+          </span>
+        </Tooltip>
+        <Tooltip title={t.contactInfo}>
+          <button
+            onClick={onToggleDrawer}
+            aria-label={t.contactInfo}
+            className={`w-9 h-9 rounded-full flex items-center justify-center transition-all duration-200 ease-in-out hover:scale-110 ${showContactDrawer ? "bg-[var(--th-selected-bg)] text-[var(--th-accent-text)]" : "text-[var(--th-text-muted)] hover:bg-[var(--th-hover-bg)]"}`}
+          >
+            <UserCog className="w-4.5 h-4.5" />
+          </button>
+        </Tooltip>
       </div>
     </div>
   );
