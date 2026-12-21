@@ -1,3 +1,4 @@
+import { sanitizeHtml } from "@shared/lib";
 import { If } from "@shared/ui";
 import { IExcelSheet } from "./types";
 
@@ -44,7 +45,7 @@ export const ExcelPreview = ({
 			<div className="p-6 overflow-auto max-h-[60vh]">
 				<div
 					className="file-preview-paper xls-mode"
-					dangerouslySetInnerHTML={{ __html: htmlContent }}
+					dangerouslySetInnerHTML={{ __html: sanitizeHtml(htmlContent) }}
 				/>
 			</div>
 		</div>

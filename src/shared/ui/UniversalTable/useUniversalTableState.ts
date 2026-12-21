@@ -95,12 +95,11 @@ export function useUniversalTableState<RecordType = any, ResponseType = any>(
     filters,
   ]);
 
-  const { data, isPending, refetch } = url
-    ? useGetQuery({
-        url,
-        params,
-      })
-    : { data: undefined, isPending: false, refetch: () => {} };
+  const { data, isPending, refetch } = useGetQuery({
+    url,
+    params,
+    options: { enabled: Boolean(url) },
+  });
 
   useEffect(() => {
     const handleMove = () => refetch();

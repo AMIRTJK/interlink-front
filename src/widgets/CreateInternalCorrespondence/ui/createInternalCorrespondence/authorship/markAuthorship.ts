@@ -42,7 +42,8 @@ export const markAuthorship = (
     return { html: html || "", fragments: [] };
   }
 
-  const root = document.createElement("div");
+  // Разбираем в неактивном документе: в живом <img onerror> из чужого HTML сработал бы сразу.
+  const root = document.implementation.createHTMLDocument("").createElement("div");
   root.innerHTML = html;
 
   const fragments: IAuthorshipFragment[] = [];

@@ -1,0 +1,231 @@
+
+.modal-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+.close-btn {
+  background: #eff6ff;
+  border: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 4px;
+  color: #0044bb;
+  font-size: 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: 0.2s;
+  margin-left: auto;
+}
+.close-btn:hover {
+  background: #dbeafe;
+}
+
+.body-half {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background-color: white;
+}
+.body-left {
+  padding: 0;
+  background-color: var(--color-blue-light);
+  position: relative;
+  margin: 24px;
+  border-radius: 8px;
+}
+
+/* === ВЬЮПОРТ === */
+.viewer-viewport {
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: grab;
+  user-select: none;
+}
+.viewer-viewport.grabbing {
+  cursor: grabbing;
+  scroll-behavior: auto;
+}
+
+#viewerWrapper {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: top center;
+  background: transparent;
+  padding: 40px 20px 100px 20px;
+  margin: auto; /* Центрирование */
+}
+
+.loader {
+  border: 4px solid #f3f3f3;
+  border-top: 4px solid #0044bb;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  animation: spin 1s linear infinite;
+  margin: 50px auto;
+}
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/* === ДОКУМЕНТЫ === */
+.rendered-paper {
+  background: white;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+  padding: 40px;
+  min-height: 700px;
+  color: #000;
+  margin-bottom: 20px;
+  width: 595px;
+  max-width: 100%;
+  transform-origin: top center;
+}
+.rendered-paper.doc-mode {
+  font-family: "Times New Roman", serif;
+  line-height: 1.5;
+}
+.rendered-paper.doc-mode p {
+  margin-bottom: 12px;
+}
+.rendered-paper.doc-mode table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 10px;
+}
+.rendered-paper.doc-mode td,
+.rendered-paper.doc-mode th {
+  border: 1px solid #000;
+  padding: 4px;
+}
+
+.rendered-paper.xls-mode {
+  font-family: Arial, sans-serif;
+  font-size: 12px;
+  width: auto;
+  min-width: 500px;
+}
+.rendered-paper.xls-mode table {
+  border-collapse: collapse;
+  width: 100%;
+}
+.rendered-paper.xls-mode td,
+.rendered-paper.xls-mode th {
+  border: 1px solid #ccc;
+  padding: 5px;
+  white-space: nowrap;
+}
+.rendered-paper.xls-mode th {
+  background: #f0fdf4;
+  font-weight: bold;
+  color: #166534;
+  text-align: center;
+}
+
+#pdfCanvas {
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+  background: white;
+  display: block;
+}
+
+/* ПАНЕЛЬ УПРАВЛЕНИЯ */
+.floating-controls {
+  position: absolute;
+  bottom: 25px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: white;
+  padding: 8px 16px;
+  border-radius: 30px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  z-index: 20;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+}
+.ctrl-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ctrl-sep {
+  width: 1px;
+  height: 20px;
+  background: #dfe3e8;
+}
+.ctrl-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: var(--color-blue);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: 0.2s;
+}
+.ctrl-btn:hover {
+  background: #eef2ff;
+}
+.ctrl-btn:disabled {
+  color: #ccc;
+  cursor: default;
+  background: transparent;
+}
+.ctrl-val {
+  font-size: 13px;
+  font-weight: 600;
+  color: #333;
+  min-width: 60px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.zoom-input-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  position: relative;
+}
+.zoom-input {
+  width: 45px;
+  border: none;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+  color: #333;
+  text-align: right;
+  padding: 0;
+  outline: none;
+  -moz-appearance: textfield;
+}
+.zoom-input::-webkit-outer-spin-button,
+.zoom-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.zoom-input:focus {
+  border-bottom: 1px solid var(--color-blue);
+}
+.zoom-percent-sign {
+  font-size: 13px;
+  font-weight: 600;
+  color: #333;
+}

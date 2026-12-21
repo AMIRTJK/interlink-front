@@ -1,7 +1,7 @@
 import * as React from "react";
 import type { TableRowSelection } from "antd/es/table/interface";
 import { useGetQuery } from "@shared/lib";
-import { ApiRoutes, _axios } from "@shared/api";
+import { ApiRoutes } from "@shared/api";
 import type { IAdminUser } from "@entities/hr";
 import { useToasts } from "../../lib/useToasts";
 import type { RoleCard, ExtUser, TableUser } from "../../model";
@@ -17,6 +17,7 @@ import {
   ROLES_VIEW_MODE_STORAGE_KEY,
   type RolesViewMode,
 } from "./rolesViewModel";
+import { useRoleUserCounts } from "./useRoleUserCounts";
 
 export function useRolesViewState() {
   const { toasts, addToast, removeToast } = useToasts();
@@ -86,31 +87,8 @@ export function useRolesViewState() {
     return Array.from(set);
   }, [allPermsData, rolesList]);
 
-  // Реальный счётчик «пользователей на роль» — total из GET_USERS?role=X&per_page=1
-  const [roleUserCounts, setRoleUserCounts] = React.useState<
-    Record<string, number>
-  >({});
-  React.useEffect(() => {
-    if (rolesList.length === 0) return;
-    let cancelled = false;
-    Promise.all(
-      rolesList.map((r) =>
-        _axios
-          .get(ApiRoutes.GET_USERS, { params: { role: r.name, per_page: 1 } })
-          .then((res) => {
-            const body = res.data;
-            const total = body?.data?.total ?? body?.total ?? 0;
-            return [r.name, total] as const;
-          })
-          .catch(() => [r.name, 0] as const),
-      ),
-    ).then((results) => {
-      if (!cancelled) setRoleUserCounts(Object.fromEntries(results));
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [rolesList]);
+  const roleNames = React.useMemo(() => rolesList.map((r) => r.name), [rolesList]);
+  const roleUserCounts = useRoleUserCounts(roleNames);
 
   const roleCards: RoleCard[] = React.useMemo(
     () =>

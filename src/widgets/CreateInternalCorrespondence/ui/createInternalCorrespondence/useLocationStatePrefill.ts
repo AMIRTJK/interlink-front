@@ -5,6 +5,7 @@ import {
   type SetStateAction,
 } from "react";
 
+import { sanitizeHtml } from "@shared/lib";
 import { splitDocLayout, type DocLayout } from "./docLayout";
 
 interface IParams {
@@ -46,7 +47,7 @@ export const useLocationStatePrefill = ({
         if (layout) applyDocLayout(layout);
         setEditorContent(body);
         if (editorRef.current) {
-          editorRef.current.innerHTML = body;
+          editorRef.current.innerHTML = sanitizeHtml(body);
         }
       }
     }

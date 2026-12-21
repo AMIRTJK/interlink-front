@@ -4,6 +4,8 @@ import { ApiRoutes, _axios } from "@shared/api";
 import type { IAdminUser } from "@entities/hr";
 import type { ExtUser } from "../../model";
 import { adaptExtUser, unwrapList } from "../../lib/adapters";
+import { useOutsideMouseDown } from "../../lib/useOutsideMouseDown";
+import { useAddUserDirectories } from "./useAddUserDirectories";
 import {
   type AddUserEmployeeTab,
   type SelectedEmployee,
@@ -44,36 +46,9 @@ export function useAddUserModalState({
   >("idle");
   const [newSearching, setNewSearching] = React.useState(false);
 
-  React.useEffect(() => {
-    function handler(e: MouseEvent) {
-      if (
-        existingDropRef.current &&
-        !existingDropRef.current.contains(e.target as Node)
-      )
-        setExistingDropdownOpen(false);
-    }
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
-  }, []);
+  useOutsideMouseDown(existingDropRef, () => setExistingDropdownOpen(false));
 
-  const { data: deptsData } = useGetQuery({
-    url: ApiRoutes.GET_DEPARTMENTS,
-    useToken: true,
-    options: { refetchOnWindowFocus: false, staleTime: 30 * 60 * 1000 },
-  });
-  const { data: orgsData } = useGetQuery({
-    url: ApiRoutes.GET_ORGANIZATIONS,
-    useToken: true,
-    options: { refetchOnWindowFocus: false, staleTime: 30 * 60 * 1000 },
-  });
-  const departments = React.useMemo(
-    () => unwrapList<{ id: number; name: string }>(deptsData),
-    [deptsData],
-  );
-  const organizations = React.useMemo(
-    () => unwrapList<{ id: number; name: string }>(orgsData),
-    [orgsData],
-  );
+  const { departments, organizations } = useAddUserDirectories();
 
   const { data: searchData } = useGetQuery({
     url: ApiRoutes.GET_USERS,

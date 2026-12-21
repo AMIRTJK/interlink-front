@@ -1,3 +1,4 @@
+import { sanitizeHtml } from "@shared/lib";
 import {
   PAGE_STRIDE,
   CONTENT_WIDTH,
@@ -54,7 +55,7 @@ export const paginateHtml = (
   }
 
   const source = document.createElement("div");
-  source.innerHTML = html;
+  source.innerHTML = sanitizeHtml(html);
   source.querySelectorAll("[data-page-spacer]").forEach((n) => n.remove());
 
   let stamp: StampInfo = null;

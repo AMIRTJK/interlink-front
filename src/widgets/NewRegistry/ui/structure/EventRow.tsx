@@ -4,7 +4,7 @@ import { ExternalLink } from "lucide-react";
 import { cn } from "@shared/lib";
 import { If } from "@shared/ui";
 import { ITimelineEvent } from "../../lib/structure/types";
-import { getEventMeta, getInitials, formatDateTime } from "../../lib/structure/helpers";
+import { getEventMeta, getInitials, formatDateTime } from "../../lib/structure/index";
 import { TIMELINE_ROW_MARKER } from "../../lib/structure/compact";
 
 interface IEventRowProps {

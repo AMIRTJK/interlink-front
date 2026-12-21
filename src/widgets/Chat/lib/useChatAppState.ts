@@ -1,17 +1,18 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useCallback, useMemo, useState } from "react";
 import { useDebouncedCallback } from "@shared/lib";
 import { useChatUiState } from "./useChatUiState";
 import { useCallState } from "./useCallState";
 import { useChatData } from "./useChatData";
 import { useChatComposer, toChatId } from "./useChatComposer";
 import { useChatMessageHandlers } from "./useChatMessageHandlers";
-import { useThreadReadState } from "./useThreadReadState";
 import { useTopicMove } from "./useTopicMove";
+import { useFeedEffects } from "./useFeedEffects";
+import { useMessageNavigation } from "./useMessageNavigation";
+import { useFeedScroll } from "./useFeedScroll";
+import { useContactsWithThreadUnread } from "./useContactsWithThreadUnread";
 import { ME, type IChatLabels } from "./chatMappers";
 import { canDeleteForEveryone } from "./chatPermissions";
-import { getCachedThreadCounts } from "../api/chatMessageCache";
-import type { Contact } from "../model";
+
 
 // Композиция чата: UI-состояние (useChatUiState) + серверные данные (useChatData)
 // + обработчики, связывающие одно с другим. Разметку рисует ChatApp.
@@ -60,8 +61,7 @@ export const useChatAppState = (
   });
 
   // Лента — только сообщения выбранного топика.
-  const { activeConversationId, topics, messages } = data;
-  const { activeTopicId, isActiveClosed } = topics;
+  const { topics, messages } = data;
   const topicMove = useTopicMove(topics, messages);
   const composer = useChatComposer(ui, data);
   const handlers = useChatMessageHandlers(ui, data, messages);
@@ -101,183 +101,17 @@ export const useChatAppState = (
     [deletingMsg, data.activeContact],
   );
 
-  /* ===================== ЭФФЕКТЫ ЛЕНТЫ ===================== */
-
-  const { scrollRef, messageRefs, searchMatchIndex } = ui;
-
-  const prevConversationIdRef = useRef<number | null>(null);
-  const prevTopicIdRef = useRef(activeTopicId);
-  const prevMessagesLengthRef = useRef<number>(0);
-  const firstMessageIdRef = useRef<string | number | undefined>(undefined);
-  const prevScrollHeightRef = useRef<number>(0);
-
-  useLayoutEffect(() => {
-    const node = scrollRef.current;
-    if (!node) return;
-
-    // Смена топика — это как открыть другую беседу: начинаем с последних сообщений.
-    const isChatSwitched =
-      activeConversationId !== prevConversationIdRef.current ||
-      activeTopicId !== prevTopicIdRef.current;
-    const currentFirstId = messages[0]?.id;
-    const isPrepend =
-      !isChatSwitched &&
-      messages.length > prevMessagesLengthRef.current &&
-      prevMessagesLengthRef.current > 0 &&
-      currentFirstId !== firstMessageIdRef.current;
-
-    if (isChatSwitched) {
-      node.scrollTop = node.scrollHeight;
-    } else if (isPrepend) {
-      const deltaHeight = node.scrollHeight - prevScrollHeightRef.current;
-      if (deltaHeight > 0) {
-        node.scrollTop = node.scrollTop + deltaHeight;
-      }
-    } else if (messages.length > prevMessagesLengthRef.current) {
-      const lastMsg = messages[messages.length - 1];
-      const isFirstLoad = prevMessagesLengthRef.current === 0;
-      const isNearBottom =
-        node.scrollHeight - node.scrollTop - node.clientHeight < 180;
-      if (lastMsg?.senderId === ME || isNearBottom || isFirstLoad) {
-        node.scrollTop = node.scrollHeight;
-      }
-    }
-
-    prevConversationIdRef.current = activeConversationId;
-    prevTopicIdRef.current = activeTopicId;
-    prevMessagesLengthRef.current = messages.length;
-    firstMessageIdRef.current = currentFirstId;
-    prevScrollHeightRef.current = node.scrollHeight;
-  }, [messages, activeConversationId, activeTopicId, scrollRef]);
-
-  useEffect(() => {
-    if (!searchMatches.length || searchMatchIndex >= searchMatches.length) return;
-    messageRefs.current[searchMatches[searchMatchIndex].id]?.scrollIntoView({
-      behavior: "smooth",
-      block: "center",
-    });
-  }, [searchMatchIndex, searchMatches, messageRefs]);
+  useFeedEffects(ui, data, messages, searchMatches);
 
   const {
-    setShowContactDrawer,
-    setOpenThreadMsgId,
-    setSearchMatchIndex,
-    setReturnToMessageId,
-    setTargetHighlightedMessageId,
-  } = ui;
-  useEffect(() => {
-    setShowContactDrawer(false);
-    setOpenThreadMsgId(null);
-    setReturnToMessageId(null);
-    setTargetHighlightedMessageId(null);
-  }, [
-    activeConversationId,
-    setShowContactDrawer,
-    setOpenThreadMsgId,
-    setReturnToMessageId,
-    setTargetHighlightedMessageId,
-  ]);
-
-  // Цитата и открытая ветка принадлежат ленте прежнего топика.
-  const { setReplyingTo, setIsRecording } = ui;
-  useEffect(() => {
-    setReplyingTo(null);
-    setOpenThreadMsgId(null);
-    setReturnToMessageId(null);
-  }, [activeTopicId, setReplyingTo, setOpenThreadMsgId, setReturnToMessageId]);
-
-  // Топик закрыли во время записи голосового: отправить её уже нельзя.
-  useEffect(() => {
-    if (isActiveClosed) setIsRecording(false);
-  }, [isActiveClosed, setIsRecording]);
-
-  /* ===================== ПОИСК ПО ЛЕНТЕ И НАВИГАЦИЯ ===================== */
-
-  const highlightTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const handleJumpToMessage = useCallback(
-    (targetId: string | number, returnFromId?: string | number) => {
-      const targetStr = String(targetId);
-      const returnFromStr = returnFromId ? String(returnFromId) : null;
-      console.log("[handleJumpToMessage] EXECUTED", {
-        targetId,
-        returnFromId,
-        targetStr,
-        returnFromStr,
-        messageRefsKeys: Object.keys(messageRefs.current),
-      });
-
-      // Всегда взводим возврат к сообщению и подсветку
-      if (returnFromStr && returnFromStr !== targetStr) {
-        console.log("[handleJumpToMessage] Setting returnToMessageId:", returnFromStr);
-        setReturnToMessageId(returnFromStr);
-      }
-      console.log("[handleJumpToMessage] Setting targetHighlightedMessageId:", targetStr);
-      setTargetHighlightedMessageId(targetStr);
-
-      if (highlightTimeoutRef.current) clearTimeout(highlightTimeoutRef.current);
-      highlightTimeoutRef.current = setTimeout(() => {
-        console.log("[handleJumpToMessage] Clearing highlight for", targetStr);
-        setTargetHighlightedMessageId(null);
-      }, 3000);
-
-      // Ищем DOM узел во всех реестрах и селекторах
-      const el =
-        messageRefs.current[targetStr] ||
-        messageRefs.current[Number(targetStr)] ||
-        document.getElementById(`chat-msg-${targetStr}`) ||
-        (scrollRef.current?.querySelector(`[data-msg-id="${targetStr}"]`) as HTMLDivElement | null);
-
-      console.log("[handleJumpToMessage] Found DOM element?", Boolean(el), el);
-
-      if (el) {
-        el.scrollIntoView({ behavior: "smooth", block: "center" });
-      } else {
-        console.warn("[handleJumpToMessage] Element NOT found in DOM for ID:", targetStr);
-      }
-    },
-    [messageRefs, scrollRef, setReturnToMessageId, setTargetHighlightedMessageId],
-  );
-
-  const handleReturnToMessage = useCallback(() => {
-    const returnId = ui.returnToMessageId;
-    console.log("[handleReturnToMessage] EXECUTED, returnId:", returnId);
-    if (!returnId) return;
-
-    const returnStr = String(returnId);
-    setTargetHighlightedMessageId(returnStr);
-    setReturnToMessageId(null);
-
-    if (highlightTimeoutRef.current) clearTimeout(highlightTimeoutRef.current);
-    highlightTimeoutRef.current = setTimeout(() => {
-      setTargetHighlightedMessageId(null);
-    }, 2000);
-
-    const el =
-      messageRefs.current[returnStr] ||
-      messageRefs.current[Number(returnStr)] ||
-      document.getElementById(`chat-msg-${returnStr}`) ||
-      (scrollRef.current?.querySelector(`[data-msg-id="${returnStr}"]`) as HTMLDivElement | null);
-
-    console.log("[handleReturnToMessage] Found return DOM element?", Boolean(el), el);
-
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
-  }, [messageRefs, scrollRef, ui.returnToMessageId, setReturnToMessageId, setTargetHighlightedMessageId]);
-
-  const handleSearchPrev = () =>
-    setSearchMatchIndex(
-      (i) => (i - 1 + searchMatches.length) % Math.max(searchMatches.length, 1),
-    );
-
-  const handleSearchNext = () =>
-    setSearchMatchIndex((i) => (i + 1) % Math.max(searchMatches.length, 1));
-
-  const handleJumpToPinned = () => {
-    if (!pinnedMessage) return;
-    handleJumpToMessage(pinnedMessage.id);
-  };
+    handleJumpToMessage,
+    handleReturnToMessage,
+    handleSearchPrev,
+    handleSearchNext,
+    handleJumpToPinned,
+    isHighlighted,
+    isCurrentMatch,
+  } = useMessageNavigation(ui, searchMatches, pinnedMessage);
 
   const { selectConversation } = data;
   const { setShowPinnedBanner } = ui;
@@ -289,82 +123,10 @@ export const useChatAppState = (
     [selectConversation, setShowPinnedBanner],
   );
 
-  const [showScrollBottom, setShowScrollBottom] = useState(false);
+  const { showScrollBottom, scrollToBottom, handleMessagesScroll } = useFeedScroll(ui, data);
 
-  const scrollToBottom = useCallback(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTo({
-        top: scrollRef.current.scrollHeight,
-        behavior: "smooth",
-      });
-      setShowScrollBottom(false);
-    }
-  }, [scrollRef]);
-
-  /** Догрузка старых сообщений при прокрутке ленты к началу и проверка кнопки "Вниз". */
-  const { hasOlder, isLoadingOlder, loadOlder } = data;
-  const handleMessagesScroll = useCallback(() => {
-    const node = scrollRef.current;
-    if (!node) return;
-
-    const isScrolledUp =
-      node.scrollHeight - node.scrollTop - node.clientHeight > 200;
-    setShowScrollBottom(isScrolledUp);
-
-    if (!hasOlder || isLoadingOlder) return;
-    if (node.scrollTop > 80) return;
-    void loadOlder();
-  }, [scrollRef, hasOlder, isLoadingOlder, loadOlder]);
-
-  const isHighlighted = (msgId: string) =>
-    Boolean(ui.msgSearchQuery.trim()) &&
-    searchMatches.some((message) => message.id === msgId);
-
-  const isCurrentMatch = (msgId: string) =>
-    searchMatches.length > 0 && searchMatches[searchMatchIndex]?.id === msgId;
-
-  const { markThreadSeen, getUnreadThreadCount } = useThreadReadState();
-  const queryClient = useQueryClient();
-
-  // Непрочитанные ответы в ветках суммируются со счётчиком основного тела чата,
-  // чтобы беседа во вкладке чатов подсвечивала новые сообщения в тредах.
-  const contacts = useMemo<Contact[]>(() => {
-    return data.contacts.map((contact) => {
-      const convId = Number(contact.id);
-      let threadUnread = 0;
-
-      getCachedThreadCounts(queryClient, convId).forEach((count, messageId) => {
-        if (count > 0) threadUnread += getUnreadThreadCount(String(messageId), count);
-      });
-
-      if (threadUnread === 0) return contact;
-      return {
-        ...contact,
-        unreadCount: (contact.unreadCount ?? 0) + threadUnread,
-      };
-    });
-    // data.messages — сигнал, что кэш лент обновился.
-  }, [
-    data.contacts,
-    data.messages,
-    getUnreadThreadCount,
-    queryClient,
-  ]);
-
-  const activeContact = useMemo<Contact | null>(() => {
-    return (
-      contacts.find((c) => c.id === String(data.activeConversationId)) ??
-      data.activeContact
-    );
-  }, [contacts, data.activeConversationId, data.activeContact]);
-
-  const totalUnread = useMemo(() => {
-    const threadUnreadTotal = contacts.reduce(
-      (sum, c) => sum + (c.unreadCount ?? 0),
-      0,
-    );
-    return Math.max(data.counters.unread_messages, threadUnreadTotal);
-  }, [contacts, data.counters.unread_messages]);
+  const { contacts, activeContact, totalUnread, markThreadSeen, getUnreadThreadCount } =
+    useContactsWithThreadUnread(data);
 
   return {
     ...ui,

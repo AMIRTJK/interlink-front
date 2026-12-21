@@ -78,7 +78,7 @@ export const useBookDocumentViewer = (isOpen: boolean) => {
         const content = await renderDOCXBuffer(buffer);
         setHtmlContent(content);
       } else if (file.type === "xls") {
-        const content = renderXLSBuffer(buffer);
+        const content = await renderXLSBuffer(buffer);
         setHtmlContent(content);
       }
     } catch (e: unknown) {

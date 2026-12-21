@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 
-import { cn } from "@shared/lib";
+import { cn, sanitizeHtml } from "@shared/lib";
 
 import {
   EDITOR_SURFACE_CLASS,
@@ -51,6 +51,7 @@ export const AuthorshipOverlay = ({
   pagePadV,
   contentHeight,
 }: IProps) => {
+  const safeHtml = useMemo(() => sanitizeHtml(html), [html]);
   const [hover, setHover] = useState<IHoverState | null>(null);
   const fragmentsRef = useRef(fragments);
   fragmentsRef.current = fragments;
@@ -117,7 +118,7 @@ export const AuthorshipOverlay = ({
           // Видимыми остаются только подложки <mark>.
           color: "transparent",
         }}
-        dangerouslySetInnerHTML={{ __html: html }}
+        dangerouslySetInnerHTML={{ __html: safeHtml }}
       />
 
       {hover && (

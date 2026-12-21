@@ -1,0 +1,91 @@
+/* Full стили */
+.full-style.ant-menu {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  border: none !important;
+  background: transparent !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  gap: 12px;
+}
+
+.full-style .ant-menu-item,
+.full-style .ant-menu-item-selected {
+  width: 188px !important;
+  height: 110px !important;
+  display: flex !important;
+  flex-direction: column;
+  justify-content: space-between !important;
+  align-items: center !important;
+  padding: 16px 8px !important;
+  margin: 0 !important;
+  border: none !important;
+  border-radius: 15px !important;
+  transition: all 0.3s ease !important;
+  background-color: white !important;
+  color: #333 !important;
+  font-size: 14px;
+  min-width: 0 !important;
+}
+
+.full-style .ant-menu-item-selected img {
+  filter: brightness(0) invert(1);
+}
+
+.full-style .ant-menu-item-selected {
+  background-color: #0037af !important;
+  color: white !important;
+  font-weight: 400;
+}
+
+.full-style .ant-menu-item-selected::after,
+.full-style .ant-menu-item::after {
+  display: none !important;
+}
+
+.full-style .ant-menu-item:hover,
+.full-style .ant-menu-item-selected:hover {
+  border: none !important;
+  border-bottom: none !important;
+}
+
+.full-style .ant-menu-item:not(.ant-menu-item-selected):hover {
+  background-color: #0037af !important;
+  color: white !important;
+  border-color: #0037af;
+}
+
+.full-style .ant-menu-item-selected:hover {
+  background-color: #0037af !important;
+  color: white !important;
+}
+
+.full-style .ant-menu-item:not(.ant-menu-item-selected):hover img {
+  filter: brightness(0) invert(1);
+}
+
+.full-style .ant-menu-item .ant-menu-title-content {
+  flex-grow: 0 !important;
+  margin: 0 !important;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.full-style .ant-menu-item .anticon {
+  flex-shrink: 0 !important;
+}
+
+body.no-animations
+  .full-style
+  .ant-menu-item:not(.ant-menu-item-selected):hover {
+  background-color: white !important;
+  color: #333 !important;
+  border: none !important;
+}
+
+body.no-animations
+  .full-style
+  .ant-menu-item:not(.ant-menu-item-selected):hover
+  img {
+  filter: none !important;
+}

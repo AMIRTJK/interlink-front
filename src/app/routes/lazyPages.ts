@@ -43,12 +43,6 @@ export const AnalyticsPage = lazy(() =>
   })),
 );
 
-export const InternalCorrespondenceReadPage = lazy(() =>
-  import("@pages/modules/correspondence/InternalCorrespondenceRead").then(
-    (m) => ({ default: m.InternalCorrespondenceRead }),
-  ),
-);
-
 export const RegistryTable = lazy(() =>
   import("@widgets/RegistryTable").then((m) => ({
     default: m.RegistryTable,

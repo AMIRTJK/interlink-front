@@ -1,0 +1,66 @@
+/* ─── Кружок статуса сообщения ───────────────────────────────────────────── */
+
+.chat-relief-tick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: rgb(var(--chat-relief-status));
+  color: #ffffff;
+}
+
+/* Ожидание отправки: тот же кружок, но приглушённый и без заливки цветом. */
+.chat-relief-tick--pending {
+  background: rgb(var(--chat-relief-grey) / 0.75);
+}
+
+/* ─── Отправка: короткий отскок кнопки ───────────────────────────────────── */
+
+@keyframes chat-relief-send-bounce {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(0.9);
+  }
+  70% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.chat-relief-action--sending {
+  animation: chat-relief-send-bounce 260ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-relief-action,
+  .chat-relief-ghost,
+  .chat-relief-tab,
+  .chat-relief-tab::after,
+  .chat-relief-card,
+  .chat-relief-card::after,
+  .chat-relief-well {
+    transition: none;
+  }
+
+  .chat-relief-action:hover:not(:disabled),
+  .chat-relief-action:active:not(:disabled),
+  .chat-relief-ghost:hover:not(:disabled),
+  .chat-relief-ghost:active:not(:disabled),
+  .chat-relief-tab:hover:not(:disabled),
+  .chat-relief-tab:active:not(:disabled),
+  .chat-relief-card:hover,
+  .chat-relief-card:active {
+    transform: none;
+  }
+
+  .chat-relief-action--sending {
+    animation: none;
+  }
+}

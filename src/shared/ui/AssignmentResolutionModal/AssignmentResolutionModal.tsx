@@ -71,7 +71,7 @@ export const AssignmentResolutionModal = ({
       centered
       width={500}
       destroyOnHidden
-      styles={{ content: { padding: "16px 20px" }, body: { padding: 0 } }}
+      styles={{ container: { padding: "16px 20px" }, body: { padding: 0 } }}
     >
       <div className="flex flex-col text-left gap-2">
         {/* Шапка: Герб + Руководитель */}

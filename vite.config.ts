@@ -1,7 +1,7 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import tailwindcss from "@tailwindcss/vite";
-import compression from "vite-plugin-compression";
+import { cspPlugin } from "./vite/cspPlugin";
 
 import path from "path";
 
@@ -13,16 +13,8 @@ process.env.BROWSER ??= process.platform === "darwin" ? "google chrome" : "chrom
 export default defineConfig({
   plugins: [
     react(),
+    cspPlugin(),
     tailwindcss(),
-    compression({
-      algorithm: "gzip",
-      ext: ".gz",
-    }),
-    compression({
-      algorithm: "brotliCompress",
-      ext: ".br",
-    }),
-
   ],
 
   server: {
@@ -48,7 +40,6 @@ export default defineConfig({
         manualChunks(id) {
           if (id.includes("node_modules")) {
             if (id.includes("antd") || id.includes("@ant-design")) return "antd-vendor";
-            if (id.includes("ckeditor5")) return "ckeditor-vendor";
             if (id.includes("react-pdf") || id.includes("pdfjs-dist")) return "pdf-vendor";
             if (id.includes("recharts")) return "charts-vendor";
             if (id.includes("framer-motion")) return "motion-vendor";

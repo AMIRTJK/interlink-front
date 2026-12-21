@@ -1,16 +1,12 @@
 import * as React from "react";
-import { useGetQuery, useMutationQuery } from "@shared/lib";
-import { ApiRoutes } from "@shared/api";
 import { getRoleColor, EXT_STATUS_CFG } from "../../theme/tokens";
 import type { ExtUser, RoleCard, PermModule, ProfileTab, ExtUserStatus } from "../../model";
 import { extractPermNames, unmapStatus, applyEffectiveState } from "../../lib/adapters";
 import { ACCESS_LEVEL_ITEMS, clonePerms, EMPTY_PERMS } from "./userProfileModalModel";
-
-const samePermList = (a: string[], b: string[]) => {
-  if (a.length !== b.length) return false;
-  const setA = new Set(a);
-  return b.every((item) => setA.has(item));
-};
+import { samePermList, isPermsOverrideDirty, toggleSubperm, collectSubpermMap, computeNextPermLists } from "./userProfileModalLib";
+import { useOutsideMouseDown } from "../../lib/useOutsideMouseDown";
+import { useUserEffectivePerms } from "./useUserEffectivePerms";
+import { useUserProfileMutations } from "./useUserProfileMutations";
 
 export function useUserProfileModalState({
   user,
@@ -25,36 +21,18 @@ export function useUserProfileModalState({
 }) {
   const [activeTab, setActiveTab] = React.useState<ProfileTab>("profile");
   const [localRoles, setLocalRoles] = React.useState<string[]>(user.roles);
-  const [selectedPermRole, setSelectedPermRole] = React.useState<string>(
-    user.roles[0] ?? "",
-  );
+  const [selectedPermRole, setSelectedPermRole] = React.useState<string>(user.roles[0] ?? "");
   const [permStaggerGen, setPermStaggerGen] = React.useState(0);
-  const [resetConfirmRole, setResetConfirmRole] = React.useState<string | null>(
-    null,
-  );
+  const [resetConfirmRole, setResetConfirmRole] = React.useState<string | null>(null);
   const [actionDropdownOpen, setActionDropdownOpen] = React.useState(false);
-  const [localStatus, setLocalStatus] = React.useState<ExtUserStatus>(
-    user.status,
-  );
-  const [overrides, setOverrides] = React.useState<
-    Record<string, PermModule[]>
-  >({});
+  const [localStatus, setLocalStatus] = React.useState<ExtUserStatus>(user.status);
+  const [overrides, setOverrides] = React.useState<Record<string, PermModule[]>>({});
   const [serverDirect, setServerDirect] = React.useState<string[]>([]);
   const [serverDenied, setServerDenied] = React.useState<string[]>([]);
   const [permsInitialized, setPermsInitialized] = React.useState(false);
   const actionDropdownRef = React.useRef<HTMLDivElement>(null);
 
-  React.useEffect(() => {
-    function handler(e: MouseEvent) {
-      if (
-        actionDropdownRef.current &&
-        !actionDropdownRef.current.contains(e.target as Node)
-      )
-        setActionDropdownOpen(false);
-    }
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
-  }, []);
+  useOutsideMouseDown(actionDropdownRef, () => setActionDropdownOpen(false));
 
   React.useEffect(() => {
     if (localRoles.length && !localRoles.includes(selectedPermRole)) {
@@ -63,19 +41,8 @@ export function useUserProfileModalState({
     }
   }, [localRoles, selectedPermRole]);
 
-  const userPermsUrl = ApiRoutes.GET_USER_PERMISSIONS.replace(":id", user.id);
-  const { data: userPermsData, isLoading: isUserPermsLoading } = useGetQuery({
-    url: userPermsUrl,
-    useToken: true,
-    options: { enabled: !!user.id, refetchOnWindowFocus: false, staleTime: 0 },
-  });
-
-  const effectivePerms = React.useMemo(() => {
-    const raw = (userPermsData?.data || userPermsData) as
-      | { effective_permissions?: unknown }
-      | undefined;
-    return new Set(extractPermNames(raw?.effective_permissions));
-  }, [userPermsData]);
+  const { userPermsUrl, userPermsData, isUserPermsLoading, effectivePerms } =
+    useUserEffectivePerms(user.id);
 
   React.useEffect(() => {
     const raw = userPermsData?.data || userPermsData;
@@ -101,45 +68,11 @@ export function useUserProfileModalState({
     return set;
   }, [localRoles, roleCards]);
 
-  const setUserRolesM = useMutationQuery({
-    url: () => ApiRoutes.SET_USER_ROLES,
-    method: "POST",
-    messages: {
-      suppressSuccessToast: true,
-      invalidate: [ApiRoutes.GET_USERS],
-    },
-  });
-
-  const updateDirectM = useMutationQuery({
-    url: () => ApiRoutes.UPDATE_USER_DIRECT_PERMISSIONS.replace(":id", user.id),
-    method: "PUT",
-    messages: {
-      suppressSuccessToast: true,
-      invalidate: [ApiRoutes.GET_USERS, userPermsUrl],
-    },
-  });
-
-  const updateDeniedM = useMutationQuery({
-    url: () => ApiRoutes.UPDATE_USER_DENIED_PERMISSIONS.replace(":id", user.id),
-    method: "PUT",
-    messages: {
-      suppressSuccessToast: true,
-      invalidate: [ApiRoutes.GET_USERS, userPermsUrl],
-    },
-  });
-
-  const updateStatusM = useMutationQuery({
-    url: () => ApiRoutes.UPDATE_USER.replace(":id", user.id),
-    method: "PUT",
-    messages: {
-      suppressSuccessToast: true,
-      invalidate: [ApiRoutes.GET_USERS],
-    },
-  });
+  const { setUserRolesM, updateDirectM, updateDeniedM, updateStatusM } =
+    useUserProfileMutations(user.id, userPermsUrl);
 
   const effectiveStatus = localStatus;
-  const statusCfg =
-    EXT_STATUS_CFG[effectiveStatus] ?? EXT_STATUS_CFG["Активен"];
+  const statusCfg = EXT_STATUS_CFG[effectiveStatus] ?? EXT_STATUS_CFG["Активен"];
   const primaryRole = localRoles[0] ?? user.roles[0] ?? "";
   const roleCfg = getRoleColor(primaryRole);
   const selectedRoleCard = roleCards.find((c) => c.name === selectedPermRole);
@@ -168,28 +101,10 @@ export function useUserProfileModalState({
   const currentOverridePerms: PermModule[] =
     overrides[selectedPermRole] ?? savedEffectivePerms;
 
-  const isDirty = React.useMemo(() => {
-    const ov = overrides[selectedPermRole];
-    if (!ov) return false;
-    for (let mIdx = 0; mIdx < ov.length; mIdx++) {
-      const oMod = ov[mIdx];
-      const dMod = savedEffectivePerms[mIdx];
-      if (!dMod) return true;
-      for (let pIdx = 0; pIdx < oMod.perms.length; pIdx++) {
-        const oPerm = oMod.perms[pIdx];
-        const dPerm = dMod.perms[pIdx];
-        if (!dPerm) return true;
-        if (oPerm.subperms) {
-          for (let spIdx = 0; spIdx < oPerm.subperms.length; spIdx++) {
-            const oSp = oPerm.subperms[spIdx];
-            const dSp = dPerm.subperms?.[spIdx];
-            if (!dSp || oSp.value !== dSp.value) return true;
-          }
-        }
-      }
-    }
-    return false;
-  }, [overrides, selectedPermRole, savedEffectivePerms]);
+  const isDirty = React.useMemo(
+    () => isPermsOverrideDirty(overrides[selectedPermRole], savedEffectivePerms),
+    [overrides, selectedPermRole, savedEffectivePerms],
+  );
 
   const isSubpermCustomized = (
     mIdx: number,
@@ -205,25 +120,7 @@ export function useUserProfileModalState({
 
   const handleToggleOverride = (mIdx: number, pIdx: number, spIdx: number) => {
     const base = overrides[selectedPermRole] ?? clonePerms(savedEffectivePerms);
-    const updated = base.map((m, mi) =>
-      mi !== mIdx
-        ? m
-        : {
-            ...m,
-            perms: m.perms.map((p, pi) =>
-              pi !== pIdx
-                ? p
-                : {
-                    ...p,
-                    subperms: p.subperms
-                      ? p.subperms.map((sp, si) =>
-                          si !== spIdx ? sp : { ...sp, value: !sp.value },
-                        )
-                      : p.subperms,
-                  },
-            ),
-          },
-    );
+    const updated = toggleSubperm(base, mIdx, pIdx, spIdx);
     setOverrides((prev) => ({ ...prev, [selectedPermRole]: updated }));
   };
 
@@ -240,37 +137,14 @@ export function useUserProfileModalState({
       return;
     }
 
-    const roleBaseMap = new Map<string, boolean>();
-    defaultPermsForRole.forEach((m) =>
-      m.perms.forEach((p) =>
-        p.subperms?.forEach((sp) => {
-          if (sp.name) roleBaseMap.set(sp.name, sp.value);
-        }),
-      ),
+    const roleBaseMap = collectSubpermMap(defaultPermsForRole);
+    const currentMap = collectSubpermMap(currentOverridePerms);
+    const { nextDirect, nextDenied } = computeNextPermLists(
+      roleBaseMap,
+      currentMap,
+      serverDirect,
+      serverDenied,
     );
-
-    const currentMap = new Map<string, boolean>();
-    currentOverridePerms.forEach((m) =>
-      m.perms.forEach((p) =>
-        p.subperms?.forEach((sp) => {
-          if (sp.name) currentMap.set(sp.name, sp.value);
-        }),
-      ),
-    );
-
-    const touched = new Set(roleBaseMap.keys());
-    const nextDirect = serverDirect.filter((p) => !touched.has(p));
-    const nextDenied = serverDenied.filter((p) => !touched.has(p));
-
-    touched.forEach((permName) => {
-      const roleHas = roleBaseMap.get(permName) ?? false;
-      const wantsActive = currentMap.get(permName) ?? roleHas;
-      if (wantsActive && !roleHas) {
-        nextDirect.push(permName);
-      } else if (!wantsActive && roleHas) {
-        nextDenied.push(permName);
-      }
-    });
 
     const directChanged = !samePermList(serverDirect, nextDirect);
     const deniedChanged = !samePermList(serverDenied, nextDenied);

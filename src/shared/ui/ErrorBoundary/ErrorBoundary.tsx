@@ -1,5 +1,6 @@
 import { Component, ReactNode, ErrorInfo } from "react";
 import { AppRoutes } from "@shared/config";
+import { tokenControl } from "@shared/lib/tokenControl";
 
 interface IProps {
   children: ReactNode;
@@ -21,7 +22,7 @@ export class ErrorBoundary extends Component<IProps, IState> {
 
   public componentDidCatch(error: Error, _errorInfo: ErrorInfo) {
     if (error.name === "NotFoundError" || error.message?.includes("insertBefore")) {
-      const token = localStorage.getItem("token");
+      const token = tokenControl.get();
       if (!token && window.location.pathname !== AppRoutes.LOGIN) {
         window.location.replace(AppRoutes.LOGIN);
       }

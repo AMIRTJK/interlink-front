@@ -9,3 +9,5 @@ export * from "./queryClient";
 export * from "./toast";
 export * from "./correspondenceBackRoute";
 
+export * from "./sanitizeHtml";
+export * from "./spreadsheet";

@@ -53,7 +53,7 @@ export const RecipientsViewer = ({ data }: RecipientsViewerProps) => {
     setIsModalOpen(true);
   };
 
-  const handleClose = (e?: React.MouseEvent) => {
+  const handleClose = (e?: React.SyntheticEvent) => {
     e?.stopPropagation();
     setIsModalOpen(false);
   };

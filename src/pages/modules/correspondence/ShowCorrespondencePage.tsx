@@ -12,7 +12,6 @@ import {
   useGetQuery,
   determineCorrespondenceBackRoute,
 } from "@shared/lib";
-import { InternalCorrespondece } from "@widgets/InternalCorrespondece";
 import { CreateInternalCorrespondence } from "@widgets/CreateInternalCorrespondence";
 import { InternalCorrespondenceIncomingView } from "@widgets/InternalCorrespondenceIncomingView";
 

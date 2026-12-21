@@ -1,10 +1,11 @@
 import * as React from "react";
-import { X, Check } from "lucide-react";
-import { T, cancelBtnStyle } from "../theme/tokens";
+import { T } from "../theme/tokens";
 import type { ExtUser } from "../model";
 import { useAddUserModalState } from "./addUserModal/useAddUserModalState";
 import { AddUserEmployeeSelection } from "./addUserModal/AddUserEmployeeSelection";
 import { AddUserFormFields } from "./addUserModal/AddUserFormFields";
+import { AddUserModalHeader } from "./addUserModal/AddUserModalHeader";
+import { AddUserModalFooter } from "./addUserModal/AddUserModalFooter";
 
 export function AddUserModal({
   onClose,
@@ -83,57 +84,7 @@ export function AddUserModal({
           margin: "0 16px",
         }}
       >
-        {/* Header */}
-        <div
-          style={{
-            flexShrink: 0,
-            padding: "0 24px",
-            height: 64,
-            borderBottom: `1px solid ${T.border}`,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-          }}
-        >
-          <h2
-            style={{
-              margin: 0,
-              fontSize: 17,
-              fontWeight: 700,
-              color: T.textPrimary,
-              letterSpacing: "-0.02em",
-            }}
-          >
-            Добавление пользователя
-          </h2>
-          <button
-            onClick={onClose}
-            aria-label="Закрыть"
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              width: 32,
-              height: 32,
-              borderRadius: 8,
-              border: `1px solid ${T.border}`,
-              background: "transparent",
-              color: T.textSecondary,
-              cursor: "pointer",
-              flexShrink: 0,
-            }}
-            onMouseEnter={(e) => {
-              (e.currentTarget as HTMLButtonElement).style.background =
-                T.hoverBg;
-            }}
-            onMouseLeave={(e) => {
-              (e.currentTarget as HTMLButtonElement).style.background =
-                "transparent";
-            }}
-          >
-            <X size={15} />
-          </button>
-        </div>
+        <AddUserModalHeader onClose={onClose} />
 
         {/* Body */}
         <div
@@ -181,94 +132,14 @@ export function AddUserModal({
           )}
         </div>
 
-        {/* Footer */}
-        <div
-          style={{
-            flexShrink: 0,
-            padding: "0 24px",
-            height: 60,
-            borderTop: `1px solid ${T.border}`,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 12,
-            background: T.surface,
-          }}
-        >
-          <div
-            style={{
-              fontSize: 13,
-              color: T.textSecondary,
-              fontWeight: 500,
-              minWidth: 0,
-            }}
-          >
-            {selectedEmployee ? (
-              <span
-                style={{ display: "flex", alignItems: "center", gap: 7 }}
-              >
-                <span
-                  style={{
-                    width: 24,
-                    height: 24,
-                    borderRadius: "50%",
-                    background: "#EFF6FF",
-                    display: "inline-flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    fontSize: 9,
-                    fontWeight: 700,
-                    color: T.accent,
-                    flexShrink: 0,
-                  }}
-                >
-                  {formData.fio
-                    .split(" ")
-                    .map((w) => w[0])
-                    .join("")
-                    .slice(0, 2)
-                    .toUpperCase()}
-                </span>
-                <span style={{ fontWeight: 600, color: T.textPrimary }}>
-                  {formData.fio || "—"}
-                </span>
-              </span>
-            ) : (
-              <span style={{ color: "#94A3B8" }}>Сотрудник не выбран</span>
-            )}
-          </div>
-          <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
-            <button onClick={onClose} style={cancelBtnStyle}>
-              Отмена
-            </button>
-            <button
-              onClick={handleSubmit}
-              disabled={
-                !canSubmit || createUserM.isPending || setUserRolesM.isPending
-              }
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 6,
-                padding: "0 20px",
-                height: 36,
-                borderRadius: 8,
-                border: "none",
-                background: canSubmit ? T.accent : T.border,
-                color: canSubmit ? "#fff" : T.textSecondary,
-                fontSize: 13,
-                fontWeight: 600,
-                cursor: canSubmit ? "pointer" : "not-allowed",
-                fontFamily: T.font,
-                boxShadow: canSubmit ? `0 2px 8px rgb(var(--th-accent-rgb)/0.21)` : "none",
-                transition: "background 0.15s, box-shadow 0.15s",
-              }}
-            >
-              <Check size={14} />
-              <span>Добавить пользователя</span>
-            </button>
-          </div>
-        </div>
+        <AddUserModalFooter
+          onClose={onClose}
+          hasSelectedEmployee={!!selectedEmployee}
+          fio={formData.fio}
+          canSubmit={canSubmit}
+          isSubmitting={createUserM.isPending || setUserRolesM.isPending}
+          onSubmit={handleSubmit}
+        />
       </div>
     </div>
   );

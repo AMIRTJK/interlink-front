@@ -11,7 +11,7 @@
 
 Внутренний корпоративный портал: корреспонденция (внешняя/внутренняя), задачи, HR, администрирование, профиль, чат. Язык интерфейса и документации — русский.
 
-**Стек (проверено по `package.json`):** React 19 · TypeScript 5.9 (strict) · Vite 7 + SWC · TanStack Query **v4** · Ant Design 6 · Tailwind CSS 4 · react-router 7 · axios · framer-motion · lucide-react · CKEditor 5 · recharts · dayjs. Архитектура — **Feature-Sliced Design**.
+**Стек (проверено по `package.json`):** React 19 · TypeScript 5.9 (strict) · Vite 7 + SWC · TanStack Query **v4** · Ant Design 6 · Tailwind CSS 4 · react-router 7 · axios · framer-motion · lucide-react · recharts · dayjs. Архитектура — **Feature-Sliced Design**.
 
 Бэкенд — **Laravel**, отдельный репозиторий. Здесь только фронтенд.
 
@@ -224,7 +224,7 @@ const { mutate } = useMutationQuery({
 
 **Write-time — обязательны всегда, прямо здесь.** Стоят ноль при написании и дорого стоят при исправлении задним числом. Код, написанный по этому списку, не нуждается в последующей оптимизации:
 
-1. **Тяжёлое — лениво.** CKEditor, pdfjs, xlsx, mammoth, recharts, крупные модалки и целые экраны — `React.lazy` + `<Suspense>` или динамический `import()` в момент действия. Никогда статическим импортом в always-mounted коде.
+1. **Тяжёлое — лениво.** pdfjs, xlsx, mammoth, recharts, крупные модалки и целые экраны — `React.lazy` + `<Suspense>` или динамический `import()` в момент действия. Никогда статическим импортом в always-mounted коде.
 2. **Скрытое не монтируется.** Содержимое неактивной вкладки, закрытой модалки, свёрнутой панели не рендерится вовсе, а не прячется через `display: none`.
 3. **Стабильные `key`** из данных, не индекс массива.
 4. **`columns`, дефолтные объекты и массивы — вне рендера:** константа модуля или `useMemo`. Пересоздание каждый рендер убивает мемоизацию таблицы.
@@ -309,7 +309,7 @@ const { mutate } = useMutationQuery({
 
 - **Файлы-гиганты:** `widgets/CreateInternalCorrespondence/ui/CreateInternalCorrespondence.tsx` (~7300 строк), `widgets/Chat/ui/ChatApp.tsx` (~5400), `widgets/InternalCorrespondenceIncomingView/IncomingPreviewModal.tsx` (~1800), `widgets/NewRegistry/ui/RegistryLayout.tsx` (~1600). Всего 29 файлов свыше 500 строк.
 - **Дублирование реестров:** сосуществуют `widgets/RegistryTable` (старый) и `widgets/NewRegistry` (новый); в `app/routes/AppRouter.tsx` осталась закомментированная разводка между ними.
-- **Опечатки в именах, менять только вместе с задачей по этим модулям:** директория `widgets/InternalCorrespondece` (пропущена `n`), файл `pages/modules/correspondence/InternalСorrespondencePage.tsx` — с кириллической `С` в имени, из-за чего он не находится по латинскому пути.
+- **Опечатки в именах, менять только вместе с задачей по этим модулям:** файл `pages/modules/correspondence/InternalСorrespondencePage.tsx` — с кириллической `С` в имени, из-за чего он не находится по латинскому пути.
 - **Заглушки:** `formatDatesInObject` в `shared/lib/utils.ts` возвращает объект без изменений; `cn()` не разрешает конфликты Tailwind-классов, хотя `tailwind-merge` есть в зависимостях.
 - **Слои:** 13 импортов `@widgets` из `features/`, 33 глубоких импорта в обход публичного API, 3 обращения `shared` наверх — чинятся по мере касания.
 - **Пустые файлы:** `README.md` в каждом слое `src/*` — плейсхолдеры нулевой длины; корневой `README.md` — шаблон Vite.

@@ -18,7 +18,7 @@ import {
   // FileBadge,
   FileType,
 } from "lucide-react";
-import { useGetQuery, useMutationQuery, toast, tokenControl, useCurrentUser } from "@shared/lib";
+import { useGetQuery, useMutationQuery, toast, tokenControl, useCurrentUser, sanitizeHtml } from "@shared/lib";
 import { ApiRoutes } from "@shared/api";
 import { CORRESPONDENCE_INVALIDATE_KEYS } from "@shared/config";
 import {
@@ -963,7 +963,7 @@ export const CreateInternalCorrespondence = ({
         // Раскладку применяем вместе с телом: колонка набора должна совпасть с
         // той, в которой версия сохранялась.
         applyDocLayout(latestVersion.layout);
-        editorRef.current.innerHTML = latestVersion.content;
+        editorRef.current.innerHTML = sanitizeHtml(latestVersion.content);
         setEditorContent(latestVersion.content);
         setHasLocalEdits(false);
         if (paginateEditorRef.current) {
@@ -978,7 +978,7 @@ export const CreateInternalCorrespondence = ({
       if (activeVersion && activeVersion.content) {
         if (editorRef.current && editorRef.current.innerHTML !== activeVersion.content) {
           applyDocLayout(activeVersion.layout);
-          editorRef.current.innerHTML = activeVersion.content;
+          editorRef.current.innerHTML = sanitizeHtml(activeVersion.content);
           setEditorContent(activeVersion.content);
           setHasLocalEdits(false);
           if (paginateEditorRef.current) {
@@ -1007,7 +1007,7 @@ export const CreateInternalCorrespondence = ({
         // Переключение версии восстанавливает и её раскладку — иначе поля
         // остались бы от предыдущей открытой версии.
         applyDocLayout(target?.layout ?? null);
-        editorRef.current.innerHTML = content;
+        editorRef.current.innerHTML = sanitizeHtml(content);
         setEditorContent(content);
         setHasLocalEdits(false);
         if (!target?.is_selected && !finalSigner?.dsApplied) {
@@ -1387,9 +1387,6 @@ export const CreateInternalCorrespondence = ({
 
         if (id) saveDraft(requestPayload, { suppressToast: true });
       },
-
-      onError: () =>
-        setFinalSigner((prev) => (prev ? { ...prev, dsLoading: false } : null)),
     },
   });
 
@@ -2386,7 +2383,7 @@ export const CreateInternalCorrespondence = ({
       const incomingCleanHtml = cleanEditorArtifacts(targetVersion.content);
 
       if (isNewVersionId && currentCleanHtml !== incomingCleanHtml) {
-        editorRef.current.innerHTML = targetVersion.content;
+        editorRef.current.innerHTML = sanitizeHtml(targetVersion.content);
         setEditorContent(targetVersion.content);
         setHasLocalEdits(false);
         // Пагинируем синхронно, не дожидаясь rAF-цепочки от setEditorContent:

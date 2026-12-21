@@ -1,0 +1,107 @@
+/* ─── Карточка беседы ────────────────────────────────────────────────────── */
+
+.chat-relief-card {
+  position: relative;
+  /* Своя область наложения: подсветка наведения лежит слоем с z-index: -1 и
+     без неё ушла бы за собственный фон карточки. */
+  isolation: isolate;
+  background: var(--chat-relief-card-bg);
+  border: 1px solid var(--chat-relief-card-border);
+  border-radius: 14px;
+  box-shadow: var(--chat-relief-card-shadow);
+  background-clip: padding-box;
+  cursor: pointer;
+  transition:
+    transform 150ms ease-out,
+    box-shadow 150ms ease-out;
+}
+
+/* Подсветка наведения — отдельный слой с анимацией прозрачности, а не переход
+   background-color. Так она стоит ноль на кадре (композитное свойство) и, что
+   важнее, переключение светлой и тёмной темы не оставляет карточку в
+   недоигранном переходе со старым цветом. */
+.chat-relief-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--th-hover-bg);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms ease-out;
+}
+
+.chat-relief-card:hover::after,
+.chat-relief-card:focus-visible::after {
+  opacity: 1;
+}
+
+.chat-relief-card:hover {
+  transform: translateX(3px);
+}
+
+.chat-relief-card:active {
+  transform: translateX(3px) scale(0.98);
+}
+
+.chat-relief-card:focus-visible {
+  outline: 2px solid rgb(var(--chat-relief-indigo));
+  outline-offset: 2px;
+}
+
+.chat-relief-card[aria-current="true"] {
+  background: var(--chat-relief-card-active-bg);
+  border-color: var(--chat-relief-card-active-border);
+  box-shadow: var(--chat-relief-card-active-shadow);
+}
+
+/* ─── Утопленная поверхность: поиск, сводка ──────────────────────────────── */
+
+.chat-relief-well {
+  background: var(--chat-relief-well-bg);
+  border: 1px solid var(--chat-relief-well-border);
+  border-radius: 12px;
+  box-shadow: var(--chat-relief-well-shadow);
+  background-clip: padding-box;
+  /* Переход только по тени: background-color здесь приходит из токена темы, и
+     его анимация оставляла бы поле в старом цвете после смены темы. */
+  transition: box-shadow 150ms ease-out;
+}
+
+.chat-relief-well:focus-within {
+  box-shadow:
+    0 4px 14px -2px rgb(var(--chat-relief-blue) / 0.2),
+    0 0 0 2px rgb(var(--chat-relief-blue) / 0.35);
+}
+
+/* ─── Полоса прокрутки внутри оформления ─────────────────────────────────── */
+
+:root[data-chat-theme="relief"] .chat-relief-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--chat-relief-indigo) / 0.35) transparent;
+}
+
+:root[data-chat-theme="relief"] .chat-relief-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+:root[data-chat-theme="relief"] .chat-relief-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+:root[data-chat-theme="relief"] .chat-relief-scroll::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgb(var(--chat-relief-indigo) / 0.35);
+  /* Прозрачная кайма делает ползунок тоньше дорожки, не сужая саму дорожку. */
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+:root[data-chat-theme="relief"]
+  .chat-relief-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--chat-relief-indigo) / 0.55);
+  background-clip: content-box;
+}
+

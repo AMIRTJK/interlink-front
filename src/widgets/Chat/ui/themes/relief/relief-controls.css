@@ -1,0 +1,162 @@
+/* ─── Объёмная кнопка ────────────────────────────────────────────────────────
+   Цвет приходит инлайном через --chat-relief-btn-rgb: у каждой кнопки он свой.
+   Собрана как в макете: блик-градиент поверх цветной заливки, кайма светлеет
+   сверху и уходит в цвет снизу, тени — падающая, контактная и две внутренние. */
+
+.chat-relief-action {
+  --chat-relief-btn-rgb: var(--chat-relief-blue);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  color: var(--chat-relief-on-color);
+  background:
+    var(--chat-relief-btn-gloss),
+    rgb(var(--chat-relief-btn-rgb) / var(--chat-relief-btn-alpha));
+  background-clip: padding-box;
+  box-shadow:
+    0 3px 8px -1px rgb(var(--chat-relief-btn-rgb) / 0.45),
+    0 1px 2px rgb(0 0 0 / 0.12),
+    inset 0 1.5px 2px rgb(255 255 255 / 0.55),
+    inset 0 -2px 4px rgb(0 0 0 / 0.22);
+  cursor: pointer;
+  transition:
+    transform 150ms ease-out,
+    filter 150ms ease-out,
+    box-shadow 150ms ease-out,
+    opacity 150ms ease-out;
+}
+
+.chat-relief-action:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-2px) scale(1.06);
+}
+
+.chat-relief-action:active:not(:disabled) {
+  transform: translateY(0) scale(0.95);
+}
+
+.chat-relief-action:focus-visible {
+  outline: 2px solid rgb(var(--chat-relief-btn-rgb));
+  outline-offset: 2px;
+}
+
+.chat-relief-action:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Нажатое состояние (открытый поиск, раскрытая панель сведений) — вдавленная
+   кнопка: блик уходит вниз, тень становится внутренней. */
+.chat-relief-action[aria-pressed="true"]:not(:disabled) {
+  box-shadow:
+    inset 0 2px 5px rgb(0 0 0 / 0.35),
+    inset 0 -1px 2px rgb(255 255 255 / 0.2),
+    0 0 0 2px rgb(var(--chat-relief-btn-rgb) / 0.35);
+  filter: brightness(0.95);
+}
+
+/* Иконка-действие без заливки: та же механика наведения, но на прозрачном
+   фоне — для кнопок «свернуть», «закрыть», «создать беседу». */
+.chat-relief-ghost {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  color: var(--th-text-muted);
+  cursor: pointer;
+  /* Переход только по transform: цвет и фон здесь приходят из токенов темы, и
+     их анимация оставляет кнопку в старом цвете после переключения темы. */
+  transition: transform 150ms ease-out;
+}
+
+.chat-relief-ghost:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.1);
+  background: var(--th-hover-bg);
+  color: var(--th-text);
+}
+
+.chat-relief-ghost:active:not(:disabled) {
+  transform: translateY(0) scale(0.95);
+}
+
+.chat-relief-ghost:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ─── Вкладка-пилюля в шапке беседы ──────────────────────────────────────── */
+
+.chat-relief-tab {
+  --chat-relief-btn-rgb: var(--chat-relief-blue);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-radius: 20px;
+  padding: 6px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 17px;
+  color: var(--chat-relief-on-color);
+  background: rgb(var(--chat-relief-btn-rgb) / var(--chat-relief-tab-alpha));
+  cursor: pointer;
+  transition:
+    transform 150ms ease-out,
+    filter 150ms ease-out,
+    box-shadow 150ms ease-out,
+    opacity 150ms ease-out;
+}
+
+.chat-relief-tab:hover:not(:disabled) {
+  filter: brightness(1.05);
+  transform: translateY(-2px);
+}
+
+.chat-relief-tab:active:not(:disabled) {
+  transform: translateY(0) scale(0.95);
+}
+
+.chat-relief-tab:focus-visible {
+  outline: 2px solid rgb(var(--chat-relief-btn-rgb));
+  outline-offset: 2px;
+}
+
+.chat-relief-tab:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Подчёркивание активной вкладки: полоска выезжает из центра. */
+.chat-relief-tab::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  width: 38%;
+  height: 2px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.9);
+  opacity: 0;
+  transform: translateX(-50%) scaleX(0.35);
+  transition:
+    opacity 180ms ease-out,
+    transform 180ms ease-out;
+}
+
+.chat-relief-tab[aria-pressed="true"]::after {
+  opacity: 1;
+  transform: translateX(-50%) scaleX(1);
+}
+
+.chat-relief-tab[aria-pressed="true"] {
+  box-shadow:
+    inset 0 -2px 0 rgb(255 255 255 / 0.85),
+    0 5px 14px -8px rgb(0 0 0 / 0.45);
+}
+

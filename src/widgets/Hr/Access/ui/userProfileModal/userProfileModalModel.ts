@@ -107,3 +107,6 @@ export const ACTION_TRANSLATIONS: Record<string, string> = {
   export: "Экспорт",
   "logs.view": "Просмотр логов",
 };
+
+export const PERMISSIONS_PAGE_SIZE = 4;
+export const ACCESS_LEVELS_PAGE_SIZE = 6;

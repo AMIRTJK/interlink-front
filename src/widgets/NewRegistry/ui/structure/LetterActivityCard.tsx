@@ -11,7 +11,7 @@ import {
   formatDate,
   estimateStructureCount,
   filterTimelineEvents,
-} from "../../lib/structure/helpers";
+} from "../../lib/structure/index";
 import { StructureTimelinePanel } from "./StructureTimelinePanel";
 
 const STORAGE_KEY = "correspondence_open_structures";

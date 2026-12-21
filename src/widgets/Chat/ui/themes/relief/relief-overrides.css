@@ -1,0 +1,53 @@
+/* ─── Переопределения общих компонентов ленты ────────────────────────────────
+   Селектор с атрибутом специфичнее утилитарного класса Tailwind, поэтому
+   !important не нужен. */
+
+/* Пузырь макета: скругление 16px и «хвост» срезанным углом со стороны
+   отправителя — так нарисованы первые сообщения в группе. Текст засечковый. */
+:root[data-chat-theme="relief"] .chat-bubble {
+  border-radius: 16px;
+  font-family: var(--chat-relief-message-font);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+/* Срезанный угол со стороны отправителя — «хвост» пузыря в макете. Сторону
+   даёт data-mine на самом пузыре: из утилитарных классов её не достать. */
+:root[data-chat-theme="relief"] .chat-bubble[data-mine="true"] {
+  border-top-right-radius: 4px;
+}
+
+:root[data-chat-theme="relief"] .chat-bubble[data-mine="false"] {
+  border-top-left-radius: 4px;
+}
+
+/* Колонка сообщения: 480px из макета, но не шире экрана на узких окнах. */
+:root[data-chat-theme="relief"] .chat-bubble-column {
+  max-width: min(86vw, 480px);
+}
+
+/* Панель сведений и панель ветки — такие же матовые плитки, как и всё
+   остальное, а не приклеенные к беседе колонки. */
+:root[data-chat-theme="relief"] .chat-side-panel {
+  border-left: none;
+  border-radius: var(--chat-relief-radius-sm);
+  box-shadow: var(--chat-relief-panel-shadow);
+  background: var(--chat-relief-panel);
+}
+
+/* ─── Матовая панель ─────────────────────────────────────────────────────── */
+
+.chat-relief-panel {
+  background: var(--chat-relief-panel);
+  border-radius: var(--chat-relief-radius);
+  box-shadow: var(--chat-relief-panel-shadow);
+  /* Размытие из макета (80px) ставим только там, где под панелью что-то есть:
+     на сплошном фоне оно стоит кадра и ничего не даёт. */
+  backdrop-filter: blur(80px);
+}
+
+.chat-relief-panel--sm {
+  border-radius: var(--chat-relief-radius-sm);
+  backdrop-filter: blur(40px);
+}
+

@@ -1,7 +1,9 @@
 import React from "react";
-import { Users, X, Clock } from "lucide-react";
+import { X } from "lucide-react";
 import { If } from "@shared/ui";
 import { PreviewApprover } from "./incomingPreviewModalModel";
+import { PreviewDrawerHeader } from "./PreviewDrawerHeader";
+import { PreviewApproversGroup } from "./PreviewApproversGroup";
 
 interface IProps {
   isOpen: boolean;
@@ -48,42 +50,7 @@ export const PreviewFullApproversDrawer: React.FC<IProps> = ({
         zIndex: 5,
       }}
     >
-      <div
-        style={{
-          padding: "16px 20px",
-          borderBottom: "1px solid var(--icvp-border)",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-        }}
-      >
-        <span
-          style={{
-            fontWeight: 600,
-            fontSize: 14,
-            color: "var(--icvp-text)",
-            display: "flex",
-            alignItems: "center",
-            gap: 8,
-          }}
-        >
-          <Users size={16} style={{ color: "var(--th-accent-500)" }} />
-          Этапы обработки документа
-        </span>
-        <button
-          type="button"
-          onClick={onClose}
-          style={{
-            border: "none",
-            background: "transparent",
-            cursor: "pointer",
-            color: "var(--icvp-text-4)",
-            display: "flex",
-          }}
-        >
-          <X size={18} />
-        </button>
-      </div>
+      <PreviewDrawerHeader onClose={onClose} />
       <div
         style={{
           padding: "12px 20px 4px",
@@ -209,144 +176,11 @@ export const PreviewFullApproversDrawer: React.FC<IProps> = ({
         }}
       >
         <If is={filteredSigners.length > 0}>
-          <div>
-            <h4
-              style={{
-                fontSize: 10,
-                fontWeight: 700,
-                color: "var(--icvp-text-4)",
-                textTransform: "uppercase",
-                letterSpacing: "0.08em",
-                margin: "0 0 8px 4px",
-              }}
-            >
-              Подписывающий
-            </h4>
-            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-              {filteredSigners.map((a, i) => (
-                <div
-                  key={`sig-card-${i}`}
-                  style={{
-                    background: "var(--icvp-bg-subtle)",
-                    border: "1px solid var(--icvp-border)",
-                    borderRadius: 12,
-                    padding: 12,
-                  }}
-                >
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 8,
-                      marginBottom: 8,
-                    }}
-                  >
-                    <div
-                      style={{
-                        width: 32,
-                        height: 32,
-                        borderRadius: "50%",
-                        background: a.gradient,
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        color: "white",
-                        fontSize: 10,
-                        fontWeight: 700,
-                      }}
-                    >
-                      {a.initials}
-                    </div>
-                    <div>
-                      <p
-                        style={{
-                          fontWeight: 600,
-                          fontSize: 12,
-                          color: "var(--icvp-text)",
-                          margin: 0,
-                        }}
-                      >
-                        {a.name}
-                      </p>
-                      <p style={{ fontSize: 10, color: "var(--icvp-text-4)", margin: 0 }}>
-                        {a.role}
-                      </p>
-                    </div>
-                  </div>
-                  <If is={a.signed}>
-                    <div
-                      style={{
-                        background: "var(--icvp-success-bg)",
-                        border: "1px solid var(--icvp-success-border)",
-                        borderRadius: 8,
-                        padding: "8px 10px",
-                        fontSize: 10,
-                      }}
-                    >
-                      <p
-                        style={{
-                          color: "var(--icvp-success-text)",
-                          fontWeight: 700,
-                          margin: "0 0 2px",
-                          textTransform: "uppercase",
-                          fontSize: 9,
-                          letterSpacing: "0.08em",
-                        }}
-                      >
-                        ЭЦП действительна
-                      </p>
-                      <p
-                        style={{
-                          color: "var(--icvp-text)",
-                          fontWeight: 600,
-                          margin: "0 0 2px",
-                        }}
-                      >
-                        {a.name}
-                      </p>
-                      <p style={{ color: "var(--icvp-text-4)", margin: "0 0 2px" }}>
-                        {a.date}
-                      </p>
-                      <p
-                        style={{
-                          fontFamily: "monospace",
-                          color: "#94a3b8",
-                          fontSize: 8,
-                          margin: 0,
-                        }}
-                      >
-                        {a.cert}
-                      </p>
-                    </div>
-                  </If>
-                  <If is={!a.signed}>
-                    <div
-                      style={{
-                        background: "var(--icvp-warning-bg)",
-                        border: "1px solid var(--icvp-warning-border)",
-                        borderRadius: 8,
-                        padding: "8px 10px",
-                        display: "flex",
-                        alignItems: "center",
-                        gap: 6,
-                      }}
-                    >
-                      <Clock size={13} style={{ color: "#d97706" }} />
-                      <span
-                        style={{
-                          fontSize: 11,
-                          color: "var(--icvp-warning-text)",
-                          fontWeight: 500,
-                        }}
-                      >
-                        Ожидает подписи
-                      </span>
-                    </div>
-                  </If>
-                </div>
-              ))}
-            </div>
-          </div>
+          <PreviewApproversGroup
+            title="Подписывающий"
+            approvers={filteredSigners}
+            keyPrefix="sig-card"
+          />
         </If>
 
         <If is={filteredSigners.length > 0 && filteredApprovers.length > 0}>
@@ -354,144 +188,11 @@ export const PreviewFullApproversDrawer: React.FC<IProps> = ({
         </If>
 
         <If is={filteredApprovers.length > 0}>
-          <div>
-            <h4
-              style={{
-                fontSize: 10,
-                fontWeight: 700,
-                color: "var(--icvp-text-4)",
-                textTransform: "uppercase",
-                letterSpacing: "0.08em",
-                margin: "0 0 8px 4px",
-              }}
-            >
-              Согласующие
-            </h4>
-            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-              {filteredApprovers.map((a, i) => (
-                <div
-                  key={`app-card-${i}`}
-                  style={{
-                    background: "var(--icvp-bg-subtle)",
-                    border: "1px solid var(--icvp-border)",
-                    borderRadius: 12,
-                    padding: 12,
-                  }}
-                >
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 8,
-                      marginBottom: 8,
-                    }}
-                  >
-                    <div
-                      style={{
-                        width: 32,
-                        height: 32,
-                        borderRadius: "50%",
-                        background: a.gradient,
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        color: "white",
-                        fontSize: 10,
-                        fontWeight: 700,
-                      }}
-                    >
-                      {a.initials}
-                    </div>
-                    <div>
-                      <p
-                        style={{
-                          fontWeight: 600,
-                          fontSize: 12,
-                          color: "var(--icvp-text)",
-                          margin: 0,
-                        }}
-                      >
-                        {a.name}
-                      </p>
-                      <p style={{ fontSize: 10, color: "var(--icvp-text-4)", margin: 0 }}>
-                        {a.role}
-                      </p>
-                    </div>
-                  </div>
-                  <If is={a.signed}>
-                    <div
-                      style={{
-                        background: "var(--icvp-success-bg)",
-                        border: "1px solid var(--icvp-success-border)",
-                        borderRadius: 8,
-                        padding: "8px 10px",
-                        fontSize: 10,
-                      }}
-                    >
-                      <p
-                        style={{
-                          color: "var(--icvp-success-text)",
-                          fontWeight: 700,
-                          margin: "0 0 2px",
-                          textTransform: "uppercase",
-                          fontSize: 9,
-                          letterSpacing: "0.08em",
-                        }}
-                      >
-                        ЭЦП действительна
-                      </p>
-                      <p
-                        style={{
-                          color: "var(--icvp-text)",
-                          fontWeight: 600,
-                          margin: "0 0 2px",
-                        }}
-                      >
-                        {a.name}
-                      </p>
-                      <p style={{ color: "var(--icvp-text-4)", margin: "0 0 2px" }}>
-                        {a.date}
-                      </p>
-                      <p
-                        style={{
-                          fontFamily: "monospace",
-                          color: "#94a3b8",
-                          fontSize: 8,
-                          margin: 0,
-                        }}
-                      >
-                        {a.cert}
-                      </p>
-                    </div>
-                  </If>
-                  <If is={!a.signed}>
-                    <div
-                      style={{
-                        background: "var(--icvp-warning-bg)",
-                        border: "1px solid var(--icvp-warning-border)",
-                        borderRadius: 8,
-                        padding: "8px 10px",
-                        display: "flex",
-                        alignItems: "center",
-                        gap: 6,
-                      }}
-                    >
-                      <Clock size={13} style={{ color: "#d97706" }} />
-                      <span
-                        style={{
-                          fontSize: 11,
-                          color: "var(--icvp-warning-text)",
-                          fontWeight: 500,
-                        }}
-                      >
-                        Ожидает подписи
-                      </span>
-                    </div>
-                  </If>
-                </div>
-              ))}
-            </div>
-          </div>
+          <PreviewApproversGroup
+            title="Согласующие"
+            approvers={filteredApprovers}
+            keyPrefix="app-card"
+          />
         </If>
 
         <If
