@@ -99,7 +99,7 @@ export const useGetQuery = <
   }) as UseQueryResult<TSelect, any>;
 
   const isMainLoading = mainQuery.isLoading && (mainEnabled && queryOptions?.enabled !== false);
-  const isPreloadLoading = preload && preloadQuery.isLoading && tokenControl.get() !== null;
+  const isPreloadLoading = Boolean(preload) && preloadQuery.isLoading && tokenControl.get() !== null;
   const loadingState = isMainLoading || isPreloadLoading;
 
   return {

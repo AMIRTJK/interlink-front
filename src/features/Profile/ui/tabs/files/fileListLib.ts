@@ -8,7 +8,7 @@ export const downloadFile = async (file: IApiFile) => {
 			responseType: "blob",
 		});
 		const blob = new Blob([response.data], {
-			type: response.headers["content-type"],
+			type: String(response.headers["content-type"] ?? ""),
 		});
 		const url = window.URL.createObjectURL(blob);
 		const link = document.createElement("a");

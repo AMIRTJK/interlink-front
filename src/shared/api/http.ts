@@ -39,7 +39,7 @@ _axios.interceptors.request.use((config: CustomAxiosRequestConfig) => {
 
   if (!config.skipAuth) {
     if (!token) {
-      tokenControl.remove();
+      tokenControl.clearSession();
       queryClient.clear();
       if (window.location.pathname !== AppRoutes.LOGIN) {
         window.location.replace(AppRoutes.LOGIN);
@@ -57,7 +57,6 @@ _axios.interceptors.request.use((config: CustomAxiosRequestConfig) => {
     config.sessionRevision = getSessionRevision();
   }
 
-  config.headers.set("Access-Control-Allow-Origin", "*");
   return config;
 });
 
@@ -100,7 +99,7 @@ _axios.interceptors.response.use(
       !originalRequest?.url?.includes(ApiRoutes.LOGOUT)
     ) {
       toast.error("Пользователь не авторизован");
-      tokenControl.remove();
+      tokenControl.clearSession();
       queryClient.clear();
       if (window.location.pathname !== AppRoutes.LOGIN) {
         window.location.replace(AppRoutes.LOGIN);

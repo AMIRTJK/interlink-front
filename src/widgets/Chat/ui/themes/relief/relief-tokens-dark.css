@@ -1,0 +1,178 @@
+/* Тёмный режим. Переопределяем ровно тот же набор: селектор оформления
+   специфичнее `.dark`, поэтому неупомянутый токен остался бы светлым.
+
+   Макеты нарисованы только в светлой теме, поэтому тёмная выведена из них по
+   правилу: оттенок сохраняется, светлота инвертируется. Блики сверху слабее
+   (на тёмном они читаются как засветка), опорные тени — плотнее. */
+:root.dark[data-chat-theme="relief"] {
+  --th-chat-shell-bg: #0b0d12;
+  --th-chat-canvas: transparent;
+  --th-panel-bg: #14171f;
+  --th-panel-solid: #14171f;
+  --th-panel-border: rgb(255 255 255 / 0.08);
+  --th-sidebar-bg: #14171f;
+  --th-sidebar-border: rgb(255 255 255 / 0.08);
+  --th-rail-bg: #14171f;
+  --th-rail-border: rgb(255 255 255 / 0.08);
+  --th-composer-bg: #14171f;
+  --th-menu-bg: rgb(20 23 31 / 0.98);
+  --th-menu-border: rgb(255 255 255 / 0.1);
+  --th-surface-2: #1c2029;
+  --th-input-bg: #1c2029;
+  --th-input-border: transparent;
+  --th-scrim: rgb(0 0 0 / 0.65);
+
+  --th-text: #e9ebf1;
+  --th-text-muted: #a3abba;
+  --th-text-faint: #6e7789;
+
+  --th-divider: rgb(255 255 255 / 0.09);
+  --th-hover-bg: rgb(140 128 255 / 0.12);
+  --th-hover-bg-strong: rgb(140 128 255 / 0.18);
+  --th-chip-bg: #242936;
+  --th-chip-border: rgb(255 255 255 / 0.07);
+  --th-badge-unread: #7c6ff7;
+
+  --th-bubble-in-bg:
+    linear-gradient(
+      180deg,
+      rgb(255 255 255 / 0.07) 0%,
+      rgb(255 255 255 / 0.01) 40%,
+      rgb(0 0 0 / 0) 60%,
+      rgb(0 0 0 / 0.14) 100%
+    ),
+    #3a2b33;
+  --th-bubble-in-border: rgb(235 209 219 / 0.18);
+  --th-bubble-in-text: #f2ecef;
+  --th-bubble-in-shadow:
+    0 4px 12px -3px rgb(0 0 0 / 0.5), 0 1px 2px rgb(0 0 0 / 0.35),
+    inset 0 1.5px 2px rgb(255 255 255 / 0.1),
+    inset 0 -1.5px 4px rgb(0 0 0 / 0.28);
+
+  --th-bubble-out-bg:
+    linear-gradient(
+      180deg,
+      rgb(255 255 255 / 0.08) 0%,
+      rgb(255 255 255 / 0.01) 40%,
+      rgb(0 0 0 / 0) 55%,
+      rgb(0 0 0 / 0.16) 100%
+    ),
+    #2b3055;
+  --th-bubble-out-border: rgb(140 145 255 / 0.24);
+  --th-bubble-out-on-rgb: 233 235 241;
+  --th-bubble-out-shadow:
+    0 4px 12px -3px rgb(0 0 0 / 0.5), 0 1px 2px rgb(0 0 0 / 0.35),
+    inset 0 1.5px 2px rgb(255 255 255 / 0.12),
+    inset 0 -1.5px 4px rgb(0 0 0 / 0.3);
+
+  --th-shadow-soft: 0 2px 4px rgb(0 0 0 / 0.4);
+  --th-shadow-strong: 0 4px 24px rgb(0 0 0 / 0.55);
+  --th-inset-highlight: 0 0 0 0 transparent;
+  --th-glow-accent: 0 0 0 0 transparent;
+  --th-glow-out: 0 6px 18px -6px rgb(99 102 241 / 0.45);
+  --th-glow-in: 0 6px 18px -6px rgb(0 0 0 / 0.6);
+
+  --chat-relief-panel: #14171f;
+  --chat-relief-panel-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.05), 0 4px 24px rgb(0 0 0 / 0.5);
+  --chat-relief-radius: 36px;
+  --chat-relief-radius-sm: 20px;
+
+  --chat-relief-card-bg:
+    linear-gradient(
+      180deg,
+      rgb(255 255 255 / 0.06) 0%,
+      rgb(255 255 255 / 0.01) 40%,
+      rgb(0 0 0 / 0) 60%,
+      rgb(0 0 0 / 0.16) 100%
+    ),
+    #1c2029;
+  --chat-relief-card-border: rgb(255 255 255 / 0.08);
+  --chat-relief-card-shadow:
+    0 4px 12px -2px rgb(0 0 0 / 0.45), 0 2px 4px rgb(0 0 0 / 0.3),
+    inset 0 2px 4px rgb(255 255 255 / 0.06),
+    inset 0 -2px 6px rgb(0 0 0 / 0.3);
+
+  --chat-relief-card-active-bg:
+    linear-gradient(
+      180deg,
+      rgb(255 255 255 / 0.07) 0%,
+      rgb(255 255 255 / 0.01) 40%,
+      rgb(0 0 0 / 0) 60%,
+      rgb(97 84 245 / 0.16) 100%
+    ),
+    rgb(97 84 245 / 0.24);
+  --chat-relief-card-active-border: rgb(140 128 255 / 0.5);
+  --chat-relief-card-active-shadow:
+    0 6px 18px -8px rgb(97 84 245 / 0.5), 0 2px 4px rgb(0 0 0 / 0.3),
+    inset 0 2px 4px rgb(255 255 255 / 0.08),
+    inset 0 -2px 6px rgb(0 0 0 / 0.3);
+
+  --chat-relief-well-bg:
+    linear-gradient(
+      180deg,
+      rgb(255 255 255 / 0.06) 0%,
+      rgb(255 255 255 / 0.01) 40%,
+      rgb(0 0 0 / 0) 55%,
+      rgb(0 0 0 / 0.16) 100%
+    ),
+    #1c2029;
+  --chat-relief-well-border: rgb(255 255 255 / 0.09);
+  --chat-relief-well-shadow:
+    0 4px 10px -2px rgb(0 0 0 / 0.45), 0 1px 3px rgb(0 0 0 / 0.3),
+    inset 0 2px 3px rgb(255 255 255 / 0.06),
+    inset 0 -1.5px 4px rgb(0 0 0 / 0.3);
+
+  --chat-relief-composer-well: #1c2029;
+  --chat-relief-switch-bg: #232936;
+  --chat-relief-switch-shadow:
+    0 3px 8px -1px rgb(0 0 0 / 0.45), 0 1px 2px rgb(0 0 0 / 0.3),
+    inset 0 1.5px 2px rgb(255 255 255 / 0.06),
+    inset 0 -1.5px 4px rgb(0 0 0 / 0.3);
+  --chat-relief-switch-thumb: rgb(255 255 255 / 0.16);
+  --chat-relief-switch-thumb-shadow:
+    0 1px 3px rgb(0 0 0 / 0.4), inset 0 0.5px 1px rgb(255 255 255 / 0.14);
+  --chat-relief-switch-frame: rgb(122 214 226 / 0.4);
+  --chat-relief-switch-frame-active: rgb(122 214 226 / 0.85);
+  --chat-relief-switch-bar: #8c80ff;
+
+  --chat-relief-composer-line: linear-gradient(
+    90deg,
+    rgb(140 128 255 / 0) 0%,
+    rgb(140 128 255 / 0.45) 30%,
+    rgb(196 128 255 / 0.45) 70%,
+    rgb(196 128 255 / 0) 100%
+  );
+
+  --chat-relief-btn-gloss: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 0.24) 0%,
+    rgb(255 255 255 / 0.03) 45%,
+    rgb(255 255 255 / 0) 55%,
+    rgb(0 0 0 / 0.22) 100%
+  );
+  --chat-relief-btn-edge: rgb(255 255 255 / 0.18);
+  --chat-relief-on-color: #ffffff;
+
+  /* Оттенки те же, светлее на пару ступеней — на тёмном фоне исходные
+     проваливаются. */
+  --chat-relief-blue: 96 150 255;
+  --chat-relief-green: 62 200 114;
+  --chat-relief-purple: 163 120 240;
+  --chat-relief-orange: 247 163 74;
+  --chat-relief-amber: 247 195 88;
+  --chat-relief-red: 232 103 114;
+  --chat-relief-grey: 150 156 168;
+  --chat-relief-mint: 74 214 158;
+  --chat-relief-indigo: 132 120 255;
+  --chat-relief-status: 62 200 114;
+
+  --chat-relief-btn-alpha: 0.85;
+  --chat-relief-tab-alpha: 0.92;
+  --chat-relief-online: #10b981;
+  --chat-relief-offline: #6b7280;
+  --chat-relief-online-ring: #14171f;
+
+  --chat-relief-message-font: "Tinos", "Times New Roman", Georgia, serif;
+}
+

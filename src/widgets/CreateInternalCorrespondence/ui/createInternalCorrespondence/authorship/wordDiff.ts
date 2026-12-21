@@ -41,7 +41,8 @@ export const isWhitespace = (part: string) => /^\s+$/.test(part);
 
 export const extractWordTokens = (html: string | null | undefined): string[] => {
   if (typeof document === "undefined" || !html) return [];
-  const root = document.createElement("div");
+  // Разбираем в неактивном документе: в живом <img onerror> из чужого HTML сработал бы сразу.
+  const root = document.implementation.createHTMLDocument("").createElement("div");
   root.innerHTML = html;
 
   const tokens: string[] = [];

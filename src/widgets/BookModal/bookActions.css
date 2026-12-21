@@ -1,0 +1,128 @@
+
+.body-right {
+  padding: 24px;
+  border-bottom-right-radius: 10px;
+}
+.section-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 20px;
+  color: #111;
+}
+.action-links {
+  display: flex;
+  justify-content: flex-end;
+  gap: 15px;
+  margin-bottom: 20px;
+  margin-top: -35px;
+}
+.action-link {
+  font-size: 13px;
+  color: #0044bb;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.action-link:hover {
+  text-decoration: underline;
+}
+
+.attachments-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: auto;
+}
+.file-card {
+  border: 1px solid #bcc5df;
+  border-radius: 8px;
+  background: #f2f5ff;
+  height: 100px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: ease all 0.2s;
+}
+
+.file-card.active {
+  background: #eff6ff;
+  border: 1px solid #0044bb;
+}
+
+.file-card:hover {
+  background: #f0f7ff;
+  border: 1px solid #0044bb;
+}
+
+.file-icon {
+  width: 36px;
+  height: 36px;
+  background: #0044bb;
+  border-radius: 6px;
+  margin-bottom: 10px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.file-name {
+  font-size: 12px;
+  color: #0037af;
+  text-align: center;
+}
+
+.modal-footer {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+}
+.btn {
+  flex: 1;
+  height: 44px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: 0.2s;
+}
+.btn-outline-red {
+  border: 1px solid #ff4d4f;
+  background: white;
+  color: #ff4d4f;
+}
+.btn-outline-red:hover {
+  background: #fff1f0;
+}
+.btn-outline-blue {
+  border: 1px solid #0044bb;
+  background: white;
+  color: #0044bb;
+}
+.btn-outline-blue:hover {
+  background: #f0f5ff;
+}
+.btn-solid-blue {
+  background: #0044bb;
+  color: white;
+  border: none;
+}
+.btn-solid-blue:hover {
+  background: #003399;
+}
+.icon-svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}

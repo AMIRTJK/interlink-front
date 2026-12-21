@@ -1,5 +1,8 @@
+import { LOCAL_LOCK_STORAGE_KEY, SESSION_LOCK_STORAGE_KEY } from "./sessionLock/model";
+
 const TOKEN_KEY = "interlink/token";
 const USER_ID = "interlink/userId";
+const USER_DATA_KEY = "interlink/userData";
 const OUTGOING_LETTER_COUNT = "interlink/outgoingLetterCount";
 const VIEW_MODE_KEY = "interlink/viewMode";
 const DARK_MODE_KEY = "interlink/darkMode";
@@ -13,6 +16,19 @@ interface IToken {
 }
 
 export const tokenControl = {
+  // Выход или протухший сеанс: стираем всё, что относится к учётной записи,
+  // но не трогаем настройки интерфейса (тема, режим просмотра, линейка).
+  clearSession: () => {
+    [
+      TOKEN_KEY,
+      USER_ID,
+      USER_DATA_KEY,
+      OUTGOING_LETTER_COUNT,
+      SESSION_LOCK_STORAGE_KEY,
+      LOCAL_LOCK_STORAGE_KEY,
+    ].forEach((key) => localStorage.removeItem(key));
+  },
+
   // Token
   set: ({ token }: IToken) => {
     localStorage.setItem(TOKEN_KEY, token);
@@ -53,16 +69,16 @@ export const tokenControl = {
 
   // User data
   setUserData: (user: any) => {
-    localStorage.setItem("interlink/userData", JSON.stringify(user));
+    localStorage.setItem(USER_DATA_KEY, JSON.stringify(user));
   },
 
   getUserData: () => {
-    const data = localStorage.getItem("interlink/userData");
+    const data = localStorage.getItem(USER_DATA_KEY);
     return data ? JSON.parse(data) : null;
   },
 
   removeUserData: () => {
-    localStorage.removeItem("interlink/userData");
+    localStorage.removeItem(USER_DATA_KEY);
   },
 
   setViewMode: (mode: "list" | "block" | "structure") => {
@@ -123,34 +139,5 @@ export const tokenControl = {
 
   getEditorNavPaneEnabled: (): boolean => {
     return localStorage.getItem(EDITOR_NAV_PANE_KEY) === "true";
-  },
-};
-
-export interface IDocumentVersion {
-  id: string;
-  date: string;
-  authorId: string | number | null;
-  content: string;
-}
-
-export const versionControl = {
-  getVersions: (docId: string): IDocumentVersion[] => {
-    if (!docId) return [];
-    const data = localStorage.getItem(`interlink/versions_${docId}`);
-    return data ? JSON.parse(data) : [];
-  },
-
-  saveVersion: (docId: string, version: IDocumentVersion) => {
-    if (!docId) return;
-    const current = versionControl.getVersions(docId);
-    // Добавляем новую версию в начало массива
-    localStorage.setItem(
-      `interlink/versions_${docId}`,
-      JSON.stringify([version, ...current]),
-    );
-  },
-
-  clearVersions: (docId: string) => {
-    localStorage.removeItem(`interlink/versions_${docId}`);
   },
 };

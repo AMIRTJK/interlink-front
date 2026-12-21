@@ -1,17 +1,17 @@
 import * as React from "react";
 import type {
   Attachment,
-  BatchRow,
   Colleague,
   Priority,
-  SubRow,
   Task,
   TaskPayload,
   TaskStatus,
   TaskType,
-  IBatchGlobal,
 } from "../../model/types";
 import { toDateInput, toAssigneeIds } from "./createTaskViewModel";
+import { buildProtocolPayloads } from "./protocolPayloads";
+import { useProtocolAgendaState } from "./useProtocolAgendaState";
+import { useProtocolSignersState } from "./useProtocolSignersState";
 
 interface IUseCreateTaskStateProps {
   colleagues: Colleague[];
@@ -68,89 +68,8 @@ export function useCreateTaskState({
   const [titleError, setTitleError] = React.useState(false);
   const [taskType, setTaskType] = React.useState<TaskType>("personal");
 
-  // Protocol state
-  const [batchGlobal, setBatchGlobal] = React.useState<IBatchGlobal>({
-    chairmanId: "",
-    chairmanIds: [],
-    participants: [],
-    date: new Date().toISOString().split("T")[0],
-    number: "",
-  });
-  const [participantsQuery, setParticipantsQuery] = React.useState("");
-  const [participantsOpen, setParticipantsOpen] = React.useState(false);
-  const [batchRows, setBatchRows] = React.useState<BatchRow[]>([
-    {
-      id: 1,
-      title: "",
-      priority: "medium",
-      status: "new",
-      assigneeId: "",
-      assigneeIds: [],
-    },
-  ]);
-  const [subRowsMap, setSubRowsMap] = React.useState<Record<number, SubRow[]>>({});
-  const [expandedRows, setExpandedRows] = React.useState<number[]>([]);
-  const [chairmanSelectOpen, setChairmanSelectOpen] = React.useState(false);
-  const [secretaryId, setSecretaryId] = React.useState<string>("");
-  const [secretaryIds, setSecretaryIds] = React.useState<string[]>([]);
-  const [secretaryAdding, setSecretaryAdding] = React.useState(false);
-  const [secretaryQuery, setSecretaryQuery] = React.useState("");
-  const [secretaryOpen, setSecretaryOpen] = React.useState(false);
-  const [chairmanSigned, setChairmanSigned] = React.useState<string | null>(null);
-  const [secretarySigned, setSecretarySigned] = React.useState<string | null>(null);
-
-  const toggleChairman = (id: string) => {
-    setBatchGlobal((prev) => {
-      const current =
-        prev.chairmanIds && prev.chairmanIds.length > 0
-          ? prev.chairmanIds
-          : prev.chairmanId
-          ? [prev.chairmanId]
-          : [];
-      const next = current.includes(id)
-        ? current.filter((c) => c !== id)
-        : [...current, id];
-      return {
-        ...prev,
-        chairmanId: next[0] || "",
-        chairmanIds: next,
-      };
-    });
-  };
-
-  const removeChairman = (id: string) => {
-    setBatchGlobal((prev) => {
-      const current =
-        prev.chairmanIds && prev.chairmanIds.length > 0
-          ? prev.chairmanIds
-          : prev.chairmanId
-          ? [prev.chairmanId]
-          : [];
-      const next = current.filter((c) => c !== id);
-      return {
-        ...prev,
-        chairmanId: next[0] || "",
-        chairmanIds: next,
-      };
-    });
-  };
-
-  const toggleSecretary = (id: string) => {
-    setSecretaryIds((prev) => {
-      const next = prev.includes(id) ? prev.filter((s) => s !== id) : [...prev, id];
-      setSecretaryId(next[0] || "");
-      return next;
-    });
-    setSecretaryQuery("");
-  };
-
-  const removeSecretary = (id: string) => {
-    setSecretaryIds((prev) => {
-      const next = prev.filter((s) => s !== id);
-      setSecretaryId(next[0] || "");
-      return next;
-    });
-  };
+  const signers = useProtocolSignersState();
+  const agenda = useProtocolAgendaState();
 
   const handleCreateTask = async () => {
     if (!formTitle.trim()) {
@@ -188,109 +107,21 @@ export function useCreateTaskState({
     setAssigneeQuery("");
   };
 
-  const filledBatchCount = batchRows.filter((r) => r.title.trim() !== "").length;
-  const addBatchRow = () => {
-    if (batchRows.length < 20) {
-      setBatchRows((prev) => [
-        ...prev,
-        {
-          id: Date.now(),
-          title: "",
-          priority: "medium",
-          status: "new",
-          assigneeId: "",
-          assigneeIds: [],
-        },
-      ]);
-    }
-  };
-  const removeBatchRow = (id: number) => {
-    if (batchRows.length > 1) {
-      setBatchRows((prev) => prev.filter((r) => r.id !== id));
-    }
-  };
-  const updateBatchRow = (id: number, field: keyof BatchRow, value: any) => {
-    setBatchRows((prev) =>
-      prev.map((r) => (r.id === id ? { ...r, [field]: value } : r)),
-    );
-  };
-
   const handleBatchCreate = async () => {
     if (isSaving) return;
-    const filledRows = batchRows.filter((r) => r.title.trim() !== "");
+    const filledRows = agenda.batchRows.filter((r) => r.title.trim() !== "");
     if (filledRows.length === 0) return;
-    const protocolTag = batchGlobal.number.trim()
-      ? `протокол №${batchGlobal.number.trim()}`
-      : "протокол";
-    const payloads: TaskPayload[] = filledRows.map((row) => {
-      const subs = (subRowsMap[row.id] || [])
-        .map((s) => s.title.trim())
-        .filter(Boolean);
-      const description = subs.length
-        ? `Подпункты:\n${subs.map((s) => `• ${s}`).join("\n")}`
-        : "";
-      const rowAssignees =
-        row.assigneeIds && row.assigneeIds.length > 0
-          ? row.assigneeIds
-          : row.assigneeId
-          ? [row.assigneeId]
-          : [];
-      return {
-        title: row.title.trim(),
-        description,
-        status: row.status,
-        priority: row.priority,
-        due_date: batchGlobal.date || null,
-        tags: ["протокол", protocolTag].filter(
-          (t, i, arr) => arr.indexOf(t) === i,
-        ),
-        progress: 0,
-        assignees: toAssigneeIds(rowAssignees),
-      };
-    });
+    const payloads = buildProtocolPayloads(
+      filledRows,
+      agenda.subRowsMap,
+      signers.batchGlobal,
+    );
     setIsSaving(true);
     try {
       await onCreate(payloads);
     } finally {
       setIsSaving(false);
     }
-  };
-
-  const toggleRowExpand = (id: number) => {
-    setExpandedRows((prev) =>
-      prev.includes(id) ? prev.filter((r) => r !== id) : [...prev, id],
-    );
-  };
-  const addSubRow = (rowId: number) => {
-    setSubRowsMap((prev) => ({
-      ...prev,
-      [rowId]: [
-        ...(prev[rowId] || []),
-        { id: Date.now() + Math.floor(Math.random() * 1000), title: "" },
-      ],
-    }));
-  };
-  const updateSubRow = (rowId: number, subId: number, title: string) => {
-    setSubRowsMap((prev) => ({
-      ...prev,
-      [rowId]: (prev[rowId] || []).map((s) => (s.id === subId ? { ...s, title } : s)),
-    }));
-  };
-  const removeSubRow = (rowId: number, subId: number) => {
-    setSubRowsMap((prev) => ({
-      ...prev,
-      [rowId]: (prev[rowId] || []).filter((s) => s.id !== subId),
-    }));
-  };
-
-  const toggleParticipant = (id: string) => {
-    setBatchGlobal((prev) => ({
-      ...prev,
-      participants: prev.participants.includes(id)
-        ? prev.participants.filter((p) => p !== id)
-        : [...prev.participants, id],
-    }));
-    setParticipantsQuery("");
   };
 
   return {
@@ -324,46 +155,10 @@ export function useCreateTaskState({
     setTitleError,
     taskType,
     setTaskType,
-    batchGlobal,
-    setBatchGlobal,
-    participantsQuery,
-    setParticipantsQuery,
-    participantsOpen,
-    setParticipantsOpen,
-    batchRows,
-    subRowsMap,
-    expandedRows,
-    chairmanSelectOpen,
-    setChairmanSelectOpen,
-    toggleChairman,
-    removeChairman,
-    secretaryId,
-    setSecretaryId,
-    secretaryIds,
-    setSecretaryIds,
-    toggleSecretary,
-    removeSecretary,
-    secretaryAdding,
-    setSecretaryAdding,
-    secretaryQuery,
-    setSecretaryQuery,
-    secretaryOpen,
-    setSecretaryOpen,
-    chairmanSigned,
-    setChairmanSigned,
-    secretarySigned,
-    setSecretarySigned,
+    ...signers,
+    ...agenda,
     handleCreateTask,
     toggleAssignee,
-    filledBatchCount,
-    addBatchRow,
-    removeBatchRow,
-    updateBatchRow,
     handleBatchCreate,
-    toggleRowExpand,
-    addSubRow,
-    updateSubRow,
-    removeSubRow,
-    toggleParticipant,
   };
 }

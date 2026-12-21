@@ -1,5 +1,6 @@
 import "./style.css";
 import React from "react";
+import { sanitizeHtml } from "@shared/lib";
 import { BookModalProps } from "./bookModal/bookModalModel";
 import { useBookDocumentViewer } from "./bookModal/useBookDocumentViewer";
 import { BookCoverFront } from "./bookModal/BookCoverFront";
@@ -105,7 +106,7 @@ export const BookModal: React.FC<BookModalProps> = ({
                   {!isPdf && htmlContent && (
                     <div
                       className={`rendered-paper ${currentFile.type === "doc" ? "doc-mode" : "xls-mode"}`}
-                      dangerouslySetInnerHTML={{ __html: htmlContent }}
+                      dangerouslySetInnerHTML={{ __html: sanitizeHtml(htmlContent) }}
                     />
                   )}
                 </div>

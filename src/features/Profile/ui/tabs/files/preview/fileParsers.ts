@@ -1,5 +1,5 @@
 import mammoth from "mammoth";
-import * as XLSX from "xlsx";
+import { sanitizeHtml, readSpreadsheet } from "@shared/lib";
 import { _axios } from "@shared/api";
 import { toast } from "@shared/lib/toast";
 import { fetchFileBuffer, canRenderDirectly } from "./lib";
@@ -10,19 +10,14 @@ export const parseDocx = async (url: string): Promise<string> => {
 	const response = await fetchFileBuffer(url, "blob");
 	const arrayBuffer = await response.data.arrayBuffer();
 	const result = await mammoth.convertToHtml({ arrayBuffer });
-	return result.value || "<p>Пустой документ</p>";
+	return sanitizeHtml(result.value) || "<p>Пустой документ</p>";
 };
 
 export const parseXlsx = async (url: string): Promise<IExcelSheet[]> => {
 	const response = await fetchFileBuffer(url, "blob");
 	const arrayBuffer = await response.data.arrayBuffer();
-	const workbook = XLSX.read(arrayBuffer, { type: "array" });
-	if (workbook.SheetNames.length > 0) {
-		return workbook.SheetNames.map((sheetName) => ({
-			name: sheetName,
-			html: XLSX.utils.sheet_to_html(workbook.Sheets[sheetName]),
-		}));
-	}
+	const sheets = await readSpreadsheet(arrayBuffer);
+	if (sheets.length > 0) return sheets;
 	return [{ name: "Лист 1", html: "<p>Пустой Excel файл</p>" }];
 };
 
@@ -53,7 +48,7 @@ export const downloadFile = async (file: IApiFile): Promise<void> => {
 			responseType: "blob",
 		});
 		const blob = new Blob([response.data], {
-			type: response.headers["content-type"],
+			type: String(response.headers["content-type"] ?? ""),
 		});
 		const url = window.URL.createObjectURL(blob);
 		const link = document.createElement("a");

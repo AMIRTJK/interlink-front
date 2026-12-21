@@ -1,0 +1,241 @@
+
+.registry-sidebar-style
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  > .ant-menu-item,
+.registry-sidebar-style
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  > .ant-menu-submenu
+  > .ant-menu-submenu-title {
+  padding-left: 60px !important;
+}
+.registry-sidebar-style
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  > .ant-menu-item::before,
+.registry-sidebar-style
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  > .ant-menu-submenu
+  > .ant-menu-submenu-title::before {
+  background-color: #14b8a6;
+  left: 54px;
+}
+.registry-sidebar-style
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  > .ant-menu-item:hover,
+.registry-sidebar-style
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  > .ant-menu-submenu
+  > .ant-menu-submenu-title:hover {
+  background-color: rgba(20, 184, 166, 0.08) !important;
+}
+.registry-sidebar-style
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  > .ant-menu-item-selected,
+.registry-sidebar-style
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  > .ant-menu-submenu-selected
+  > .ant-menu-submenu-title {
+  background-color: rgba(20, 184, 166, 0.12) !important;
+}
+.registry-sidebar-style
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  > .ant-menu-item-selected::before,
+.registry-sidebar-style
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  > .ant-menu-submenu-selected
+  > .ant-menu-submenu-title::before {
+  box-shadow: 0 0 8px rgba(20, 184, 166, 0.4);
+}
+
+
+/* === Drag & Drop */
+
+.ant-table-row.dragging {
+  background-color: transparent !important;
+  opacity: 1 !important;
+  cursor: grabbing !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+/* Красим весь текст в синий */
+.ant-table-row.dragging td,
+.ant-table-row.dragging td a,
+.ant-table-row.dragging td span,
+.ant-table-row.dragging td div,
+.ant-table-row.dragging .ant-typography {
+  color: #1890ff !important;
+  border-bottom: none !important;
+  border-top: none !important;
+}
+
+.folder-drag-over {
+  background-color: transparent !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+
+  color: #1890ff !important;
+  font-weight: 600 !important;
+  transition: color 0.1s ease;
+}
+
+.folder-drag-over .ant-menu-title-content,
+.folder-drag-over .anticon {
+  color: #1890ff !important;
+}
+
+.folder-drag-over::after {
+  display: none !important;
+}
+
+.registry-sidebar-style.collapsed-style li.ant-menu-item,
+.registry-sidebar-style.collapsed-style div.ant-menu-submenu-title {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  padding: 0 !important;
+  width: 100% !important;
+}
+
+.registry-sidebar-style.collapsed-style .ant-menu-item .ant-menu-item-icon,
+.registry-sidebar-style.collapsed-style
+  .ant-menu-submenu-title
+  .ant-menu-item-icon {
+  min-width: auto;
+  margin: 0 !important;
+  margin-inline-end: 0 !important;
+}
+
+.registry-sidebar-style.collapsed-style .ant-menu-item .ant-menu-title-content,
+.registry-sidebar-style.collapsed-style
+  .ant-menu-submenu-title
+  .ant-menu-title-content {
+  display: none !important;
+}
+
+.ant-menu-submenu-popup {
+  max-width: 220px !important;
+}
+
+.ant-menu-submenu-popup .ant-menu {
+  max-width: 220px !important;
+  border-radius: 8px !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08) !important;
+  overflow: visible !important;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  background-color: rgba(255, 249, 249, 0.986) !important;
+  padding: 0px !important;
+}
+
+.ant-menu-submenu-popup .ant-menu-item,
+.ant-menu-submenu-popup .ant-menu-submenu-title {
+  display: flex !important;
+  align-items: center !important;
+  padding: 8px 12px !important;
+  margin-bottom: 2px !important;
+  border-radius: 6px !important;
+  height: 36px !important;
+  line-height: 20px !important;
+}
+
+.ant-menu-submenu-popup .ant-menu-title-content {
+  display: flex !important;
+  align-items: center !important;
+  flex: 1 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  padding-left: 8px !important;
+  font-size: 14px !important;
+  line-height: 20px !important;
+}

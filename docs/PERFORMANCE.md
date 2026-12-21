@@ -84,7 +84,7 @@
 
 - **Initial JS (то, что грузится до интерактива), gzip:** ≤ **200 КБ**. Это entry + vendor-критичное. Всё остальное — по требованию.
 - **Любой отдельный route-чанк, gzip:** ≤ **150 КБ**.
-- **Тяжёлые библиотеки (CKEditor, pdfjs, xlsx, recharts) — 0 КБ в initial.** Только lazy.
+- **Тяжёлые библиотеки (pdfjs, xlsx, recharts) — 0 КБ в initial.** Только lazy.
 - **CSS initial, gzip:** ≤ **50 КБ**.
 
 Зафиксируйте бюджет в CI, чтобы регресс ловился автоматически (см. §3).
@@ -183,7 +183,6 @@ build: {
           return "react-vendor";
         if (id.includes("antd") || id.includes("@ant-design") || id.includes("rc-"))
           return "antd-vendor";
-        if (id.includes("ckeditor5")) return "ckeditor-vendor";
         if (id.includes("react-pdf") || id.includes("pdfjs-dist")) return "pdf-vendor";
         if (id.includes("xlsx")) return "xlsx-vendor";
         if (id.includes("mammoth")) return "mammoth-vendor";
@@ -235,7 +234,7 @@ Vite по умолчанию вставляет `<link rel="modulepreload">` д�
 
 ### 5.2. Тяжёлые библиотеки — только по требованию
 
-CKEditor, `pdfjs-dist`/`react-pdf`, `xlsx`, `mammoth`, `recharts`, `framer-motion` — это **мегабайты**. Их нельзя импортировать статически в компонентах, которые попадают в initial-граф.
+`pdfjs-dist`/`react-pdf`, `xlsx`, `mammoth`, `recharts`, `framer-motion` — это **мегабайты**. Их нельзя импортировать статически в компонентах, которые попадают в initial-граф.
 
 **Плохо:**
 
@@ -264,7 +263,7 @@ const ExportButton = ({ rows }: IProps) => {
 };
 ```
 
-Аналогично: PDF-просмотрщик, редактор CKEditor, парсер `mammoth` — грузятся только когда пользователь реально открывает соответствующий экран/модалку.
+Аналогично: PDF-просмотрщик, парсер `mammoth` — грузятся только когда пользователь реально открывает соответствующий экран/модалку.
 
 ### 5.3. Ленивые модалки, вкладки, дровера
 
@@ -863,7 +862,7 @@ const reduce = useReducedMotion(); // из framer-motion
 
 Соблюдать при разработке **каждого** нового компонента — эти пункты действуют и вне перф-цикла. Это перф-правила: они не про дизайн и не про структуру кода (§4–5 `AGENTS.md` здесь ничего не диктуют и не отменяются):
 
-1. **Ленивая загрузка тяжёлого.** Любой компонент, тянущий CKEditor / pdf / xlsx / mammoth / recharts / крупную модалку, подключается через `React.lazy` + `<Suspense>` или динамический `import()` в момент действия. Никогда — статическим импортом в always-mounted коде.
+1. **Ленивая загрузка тяжёлого.** Любой компонент, тянущий pdf / xlsx / mammoth / recharts / крупную модалку, подключается через `React.lazy` + `<Suspense>` или динамический `import()` в момент действия. Никогда — статическим импортом в always-mounted коде.
 2. **Стабильные `key`.** В списках — id из данных, не индекс.
 3. **Нет создания объектов/функций/массивов в JSX-пропсах** без мемоизации, если они уходят в мемоизированные/тяжёлые дети (`useMemo`/`useCallback`/константа модуля). Пока не подключён React Compiler.
 4. **`React.memo` для тяжёлых детей**, получающих стабильные пропсы; колбэки к ним — через `useCallback`.
@@ -887,7 +886,7 @@ const reduce = useReducedMotion(); // из framer-motion
 
 ### 📦 Бандл и загрузка
 - [ ] Прогнал `visualizer` — нет неожиданно больших/дублированных чанков.
-- [ ] Тяжёлые библиотеки (CKEditor/pdf/xlsx/mammoth/recharts/framer-motion) **не попали в initial-граф**.
+- [ ] Тяжёлые библиотеки (pdf/xlsx/mammoth/recharts/framer-motion) **не попали в initial-граф**.
 - [ ] Новые страницы/модалки подключены через `React.lazy`/динамический `import()`.
 - [ ] Initial JS (gzip) в рамках бюджета (≤ ~200 КБ); route-чанк ≤ ~150 КБ.
 - [ ] Нет статических импортов «барелей целиком» и `import * as` тяжёлых пакетов.

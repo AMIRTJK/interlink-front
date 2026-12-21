@@ -5,6 +5,7 @@ import { tokenControl } from "@shared/lib";
 import { Suspense } from "react";
 import { Loader } from "@shared/ui/Loader";
 import PrivateRoute from "./PrivateRoute";
+import { InternalReadRedirect } from "./InternalReadRedirect";
 import WelcomeRoute from "./WelcomeRoute";
 import { TabNavigation } from "@widgets/TabNavigation/ui/TabNavigation";
 import {
@@ -23,7 +24,6 @@ import {
   TasksPage,
   CalendarPage,
   AnalyticsPage,
-  InternalCorrespondenceReadPage,
   RegistryTable,
   NewRegistry,
   CorrespondencePage,
@@ -175,11 +175,7 @@ export const AppRouter = () => {
                 <Route path="internal">
                   <Route
                     path="read/:id"
-                    element={
-                      <Suspense fallback={<Loader fullScreen />}>
-                        <InternalCorrespondenceReadPage />
-                      </Suspense>
-                    }
+                    element={<InternalReadRedirect />}
                   />
                   <Route index element={<Navigate to="incoming" replace />} />
                   <Route path="folder/:id">

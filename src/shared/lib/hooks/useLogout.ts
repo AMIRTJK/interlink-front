@@ -11,7 +11,7 @@ export const useLogout = () => {
       await _axios.post(ApiRoutes.LOGOUT);
     } catch {
     } finally {
-      tokenControl.remove();
+      tokenControl.clearSession();
       welcomeStorage.clearPending();
       queryClient.clear();
       if (window.location.pathname !== AppRoutes.LOGIN) {

@@ -1,0 +1,214 @@
+
+.registry-sidebar-style
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  > .ant-menu-item,
+.registry-sidebar-style
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  > .ant-menu-submenu
+  > .ant-menu-submenu-title {
+  padding-left: 36px !important;
+}
+.registry-sidebar-style
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  > .ant-menu-item::before,
+.registry-sidebar-style
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  > .ant-menu-submenu
+  > .ant-menu-submenu-title::before {
+  background-color: #ec4899;
+  left: 30px;
+}
+.registry-sidebar-style
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  > .ant-menu-item:hover,
+.registry-sidebar-style
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  > .ant-menu-submenu
+  > .ant-menu-submenu-title:hover {
+  background-color: rgba(236, 72, 153, 0.08) !important;
+}
+.registry-sidebar-style
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  > .ant-menu-item-selected,
+.registry-sidebar-style
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  > .ant-menu-submenu-selected
+  > .ant-menu-submenu-title {
+  background-color: rgba(236, 72, 153, 0.12) !important;
+}
+.registry-sidebar-style
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  > .ant-menu-item-selected::before,
+.registry-sidebar-style
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  > .ant-menu-submenu-selected
+  > .ant-menu-submenu-title::before {
+  box-shadow: 0 0 8px rgba(236, 72, 153, 0.4);
+}
+
+.registry-sidebar-style
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  > .ant-menu-item,
+.registry-sidebar-style
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  > .ant-menu-submenu
+  > .ant-menu-submenu-title {
+  padding-left: 48px !important;
+}
+.registry-sidebar-style
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  > .ant-menu-item::before,
+.registry-sidebar-style
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  > .ant-menu-submenu
+  > .ant-menu-submenu-title::before {
+  background-color: #f97316;
+  left: 42px;
+}
+.registry-sidebar-style
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  > .ant-menu-item:hover,
+.registry-sidebar-style
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  > .ant-menu-submenu
+  > .ant-menu-submenu-title:hover {
+  background-color: rgba(249, 115, 22, 0.08) !important;
+}
+.registry-sidebar-style
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  > .ant-menu-item-selected,
+.registry-sidebar-style
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  > .ant-menu-submenu-selected
+  > .ant-menu-submenu-title {
+  background-color: rgba(249, 115, 22, 0.12) !important;
+}
+.registry-sidebar-style
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  > .ant-menu-item-selected::before,
+.registry-sidebar-style
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  .ant-menu-submenu
+  .ant-menu-sub
+  > .ant-menu-submenu-selected
+  > .ant-menu-submenu-title::before {
+  box-shadow: 0 0 8px rgba(249, 115, 22, 0.4);
+}

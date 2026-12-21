@@ -40,3 +40,8 @@ src/widgets/NewDesignAccess/
 src/widgets/NewChatDesign/
 src/widgets/hrkm/
 messenger-redesign
+
+# Локальные настройки окружения — шаблон в .env.example
+.env
+.env.*
+!.env.example

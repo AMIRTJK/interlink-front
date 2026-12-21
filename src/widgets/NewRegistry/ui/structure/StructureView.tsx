@@ -4,7 +4,7 @@ import { EmptyState, If } from "@shared/ui";
 import { useIsDarkMode } from "@shared/lib";
 import { useDesignSettings, THEMES } from "@widgets/layout";
 import { LetterDirection } from "../../lib/structure/types";
-import { groupLettersByDate, pluralizeDocuments } from "../../lib/structure/helpers";
+import { groupLettersByDate, pluralizeDocuments } from "../../lib/structure/index";
 import { LetterActivityCard } from "./LetterActivityCard";
 
 const AnimatedStructureDivider: React.FC = () => {
