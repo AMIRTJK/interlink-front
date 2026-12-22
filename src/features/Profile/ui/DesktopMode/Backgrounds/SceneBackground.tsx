@@ -9,13 +9,16 @@ import { ParticlesBg } from "./ParticlesBg";
 import { OceanBg } from "./OceanBg";
 import { MountainsBg } from "./MountainsBg";
 import { ClockBg } from "./ClockBg";
+import { TrainJourneyBg } from "./TrainJourneyBg";
 
 interface IProps {
   scene: TDesktopScene;
   spaceVariant: TSpaceVariant;
+  isSoundOn: boolean;
+  onSoundFail: () => void;
 }
 
-export const SceneBackground = ({ scene, spaceVariant }: IProps) => {
+export const SceneBackground = ({ scene, spaceVariant, isSoundOn, onSoundFail }: IProps) => {
   switch (scene) {
     case "space":
       return <SpacePlateBg variant={spaceVariant} />;
@@ -25,6 +28,8 @@ export const SceneBackground = ({ scene, spaceVariant }: IProps) => {
       return <RainBg />;
     case "campfire":
       return <CampfireBg />;
+    case "train":
+      return <TrainJourneyBg isSoundOn={isSoundOn} onSoundFail={onSoundFail} />;
     case "newyear":
       return <NewYearBg />;
     case "particles":

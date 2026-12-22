@@ -1,8 +1,8 @@
-import { useState, type ReactNode } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { IUser } from "@entities/login";
-import { Logo } from "@shared/ui";
+import { If, Logo } from "@shared/ui";
 import { TDesktopScene, SCENES, STORAGE_SCENE_KEY, DEFAULT_SCENE } from "./model";
 import { LOCK_TEXTS } from "./lockModel";
 import { SceneBackground } from "./Backgrounds/SceneBackground";
@@ -13,6 +13,7 @@ import { HideFormButton } from "./ui/HideFormButton";
 import { useFormReveal } from "./lib/useFormReveal";
 import { usePointerActivity } from "./lib/usePointerActivity";
 import { SceneSwitcher } from "./ui/SceneSwitcher";
+import { SoundToggle } from "./ui/SoundToggle";
 import { useSpaceVariant } from "./space/lib/useSpaceVariant";
 import { SpaceVariantSwitcher } from "./space/ui/SpaceVariantSwitcher";
 
@@ -63,6 +64,9 @@ export const DesktopMode = ({ userData, isDark, headerAction, children }: IProps
     const saved = localStorage.getItem(STORAGE_SCENE_KEY) as TDesktopScene;
     return SCENES.some((s) => s.key === saved) ? saved : DEFAULT_SCENE;
   });
+  // Не запоминаем: экран блокируется и сам, и звук не должен внезапно заиграть в пустом кабинете.
+  const [isSoundOn, setIsSoundOn] = useState(false);
+  const muteSound = useCallback(() => setIsSoundOn(false), []);
   const { variant: spaceVariant, selectVariant: selectSpaceVariant } = useSpaceVariant();
 
   const lang = localStorage.getItem("lang") || "ru";
@@ -105,18 +109,24 @@ export const DesktopMode = ({ userData, isDark, headerAction, children }: IProps
       data-session-lock=""
     >
       <div className="absolute inset-0 z-0">
-        <SceneBackground scene={activeScene} spaceVariant={spaceVariant} />
+        <SceneBackground scene={activeScene} spaceVariant={spaceVariant} isSoundOn={isSoundOn} onSoundFail={muteSound} />
       </div>
 
       <header className="relative z-10 flex items-center justify-between w-full">
         <Logo
           className={`text-xl font-bold tracking-[0.25em] ${isSceneDark ? "text-white/80" : "text-slate-800/80"}`}
         />
-        {headerAction && (
-          <div onFocus={handleControlFocus} onBlur={handleControlBlur}>
-            {headerAction(isSceneDark, isControlsVisible)}
-          </div>
-        )}
+        <div className="flex items-center gap-2" onFocus={handleControlFocus} onBlur={handleControlBlur}>
+          <If is={Boolean(sceneOption?.hasSound)}>
+            <SoundToggle
+              isOn={isSoundOn}
+              isDark={isSceneDark}
+              isVisible={isControlsVisible}
+              onToggle={() => setIsSoundOn((isOn) => !isOn)}
+            />
+          </If>
+          {headerAction?.(isSceneDark, isControlsVisible)}
+        </div>
       </header>
 
       {/* Дерево одно для всех раскладок: при смене сцены форма пароля не перемонтируется. */}
@@ -149,6 +159,7 @@ export const DesktopMode = ({ userData, isDark, headerAction, children }: IProps
                       exit={{ y: 8, scale: 0.98, transition: { duration: 0.18, ease: "easeIn" } }}
                       transition={{ duration: 0.35, ease: "easeOut" }}
                       className="w-full flex justify-center"
+                      data-lock-card=""
                       onClick={(event) => event.stopPropagation()}
                     >
                       <UserCard
