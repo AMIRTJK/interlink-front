@@ -4,12 +4,12 @@ import { ApiRoutes } from "@shared/api";
 import {
   correspondencePermissionsKey,
   useCorrespondenceUserContext,
-} from "@entities/correspondence";
-import {
   mapServerAttachment,
   normalizeSignatures,
   type AttachedFile,
-} from "@widgets/CreateInternalCorrespondence";
+  type ICorrespondenceStructureResponse,
+  type ICorrespondenceWorkflowResponse,
+} from "@entities/correspondence";
 import { normalizeVisors, VISOR_INVITE_HINT } from "../model";
 import {
   RegistryItem,
@@ -19,17 +19,31 @@ import {
 import { useIncomingVersions } from "./useIncomingVersions";
 import { buildIncomingLetterMeta } from "./incomingViewMeta";
 
+interface IAssignmentsPayload {
+  items?: unknown[];
+  assignments?: unknown[];
+}
+
+/** Поручения приходят массивом либо списком внутри `items`/`assignments`. */
+interface IAssignmentsResponse {
+  data?: IAssignmentsPayload | (unknown[] & IAssignmentsPayload);
+  items?: unknown[];
+}
+
 export function useIncomingViewData(
   item: RegistryItem,
   activeVersionId: number | string | null
 ) {
   const mappedAttachments: AttachedFile[] = (item.attachments || []).map(
-    (att: any) => mapServerAttachment(att, item.id)
+    (att) => mapServerAttachment(att, item.id)
   );
 
   const userContext = useCorrespondenceUserContext(item?.id, { source: item });
 
-  const { data: workflowResponse } = useGetQuery({
+  const { data: workflowResponse } = useGetQuery<
+    Record<string, unknown>,
+    ICorrespondenceWorkflowResponse
+  >({
     url: item?.id
       ? ApiRoutes.INTERNAL_GET_WORKFLOW.replace(":id", String(item.id))
       : "",
@@ -39,7 +53,7 @@ export function useIncomingViewData(
 
   const { data: rawStructureData } = useGetQuery<
     Record<string, unknown>,
-    { data: any }
+    ICorrespondenceStructureResponse
   >({
     url: item?.id
       ? ApiRoutes.GET_INTERNAL_STRUCTURE.replace(":id", String(item.id))
@@ -50,7 +64,10 @@ export function useIncomingViewData(
 
   const relatedDocs = rawStructureData?.data?.related_documents || [];
 
-  const { data: assignmentsData } = useGetQuery({
+  const { data: assignmentsData } = useGetQuery<
+    Record<string, unknown>,
+    IAssignmentsResponse
+  >({
     url: item?.id
       ? ApiRoutes.INTERNAL_ASSIGNMENTS.replace(":id", String(item.id))
       : "",
@@ -58,7 +75,7 @@ export function useIncomingViewData(
     options: { enabled: !!item?.id, refetchOnWindowFocus: false },
   });
 
-  const itemAssignments = (item as any).assignments || [];
+  const itemAssignments = item.assignments || [];
   const assignmentsCount =
     itemAssignments.length > 0
       ? itemAssignments.length
@@ -145,7 +162,7 @@ export function useIncomingViewData(
     item.is_unread === false ||
     (item.recipients &&
       item.recipients.some(
-        (r: any) => r.read_at !== null && r.read_at !== undefined
+        (r) => r.read_at !== null && r.read_at !== undefined
       ));
 
   const visibleActionItems = ACTION_MENU_ITEMS.filter(

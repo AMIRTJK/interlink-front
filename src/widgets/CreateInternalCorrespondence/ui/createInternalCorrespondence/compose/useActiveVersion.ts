@@ -118,7 +118,7 @@ export const useActiveVersion = ({
 
   const activeVersion = useMemo(
     () =>
-      allVersions.find((v: any) => v.id === activeVersionId) ||
+      allVersions.find((v) => v.id === activeVersionId) ||
       signedVersionObj ||
       latestVersion ||
       null,

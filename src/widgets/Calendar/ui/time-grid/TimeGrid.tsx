@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, type CSSProperties } from "react";
 import type { Dayjs } from "dayjs";
-import type { Task } from "@features/tasks";
+import type { Task } from "@entities/task";
 import {
   CALENDAR_GRID_BOTTOM_RESERVE_PX,
   DEFAULT_SCROLL_HOUR,

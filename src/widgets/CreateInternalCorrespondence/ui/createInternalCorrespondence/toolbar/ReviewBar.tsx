@@ -8,7 +8,7 @@ import { AuthorshipLegend, type IAuthorshipLegendItem } from "../authorship";
 // Второго холста режим не открывает — это дело истории версий, поэтому и шапка
 // у него отдельная: обе могут висеть одновременно.
 interface IProps {
-  versionNumber?: number;
+  versionNumber?: number | string;
   isLatestVersion: boolean;
   /** В холсте есть правки, которых ещё нет ни в одной версии */
   isStale: boolean;

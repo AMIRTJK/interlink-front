@@ -16,7 +16,6 @@ import { ChatThemeMenu } from "./ChatThemeMenu";
 // бесед. Кнопки создания скрыты без права chat.create.
 
 interface IProps {
-  isDark: boolean;
   lang?: Lang;
   langLabels?: Record<Lang, string>;
   onCycleLang?: () => void;
@@ -52,7 +51,6 @@ const getEdgeStyle = (layout: LayoutPosition) => {
 };
 
 export const ChatHeader = ({
-  isDark,
   t,
   layout,
   onLayoutChange,
@@ -93,7 +91,6 @@ export const ChatHeader = ({
           <LayoutSwitcher
             layout={layout}
             onChange={onLayoutChange}
-            isDark={isDark}
           />
 
           {/* Оформление стоит рядом с раскладкой: обе настройки про вид окна,

@@ -8,7 +8,7 @@ import { IProps } from "./model";
 import { renderPaginationItem } from "./customItemRender";
 import { useUniversalTableState } from "./useUniversalTableState";
 
-export function UniversalTable<RecordType = any, ResponseType = any>(
+export function UniversalTable<RecordType, ResponseType = unknown>(
   props: IProps<RecordType, ResponseType>
 ) {
   const {

@@ -30,10 +30,11 @@ export const useDynamicSearchParams: useDynamicSearchParamsType = (
 
   const setParamsHandle: SetParamsHandle = (key, value) => {
     if (typeof key !== "string") {
-      const params = Object.entries(key).reduce<Record<string, any>>(
+      const params = Object.entries(key).reduce<Record<string, string>>(
         (prev, [key, value]) => {
           if (value) {
-            prev[key] = value;
+            // URLSearchParams сам приводит значение к строке при записи.
+            prev[key] = value as string;
           }
 
           return prev;

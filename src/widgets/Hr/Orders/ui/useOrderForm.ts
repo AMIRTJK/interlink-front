@@ -20,6 +20,10 @@ export interface IOrderAttachment {
   size: number;
 }
 
+type TOrderForm = ReturnType<typeof useOrderForm>;
+export type TOrderFormState = TOrderForm['state'];
+export type TOrderFormMethods = TOrderForm['methods'];
+
 export const useOrderForm = (
   initialRecord: IOrderRecord | null,
   orderCounter: number

@@ -15,7 +15,6 @@ import { useStoreValue, type IValueStore } from "../../lib/valueStore";
 
 interface IProps {
   draftStore: IValueStore<string>;
-  isDark: boolean;
   t: Translations;
 }
 

@@ -5,15 +5,20 @@ import {
   mapDocumentVersions,
   collectRevokedVersionIds,
   STAMP_ATTR,
-} from "@widgets/CreateInternalCorrespondence";
+  type ICorrespondenceVersionsResponse,
+  type ICorrespondenceWorkflowResponse,
+} from "@entities/correspondence";
 import { RegistryItem } from "./incomingViewModel";
 
 export function useIncomingVersions(
   item: RegistryItem,
-  workflowResponse: any,
+  workflowResponse: ICorrespondenceWorkflowResponse | undefined,
   activeVersionId: number | string | null
 ) {
-  const { data: versionsResponse, isLoading: loadingVersions } = useGetQuery({
+  const { data: versionsResponse, isLoading: loadingVersions } = useGetQuery<
+    Record<string, unknown>,
+    ICorrespondenceVersionsResponse
+  >({
     url: item?.id
       ? ApiRoutes.GET_INTERNAL_VERSIONS.replace(":id", String(item.id))
       : "",
@@ -23,7 +28,7 @@ export function useIncomingVersions(
 
   const hasSignedWorkflowSignature = useMemo(() => {
     const wfSigs = workflowResponse?.data?.signatures || [];
-    return wfSigs.some((sig: any) => sig.status === "signed");
+    return wfSigs.some((sig) => sig.status === "signed");
   }, [workflowResponse]);
 
   const revokedVersionIds = useMemo(
@@ -43,11 +48,11 @@ export function useIncomingVersions(
   const signedVersionId = useMemo(() => {
     if (!hasSignedWorkflowSignature) return null;
     const backendSigned = docVersions.find(
-      (v: any) => v.is_current_signed && v.signature_state !== "revoked",
+      (v) => v.is_current_signed && v.signature_state !== "revoked",
     );
     if (backendSigned) return backendSigned.id;
     const stamped = docVersions.filter(
-      (v: any) =>
+      (v) =>
         v.signature_state !== "revoked" &&
         typeof v.content === "string" &&
         v.content.includes(STAMP_ATTR),
@@ -64,13 +69,13 @@ export function useIncomingVersions(
   const activeVersion = useMemo(() => {
     if (activeVersionId != null) {
       const found = docVersions.find(
-        (v: any) => String(v.id) === String(activeVersionId),
+        (v) => String(v.id) === String(activeVersionId),
       );
       if (found) return found;
     }
     if (signedVersionId != null) {
       const signed = docVersions.find(
-        (v: any) => String(v.id) === String(signedVersionId),
+        (v) => String(v.id) === String(signedVersionId),
       );
       if (signed) return signed;
     }

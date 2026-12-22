@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { EmptyState, If } from "@shared/ui";
 import { useIsDarkMode, useDesignSettings } from "@shared/lib";
 import { THEMES } from "@shared/config";
+import type { IRegistryLetter } from "../../lib/letter";
 import { LetterDirection } from "../../lib/structure/types";
 import { groupLettersByDate, pluralizeDocuments } from "../../lib/structure/index";
 import { LetterActivityCard } from "./LetterActivityCard";
@@ -34,7 +35,7 @@ const AnimatedStructureDivider: React.FC = () => {
 };
 
 interface IStructureViewProps {
-  documents: any[];
+  documents: IRegistryLetter[];
   direction: LetterDirection;
   onCardClick: (id: number) => void;
   onVersionClick?: (docId: number, versionId?: number, versionNum?: string) => void;

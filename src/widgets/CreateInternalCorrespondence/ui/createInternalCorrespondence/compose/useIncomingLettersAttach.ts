@@ -1,18 +1,20 @@
 import { useState } from "react";
 
+import type { IncomingLetterOption } from "../../../types";
+
 import type { TWorkflowMutations } from "./useWorkflowMutations";
 
 type TParams = { id?: string | number } & Pick<TWorkflowMutations, "attachIncoming">;
 
 /** Входящие письма, отобранные для прикрепления к документу. */
 export const useIncomingLettersAttach = ({ id, attachIncoming }: TParams) => {
-  const [attachedIncomingLetters, setAttachedIncomingLetters] = useState<any[]>(
-    [],
-  );
+  const [attachedIncomingLetters, setAttachedIncomingLetters] = useState<
+    IncomingLetterOption[]
+  >([]);
 
-  const addIncomingLetter = (letter: any) => {
+  const addIncomingLetter = (letter: IncomingLetterOption) => {
     const alreadyAdded = attachedIncomingLetters.some(
-      (l: any) => l.id === letter.id,
+      (l) => l.id === letter.id,
     );
     if (!alreadyAdded) {
       setAttachedIncomingLetters((prev) => [...prev, letter]);
@@ -21,7 +23,7 @@ export const useIncomingLettersAttach = ({ id, attachIncoming }: TParams) => {
 
   const removeIncomingLetter = (letterId: string | number) => {
     setAttachedIncomingLetters((prev) =>
-      prev.filter((l: any) => l.id !== letterId),
+      prev.filter((l) => l.id !== letterId),
     );
   };
 

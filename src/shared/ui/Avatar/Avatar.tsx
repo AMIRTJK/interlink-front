@@ -12,6 +12,8 @@ interface IAvatarProps {
   allowPreview?: boolean;
 }
 
+// Размер инициалов (`text-[10px]!`) един для всех аватаров: размер шрифта из
+// внешнего className на них не влияет.
 export const Avatar = ({
   colleague,
   className,
@@ -26,7 +28,7 @@ export const Avatar = ({
     return (
       <div
         className={cn(
-          "relative flex items-center justify-center rounded-full text-[10px] font-bold text-white shrink-0 select-none bg-slate-400 dark:bg-th-higher",
+          "relative flex items-center justify-center rounded-full text-[10px]! font-bold text-white shrink-0 select-none bg-slate-400 dark:bg-th-higher",
           className || "w-8 h-8",
         )}
       >
@@ -58,7 +60,7 @@ export const Avatar = ({
     return (
       <div
         className={cn(
-          "relative flex items-center justify-center rounded-full text-[10px] font-bold text-white shrink-0 select-none",
+          "relative flex items-center justify-center rounded-full text-[10px]! font-bold text-white shrink-0 select-none",
           colleague.color || "bg-slate-400 dark:bg-th-higher",
           className || "w-8 h-8",
         )}

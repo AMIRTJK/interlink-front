@@ -1,4 +1,5 @@
 import dayjs from "dayjs";
+import { getInitials } from "@shared/lib";
 import type { MessageAttachment } from "../model";
 import type { Lang, Translations } from "./translations";
 
@@ -35,13 +36,6 @@ export const resolveAttachmentType = (
 };
 
 const AVATAR_HUES = [265, 200, 330, 150, 25, 290];
-
-const getInitials = (name: string) =>
-  name
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part.charAt(0).toUpperCase())
-    .join("");
 
 /**
  * Заглушка аватара — инициалы на цветном круге.

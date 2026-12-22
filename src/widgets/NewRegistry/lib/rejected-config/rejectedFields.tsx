@@ -6,11 +6,12 @@ import {
   type TRejectionType,
 } from "../../model";
 import { BadgeDefinition, FieldDefinition } from "../types";
+import type { IRegistryLetter } from "../letter";
 
-const rejectionOf = (d: any): IRejection | undefined =>
+const rejectionOf = (d: IRegistryLetter): IRejection | undefined =>
   d?.rejection || (Array.isArray(d?.rejections) ? d.rejections[0] : undefined);
 
-const rejectionsCountOf = (d: any): number => {
+const rejectionsCountOf = (d: IRegistryLetter): number => {
   if (typeof d?.rejections_count === "number") return d.rejections_count;
   return Array.isArray(d?.rejections) ? d.rejections.length : 0;
 };

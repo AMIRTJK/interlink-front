@@ -53,13 +53,13 @@ export const useFilesQueries = (params: IFilesParams) => {
 		options: cacheOptions,
 	});
 
-	const foldersQuery = useGetQuery<any, { success: boolean; data: IApiFolder[] }>({
+	const foldersQuery = useGetQuery<undefined, { success: boolean; data: IApiFolder[] }>({
 		url: ApiRoutes.MY_FILE_FOLDERS,
 		useToken: true,
 		options: cacheOptions,
 	});
 
-	const metaQuery = useGetQuery<any, { success: boolean; data: IDiskMeta }>({
+	const metaQuery = useGetQuery<undefined, { success: boolean; data: IDiskMeta }>({
 		url: ApiRoutes.MY_FILES_META,
 		useToken: true,
 		options: cacheOptions,
@@ -79,7 +79,7 @@ export const useFilesQueries = (params: IFilesParams) => {
 		options: cacheOptions,
 	});
 
-	const sharedFoldersQuery = useGetQuery<any, { success: boolean; data: IApiFolder[] }>({
+	const sharedFoldersQuery = useGetQuery<undefined, { success: boolean; data: IApiFolder[] }>({
 		url: ApiRoutes.MY_FILE_FOLDERS_SHARED_WITH_ME,
 		useToken: true,
 		options: cacheOptions,

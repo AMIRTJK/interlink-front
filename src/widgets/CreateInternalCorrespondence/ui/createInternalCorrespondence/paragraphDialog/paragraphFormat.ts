@@ -1,9 +1,9 @@
 import { isPageBreakNode, isSpacerNode, isStampNode } from "../editorTags";
+import { PX_PER_CM } from "@entities/correspondence";
 import {
   BASE_LINE_HEIGHT,
   CONTEXTUAL_SPACING_ATTR,
   DEFAULT_PARAGRAPH_FORMAT,
-  PX_PER_CM,
   PX_PER_PT,
   type IParagraphFormat,
   type TParagraphAlign,

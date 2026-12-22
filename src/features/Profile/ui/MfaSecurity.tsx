@@ -5,7 +5,8 @@ import { ApiRoutes } from "@shared/api";
 import { useMutationQuery } from "@shared/lib/hooks";
 import { IMfaCodeRequest, IMfaSetupResponse, IMfaStatusResponse } from "@entities/login";
 import { MfaModal } from "./MfaModal";
-import { PlainButton, PrimaryButton, useSettingsTheme } from "./settings/settingsUi";
+import { PlainButton, PrimaryButton } from "./settings/settingsUi";
+import { useSettingsTheme } from "./settings/useSettingsTheme";
 
 const loadQrCode = () => import("qrcode").then((m) => m.default);
 

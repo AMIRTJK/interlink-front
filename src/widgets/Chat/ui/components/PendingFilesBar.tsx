@@ -8,7 +8,6 @@ interface PendingFilesBarProps {
   files: PendingFile[];
   onRemove: (id: string) => void;
   onSend: () => void;
-  isDark: boolean;
   countLabel: string;
   sendAllLabel: string;
 }
@@ -17,7 +16,6 @@ export const PendingFilesBar: React.FC<PendingFilesBarProps> = ({
   files,
   onRemove,
   onSend,
-  isDark,
   countLabel,
   sendAllLabel,
 }) => (

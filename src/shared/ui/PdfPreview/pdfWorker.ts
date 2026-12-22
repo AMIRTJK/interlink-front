@@ -32,15 +32,7 @@ export const PDF_DOCUMENT_OPTIONS = {
   StandardFontDataFactory: LocalResourceFactory,
 };
 
-/**
- * Вызывать после импорта `react-pdf`: при загрузке он сам записывает в
- * `workerSrc` заглушку, поэтому присваивание безусловное.
- */
-export const configurePdfWorker = () => {
-  GlobalWorkerOptions.workerSrc = workerUrl;
-};
-
 export const openPdfDocument = (data: ArrayBuffer) => {
-  configurePdfWorker();
+  GlobalWorkerOptions.workerSrc = workerUrl;
   return getDocument({ data, ...PDF_DOCUMENT_OPTIONS });
 };

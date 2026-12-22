@@ -7,7 +7,7 @@ import {
   FileText,
   Undo,
 } from "lucide-react";
-import { FileSignatureIcon } from "../../ui/newRegistry/newRegistryModel";
+import { FileSignatureIcon } from "../../ui/newRegistry/FileSignatureIcon";
 import { ITimelineEvent } from "./types";
 import { formatVersionLabel } from "./formatters";
 import { getTargetUserName } from "./timelineEvents";

@@ -1,10 +1,11 @@
 import { AppRoutes } from "@shared/config";
 import { sideBarIcons } from "../../lib/sidebarIcons";
 import { SYSTEM_FOLDERS } from "../../lib/constants";
+import type { IFolderDefinition } from "../../model";
 import type { IMailboxBadges } from "./useInternalMailboxBadges";
 
 interface IParams {
-  counts: Record<string, any>;
+  counts: Record<string, number | undefined>;
   // Непрочитанные письма во «Входящих», «Исходящих» и «Черновиках» внутренней корреспонденции.
   mailboxBadges?: IMailboxBadges;
   isInternal: boolean;
@@ -19,8 +20,8 @@ export const buildSidebarDefinitions = ({
   mailboxBadges = {},
   isInternal,
   systemFoldersKeys,
-}: IParams): Record<string, any> => {
-  const baseMap: Record<string, any> = {
+}: IParams): Record<string, IFolderDefinition> => {
+  const baseMap: Record<string, IFolderDefinition & { title: string }> = {
     inbox: {
       title: SYSTEM_FOLDERS.INCOMING,
       key: isInternal
@@ -64,7 +65,7 @@ export const buildSidebarDefinitions = ({
     },
   };
 
-  const finalDefinitions: Record<string, any> = {};
+  const finalDefinitions: Record<string, IFolderDefinition> = {};
 
   systemFoldersKeys.forEach((key) => {
     const def = baseMap[key];

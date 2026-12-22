@@ -1,6 +1,5 @@
-import { MountOnOpen } from "../../MountOnOpen";
+import { MountOnOpen, RelatedDocsBlock } from "@entities/correspondence";
 import { OriginalLetterModal } from "../../lazyModals";
-import { RelatedDocsAccordion } from "../../RelatedDocsBlock";
 import { ScreenActionsBar } from "../ScreenActionsBar";
 import { padPagesForStamp } from "../compose/padPagesForStamp";
 import type { TComposeVm } from "../compose/useCreateInternalCorrespondence";
@@ -131,7 +130,7 @@ export const ComposeTopBar = ({
       </MountOnOpen>
     )}
 
-    <RelatedDocsAccordion
+    <RelatedDocsBlock
       relatedDocuments={relatedDocs}
       currentDoc={{
         id: id || initialData?.item?.id,

@@ -4,17 +4,20 @@ import { ApiRoutes } from "@shared/api";
 import { ConfigProvider, theme } from "antd";
 import { RegistryLayout } from "./RegistryLayout";
 import { useRegistryConfig } from "../lib";
-import { MoveToFolderModal } from "./MoveToFolderModal";
+import { MoveToFolderModal } from "@features/MoveToFolderModal";
 import { useIsDarkMode } from "@shared/lib";
 import {
-	STATUS_CONFIG,
 	REGISTRY_STATUS_MAP,
 	UNREAD_TAB_SOURCES,
 	NO_UNREAD_SOURCES,
 	type NewRegistryProps,
 } from "./newRegistry/newRegistryModel";
-import { useRegistryBreadcrumbs } from "./newRegistry/useRegistryBreadcrumbs";
-import { useRegistryStatusTabs } from "./newRegistry/useRegistryStatusTabs";
+import { STATUS_CONFIG } from "./newRegistry/registryStatusConfig";
+import type { TRegistryFilters } from "./registryLayout/registryLayoutModel";
+import {
+	useRegistryStatusTabs,
+	type TRegistryCounts,
+} from "./newRegistry/useRegistryStatusTabs";
 import { buildRegistryQueryParams } from "./newRegistry/registryQueryParams";
 import { useRegistryDocuments } from "./newRegistry/useRegistryDocuments";
 import { useRegistryNavigation } from "./newRegistry/useRegistryNavigation";
@@ -72,7 +75,10 @@ export const NewRegistry = ({
 		return configUrl || url;
 	}, [currentTab, url]);
 
-	const { data: countersData } = useGetQuery({
+	const { data: countersData } = useGetQuery<
+		Record<string, unknown>,
+		{ data?: TRegistryCounts }
+	>({
 		url: isInternal
 			? ApiRoutes.GET_INTERNAL_COUNTERS
 			: ApiRoutes.GET_COUNTERS_CORRESPONDENCE,
@@ -110,15 +116,8 @@ export const NewRegistry = ({
 		scope: [type, currentTab, searchParams.folder_id ?? ""].join("|"),
 	});
 
-	const breadcrumbs = useRegistryBreadcrumbs({
-		type,
-		folderId: searchParams.folder_id,
-		folders,
-		setParams,
-	});
-
 	const counts = useMemo(
-		() => (countersData as any)?.data || {},
+		() => countersData?.data || {},
 		[countersData],
 	);
 
@@ -163,7 +162,7 @@ export const NewRegistry = ({
 		setParams("page", page);
 	};
 
-	const handleFilterApply = (newFilters: any) => {
+	const handleFilterApply = (newFilters: TRegistryFilters) => {
 		Object.entries(newFilters).forEach(([key, val]) => {
 			setParams(key, val);
 		});
@@ -213,10 +212,9 @@ export const NewRegistry = ({
 				statusConfig={STATUS_CONFIG}
 				fieldConfig={{
 					...fieldConfig,
-					getActions: (record: any) =>
+					getActions: (record) =>
 						fieldConfig.getActions(record, handleOpenMoveModal),
 				}}
-				breadcrumbs={breadcrumbs}
 			/>
 
 			<MoveToFolderModal

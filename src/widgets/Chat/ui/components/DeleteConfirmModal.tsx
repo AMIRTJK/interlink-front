@@ -10,7 +10,6 @@ interface DeleteConfirmModalProps {
   onDeleteForMe: () => void;
   onDeleteForEveryone: () => void;
   onCancel: () => void;
-  isDark: boolean;
   title: string;
   subtitle: string;
   deleteForMeLabel: string;
@@ -28,7 +27,6 @@ export const DeleteConfirmModal: React.FC<DeleteConfirmModalProps> = ({
   onDeleteForMe,
   onDeleteForEveryone,
   onCancel,
-  isDark,
   title,
   subtitle,
   deleteForMeLabel,
@@ -109,7 +107,7 @@ export const DeleteConfirmModal: React.FC<DeleteConfirmModalProps> = ({
             <div
               className="rounded-xl px-4 py-3 border bg-[var(--th-chip-bg)] border-[var(--th-panel-border)]"
             >
-              <PaperShredder onComplete={handleShredComplete} isDark={isDark} />
+              <PaperShredder onComplete={handleShredComplete} />
             </div>
           )}
           {phase === "shredding" && (

@@ -48,7 +48,6 @@ export const CompactTimelineBoard: React.FC<ICompactTimelineBoardProps> = ({
             <EventRow
               key={event.performed_at + index}
               event={event}
-              index={index}
               isLast={index === card.items.length - 1}
               fallbackActorName={fallbackActorName}
               onVersionClick={onVersionClick}

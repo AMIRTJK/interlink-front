@@ -1,9 +1,9 @@
 import React, { useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { If } from "@shared/ui";
+import { IRelatedDocumentLink } from "@entities/correspondence";
 import {
   LetterDirection,
-  IRelatedDocumentLink,
   IStructureLetterRef,
   ITimelineEvent,
 } from "../../lib/structure/types";
@@ -130,7 +130,6 @@ export const StructureTimelinePanel: React.FC<IStructureTimelinePanelProps> = ({
             <EventRow
               key={event.performed_at + i}
               event={event}
-              index={i}
               isLast={i === timelineEvents.length - 1}
               fallbackActorName={creatorName}
               onVersionClick={onVersionClick}

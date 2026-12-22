@@ -74,7 +74,6 @@ export const ExpandedRowDetails = ({
             onClick={() => onNavigateToLetter(record)}
           />
           <Button
-            // disabled={!isExecuteButtonActive}
             type="default"
             text="Перейти к исполнению"
             withIcon

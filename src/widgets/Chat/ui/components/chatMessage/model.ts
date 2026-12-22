@@ -15,7 +15,6 @@ export interface IChatMessageItemProps {
   /** Сообщение под курсором и сообщение с открытым меню: подписка, а не проп. */
   hoveredMessageStore: IValueStore<string | null>;
   activeActionStore: IValueStore<string | null>;
-  isDark: boolean;
   lang: Lang;
   t: Translations;
   highlighted: boolean;

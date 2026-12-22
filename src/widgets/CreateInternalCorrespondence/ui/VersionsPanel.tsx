@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
 import { cn } from "@shared/lib";
 import { If } from "@shared/ui";
+import type { TDocumentVersion } from "@entities/correspondence";
 import { VersionItem } from "./VersionItem";
 import { VersionAuthorFilter, type IVersionAuthor } from "./versionsPanel/VersionAuthorFilter";
 import { useAutoPositionDrawer } from "../lib/useAutoPositionDrawer";
@@ -15,16 +16,16 @@ interface IProps {
   openLeft?: boolean;
   onOpen: () => void;
   onClose: () => void;
-  versions: any[];
+  versions: TDocumentVersion[];
   activeVersionId: number | string | null;
   signedVersionId: number | string | null;
-  onSelectVersion: (content: string, id: number) => void;
-  onSetVersionForSign: (id: number) => void;
+  onSelectVersion: (content: string, id: number | string) => void;
+  onSetVersionForSign: (id: number | string) => void;
   onApproveVersion?: (versionId: number | string) => void;
   canApprove?: boolean;
   approvingVersionId?: number | string | null;
   isSelectingVersion: boolean;
-  isSigned: boolean;
+  isSigned: boolean | undefined;
 }
 
 export const VersionsPanel = ({
@@ -84,7 +85,7 @@ export const VersionsPanel = ({
             onClick={isOpen ? onClose : onOpen}
             className={cn(
               "bg-white border border-slate-200 border-r-0 rounded-l-xl shadow-md px-2 py-3 h-[160px] cursor-pointer flex flex-col items-center gap-1.5 select-none transition-all duration-200 dark:bg-th-raised dark:border-th-high",
-              isOpen ? "bg-slate-50 dark:bg-th-base" : "hover:bg-slate-50 dark:hover:bg-th-high",
+              !isOpen && "hover:bg-slate-50 dark:hover:bg-th-high",
             )}
             aria-label="История версий"
           >

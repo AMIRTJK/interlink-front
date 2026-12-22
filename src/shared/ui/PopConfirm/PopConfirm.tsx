@@ -1,5 +1,6 @@
 import { Popconfirm } from "antd";
 import { TooltipPlacement } from "antd/es/tooltip";
+import { COMMON_TEXTS } from "@shared/config/texts";
 
 export interface IPopConfirmProps {
   title: string;
@@ -17,8 +18,8 @@ export const PopConfirm = ({
   description,
   onConfirm,
   onCancel,
-  okText = "Да",
-  cancelText = "Нет",
+  okText = COMMON_TEXTS.yes,
+  cancelText = COMMON_TEXTS.no,
   children,
   placement = "topRight",
 }: IPopConfirmProps) => {

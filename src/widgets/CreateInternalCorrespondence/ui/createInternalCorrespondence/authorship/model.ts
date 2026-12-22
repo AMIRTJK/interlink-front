@@ -14,7 +14,7 @@ export interface IAuthorshipEntry {
   authorName: string;
   authorPosition: string;
   versionId: string | number;
-  versionNumber: number;
+  versionNumber: number | string;
   date: string;
 }
 
@@ -28,7 +28,7 @@ export interface IWordAuthorship {
 /** Версия в форме, которую отдаёт mapDocumentVersions */
 export interface IAuthorshipVersion {
   id: string | number;
-  versionNumber: number;
+  versionNumber: number | string;
   content: string;
   date: string;
   author: {

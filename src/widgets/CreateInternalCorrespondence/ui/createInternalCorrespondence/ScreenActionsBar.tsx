@@ -2,7 +2,7 @@ import { ArrowLeft, Clock, Eye, Info, Mail, Printer, Save, Send, Undo, X } from 
 
 import { If } from "@shared/ui";
 
-import { cn } from "../../lib/utils";
+import { cn } from "@shared/lib";
 import type { RecipientOption } from "../../types";
 
 interface IProps {

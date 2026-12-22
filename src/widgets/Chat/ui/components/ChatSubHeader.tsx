@@ -10,26 +10,20 @@ import { Tooltip } from "@shared/ui";
 
 interface IProps {
   activeContact: Contact;
-  isDark: boolean;
   t: Translations;
   showMsgSearch: boolean;
   showContactDrawer: boolean;
   onToggleSearch: () => void;
   onToggleDrawer: () => void;
-  onStartCall: (type: "audio" | "video") => void;
-  onSimulateIncomingCall: () => void;
 }
 
 export const ChatSubHeader = ({
   activeContact,
-  isDark,
   t,
   showMsgSearch,
   showContactDrawer,
   onToggleSearch,
   onToggleDrawer,
-  onStartCall,
-  onSimulateIncomingCall,
 }: IProps) => {
   // Форма аватарки группы = число участников; внутренняя обводка на фигуре
   // распадается на куски, поэтому в этом случае остаётся только форма.

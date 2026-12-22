@@ -27,7 +27,6 @@ export const ChatMessageItem = React.memo(({
   activeContact,
   hoveredMessageStore,
   activeActionStore,
-  isDark,
   lang,
   t,
   highlighted,
@@ -75,13 +74,11 @@ export const ChatMessageItem = React.memo(({
 
   const bubbleStyle = getMessageBubbleStyle({
     isMe,
-    isDark,
     isHovered,
     isEffectivelyDeleted: false,
     isTargetHighlighted,
     currentMatchMsg,
     highlighted,
-    hasThread: repliesCount > 0,
   });
 
   return (
@@ -145,7 +142,6 @@ export const ChatMessageItem = React.memo(({
                   setShowReactionPicker(false);
                 }}
                 onClose={() => setShowReactionPicker(false)}
-                isDark={isDark}
               />
             )}
           </AnimatePresence>
@@ -158,7 +154,6 @@ export const ChatMessageItem = React.memo(({
                 <MessageHoverActions
                   msg={msg}
                   isMe={isMe}
-                  isDark={isDark}
                   isPending={isPending}
                   lang={lang}
                   t={t}
@@ -181,7 +176,6 @@ export const ChatMessageItem = React.memo(({
             <MessageAttachments
               attachments={getMessageAttachments(msg)}
               isMe={isMe}
-              isDark={isDark}
               isHovered={isHovered}
               isTargetHighlighted={isTargetHighlighted}
               status={attachmentStatus}

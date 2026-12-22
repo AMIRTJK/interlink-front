@@ -1,7 +1,8 @@
 import type { IAdminUser } from "@entities/hr";
+import { getInitials } from "@shared/lib";
 import type { ExtUser, TableUser } from "../../model";
 import { mapStatus } from "./translations";
-import { getInitials, formatJoinedDate, extractPermNames } from "./formatters";
+import { formatJoinedDate, extractPermNames } from "./formatters";
 
 function fullName(u: IAdminUser): string {
   return (
@@ -40,7 +41,7 @@ export function adaptExtUser(u: IAdminUser): ExtUser {
     status: mapStatus(u.status || u.hr_status),
     // API не отдаёт время последней активности — не выдумываем его.
     lastActivity: "—",
-    avatarInitials: getInitials(fio) || "—",
+    avatarInitials: getInitials(fio, { fallback: "—" }),
     photoUrl: u.photo_url || null,
     joinedDate: formatJoinedDate(u.created_at),
   };
@@ -57,7 +58,7 @@ export function adaptTableUser(u: IAdminUser): TableUser {
     status: mapStatus(u.status || u.hr_status),
     // MOCK: нет даты назначения роли — используем дату создания пользователя
     assignedDate: formatJoinedDate(u.created_at),
-    avatarInitials: getInitials(fio) || "—",
+    avatarInitials: getInitials(fio, { fallback: "—" }),
     photoUrl: u.photo_url || null,
   };
 }

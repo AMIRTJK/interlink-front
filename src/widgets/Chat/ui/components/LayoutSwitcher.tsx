@@ -33,7 +33,6 @@ const LAYOUT_BUTTONS: {
 interface LayoutSwitcherProps {
   layout: LayoutPosition;
   onChange: (pos: LayoutPosition) => void;
-  isDark: boolean;
 }
 
 export const LayoutSwitcher: React.FC<LayoutSwitcherProps> = ({

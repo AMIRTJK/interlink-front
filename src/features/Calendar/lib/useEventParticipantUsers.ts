@@ -1,7 +1,13 @@
 import { useMemo } from "react";
-import { tokenControl, useGetQuery } from "@shared/lib";
+import { getInitials, tokenControl, useGetQuery } from "@shared/lib";
 import { ApiRoutes } from "@shared/api";
+import type { IAdminUser, TListResponse } from "@entities/hr";
 import type { IParticipantUser } from "../ui/EventParticipantsSelect";
+
+interface IParticipantUserApi extends IAdminUser {
+	name?: string;
+	role?: string;
+}
 
 /**
  * Кандидаты в участники события: все пользователи, кроме текущего
@@ -17,7 +23,10 @@ export const useEventParticipantUsers = () => {
 		[],
 	);
 
-	const { data: usersData, isLoading: isFetchingUsers } = useGetQuery<any>({
+	const { data: usersData, isLoading: isFetchingUsers } = useGetQuery<
+		{ per_page: number },
+		TListResponse<IParticipantUserApi>
+	>({
 		url: ApiRoutes.GET_USERS,
 		params: userParams,
 		useToken: true,
@@ -26,7 +35,7 @@ export const useEventParticipantUsers = () => {
 
 	const usersList = useMemo<IParticipantUser[]>(() => {
 		if (!usersData) return [];
-		const items = Array.isArray(usersData?.data?.data)
+		const items: IParticipantUserApi[] = Array.isArray(usersData?.data?.data)
 			? usersData.data.data
 			: Array.isArray(usersData?.data)
 				? usersData.data
@@ -37,7 +46,7 @@ export const useEventParticipantUsers = () => {
 		const currentUserId = tokenControl.getUserId();
 
 		return items
-			.filter((user: any) => {
+			.filter((user) => {
 				if (currentUserId && String(user.id) === String(currentUserId)) {
 					return false;
 				}
@@ -46,7 +55,7 @@ export const useEventParticipantUsers = () => {
 				}
 				return true;
 			})
-			.map((user: any) => {
+			.map((user) => {
 			const name = String(user.full_name || user.name || "Без имени");
 			const rawPhoto =
 				user.photo_path || user.photo_url || user.avatar || user.photo;
@@ -56,14 +65,7 @@ export const useEventParticipantUsers = () => {
 				role: String(
 					user.position || user.role || user.organization?.short_name || "",
 				),
-				initials: (
-					name
-						.split(/\s+/)
-						.filter(Boolean)
-						.map((p: string) => p[0])
-						.slice(0, 2)
-						.join("") || "?"
-				).toUpperCase(),
+				initials: getInitials(name, { fallback: "?" }),
 				photo: rawPhoto,
 			};
 		});

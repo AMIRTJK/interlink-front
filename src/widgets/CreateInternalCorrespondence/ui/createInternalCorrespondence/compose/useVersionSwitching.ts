@@ -77,7 +77,7 @@ export const useVersionSwitching = ({
     hasPickedCompareVersionRef.current = true;
     if (!showVersionCompareSides) {
       if (editorRef.current) {
-        const target = allVersions.find((v: any) => v.id === versionId);
+        const target = allVersions.find((v) => v.id === versionId);
         // Переключение версии восстанавливает и её раскладку — иначе поля
         // остались бы от предыдущей открытой версии.
         applyDocLayout(target?.layout ?? null);

@@ -1,13 +1,3 @@
-export function getInitials(name: string): string {
-  return name
-    .split(" ")
-    .map((n) => n[0])
-    .filter(Boolean)
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
-}
-
 export function formatJoinedDate(dateStr?: string): string {
   if (!dateStr) return "—";
   const date = new Date(dateStr);

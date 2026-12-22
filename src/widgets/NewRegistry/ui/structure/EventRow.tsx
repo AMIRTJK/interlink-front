@@ -10,7 +10,6 @@ import { TIMELINE_ROW_MARKER } from "../../lib/structure/compact";
 interface IEventRowProps {
   event: ITimelineEvent;
   isLast: boolean;
-  index?: number;
   fallbackActorName?: string;
   onVersionClick?: (docId: number, versionId?: number, versionNum?: string) => void;
 }
@@ -18,7 +17,6 @@ interface IEventRowProps {
 export const EventRow: React.FC<IEventRowProps> = ({
   event,
   isLast,
-  index = 0,
   fallbackActorName,
   onVersionClick,
 }) => {

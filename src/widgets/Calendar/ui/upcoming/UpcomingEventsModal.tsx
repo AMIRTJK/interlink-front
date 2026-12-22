@@ -1,5 +1,5 @@
 import { Modal } from "antd";
-import type { Task } from "@features/tasks";
+import type { Task } from "@entities/task";
 import { UpcomingEventsList } from "./UpcomingEventsList";
 import type { IUpcomingGroup } from "./upcomingEvents";
 

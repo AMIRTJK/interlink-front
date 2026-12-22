@@ -1,4 +1,5 @@
 import { getEnvVar } from "@shared/config";
+import { getInitials } from "@shared/lib";
 
 export interface IFileUser {
   id: number;
@@ -10,6 +11,10 @@ export interface IFileUser {
   phone?: string;
   photo_path?: string | null;
   photo_url?: string | null;
+  avatar?: string | null;
+  photo?: string | null;
+  avatar_url?: string | null;
+  profile_photo_url?: string | null;
 }
 
 export interface IApiFile {
@@ -32,7 +37,7 @@ export interface IApiFile {
   is_starred: boolean;
   /** Позиция в ручной сортировке (drag&drop). Бэкенд отдаёт при sort=manual. */
   sort_order?: number;
-  meta: Record<string, any> | null;
+  meta: Record<string, unknown> | null;
   access?: {
     is_owner: boolean;
     can_view: boolean;
@@ -121,13 +126,7 @@ export const getUserPosition = (user?: IFileUser | null): string =>
 export const getUserInitials = (user?: IFileUser | null): string => {
   const name = getUserFullName(user);
   if (name === "—") return "?";
-  return name
-    .split(" ")
-    .map((p) => p[0])
-    .filter(Boolean)
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
+  return getInitials(name);
 };
 
 export const formatBytes = (bytes: number): string => {

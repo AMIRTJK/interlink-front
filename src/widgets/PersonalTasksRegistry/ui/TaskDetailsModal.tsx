@@ -2,6 +2,7 @@ import React from "react";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import { X, Clock, SquarePen } from "lucide-react";
+import type { ThemeInfo } from "@shared/config";
 import { If } from "@shared/ui/If";
 import type { IPersonalTask } from "../model/types";
 import { formatDueDate, getCountdown, getTaskProgress, isTaskOverdue } from "../lib/helpers";
@@ -9,9 +10,8 @@ import { formatDueDate, getCountdown, getTaskProgress, isTaskOverdue } from "../
 interface IProps {
   onClose: () => void;
   task: IPersonalTask | null;
-  userName: string;
   onEditClick: () => void;
-  activeTheme: any;
+  activeTheme: ThemeInfo;
 }
 
 const PRIORITY_BADGES = {
@@ -29,7 +29,7 @@ const STATUS_BADGES = {
   overdue: { bg: "bg-rose-100 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400", dot: "bg-rose-500", label: "Просрочена" },
 };
 
-export const TaskDetailsModal = ({ onClose, task, userName, onEditClick, activeTheme }: IProps) => {
+export const TaskDetailsModal = ({ onClose, task, onEditClick, activeTheme }: IProps) => {
   if (!task) return null;
   const pBadge = PRIORITY_BADGES[task.priority] || PRIORITY_BADGES.medium;
   const sBadge = STATUS_BADGES[task.status] || STATUS_BADGES.new;

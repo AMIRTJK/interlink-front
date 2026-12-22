@@ -1,13 +1,13 @@
 import { Suspense, lazy, useState, useEffect, useMemo, useCallback, memo } from "react";
 import { AnimatePresence } from "framer-motion";
-import { useGetQuery, useMutationQuery, tokenControl, useCurrentUser, useDebouncedCallback } from "@shared/lib";
+import { useGetQuery, useMutationQuery, useDebouncedCallback } from "@shared/lib";
 import { ApiRoutes } from "@shared/api/api-routes";
 import { StatsCards } from "./StatsCards";
 import { RegistryHeader } from "./RegistryHeader";
 import { FilterTabs } from "./FilterTabs";
 import { TasksTable } from "./TasksTable";
-import type { IPersonalTask, TFilterTab, TSortField, ISortConfig } from "../model/types";
-import { getUserName, calculateStats, getFilteredTasks } from "./lib";
+import type { IPersonalTask, IPersonalTaskForm, TFilterTab, TSortField, ISortConfig } from "../model/types";
+import { calculateStats, getFilteredTasks } from "./lib";
 import { THEMES, THEME_STORAGE_KEY, readThemeKey } from "@shared/config";
 import { SectionEnter } from "./SectionEnter";
 import "./style.css";
@@ -18,6 +18,10 @@ const CreateTaskModal = lazy(() =>
 const TaskDetailsModal = lazy(() =>
   import("./TaskDetailsModal").then((module) => ({ default: module.TaskDetailsModal })),
 );
+
+interface ITasksResponse {
+  data?: IPersonalTask[];
+}
 
 const cacheOptions = {
   staleTime: 5 * 60 * 1000,
@@ -62,40 +66,37 @@ export const PersonalTasksRegistry = memo(() => {
   }, [applySearch]);
 
   // Полный список нужен счётчикам: они показывают все задачи, а не найденные.
-  const { data: rawTasks } = useGetQuery<any, any>({
+  const { data: rawTasks } = useGetQuery<undefined, ITasksResponse>({
     url: ApiRoutes.PERSONAL_TASKS,
     useToken: true,
     options: cacheOptions,
   });
 
-  const { data: rawSearchedTasks } = useGetQuery<any, any>({
+  const { data: rawSearchedTasks } = useGetQuery<{ search: string }, ITasksResponse>({
     url: ApiRoutes.PERSONAL_TASKS,
     params: { search: debouncedSearch },
     useToken: true,
     options: { ...cacheOptions, enabled: !!debouncedSearch, keepPreviousData: true },
   });
 
-  const { mutateAsync: createTask } = useMutationQuery<any, any>({
+  const { mutateAsync: createTask } = useMutationQuery<IPersonalTaskForm>({
     url: ApiRoutes.PERSONAL_TASKS,
     method: "POST",
     messages: { success: "Заметка успешно создана", invalidate: TASK_INVALIDATE_KEYS },
   });
 
-  const { mutateAsync: updateTask } = useMutationQuery<any, any>({
+  const { mutateAsync: updateTask } = useMutationQuery<IPersonalTaskForm & { id: number }>({
     url: (task) => `${ApiRoutes.PERSONAL_TASKS}/${task.id}`,
     method: "PUT",
     messages: { success: "Заметка успешно обновлена", invalidate: TASK_INVALIDATE_KEYS },
   });
 
-  const { mutateAsync: deleteTask } = useMutationQuery<any, any>({
+  const { mutateAsync: deleteTask } = useMutationQuery<number>({
     url: (id) => `${ApiRoutes.PERSONAL_TASKS}/${id}`,
     method: "DELETE",
     messages: { success: "Заметка успешно удалена", invalidate: TASK_INVALIDATE_KEYS },
   });
 
-  const { user: currentUser } = useCurrentUser();
-  const userData = tokenControl.getUserData();
-  const userName = getUserName(currentUser || userData?.data?.user || userData?.user || userData?.data || userData);
   const tasks: IPersonalTask[] = useMemo(
     () => rawTasks?.data || EMPTY_TASKS,
     [rawTasks],
@@ -114,7 +115,7 @@ export const PersonalTasksRegistry = memo(() => {
     }));
   }, []);
 
-  const handleSaveTask = useCallback(async (values: any) => {
+  const handleSaveTask = useCallback(async (values: IPersonalTaskForm) => {
     if (activeTask) {
       await updateTask({ id: activeTask.id, ...values });
     } else {
@@ -178,7 +179,6 @@ export const PersonalTasksRegistry = memo(() => {
             onOpen={handleOpenTask}
             onEdit={handleEditTask}
             onDelete={handleDeleteTask}
-            userName={userName}
           />
         </div>
       </SectionEnter>
@@ -189,7 +189,6 @@ export const PersonalTasksRegistry = memo(() => {
             <CreateTaskModal
               onClose={handleCloseCreateModal}
               task={activeTask}
-              userName={userName}
               onSave={handleSaveTask}
               isSaving={false}
               activeTheme={activeTheme}
@@ -204,7 +203,6 @@ export const PersonalTasksRegistry = memo(() => {
             <TaskDetailsModal
               onClose={handleCloseDetailsModal}
               task={activeTask}
-              userName={userName}
               onEditClick={handleEditFromDetails}
               activeTheme={activeTheme}
             />

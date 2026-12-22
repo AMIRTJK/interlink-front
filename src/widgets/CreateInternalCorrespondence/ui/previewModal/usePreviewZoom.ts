@@ -1,5 +1,5 @@
 import { useEffect, useState, type ChangeEvent, type KeyboardEvent, type RefObject } from "react";
-import type { PageOrientation } from "../../types";
+import type { PageOrientation } from "@entities/correspondence";
 
 interface IProps {
   scrollRef: RefObject<HTMLDivElement | null>;

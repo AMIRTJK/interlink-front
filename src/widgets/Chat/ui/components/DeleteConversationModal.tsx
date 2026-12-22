@@ -9,7 +9,6 @@ interface DeleteConversationModalProps {
   /** Не передаётся, пока бэкенд чистит историю беседы только у автора запроса. */
   onDeleteForEveryone?: () => void;
   onCancel: () => void;
-  isDark: boolean;
   title: string;
   descPrefix: string;
   deleteForMeLabel: string;
@@ -26,7 +25,6 @@ export const DeleteConversationModal: React.FC<DeleteConversationModalProps> = (
   onDeleteForMe,
   onDeleteForEveryone,
   onCancel,
-  isDark,
   title,
   descPrefix,
   deleteForMeLabel,
@@ -133,7 +131,7 @@ export const DeleteConversationModal: React.FC<DeleteConversationModalProps> = (
             <div
               className="rounded-xl px-4 py-3 border bg-[var(--th-chip-bg)] border-[var(--th-panel-border)]"
             >
-              <PaperShredder onComplete={handleShredComplete} isDark={isDark} />
+              <PaperShredder onComplete={handleShredComplete} />
             </div>
           )}
 

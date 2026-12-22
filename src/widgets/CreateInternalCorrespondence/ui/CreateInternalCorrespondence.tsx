@@ -1,3 +1,4 @@
+import type { ICorrespondenceDetails } from "@entities/correspondence";
 import { PageScrollRail } from "@shared/ui";
 
 import { useCreateInternalCorrespondence } from "./createInternalCorrespondence/compose/useCreateInternalCorrespondence";
@@ -17,7 +18,7 @@ export const CreateInternalCorrespondence = ({
 }: {
   id?: string | number;
   onBack?: () => void;
-  initialData?: any;
+  initialData?: ICorrespondenceDetails;
 }) => {
   const vm = useCreateInternalCorrespondence({ id, initialData });
   const { sent, rootScrollRef } = vm;

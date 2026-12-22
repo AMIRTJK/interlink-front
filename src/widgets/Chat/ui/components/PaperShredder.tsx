@@ -13,7 +13,6 @@ const SHRED_HEIGHTS = Array.from(
 
 interface PaperShredderProps {
   onComplete: () => void;
-  isDark: boolean;
 }
 
 export const PaperShredder: React.FC<PaperShredderProps> = ({

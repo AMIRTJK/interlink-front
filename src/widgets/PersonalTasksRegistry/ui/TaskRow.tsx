@@ -2,15 +2,14 @@ import { motion } from "framer-motion";
 import { MoreVertical } from "lucide-react";
 import { Dropdown } from "antd";
 import { If } from "@shared/ui/If";
-import type { IPersonalTask, TPriority, TTaskStatus } from "../model/types";
-import { formatDueDate, getCountdown, getTaskProgress, isTaskOverdue } from "../lib/helpers";
+import type { IPersonalTask } from "../model/types";
+import { getCountdown, getTaskProgress, isTaskOverdue } from "../lib/helpers";
 
 interface IProps {
   task: IPersonalTask;
   onOpen: (task: IPersonalTask) => void;
   onEdit: (task: IPersonalTask) => void;
   onDelete: (id: number) => void;
-  userName: string;
 }
 
 const PRIORITY_BADGES = {
@@ -28,7 +27,7 @@ const STATUS_BADGES = {
   overdue: { bg: "bg-rose-100 dark:bg-rose-950/30 text-rose-700 dark:text-rose-400", dot: "bg-rose-500", label: "Просрочена" },
 };
 
-export const TaskRow = ({ task, onOpen, onEdit, onDelete, userName }: IProps) => {
+export const TaskRow = ({ task, onOpen, onEdit, onDelete }: IProps) => {
   const pBadge = PRIORITY_BADGES[task.priority] || PRIORITY_BADGES.medium;
   const sBadge = STATUS_BADGES[task.status] || STATUS_BADGES.new;
   const countMeta = getCountdown(task.due_date);
@@ -36,11 +35,6 @@ export const TaskRow = ({ task, onOpen, onEdit, onDelete, userName }: IProps) =>
   const isOverdue = isTaskOverdue(task);
   // Срок на сегодня бэкенд просрочкой не считает, хотя локальный отсчёт уже закончился.
   const dueText = countMeta.type === "overdue" ? "Срок сегодня" : countMeta.text;
-
-  const getInitials = (name: string) => {
-    const parts = name.split(" ");
-    return ((parts[0]?.[0] || "") + (parts[1]?.[0] || "")).toUpperCase();
-  };
 
   const menuItems = [
     { key: "edit", label: "Редактировать", onClick: () => onEdit(task) },

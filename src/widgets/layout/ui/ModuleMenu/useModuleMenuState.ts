@@ -4,13 +4,18 @@ import { AppRoutes } from "@shared/config/AppRoutes";
 import { ApiRoutes } from "@shared/api";
 import { tokenControl, useGetQuery } from "@shared/lib";
 import { getModuleItems, MenuItem } from "./lib";
-import { SHARED_ROUTES, STORAGE_KEY, TSubMenuItem } from "./moduleMenuModel";
+import {
+  IProps,
+  SHARED_ROUTES,
+  STORAGE_KEY,
+  TSubMenuItem,
+} from "./moduleMenuModel";
 
-export const useModuleMenuState = (variant: string) => {
+export const useModuleMenuState = (variant: IProps["variant"]) => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
-  const items = useMemo(() => getModuleItems(variant as any), [variant]);
+  const items = useMemo(() => getModuleItems(variant), [variant]);
 
   useEffect(() => {
     try {

@@ -3,11 +3,15 @@ import {
   REJECTION_TYPE_ALL,
   REJECTION_TYPE_PARAM,
 } from "../../model";
+import type { IRegistryStatusConfig } from "../registryLayout/registryLayoutModel";
 
 interface IParams {
   currentTab: string;
   /** Запись вкладки из STATUS_CONFIG (apiParams / paramKey / omitStatus). */
-  currentConfig: Record<string, any>;
+  currentConfig: Pick<
+    IRegistryStatusConfig,
+    "apiParams" | "paramKey" | "omitStatus"
+  >;
   searchParams: Record<string, string>;
   extraParams?: Record<string, unknown>;
 }
@@ -21,8 +25,8 @@ export const buildRegistryQueryParams = ({
   currentConfig,
   searchParams,
   extraParams,
-}: IParams): Record<string, any> => {
-  const params: Record<string, any> = {
+}: IParams): Record<string, unknown> => {
+  const params: Record<string, unknown> = {
     ...extraParams,
     ...searchParams,
     ...(currentConfig.apiParams || {}),

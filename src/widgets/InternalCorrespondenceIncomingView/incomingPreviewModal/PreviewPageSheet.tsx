@@ -7,7 +7,7 @@ import {
   PAGE_HEIGHT,
   PAGE_PAD_H,
   PAGE_PAD_V,
-} from "../lib";
+} from "@entities/correspondence";
 import type { TIncomingPreviewState } from "./useIncomingPreviewState";
 
 interface IProps {

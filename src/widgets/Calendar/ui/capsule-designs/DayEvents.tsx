@@ -1,5 +1,5 @@
 import type { Dayjs } from "dayjs";
-import type { Task } from "@features/tasks";
+import type { Task } from "@entities/task";
 import { Tooltip } from "@shared/ui";
 import { getEventColorStyle } from "../../model";
 import { formatEventTime, formatEventsCount } from "../../lib";

@@ -21,7 +21,6 @@ interface ThreadPanelProps {
   /** Топик ветки закрыт: ответить нельзя. */
   isClosed?: boolean;
   onSendThread: (msgId: string, text: string) => void;
-  isDark: boolean;
   threadLabel: string;
   originalLabel: string;
   replyPlaceholder: string;
@@ -37,7 +36,6 @@ export const ThreadPanel: React.FC<ThreadPanelProps> = ({
   onClose,
   onSendThread,
   isClosed,
-  isDark,
   threadLabel,
   originalLabel,
   replyPlaceholder,

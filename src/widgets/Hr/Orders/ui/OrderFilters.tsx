@@ -65,7 +65,7 @@ export const OrderFilters = ({
           <p className={labelCls}>Период</p>
           <DatePicker.RangePicker
             value={[dateFrom ? dayjs(dateFrom) : null, dateTo ? dayjs(dateTo) : null]}
-            onChange={(_dates: any, dateStrings: [string, string]) => {
+            onChange={(_dates, dateStrings) => {
               onDateFrom(dateStrings[0] || '');
               onDateTo(dateStrings[1] || '');
             }}

@@ -2,6 +2,11 @@ import dayjs from "dayjs";
 import { motion } from "framer-motion";
 import { Filter, ChevronDown, User, Mail, Search, Calendar } from "lucide-react";
 import { DatePicker, Input, Select } from "antd";
+import type { IFilterItem } from "@shared/ui";
+import type {
+  TRegistryFilters,
+  TRegistryFilterValue,
+} from "./registryLayoutModel";
 
 const getIcon = (name: string) => {
   const iconClass = "w-4 h-4 text-th-accent-200/60 mr-1";
@@ -15,10 +20,12 @@ const getIcon = (name: string) => {
 };
 
 interface IProps {
-  item: any;
-  localFilters: any;
-  onChange: (key: string, value: any) => void;
-  setLocalFilters: (updater: (prev: any) => any) => void;
+  item: IFilterItem;
+  localFilters: TRegistryFilters;
+  onChange: (key: string, value: TRegistryFilterValue) => void;
+  setLocalFilters: (
+    updater: (prev: TRegistryFilters) => TRegistryFilters,
+  ) => void;
 }
 
 /** Одно поле фильтра: текст, выпадающий список, дата или диапазон дат. */
@@ -28,11 +35,15 @@ export const FilterField = ({
   onChange,
   setLocalFilters,
 }: IProps) => {
-  const isDate = item.type === "date";
-  const isDateRange =
-    item.type === "date_range" || item.type === "date-range";
-  const isSelect = item.type === "select";
-  const isInput = item.type === "input" || !item.type;
+  const itemType: string = item.type;
+  const isDate = itemType === "date";
+  const isDateRange = itemType === "date_range" || itemType === "date-range";
+  const isSelect = itemType === "select";
+  const isInput = itemType === "input" || !itemType;
+
+  // Пара подсказок приходит только у диапазона дат, у остальных полей — строка.
+  const textPlaceholder = item.placeholder as string | undefined;
+  const { rangeNames } = item;
 
   return (
     <motion.div
@@ -47,9 +58,9 @@ export const FilterField = ({
 
       {isInput && (
         <Input
-          placeholder={item.placeholder}
+          placeholder={textPlaceholder}
           prefix={getIcon(item.name)}
-          value={localFilters[item.name]} // undefined сбросит поле
+          value={localFilters[item.name] as string | undefined} // undefined сбросит поле
           onChange={(e) => onChange(item.name, e.target.value)}
           allowClear
           className="backdrop-blur-sm [&_input::placeholder]:text-blue-100/50! [&_input::placeholder]:text-sm! transition-colors! focus-within:shadow-none! focus-within:border-[#e8e8e8]!"
@@ -58,7 +69,7 @@ export const FilterField = ({
 
       {isSelect && (
         <Select
-          placeholder={item.placeholder}
+          placeholder={textPlaceholder}
           value={localFilters[item.name] || undefined} // undefined для сброса
           onChange={(val) => onChange(item.name, val)}
           options={item.options}
@@ -71,7 +82,7 @@ export const FilterField = ({
       {isDate && (
         <DatePicker
           className="w-full backdrop-blur-sm [&.ant-picker-focused]:border-[#e8e8e8]! [&.ant-picker-focused]:shadow-none!"
-          placeholder={item.placeholder}
+          placeholder={textPlaceholder}
           value={
             localFilters[item.name]
               ? dayjs(localFilters[item.name])
@@ -93,25 +104,26 @@ export const FilterField = ({
               : ["С даты", "По дату"]
           }
           value={
-            localFilters[item.rangeNames?.[0]] &&
-            localFilters[item.rangeNames?.[1]]
+            rangeNames &&
+            localFilters[rangeNames[0]] &&
+            localFilters[rangeNames[1]]
               ? [
-                  dayjs(localFilters[item.rangeNames[0]]),
-                  dayjs(localFilters[item.rangeNames[1]]),
+                  dayjs(localFilters[rangeNames[0]]),
+                  dayjs(localFilters[rangeNames[1]]),
                 ]
               : null // Сброс при отсутствии дат
           }
           onChange={(dates, dateStrings) => {
-            if (item.rangeNames) {
-              setLocalFilters((prev: any) => {
+            if (rangeNames) {
+              setLocalFilters((prev) => {
                 const next = { ...prev };
                 if (!dates) {
                   // Сброс
-                  delete next[item.rangeNames[0]];
-                  delete next[item.rangeNames[1]];
+                  delete next[rangeNames[0]];
+                  delete next[rangeNames[1]];
                 } else {
-                  next[item.rangeNames[0]] = dateStrings[0];
-                  next[item.rangeNames[1]] = dateStrings[1];
+                  next[rangeNames[0]] = dateStrings[0];
+                  next[rangeNames[1]] = dateStrings[1];
                 }
                 return next;
               });

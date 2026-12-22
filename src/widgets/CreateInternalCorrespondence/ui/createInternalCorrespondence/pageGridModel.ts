@@ -1,4 +1,4 @@
-import { PX_PER_CM } from "./docLayout";
+import { PX_PER_CM } from "@entities/correspondence";
 
 // Сетка как в Word («Вид → Сетка»): шаг сетки 0,32 см, на экране показывается
 // каждая 2-я вертикальная и каждая 3-я горизонтальная линия.

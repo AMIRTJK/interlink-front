@@ -6,14 +6,12 @@ interface EmojiPickerProps {
   categories: EmojiCategory[];
   onSelect: (e: string) => void;
   onClose: () => void;
-  isDark: boolean;
 }
 
 export const EmojiPicker: React.FC<EmojiPickerProps> = ({
   categories,
   onSelect,
   onClose,
-  isDark,
 }) => {
   const [activeCategory, setActiveCategory] = useState(0);
   const ref = useRef<HTMLDivElement>(null);

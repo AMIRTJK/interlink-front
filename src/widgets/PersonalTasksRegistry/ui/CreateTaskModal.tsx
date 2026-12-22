@@ -1,7 +1,8 @@
 import React from "react";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
-import { Lock, X, ChevronDown, Calendar, ChevronLeft, ChevronRight } from "lucide-react";
+import { X, ChevronDown, Calendar, ChevronLeft, ChevronRight } from "lucide-react";
+import type { ThemeInfo } from "@shared/config";
 import { If } from "@shared/ui/If";
 import type { IPersonalTask, TPriority, TTaskStatus } from "../model/types";
 import { getTaskBaseStatus } from "../lib/helpers";
@@ -9,10 +10,9 @@ import { getTaskBaseStatus } from "../lib/helpers";
 interface IProps {
   onClose: () => void;
   task: IPersonalTask | null;
-  userName: string;
   onSave: (values: { title: string; description: string; priority: TPriority; status: TTaskStatus; due_date: string; tags: string[] }) => void;
   isSaving: boolean;
-  activeTheme: any;
+  activeTheme: ThemeInfo;
 }
 
 const PRIORITY_OPTIONS: { value: TPriority; label: string; color: string }[] = [
@@ -26,7 +26,7 @@ const STATUS_OPTIONS: { value: TTaskStatus; label: string; color: string }[] = [
   { value: "overdue", label: "Просрочена", color: "bg-rose-500" }
 ];
 
-export const CreateTaskModal = ({ onClose, task, userName, onSave, isSaving, activeTheme }: IProps) => {
+export const CreateTaskModal = ({ onClose, task, onSave, isSaving, activeTheme }: IProps) => {
   const [title, setTitle] = React.useState(() => task?.title || "");
   const [description, setDescription] = React.useState(() => task?.description || "");
   const [priority, setPriority] = React.useState<TPriority>(() => task?.priority || "medium");
@@ -93,11 +93,6 @@ export const CreateTaskModal = ({ onClose, task, userName, onSave, isSaving, act
         tags: tagsInput.split(",").map((t) => t.trim()).filter(Boolean),
       });
     }
-  };
-
-  const getInitials = (name: string) => {
-    const parts = name.split(" ");
-    return ((parts[0]?.[0] || "") + (parts[1]?.[0] || "")).toUpperCase();
   };
 
   const selectedPriority = PRIORITY_OPTIONS.find((o) => o.value === priority) || PRIORITY_OPTIONS[1];

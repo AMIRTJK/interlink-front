@@ -10,7 +10,6 @@ import type { TFeedContact } from "./model";
 interface IProps {
   msg: Message;
   isMe: boolean;
-  isDark: boolean;
   isPending: boolean;
   lang: Lang;
   t: Translations;
@@ -32,7 +31,6 @@ interface IProps {
 export const MessageHoverActions = ({
   msg,
   isMe,
-  isDark,
   isPending,
   lang,
   t,
@@ -76,7 +74,6 @@ export const MessageHoverActions = ({
       <MessageActionMenu
         buttonRect={actionMenuRect}
         isMe={isMe}
-        isDark={isDark}
         onReactionClick={() => {
           setShowReactionPicker(true);
           setActiveActionMsgId(null);

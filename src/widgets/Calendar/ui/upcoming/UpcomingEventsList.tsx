@@ -1,4 +1,4 @@
-import type { Task } from "@features/tasks";
+import type { Task } from "@entities/task";
 import { getEventColorStyle } from "../../model";
 import { formatEventTime } from "../../lib";
 import type { IUpcomingGroup } from "./upcomingEvents";

@@ -13,10 +13,11 @@ import type {
   IStaffingDepartment,
   ISubOrganization,
 } from "../../model";
+import type { TStaffing } from "../../useStaffing";
 
 interface IProps {
-  state: any;
-  methods: any;
+  state: TStaffing["state"];
+  methods: TStaffing["methods"];
   addDeptOrg: ISubOrganization | null;
   addPosDept: IStaffingDepartment | null;
   dark?: boolean;
@@ -118,33 +119,37 @@ export function StaffingModals({
         key={state.editOrgTarget ? "edit-org-open" : "edit-org-closed"}
         is={!!state.editOrgTarget}
       >
-        <EditOrgModal
-          key="edit-org"
-          org={state.editOrgTarget as any}
-          employees={state.employees}
-          dark={dark}
-          onClose={() => state.setEditOrgTarget(null)}
-          onSave={() => {}}
-        />
+        {state.editOrgTarget && (
+          <EditOrgModal
+            key="edit-org"
+            org={state.editOrgTarget}
+            employees={state.employees}
+            dark={dark}
+            onClose={() => state.setEditOrgTarget(null)}
+            onSave={() => {}}
+          />
+        )}
       </If>
       <If
         key={state.editDeptTarget ? "edit-dept-open" : "edit-dept-closed"}
         is={!!state.editDeptTarget}
       >
-        <EditDeptModal
-          key="edit-dept"
-          dept={state.editDeptTarget?.dept as any}
-          orgId={state.editDeptTarget?.orgId ?? 0}
-          existingDepts={
-            state.organizations.find(
-              (o: ISubOrganization) => o.id === state.editDeptTarget?.orgId,
-            )?.departments ?? []
-          }
-          employees={state.employees}
-          onClose={() => state.setEditDeptTarget(null)}
-          onSave={() => {}}
-          dark={dark}
-        />
+        {state.editDeptTarget && (
+          <EditDeptModal
+            key="edit-dept"
+            dept={state.editDeptTarget.dept}
+            orgId={state.editDeptTarget.orgId}
+            existingDepts={
+              state.organizations.find(
+                (o) => o.id === state.editDeptTarget?.orgId,
+              )?.departments ?? []
+            }
+            employees={state.employees}
+            onClose={() => state.setEditDeptTarget(null)}
+            onSave={() => {}}
+            dark={dark}
+          />
+        )}
       </If>
     </AnimatePresence>
   );

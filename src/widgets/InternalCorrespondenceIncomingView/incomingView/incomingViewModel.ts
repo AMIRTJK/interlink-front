@@ -1,12 +1,18 @@
 import React from "react";
 import { Eye, CornerUpLeft, Forward, ShieldCheck, ClipboardList } from "lucide-react";
-import type { ICorrespondenceUserContext, TCorrespondenceAction } from "@entities/correspondence";
+import type {
+  ICorrespondenceUserContext,
+  IServerAttachment,
+  TCorrespondenceAction,
+} from "@entities/correspondence";
+import type { IServerVisor } from "../model";
 
 export type TActionId = "seen" | "reply" | "forward" | "visor" | "task";
 
 export interface Recipient {
   id: number;
   type: "to" | "cc";
+  read_at?: string | null;
   user?: {
     id: number;
     full_name: string;
@@ -53,8 +59,11 @@ export interface RegistryItem {
   forwarded_users?: ActionUser[];
   reply_count?: number;
   forward_count?: number;
-  attachments?: any[];
-  visors?: any[];
+  doc_date?: string;
+  created_at?: string;
+  assignments?: unknown[];
+  attachments?: IServerAttachment[];
+  visors?: IServerVisor[];
   is_visor?: boolean;
   can_invite_visor?: boolean;
   can_create_assignment?: boolean;
@@ -142,11 +151,3 @@ export const ACTION_MENU_ITEMS: {
 ];
 
 export const NO_PERMISSION_HINT = "Действие недоступно для вашей роли в документе";
-
-export const initialsOf = (fullName?: string) => {
-  if (!fullName) return "?";
-  const parts = fullName.trim().split(/\s+/);
-  return (
-    parts.length >= 2 ? parts[0][0] + parts[1][0] : parts[0].slice(0, 2)
-  ).toUpperCase();
-};

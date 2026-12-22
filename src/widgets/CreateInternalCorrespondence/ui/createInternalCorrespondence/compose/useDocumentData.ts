@@ -3,8 +3,14 @@ import { useMemo } from "react";
 import { ApiRoutes } from "@shared/api";
 import { useGetQuery } from "@shared/lib";
 
-import { STAMP_ATTR } from "../../../lib/constants";
-import { collectRevokedVersionIds, mapDocumentVersions } from "../versionsLib";
+import {
+  STAMP_ATTR,
+  collectRevokedVersionIds,
+  mapDocumentVersions,
+  type ICorrespondenceStructureResponse,
+  type ICorrespondenceVersionsResponse,
+  type ICorrespondenceWorkflowResponse,
+} from "@entities/correspondence";
 
 interface IParams {
   id?: string | number;
@@ -12,14 +18,20 @@ interface IParams {
 
 /** Маршрут согласования, версии и структура связей сохранённого документа. */
 export const useDocumentData = ({ id }: IParams) => {
-  const { data: rawWorkflowData, refetch: refetchWorkflow } = useGetQuery({
+  const { data: rawWorkflowData, refetch: refetchWorkflow } = useGetQuery<
+    Record<string, unknown>,
+    ICorrespondenceWorkflowResponse
+  >({
     url: id ? ApiRoutes.INTERNAL_GET_WORKFLOW?.replace(":id", String(id)) : "",
     useToken: true,
     options: { enabled: !!id },
   });
 
   // Запрос списка версий документа
-  const { data: versionsResponse, refetch: refetchVersions } = useGetQuery({
+  const { data: versionsResponse, refetch: refetchVersions } = useGetQuery<
+    Record<string, unknown>,
+    ICorrespondenceVersionsResponse
+  >({
     url: id ? ApiRoutes.GET_INTERNAL_VERSIONS.replace(":id", String(id)) : "",
     useToken: true,
     options: {
@@ -30,7 +42,7 @@ export const useDocumentData = ({ id }: IParams) => {
 
   const { data: rawStructureData } = useGetQuery<
     Record<string, unknown>,
-    { data: any }
+    ICorrespondenceStructureResponse
   >({
     url: id ? ApiRoutes.GET_INTERNAL_STRUCTURE.replace(":id", String(id)) : "",
     useToken: true,
@@ -45,7 +57,7 @@ export const useDocumentData = ({ id }: IParams) => {
 
   const hasSignedWorkflowSignature = useMemo(() => {
     const wfSigs = rawWorkflowData?.data?.signatures || [];
-    return wfSigs.some((sig: any) => sig.status === "signed");
+    return wfSigs.some((sig) => sig.status === "signed");
   }, [rawWorkflowData]);
 
   const revokedVersionIds = useMemo(
@@ -66,11 +78,11 @@ export const useDocumentData = ({ id }: IParams) => {
   const signedVersionId = useMemo(() => {
     if (!hasSignedWorkflowSignature) return null;
     const backendSigned = allVersions.find(
-      (v: any) => v.is_current_signed && v.signature_state !== "revoked",
+      (v) => v.is_current_signed && v.signature_state !== "revoked",
     );
     if (backendSigned) return backendSigned.id;
     const stamped = allVersions.filter(
-      (v: any) =>
+      (v) =>
         v.signature_state !== "revoked" &&
         typeof v.content === "string" &&
         v.content.includes(STAMP_ATTR),
@@ -80,7 +92,7 @@ export const useDocumentData = ({ id }: IParams) => {
   }, [allVersions, hasSignedWorkflowSignature]);
 
   const signedVersionObj = useMemo(
-    () => (signedVersionId ? allVersions.find((v: any) => v.id === signedVersionId) : null),
+    () => (signedVersionId ? allVersions.find((v) => v.id === signedVersionId) : null),
     [allVersions, signedVersionId],
   );
 

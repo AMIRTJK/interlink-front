@@ -49,7 +49,7 @@ export const FilesKpiCards = ({ summary }: IProps) => {
 
 	return (
 		<div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-			{kpiCards.map((card, index) => (
+			{kpiCards.map((card) => (
 				<motion.div
 					key={card.label}
 					initial={{ opacity: 0 }}

@@ -21,8 +21,6 @@ import { RegistryConfig } from "../types";
 import { getIncomingFilters } from "../filters.config";
 import { RecipientsViewer } from "../../ui/RecipientsViewer";
 
-import { getLetterTypeName } from "@entities/correspondence";
-
 export const useIncomingConfig = (type: string): RegistryConfig => {
   const isInternal = type.includes("internal");
 

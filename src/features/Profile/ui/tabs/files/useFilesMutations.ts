@@ -62,7 +62,7 @@ export const useFilesMutations = (
     },
   });
 
-  const updateFile = useMutationQuery<{ id: number; folder_id?: number | null; is_starred?: boolean; meta?: any }, IApiFile>({
+  const updateFile = useMutationQuery<{ id: number; folder_id?: number | null; is_starred?: boolean; meta?: IApiFile["meta"] }, IApiFile>({
     url: (data) => ApiRoutes.MY_FILES_ID.replace(":id", String(data.id)),
     method: "PUT",
     messages: {
@@ -82,7 +82,7 @@ export const useFilesMutations = (
 
   const reorderFilesMutation = useMutationQuery<
     { folder_id: number | null; file_ids: number[] },
-    { success: boolean; message: string; data: any }
+    { success: boolean; message: string; data: unknown }
   >({
     url: ApiRoutes.MY_FILES_ORDER,
     method: "PATCH",
@@ -109,7 +109,7 @@ export const useFilesMutations = (
     },
   }), [mutateOrder, setManualOrderMap]);
 
-  const inviteToFile = useMutationQuery<{ id: number; user_id: number }, any>({
+  const inviteToFile = useMutationQuery<{ id: number; user_id: number }, unknown>({
     url: (data) => ApiRoutes.MY_FILES_INVITE.replace(":id", String(data.id)),
     method: "POST",
     messages: {
@@ -118,7 +118,7 @@ export const useFilesMutations = (
     queryOptions: { onSuccess: invalidateShares },
   });
 
-  const inviteToFolder = useMutationQuery<{ id: number; user_id: number }, any>({
+  const inviteToFolder = useMutationQuery<{ id: number; user_id: number }, unknown>({
     url: (data) => ApiRoutes.MY_FILE_FOLDERS_INVITE.replace(":id", String(data.id)),
     method: "POST",
     messages: {
@@ -173,7 +173,7 @@ export const useFilesMutations = (
     },
   });
 
-  const removeFileShare = useMutationQuery<{ id: number; shareId: number }, any>({
+  const removeFileShare = useMutationQuery<{ id: number; shareId: number }, unknown>({
     url: (data) => ApiRoutes.MY_FILES_SHARES_ID.replace(":id", String(data.id)).replace(":shareId", String(data.shareId)),
     method: "DELETE",
     messages: {
@@ -182,7 +182,7 @@ export const useFilesMutations = (
     queryOptions: { onSuccess: invalidateShares },
   });
 
-  const removeFolderShare = useMutationQuery<{ id: number; shareId: number }, any>({
+  const removeFolderShare = useMutationQuery<{ id: number; shareId: number }, unknown>({
     url: (data) => ApiRoutes.MY_FILE_FOLDERS_SHARES_ID.replace(":id", String(data.id)).replace(":shareId", String(data.shareId)),
     method: "DELETE",
     messages: {

@@ -1,9 +1,10 @@
 import { useEffect, useState, useMemo, memo } from "react";
 import userAvatar from "../../../../assets/images/user-avatar.jpg";
+import type { IUser } from "@entities/login";
 import { resolvePhotoUrl } from "./headerModel";
 
 interface IHeaderUserBadgeProps {
-  userData: any;
+  userData: Pick<IUser, "photo_url" | "photo_path"> | null;
   userName: string;
   userSubtitle: string;
   showLogo: boolean;

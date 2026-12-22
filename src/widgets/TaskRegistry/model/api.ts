@@ -2,6 +2,7 @@
 // Здесь функции маппинга сырых ответов API (типы — в apiTypes.ts) в доменную модель
 // (Task / Colleague), которую используют UI-компоненты.
 
+import { getInitials } from "@shared/lib";
 import type {
   Attachment,
   Colleague,
@@ -53,14 +54,6 @@ export const colorFromId = (id: string | number): string => {
   return AVATAR_COLORS[hash % AVATAR_COLORS.length];
 };
 
-/** Инициалы из ФИО (максимум 2 буквы). */
-export const initialsFromName = (name: string): string => {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "?";
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return (parts[0][0] + parts[1][0]).toUpperCase();
-};
-
 /** Форматирование размера файла: принимает байты (number) или готовую строку. */
 export const formatFileSize = (size?: number | string | null): string => {
   if (size == null) return "";
@@ -109,13 +102,13 @@ export const mapAssigneeToColleague = (a: IApiAssignee): Colleague => {
   const rawPhoto =
     a.photo_path ||
     a.photo_url ||
-    (a as any).avatar ||
-    (a as any).photo;
+    a.avatar ||
+    a.photo;
   return {
     id: String(a.id),
     name,
     role: String(a.position || a.role || ""),
-    initials: initialsFromName(name),
+    initials: getInitials(name, { fallback: "?", singleWordLetters: 2 }),
     color: colorFromId(a.id),
     photo: resolveTaskPhotoUrl(rawPhoto),
   };

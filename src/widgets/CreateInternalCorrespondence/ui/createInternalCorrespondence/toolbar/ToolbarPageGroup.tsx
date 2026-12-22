@@ -1,8 +1,8 @@
 import type { ChangeEvent, Dispatch, RefObject, SetStateAction } from "react";
 import { FilePlus2, FileType, Monitor } from "lucide-react";
 
-import { cn } from "../../../lib/utils";
-import type { PageOrientation } from "../../../types";
+import { cn } from "@shared/lib";
+import type { PageOrientation } from "@entities/correspondence";
 import { Tooltip } from "@shared/ui";
 
 interface IProps {

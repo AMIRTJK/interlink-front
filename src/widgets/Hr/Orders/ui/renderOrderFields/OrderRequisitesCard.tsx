@@ -2,18 +2,19 @@ import { useState } from 'react';
 import { Select, DatePicker } from 'antd';
 import dayjs from 'dayjs';
 import { ORDER_TYPES } from '../../model';
+import { OrderUserOptionLabel, SectionTitle } from './OrderFieldParts';
 import {
-  SectionTitle,
-  OrderUserOptionLabel,
   inputCls,
   labelCls,
   selectStyle,
+  type IOrderOrgOption,
   type IOrderUserOption,
 } from './orderFieldsModel';
+import type { TOrderFormState } from '../useOrderForm';
 
 interface IProps {
-  state: any;
-  orgs: any[];
+  state: TOrderFormState;
+  orgs: IOrderOrgOption[];
   employees: IOrderUserOption[];
   employeesLoading: boolean;
   onEmployeeSearch: (q: string) => void;

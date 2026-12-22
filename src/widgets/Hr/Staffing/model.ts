@@ -1,4 +1,4 @@
-import type { IStaffingStructureApi, IStaffingSubOrgApi, IStaffingDeptApi, IStaffingPositionApi } from "@entities/hr";
+import type { IAdminUser, IStaffingStructureApi } from "@entities/hr";
 import { getEnvVar } from "@shared/config";
 
 export const resolvePhotoUrl = (path?: string | null): string => {
@@ -14,6 +14,11 @@ export const resolvePhotoUrl = (path?: string | null): string => {
 };
 
 export type TEmployeeStatus = 'active' | 'vacation' | 'business_trip';
+
+/** Пользователь из GET_USERS: статус приходит уже из набора штатного расписания. */
+export interface IStaffingUserApi extends Omit<IAdminUser, "hr_status"> {
+  hr_status?: TEmployeeStatus;
+}
 
 export interface IEmployee {
   id: number;

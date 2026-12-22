@@ -70,13 +70,13 @@ export const ProfileInfoTab = memo(({
 								icon={<CalendarIcon size={16} />}
 								label="Дата рождения"
 								value={formatDate(
-									(userData as any)?.birth_date || (userData as any)?.birthday,
+									userData?.birth_date || userData?.birthday,
 								)}
 							/>
 							<InfoRow
 								icon={<MapPin size={16} />}
 								label="Адрес"
-								value={orDash((userData as any)?.address)}
+								value={orDash(userData?.address)}
 							/>
 							<InfoRow
 								icon={<FileText size={16} />}
@@ -99,12 +99,12 @@ export const ProfileInfoTab = memo(({
 							<InfoRow
 								icon={<Mail size={16} />}
 								label="Корпоративный Email"
-								value={orDash((userData as any)?.work_email)}
+								value={orDash(userData?.work_email)}
 							/>
 							<InfoRow
 								icon={<Phone size={16} />}
 								label="Корпоративный телефон"
-								value={orDash((userData as any)?.work_phone)}
+								value={orDash(userData?.work_phone)}
 							/>
 						</Card>
 

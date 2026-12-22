@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { type AttachedFile } from "@widgets/CreateInternalCorrespondence";
+import type { AttachedFile } from "@entities/correspondence";
 import { ToolbarSection } from "./incomingPreviewModalModel";
 
 export function usePreviewPanelToggles(mappedAttachments: AttachedFile[]) {

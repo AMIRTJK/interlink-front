@@ -7,9 +7,8 @@ import {
   downloadAttachment,
   CORRESPONDENCE_ATTACHMENT_PREVIEW_NOTICE,
   RelatedDocsBlock,
-  FilePreviewModal,
   MountOnOpen,
-} from "@widgets/CreateInternalCorrespondence";
+} from "@entities/correspondence";
 
 import { RegistryItem } from "./incomingView/incomingViewModel";
 import { useIncomingViewData } from "./incomingView/useIncomingViewData";
@@ -17,6 +16,7 @@ import { useIncomingViewState } from "./incomingView/useIncomingViewState";
 import { IncomingViewHeader } from "./incomingView/IncomingViewHeader";
 import {
   CreateAssignmentModal,
+  FilePreviewModal,
   IncomingPreviewModal,
   InviteVisorModal,
   LetterDetailsModal,
@@ -139,7 +139,7 @@ export const InternalCorrespondenceIncomingView = ({
           currentDoc={{
             id: item.id,
             kind: "incoming",
-            date: item.sent_at || (item as any).doc_date || (item as any).created_at,
+            date: item.sent_at || item.doc_date || item.created_at,
             reg_number: item.reg_number,
             subject: item.subject,
           }}

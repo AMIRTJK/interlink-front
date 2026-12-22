@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Modal } from "antd";
 import { ExternalLink, Mail, ChevronDown, X } from "lucide-react";
 import { AppRoutes } from "@shared/config";
-import { cn } from "@shared/lib";
+import { cn, getInitials } from "@shared/lib";
 import { If } from "@shared/ui";
 
 // Модалка с исходным письмом при «Ответить»/«Перенаправить». Заменила
@@ -32,14 +32,6 @@ const PRIORITY_STYLE: Record<string, { label: string; className: string }> = {
     label: "Низкая важность",
     className: "bg-slate-50! text-slate-600! border-slate-200! dark:bg-th-base! dark:text-slate-300! dark:border-th-high!",
   },
-};
-
-const getInitials = (name: string) => {
-  if (!name) return "?";
-  const parts = name.trim().split(/\s+/);
-  return (
-    parts.length >= 2 ? parts[0][0] + parts[1][0] : parts[0].slice(0, 2)
-  ).toUpperCase();
 };
 
 // Декодируем HTML-сущности (&nbsp;, &amp;, &lt; и т.д.) в обычный текст.
@@ -140,7 +132,7 @@ export const OriginalLetterModal = ({
 
         <div className="flex items-center gap-3">
           <div className="w-12 h-12 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/35 dark:text-amber-400 flex items-center justify-center text-sm font-bold flex-shrink-0">
-            {getInitials(sender)}
+            {getInitials(sender, { fallback: "?", singleWordLetters: 2 })}
           </div>
           <div className="flex flex-col gap-0.5 min-w-0">
             <span className="text-sm text-slate-500 dark:text-slate-400">Отправитель</span>

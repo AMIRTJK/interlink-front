@@ -15,12 +15,13 @@ import {
 import { ChartType } from "./AnalyticsChartSwitcher";
 import { resolveChartIndex } from "./chartClickLib";
 import type { IMonthlyDatum } from "./lib";
-import { axisTick, CLICKABLE_STYLE } from "./chartConstants";
+import {
+	axisTick,
+	CALENDAR_PIE_COLORS,
+	CLICKABLE_STYLE,
+	type ICalendarPieDatum,
+} from "./chartConstants";
 import { CustomChartTooltip } from "./CustomChartTooltip";
-
-export type ICalendarPieDatum = IMonthlyDatum & {
-	color: string;
-};
 
 interface ICalendarChartProps {
 	type: ChartType;
@@ -31,15 +32,6 @@ interface ICalendarChartProps {
 	// Клик по столбцу, точке области или сегменту: номер месяца 1-12.
 	onSelectMonth?: (monthNumber: number) => void;
 }
-
-export const CALENDAR_PIE_COLORS = [
-	"#38bdf8",
-	"#818cf8",
-	"#34d399",
-	"#fbbf24",
-	"#f472b6",
-	"#fb7185",
-] as const;
 
 export const CalendarEventsChart = memo(
 	({ type, data, pieData, activeMonth, onHoverMonth, onSelectMonth }: ICalendarChartProps) => {

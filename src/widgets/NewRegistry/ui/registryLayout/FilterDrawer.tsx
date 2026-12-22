@@ -3,7 +3,21 @@ import locale from "antd/es/locale/ru_RU";
 import { motion, AnimatePresence } from "framer-motion";
 import { Filter, X, RotateCcw } from "lucide-react";
 import { ConfigProvider, theme } from "antd";
+import type { IFilterItem } from "@shared/ui";
 import { FilterField } from "./FilterField";
+import type {
+  TRegistryFilters,
+  TRegistryFilterValue,
+} from "./registryLayoutModel";
+
+interface IProps {
+  isOpen: boolean;
+  onClose: () => void;
+  filters: TRegistryFilters;
+  onApply: (filters: TRegistryFilters) => void;
+  onReset: () => void;
+  configItems?: IFilterItem[];
+}
 
 // --- FILTER DRAWER ---
 export const FilterDrawer = ({
@@ -13,7 +27,7 @@ export const FilterDrawer = ({
   onApply,
   onReset,
   configItems = [],
-}: any) => {
+}: IProps) => {
   const [localFilters, setLocalFilters] = useState(filters);
 
   const glassTheme = {
@@ -35,8 +49,8 @@ export const FilterDrawer = ({
     },
   };
 
-  const handleChange = (key: string, value: any) => {
-    setLocalFilters((prev: any) => {
+  const handleChange = (key: string, value: TRegistryFilterValue) => {
+    setLocalFilters((prev) => {
       const next = { ...prev };
       // Если значение пустое/null/undefined - удаляем ключ, чтобы Antd сбросил поле
       if (value === null || value === undefined || value === "") {
@@ -57,7 +71,7 @@ export const FilterDrawer = ({
     setLocalFilters({});
 
     // Create a complete clear object with ALL possible keys set to null
-    const clearedFilters: Record<string, any> = {};
+    const clearedFilters: TRegistryFilters = {};
 
     // 1. Add current local keys to be cleared
     Object.keys(localFilters).forEach((key) => {
@@ -65,7 +79,7 @@ export const FilterDrawer = ({
     });
 
     // 2. Add keys from config to be absolutely sure
-    configItems.forEach((item: any) => {
+    configItems.forEach((item) => {
       clearedFilters[item.name] = null;
       if (item.rangeNames) {
         clearedFilters[item.rangeNames[0]] = null;
@@ -162,7 +176,7 @@ export const FilterDrawer = ({
                     show: { opacity: 1, transition: { staggerChildren: 0.08 } },
                   }}
                 >
-                  {configItems.map((item: any) => (
+                  {configItems.map((item) => (
                     <FilterField
                       key={item.name}
                       item={item}

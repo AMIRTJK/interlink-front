@@ -8,14 +8,14 @@ import { tokenControl } from "../tokenControl";
 import { useMemo } from "react";
 
 /* ===================== TYPES ===================== */
-type TBaseRequest = Record<string, string | number | boolean | undefined | any>;
+type TBaseRequest = Record<string, any>;
 
-interface IUseGetQueryOptions<TRequest = TBaseRequest, TResponse = any, TSelect = any> {
+interface IUseGetQueryOptions<TRequest, TResponse, TSelect> {
   url?: string;
   method?: "GET" | "POST";
   params?: TRequest;
   useToken?: boolean;
-  options?: Partial<UseQueryOptions<TResponse, any, TSelect>>;
+  options?: Partial<UseQueryOptions<TResponse, unknown, TSelect>>;
   preload?: boolean;
   preloadConditional?: string[];
 }
@@ -96,7 +96,7 @@ export const useGetQuery = <
     refetchOnWindowFocus: false,
     ...queryOptions,
     enabled: mainEnabled && queryOptions?.enabled !== false,
-  }) as UseQueryResult<TSelect, any>;
+  }) as UseQueryResult<TSelect, unknown>;
 
   const isMainLoading = mainQuery.isLoading && (mainEnabled && queryOptions?.enabled !== false);
   const isPreloadLoading = Boolean(preload) && preloadQuery.isLoading && tokenControl.get() !== null;

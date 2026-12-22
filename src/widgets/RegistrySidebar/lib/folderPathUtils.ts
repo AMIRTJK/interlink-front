@@ -1,5 +1,5 @@
 import { ROUTES, SYSTEM_FOLDERS } from "./constants";
-import { IFolder } from "../model";
+import { IFolder, IFolderDefinition } from "../model";
 
 /**
  * Поиск родительской системной папки вверх по дереву
@@ -35,7 +35,7 @@ export const getRootSystemFolder = (
 export const buildFolderPath = (
   folder: IFolder,
   folders: IFolder[],
-  definitions: Record<string, any>,
+  definitions: Record<string, IFolderDefinition>,
   definition?: { path: string },
   isInternal?: boolean,
 ): string => {

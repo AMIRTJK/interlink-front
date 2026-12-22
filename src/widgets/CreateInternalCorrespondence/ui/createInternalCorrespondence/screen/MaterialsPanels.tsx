@@ -1,4 +1,4 @@
-import { downloadAttachment } from "../../../lib/utils";
+import { downloadAttachment } from "@entities/correspondence";
 import { AttachmentsPanel } from "../../AttachmentsPanel";
 import { IncomingLettersPanel } from "../../IncomingLettersPanel";
 import { VersionsPanel } from "../../VersionsPanel";

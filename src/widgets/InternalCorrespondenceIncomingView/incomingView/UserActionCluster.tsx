@@ -1,8 +1,8 @@
 import React from "react";
 import { Check } from "lucide-react";
-import { cn } from "@shared/lib";
+import { cn, getInitials } from "@shared/lib";
 import { If, Tooltip } from "@shared/ui";
-import { ActionUser, initialsOf } from "./incomingViewModel";
+import { ActionUser } from "./incomingViewModel";
 
 interface IProps {
   label: string;
@@ -30,7 +30,7 @@ export const UserActionCluster: React.FC<IProps> = ({
                     accent.avatar
                   )}
                 >
-                  {initialsOf(u.full_name)}
+                  {getInitials(u.full_name, { fallback: "?", singleWordLetters: 2 })}
                 </span>
               </Tooltip>
             );
@@ -66,7 +66,7 @@ export const UserActionCluster: React.FC<IProps> = ({
                       accent.avatar
                     )}
                   >
-                    {initialsOf(u.full_name)}
+                    {getInitials(u.full_name, { fallback: "?", singleWordLetters: 2 })}
                   </span>
                   <If is={isAck}>
                     <span className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-emerald-500 text-white flex items-center justify-center border border-white">

@@ -46,6 +46,25 @@ type TParams = { id?: string | number } & Pick<
   Pick<TLetterMeta, "letterType" | "importance"> &
   Pick<TComposeSource, "sourceCorrespondenceId" | "linkType">;
 
+interface ISignaturePayloadRequest {
+  action: "sign";
+  version_id: number | string;
+}
+
+interface ISignaturePayload {
+  signature_id?: number | string;
+  nonce?: string;
+}
+
+interface ISignatureConfirmRequest {
+  signature_id: number | string;
+  nonce: string;
+  version_id: number | string;
+  status: "signed" | "declined";
+  reason?: string;
+  method: "simple";
+}
+
 /**
  * Запросы подписи: параметры подписи, подтверждение (со вшиванием штампа ЭЦП
  * и пересохранением тела письма) и отмена подписи.
@@ -77,7 +96,11 @@ export const useSignatureMutations = ({
   sourceCorrespondenceId,
   linkType,
 }: TParams) => {
-  const { mutateAsync: signaturesPayloadAsync } = useMutationQuery<any>({
+  const { mutateAsync: signaturesPayloadAsync } = useMutationQuery<
+    ISignaturePayloadRequest,
+    ISignaturePayload,
+    ISignaturePayload
+  >({
     url: ApiRoutes.INTERNAL_SIGNATURES_PAYLOAD?.replace(
       ":id",
       String(id || ""),
@@ -93,7 +116,7 @@ export const useSignatureMutations = ({
   });
 
   const { mutate: signaturesCancel, isPending: isCancellingSign } =
-    useMutationQuery<any>({
+    useMutationQuery<{ reason?: string }>({
       url: ApiRoutes.INTERNAL_SIGNATURES_CANCEL?.replace(
         ":id",
         String(id || ""),
@@ -124,7 +147,7 @@ export const useSignatureMutations = ({
     });
   };
 
-  const { mutate: signaturesConfirm } = useMutationQuery<any>({
+  const { mutate: signaturesConfirm } = useMutationQuery<ISignatureConfirmRequest>({
     url: ApiRoutes.INTERNAL_SIGNATURES_CONFIRM?.replace(
       ":id",
       String(id || ""),

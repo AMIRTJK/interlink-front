@@ -1,5 +1,5 @@
 import { Plus } from "lucide-react";
-import type { BatchRow, Colleague, SubRow } from "../../../model/types";
+import type { BatchRow, Colleague, SubRow, TUpdateBatchRow } from "../../../model/types";
 import { AgendaRow } from "./agenda/AgendaRow";
 import { useAgendaColleagueOptions } from "./agenda/useAgendaColleagueOptions";
 
@@ -8,7 +8,7 @@ interface IProps {
   batchRows: BatchRow[];
   onAddBatchRow: () => void;
   onRemoveBatchRow: (id: number) => void;
-  onUpdateBatchRow: (id: number, field: keyof BatchRow, value: any) => void;
+  onUpdateBatchRow: TUpdateBatchRow;
   subRowsMap: Record<number, SubRow[]>;
   expandedRows: number[];
   onToggleRowExpand: (id: number) => void;

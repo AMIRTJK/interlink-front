@@ -203,7 +203,6 @@ export const ReliefShell = ({
                 onClose={() => setOpenThreadMsgId(null)}
                 onSendThread={handleSendThread}
                 isClosed={topics.isActiveClosed}
-                isDark={isDark}
                 threadLabel={t.thread}
                 originalLabel={t.originalMessage}
                 replyPlaceholder={t.replyInThread}

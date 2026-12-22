@@ -7,7 +7,7 @@ import {
   PAGE_PAD_H,
   PAGE_PAD_V,
   type StampInfo,
-} from "../../InternalCorrespondenceIncomingView/lib";
+} from "@entities/correspondence";
 
 // Левый A4-холст режима «Просмотр входящего письма» при «Ответить»/
 // «Перенаправить». Показывает ОДНУ страницу исходного входящего письма 1-в-1

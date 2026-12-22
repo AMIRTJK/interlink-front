@@ -2,8 +2,15 @@ import { useMemo } from "react";
 import { motion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
+interface IProps {
+  currentPage: number;
+  totalPages: number;
+  onPageChange: (page: number) => void;
+  t?: { back: string; forward: string };
+}
+
 // --- PAGINATION (Updated) ---
-export const Pagination = ({ currentPage, totalPages, onPageChange, t }: any) => {
+export const Pagination = ({ currentPage, totalPages, onPageChange, t }: IProps) => {
   const texts = t || { back: "Назад", forward: "Вперед" };
   const current = Number(currentPage);
 
@@ -61,7 +68,7 @@ export const Pagination = ({ currentPage, totalPages, onPageChange, t }: any) =>
       </motion.button>
 
       <div className="flex items-center gap-1">
-        {pages.map((page: any, index: any) => {
+        {pages.map((page, index) => {
           if (page === "...") {
             return (
               <span

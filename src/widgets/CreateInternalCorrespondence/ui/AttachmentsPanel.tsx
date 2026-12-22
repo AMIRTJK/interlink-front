@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Paperclip, X, Eye, Download, FileText, AlertCircle } from "lucide-react";
 import { cn } from "@shared/lib";
 import { If, Tooltip } from "@shared/ui";
-import type { AttachedFile } from "../types";
+import type { AttachedFile } from "@entities/correspondence";
 import { useAutoPositionDrawer } from "../lib/useAutoPositionDrawer";
 import { PANEL_TAB_TOP, PANEL_DRAWER_TOP_IN_TOOLBAR } from "../lib/constants";
 
@@ -45,7 +45,7 @@ export const AttachmentsPanel: React.FC<IProps> = ({
             onClick={isOpen ? onClose : onOpen}
             className={cn(
               "bg-white border border-slate-200 border-r-0 rounded-l-xl shadow-md px-2 py-3 h-[160px] cursor-pointer flex flex-col items-center gap-1.5 select-none transition-all duration-200 dark:bg-th-raised dark:border-th-high",
-              isOpen ? "bg-slate-50 dark:bg-th-base" : "hover:bg-slate-50 dark:hover:bg-th-high",
+              !isOpen && "hover:bg-slate-50 dark:hover:bg-th-high",
             )}
             aria-label="Вложения"
           >

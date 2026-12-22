@@ -1,8 +1,8 @@
 import { useState, useMemo } from "react";
 import dayjs from "dayjs";
 import { ApiRoutes } from "@shared/api";
-import { useGetQuery } from "@shared/lib";
-import type { Task, EventResponse } from "@features/tasks";
+import { getInitials, useGetQuery } from "@shared/lib";
+import type { Task, EventResponse } from "@entities/task";
 
 /** Ответ участника на событие: бэкенд отдаёт его в `participants[].pivot.response`. */
 export type TEventParticipantResponse = "pending" | "accepted" | "declined";
@@ -67,14 +67,7 @@ const mapPerson = (person: TRawPerson): ICalendarEventParticipant => {
     [person.first_name, person.last_name].filter(Boolean).join(" ") ||
     "Без имени";
   const photo = person.photo_url || person.photo_path || undefined;
-  const initials = (
-    name
-      .split(/\s+/)
-      .filter(Boolean)
-      .map((part) => part[0])
-      .slice(0, 2)
-      .join("") || "?"
-  ).toUpperCase();
+  const initials = getInitials(name, { fallback: "?" });
 
   return {
     id: String(person.id),

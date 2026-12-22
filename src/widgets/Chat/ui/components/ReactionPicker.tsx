@@ -9,7 +9,6 @@ interface ReactionPickerProps {
   onSelect: (emoji: string) => void;
   onClose?: () => void;
   isMe: boolean;
-  isDark: boolean;
   msgId?: string;
   buttonRect?: DOMRect | null;
 }
@@ -20,7 +19,6 @@ export const ReactionPicker: React.FC<ReactionPickerProps> = ({
   onSelect,
   onClose,
   isMe,
-  isDark,
   msgId,
   buttonRect,
 }) => {

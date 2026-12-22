@@ -83,7 +83,7 @@ export const useVisaFormState = ({
 
   const isFormValid = areFieldsFilled && hasSelection;
 
-  const { mutate } = useMutationQuery<CreateAssignmentRequest>({
+  const { mutate } = useMutationQuery<Partial<CreateAssignmentRequest>>({
     url: ApiRoutes.ASSIGNMENTS_CORRESPONDENCE,
     method: "POST",
     messages: {
@@ -111,7 +111,7 @@ export const useVisaFormState = ({
 
       const resolutionId = myAssignment?.resolution_id;
 
-      const payload: any = {
+      const payload: Partial<CreateAssignmentRequest> = {
         resolution_id: resolutionId,
         note: values.note,
         due_at: values.due_at,

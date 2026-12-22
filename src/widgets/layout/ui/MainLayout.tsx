@@ -7,15 +7,20 @@ import { Header } from "./Header";
 import { Sidebar } from "./Sidebar";
 import { BottomNav } from "./BottomNav";
 import { ChatFloatingButton } from "./ChatFloatingButton";
+import type { TChatConnector } from "./chatConnector";
 import { useCorrespondenceRoute, useDesignSettings } from "@shared/lib";
-import { Navbar } from "@widgets/Navbar";
+import { Navbar } from "./Navbar";
 import { useNavbar, useTabs } from "@shared/lib/hooks";
 import { useLayoutMode } from "./useLayoutMode";
 import { THEMES, resolveBackground } from "./designSettings";
 import { If } from "@shared/ui";
 import { NEW_YEAR_WINTER_BG, NewYearLayer, useNewYearMode } from "@features/NewYearMode";
 
-export const MainLayout = () => {
+interface IProps {
+  ChatConnector: TChatConnector;
+}
+
+export const MainLayout = ({ ChatConnector }: IProps) => {
   const { pathname } = useLocation();
   const { shouldHideUI } = useCorrespondenceRoute();
   const { variant } = useNavbar();
@@ -138,7 +143,9 @@ export const MainLayout = () => {
 
       {showBottomNav && <BottomNav />}
 
-      <ChatFloatingButton layoutMode={effectiveLayout} />
+      <ChatConnector>
+        {(chat) => <ChatFloatingButton layoutMode={effectiveLayout} {...chat} />}
+      </ChatConnector>
 
       <NewYearLayer isBottomNav={showBottomNav} />
     </div>

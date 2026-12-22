@@ -3,7 +3,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Mail, Plus, X, Check } from "lucide-react";
 import { cn } from "@shared/lib";
 import { If } from "@shared/ui";
-import { MountOnOpen } from "./MountOnOpen";
+import { MountOnOpen } from "@entities/correspondence";
+import type { IncomingLetterOption } from "../types";
 import { IncomingLetterSelectModal } from "./lazyModals";
 import { useAutoPositionDrawer } from "../lib/useAutoPositionDrawer";
 import { PANEL_TAB_TOP, PANEL_DRAWER_TOP_IN_TOOLBAR } from "../lib/constants";
@@ -14,8 +15,8 @@ interface IProps {
   openLeft?: boolean;
   onOpen: () => void;
   onClose: () => void;
-  attachedLetters: any[];
-  onAddLetter: (letter: any) => void;
+  attachedLetters: IncomingLetterOption[];
+  onAddLetter: (letter: IncomingLetterOption) => void;
   onRemoveLetter: (id: string | number) => void;
   onSaveLetters: () => void;
   docId?: string | number;
@@ -45,7 +46,7 @@ export const IncomingLettersPanel = ({
             onClick={isOpen ? onClose : onOpen}
             className={cn(
               "bg-white border border-slate-200 border-r-0 rounded-l-xl shadow-md px-2 py-3 h-[160px] cursor-pointer flex flex-col items-center gap-1.5 select-none transition-all duration-200 dark:bg-th-raised dark:border-th-high",
-              isOpen ? "bg-slate-50 dark:bg-th-base" : "hover:bg-slate-50 dark:hover:bg-th-high",
+              !isOpen && "hover:bg-slate-50 dark:hover:bg-th-high",
             )}
             aria-label="Входящие письма"
           >

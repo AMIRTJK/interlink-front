@@ -10,7 +10,6 @@ interface MessageSearchBarProps {
   currentMatch: number;
   onPrev: () => void;
   onNext: () => void;
-  isDark: boolean;
   placeholder: string;
 }
 

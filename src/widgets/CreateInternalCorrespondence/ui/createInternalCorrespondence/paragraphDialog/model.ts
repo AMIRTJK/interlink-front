@@ -38,9 +38,8 @@ export interface IParagraphFormat {
   contextualSpacing: boolean;
 }
 
-// Холст редактора считает в CSS-пикселях при 96 DPI — те же коэффициенты,
+// Холст редактора считает в CSS-пикселях при 96 DPI — тот же коэффициент,
 // что и при импорте Word (см. lib/utils.ts).
-export const PX_PER_CM = 96 / 2.54;
 export const PX_PER_PT = 96 / 72;
 
 /** Признак «не добавлять интервал между абзацами одного стиля» в разметке письма. */

@@ -9,12 +9,11 @@ interface IProps {
   onOpen: (task: IPersonalTask) => void;
   onEdit: (task: IPersonalTask) => void;
   onDelete: (id: number) => void;
-  userName: string;
 }
 
 const PER_PAGE = 7;
 
-export const TasksTable = ({ tasks, onOpen, onEdit, onDelete, userName }: IProps) => {
+export const TasksTable = ({ tasks, onOpen, onEdit, onDelete }: IProps) => {
   const [page, setPage] = React.useState(1);
   const [prevTasks, setPrevTasks] = React.useState(tasks);
 
@@ -53,7 +52,6 @@ export const TasksTable = ({ tasks, onOpen, onEdit, onDelete, userName }: IProps
                   onOpen={onOpen}
                   onEdit={onEdit}
                   onDelete={onDelete}
-                  userName={userName}
                 />
               ))}
             </If>

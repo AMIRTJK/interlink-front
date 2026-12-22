@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { X, CheckCircle, AlertCircle, Info, AlertTriangle } from "lucide-react";
 import { useIsDarkMode } from "@shared/lib";
+import { COMMON_TEXTS } from "@shared/config/texts";
 import {
   subscribeToasts,
   getToastsSnapshot,
@@ -142,7 +143,7 @@ export function ToastContainer() {
             <button
               type="button"
               onClick={() => dismissToast(t.id)}
-              aria-label="Закрыть"
+              aria-label={COMMON_TEXTS.close}
               style={{
                 background: "none",
                 border: "none",

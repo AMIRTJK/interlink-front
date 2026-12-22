@@ -7,8 +7,7 @@ import {
   MAX_ATTACHMENTS,
   MAX_ATTACHMENT_SIZE_MB,
 } from "../../../lib/constants";
-import { formatFileSize } from "../../../lib/utils";
-import type { AttachedFile } from "../../../types";
+import { formatFileSize, type AttachedFile } from "@entities/correspondence";
 
 const DEFAULT_DRAFT_FOLDER: string | number = "drafts";
 

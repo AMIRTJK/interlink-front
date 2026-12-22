@@ -21,3 +21,7 @@ export const CreateAssignmentModal = lazy(() =>
 export const InviteVisorModal = lazy(() =>
   import("./InviteVisorModal").then((m) => ({ default: m.InviteVisorModal })),
 );
+
+// Берём файл напрямую, а не через index профиля: индекс потянул бы вместе с
+// окном весь личный кабинет.
+export { FilePreviewModal } from "@features/Profile/ui/tabs/files/lazyModals";

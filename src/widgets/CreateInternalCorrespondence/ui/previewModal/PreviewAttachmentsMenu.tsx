@@ -2,8 +2,10 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Eye, Paperclip, Download } from "lucide-react";
 import { If, Tooltip } from "@shared/ui";
 import { cn } from "@shared/lib";
-import type { AttachedFile } from "../../types";
-import { downloadAttachment } from "../../lib/utils";
+import {
+  type AttachedFile,
+  downloadAttachment,
+} from "@entities/correspondence";
 
 interface IProps {
   attachments?: AttachedFile[];
@@ -25,7 +27,7 @@ export const PreviewAttachmentsMenu = ({
         onClick={() => onToggle()}
         className={cn(
           "flex items-center gap-2 px-3.5 py-2 bg-th-high hover:bg-th-higher border border-th-higher text-white text-xs font-semibold rounded-xl transition-colors cursor-pointer select-none",
-          showAttachments && "bg-th-higher border-slate-500"
+          showAttachments && "bg-th-higher"
         )}
       >
         <Paperclip size={14} className="text-th-accent-400" />

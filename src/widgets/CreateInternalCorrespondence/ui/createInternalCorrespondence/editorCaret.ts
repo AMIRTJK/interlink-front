@@ -1,8 +1,5 @@
-import {
-  AUTOSPLIT_ATTR,
-  SPACER_ATTR,
-  STAMP_ATTR,
-} from "../../lib/constants";
+import { STAMP_ATTR } from "@entities/correspondence";
+import { AUTOSPLIT_ATTR, SPACER_ATTR } from "../../lib/constants";
 import { EDITOR_BLOCK_TAGS } from "./editorTags";
 
 // Снимок позиции курсора: абсолютное смещение в символах + признак того,

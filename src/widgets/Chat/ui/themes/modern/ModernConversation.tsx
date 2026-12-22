@@ -25,7 +25,6 @@ export const ModernConversation = ({
 }: IProps) => {
   const {
     t,
-    isDark,
     activeContact,
     activeConversationId,
     topics,
@@ -138,7 +137,6 @@ export const ModernConversation = ({
             onSend={handleSend}
             canSend={!!activeConversationId}
             hasPendingFiles={pendingFiles.length > 0}
-            isDark={isDark}
             t={t}
             fileInputRef={fileInputRef}
             onFileChange={handleFileChange}

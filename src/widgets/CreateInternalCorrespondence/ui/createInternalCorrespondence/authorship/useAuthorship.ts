@@ -35,7 +35,9 @@ export const useAuthorship = (
   const ordered = useMemo(() => {
     if (!enabled) return [];
 
-    const sorted = [...versions].sort((a, b) => a.versionNumber - b.versionNumber);
+    const sorted = [...versions].sort(
+      (a, b) => Number(a.versionNumber) - Number(b.versionNumber),
+    );
     if (targetVersionId == null) return sorted;
 
     const index = sorted.findIndex(

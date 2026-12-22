@@ -1,7 +1,8 @@
+import type { IRegistryLetter } from "../letter";
 import { IGroupedStructureLetters } from "./types";
 
-export const groupLettersByDate = (documents: any[]): IGroupedStructureLetters[] => {
-  const map: Record<string, any[]> = {};
+export const groupLettersByDate = (documents: IRegistryLetter[]): IGroupedStructureLetters[] => {
+  const map: Record<string, IRegistryLetter[]> = {};
   const today = new Date().toDateString();
   const yesterday = new Date(Date.now() - 86400000).toDateString();
 

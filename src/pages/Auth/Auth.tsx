@@ -1,5 +1,6 @@
 import { Login } from "@features/Login";
 import { If, Logo } from "@shared/ui";
+import type { TWarmupImport } from "@widgets/AuthWelcome";
 import { warmupProfile } from "./lib/profileWarmup";
 import { useBackgroundVideo } from "./lib/useBackgroundVideo";
 
@@ -10,7 +11,11 @@ const VIDEO_SRC = "/videos/bg-auth-720p.mp4";
 const MEDIA_CLASS =
   "absolute top-1/2 left-1/2 w-full h-full -translate-x-1/2 -translate-y-1/2 pointer-events-none object-cover";
 
-export const Auth = () => {
+interface IProps {
+  warmupImports: TWarmupImport[];
+}
+
+export const Auth = ({ warmupImports }: IProps) => {
   const isVideoAllowed = useBackgroundVideo();
 
   return (
@@ -57,7 +62,7 @@ export const Auth = () => {
         {/* Form Feature */}
         <div
           className="backdrop-blur-sm bg-th-base/15 border border-white/20 rounded-3xl p-8 shadow-2xl relative overflow-hidden"
-          onSubmit={warmupProfile}
+          onSubmit={() => warmupProfile(warmupImports)}
         >
           <Login />
         </div>

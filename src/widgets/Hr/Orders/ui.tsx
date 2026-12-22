@@ -2,7 +2,12 @@ import { lazy, Suspense, useState } from "react";
 import { Plus, Search, SlidersHorizontal } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { If } from "@shared/ui/If";
-import { ORDER_STATUS_LABELS, IOrderRecord, TOrderStatus } from "./model";
+import {
+  ORDER_STATUS_LABELS,
+  IOrderFormPayload,
+  IOrderRecord,
+  TOrderStatus,
+} from "./model";
 import { OrderList } from "./ui/OrderList";
 import { useOrdersLogic } from "./lib";
 
@@ -47,7 +52,7 @@ export const OrdersWidget = () => {
   const [editingOrder, setEditingOrder] = useState<IOrderRecord | null>(null);
   const [newOrderOpen, setNewOrderOpen] = useState(false);
 
-  const onSave = (payload: any) => {
+  const onSave = (payload: IOrderFormPayload) => {
     createM.mutate(payload, {
       onSuccess: () => {
         setNewOrderOpen(false);

@@ -9,24 +9,26 @@ import {
   REJECTION_STATUS_LABELS,
   type TRejectionType,
 } from "../../model";
+import type { IRegistryLetter } from "../../lib/letter";
+import type { IRegistryStatusConfig } from "./registryLayoutModel";
 
 // Письмо из реестра «Отменено»: бэкенд присылает объект rejection с типом
 // отклонения, по нему и показываем статус вместо «Отправлено» / «Черновик».
-const getRejectionStatusLabel = (doc: any): string | null => {
+const getRejectionStatusLabel = (doc: IRegistryLetter): string | null => {
   const type = doc?.rejection?.type as TRejectionType | undefined;
   return type ? REJECTION_STATUS_LABELS[type] || null : null;
 };
 
 // Список поручений бэкенд отдаёт не везде, но в current_user_context есть
 // статус поручения: выданного мной (issued_assignment) или полученного (assignment).
-const getContextAssignment = (doc: any): { status: string }[] => {
+const getContextAssignment = (doc: IRegistryLetter): { status: string }[] => {
   const statuses = doc?.current_user_context?.statuses;
   const status = statuses?.issued_assignment || statuses?.assignment;
   return status ? [{ status }] : [];
 };
 
 export const getLetterStatusBadge = (
-  doc: any,
+  doc: IRegistryLetter,
   isIncoming?: boolean,
 ): { label: string; color: string } => {
   if (isIncoming === true) {
@@ -84,10 +86,10 @@ export const getLetterStatusBadge = (
 };
 
 export const getEffectiveStatusData = (
-  doc: any,
-  statusConfig: Record<string, any>,
+  doc: IRegistryLetter,
+  statusConfig: Record<string, IRegistryStatusConfig>,
   isIncoming?: boolean,
-) => {
+): Partial<IRegistryStatusConfig> => {
   if (!doc || !statusConfig) return statusConfig?.default || {};
 
   if (isIncoming === true) {

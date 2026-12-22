@@ -1,8 +1,8 @@
+import { STAMP_ATTR } from "@entities/correspondence";
 import {
   AUTOSPLIT_ATTR,
   PAGE_BREAK_ATTR,
   SPACER_ATTR,
-  STAMP_ATTR,
 } from "../../lib/constants";
 import { wrapBareTopLevelNodes } from "./editorCaret";
 

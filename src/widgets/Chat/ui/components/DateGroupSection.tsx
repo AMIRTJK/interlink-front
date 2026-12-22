@@ -20,7 +20,6 @@ interface IProps {
   activeContact: TFeedContact;
   hoveredMessageStore: IValueStore<string | null>;
   activeActionStore: IValueStore<string | null>;
-  isDark: boolean;
   lang: Lang;
   t: Translations;
   targetHighlightedMessageId?: string | null;
@@ -52,7 +51,6 @@ export const DateGroupSection: React.FC<IProps> = React.memo(
     scrollRef,
     currentUserId,
     activeContact,
-    isDark,
     lang,
     t,
     targetHighlightedMessageId,
@@ -117,7 +115,6 @@ export const DateGroupSection: React.FC<IProps> = React.memo(
                 String(msg.senderId) === String(currentUserId))
             }
             activeContact={activeContact}
-            isDark={isDark}
             lang={lang}
             t={t}
             highlighted={isHighlighted(msg.id)}

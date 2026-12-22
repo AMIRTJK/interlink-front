@@ -52,9 +52,8 @@ export const FilesHeader = ({
 }: IProps) => {
 	const fileInputRef = useRef<HTMLInputElement>(null);
 
-	const { currentTheme, isDarkMode } = useDesignSettings();
+	const { currentTheme } = useDesignSettings();
 	const theme = THEMES[currentTheme] || THEMES.emerald;
-	const accent = isDarkMode ? theme.dark : theme.light;
 
 	return (
 		<div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
@@ -89,7 +88,6 @@ export const FilesHeader = ({
 					onSortChange={onSortChange}
 					sortDir={sortDir}
 					onSortDirToggle={onSortDirToggle}
-					accent={accent}
 				/>
 
 				<div className="h-[38px] flex items-center gap-0.5 ui-glass-soft bg-slate-100 dark:bg-th-raised p-1 rounded-full border border-slate-200/50 dark:border-th-high/50">

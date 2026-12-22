@@ -1,4 +1,5 @@
 import { Check } from "lucide-react";
+import { getInitials } from "@shared/lib";
 import { T, cancelBtnStyle } from "../../theme/tokens";
 
 interface IProps {
@@ -59,12 +60,7 @@ export function AddUserModalFooter({
                 flexShrink: 0,
               }}
             >
-              {fio
-                .split(" ")
-                .map((w) => w[0])
-                .join("")
-                .slice(0, 2)
-                .toUpperCase()}
+              {getInitials(fio)}
             </span>
             <span style={{ fontWeight: 600, color: T.textPrimary }}>
               {fio || "—"}

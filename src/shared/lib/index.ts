@@ -13,3 +13,4 @@ export * from "./correspondenceBackRoute";
 export * from "./sanitizeHtml";
 export * from "./spreadsheet";
 export * from "./validateFile";
+export * from "./getInitials";

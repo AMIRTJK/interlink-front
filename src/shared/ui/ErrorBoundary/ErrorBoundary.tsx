@@ -1,5 +1,6 @@
 import { Component, ReactNode, ErrorInfo } from "react";
 import { AppRoutes } from "@shared/config";
+import { COMMON_TEXTS } from "@shared/config/texts";
 import { tokenControl } from "@shared/lib/tokenControl";
 
 type TFallbackRender = (reset: () => void) => ReactNode;
@@ -90,7 +91,7 @@ export class ErrorBoundary extends Component<IProps, IState> {
                 onClick={this.handleGoHome}
                 className="px-5 py-2.5 rounded-xl bg-th-high hover:bg-th-higher font-semibold text-sm transition-colors cursor-pointer"
               >
-                На главную
+                {COMMON_TEXTS.toHome}
               </button>
             </div>
           </div>

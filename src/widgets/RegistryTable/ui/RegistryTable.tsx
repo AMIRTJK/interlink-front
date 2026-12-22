@@ -4,10 +4,11 @@ import "./style.css";
 import { Button, If, UniversalTable } from "@shared/ui";
 import AddIcon from "../../../assets/icons/add-icon.svg";
 import { useRegistryColumns, getRegistryFilters } from "../lib";
+import type { IRegistryRow } from "../lib/registryRow";
 import { ApiRoutes } from "@shared/api";
 import { StatusTabs } from "@features/StatusTabs";
-import { BookModal } from "@widgets/BookModal";
-import { MoveToFolderModal } from "@widgets/NewRegistry";
+import { BookModal } from "@features/BookModal";
+import { MoveToFolderModal } from "@features/MoveToFolderModal";
 import { CorrespondenceResponse } from "@entities/correspondence";
 import { useRegistryTableState } from "./registryTable/useRegistryTableState";
 import { ExpandedRowDetails } from "./registryTable/ExpandedRowDetails";
@@ -113,7 +114,7 @@ export const RegistryTable = <T extends Record<string, unknown>>({
           />
         </div>
         <div className={`${isAllowed ? "block! px-2!" : "hidden!"}`}>
-          <UniversalTable
+          <UniversalTable<IRegistryRow>
             url={currentUrl}
             filters={filters}
             columns={columns}

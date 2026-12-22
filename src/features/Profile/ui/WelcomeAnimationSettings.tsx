@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { CheckCircle, Play, Sparkles } from "lucide-react";
 import {
   DEFAULT_WELCOME_ANIMATION,
@@ -9,14 +9,24 @@ import {
   welcomeStorage,
 } from "@shared/config";
 import { If, Tooltip } from "@shared/ui";
-import { WelcomePreview } from "@widgets/AuthWelcome";
+import type { IProfileSlots } from "../model";
 
-export const WelcomeAnimationSettings = () => {
+interface IProps {
+  preview: IProfileSlots["welcomePreview"];
+}
+
+export const WelcomeAnimationSettings = ({ preview }: IProps) => {
+  const { Component: WelcomePreview, preload } = preview;
   const [animation, setAnimation] = useState<TWelcomeAnimation>(
     welcomeStorage.getAnimation,
   );
   const [mode, setMode] = useState<TWelcomeMode>(welcomeStorage.getMode);
   const [previewKey, setPreviewKey] = useState<TWelcomeAnimation | null>(null);
+
+  // Чанк анимаций приходит вместе с окном настроек, чтобы просмотр открывался сразу.
+  useEffect(() => {
+    preload().catch(() => undefined);
+  }, [preload]);
 
   const isDisabled = mode === "off";
 
@@ -120,10 +130,12 @@ export const WelcomeAnimationSettings = () => {
       </div>
 
       <If is={previewKey !== null}>
-        <WelcomePreview
-          animation={previewKey || DEFAULT_WELCOME_ANIMATION}
-          onClose={() => setPreviewKey(null)}
-        />
+        <Suspense fallback={null}>
+          <WelcomePreview
+            animation={previewKey || DEFAULT_WELCOME_ANIMATION}
+            onClose={() => setPreviewKey(null)}
+          />
+        </Suspense>
       </If>
     </div>
   );

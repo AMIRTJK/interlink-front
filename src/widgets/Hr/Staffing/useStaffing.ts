@@ -4,6 +4,7 @@ import { useGetQuery, useMutationQuery } from "@shared/lib";
 import {
   ISubOrganization,
   IEmployee,
+  IStaffingUserApi,
   IStaffingDepartment,
   IStaffingPosition,
   TStaffingViewMode,
@@ -12,8 +13,12 @@ import {
   ORG_COLORS,
   resolvePhotoUrl,
 } from "./model";
-import { calcStaffingTotals, filterStaffingOrgs } from "./lib";
-import type { IStaffingStructureApi } from "@entities/hr";
+import {
+  calcStaffingTotals,
+  filterStaffingOrgs,
+  findStaffingPosition,
+} from "./lib";
+import type { IStaffingStructureApi, TListResponse } from "@entities/hr";
 
 // Бэкенд отдаёт organization_id в ответе структуры; пока он не пришёл, остаётся
 // прежнее значение по умолчанию, чтобы не менять поведение создания.
@@ -36,7 +41,10 @@ export const useStaffing = () => {
   }, [structure]);
 
   // Fetch employees list for pickers
-  const { data: usersData } = useGetQuery({
+  const { data: usersData } = useGetQuery<
+    undefined,
+    TListResponse<IStaffingUserApi>
+  >({
     url: ApiRoutes.GET_USERS,
     useToken: true,
   });
@@ -45,8 +53,8 @@ export const useStaffing = () => {
     const raw = (usersData?.data?.data ||
       usersData?.data ||
       usersData ||
-      []) as any[];
-    return raw.map((u: any) => ({
+      []) as IStaffingUserApi[];
+    return raw.map((u) => ({
       id: u.id,
       firstName: u.first_name || "",
       lastName: u.last_name || "",
@@ -205,13 +213,18 @@ export const useStaffing = () => {
 
   const handleUnassignEmployee = useCallback(
     (orgId: number, deptId: number, posId: number, empId: number) => {
-      const newUserIds = currentAssignedIds.filter((id) => id !== empId);
+      // user_ids заменяет весь состав должности. Снимают и из списка, где окно
+      // назначения закрыто, поэтому состав берём из структуры, а не из него.
+      const pos = findStaffingPosition(organizations, orgId, deptId, posId);
+      if (!pos) return;
       assignEmployeesM.mutate({
         id: posId,
-        user_ids: newUserIds,
+        user_ids: pos.assignedEmployees
+          .map((ae) => ae.id)
+          .filter((id) => id !== empId),
       });
     },
-    [currentAssignedIds, assignEmployeesM],
+    [organizations, assignEmployeesM],
   );
 
   return {
@@ -248,3 +261,5 @@ export const useStaffing = () => {
     },
   };
 };
+
+export type TStaffing = ReturnType<typeof useStaffing>;

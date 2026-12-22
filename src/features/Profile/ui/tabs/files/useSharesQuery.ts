@@ -11,8 +11,7 @@ type TSharesResponse = {
 const extractShares = (response?: TSharesResponse): IShareData[] => {
 	if (!response?.data) return [];
 	if (Array.isArray(response.data)) return response.data;
-	if (Array.isArray((response.data as any).data))
-		return (response.data as any).data;
+	if (Array.isArray(response.data.data)) return response.data.data;
 	return [];
 };
 
@@ -20,7 +19,7 @@ export const useSharesQuery = (
 	item: IApiFile | IApiFolder | null,
 	type: "file" | "folder",
 ) => {
-	const sharesQuery = useGetQuery<any, TSharesResponse>({
+	const sharesQuery = useGetQuery<undefined, TSharesResponse>({
 		url:
 			item && type === "file"
 				? ApiRoutes.MY_FILES_SHARES.replace(":id", String(item.id))

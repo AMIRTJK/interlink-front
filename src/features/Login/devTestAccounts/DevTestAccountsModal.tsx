@@ -82,7 +82,7 @@ export const DevTestAccountsModal = ({
 					value={searchQuery}
 					onChange={(e) => setSearchQuery(e.target.value)}
 					allowClear
-					className="h-10 rounded-xl bg-th-base/40 border-white/15 text-white"
+					className="h-10 rounded-xl bg-th-base/40 border-white/15 text-white!"
 				/>
 
 				{/* Total count */}

@@ -16,6 +16,23 @@ interface IProps {
   correspondenceId: string | number;
 }
 
+interface IMeUser {
+  id?: number | string;
+  full_name?: string;
+  last_name?: string;
+  first_name?: string;
+  middle_name?: string | null;
+  photo_url?: string | null;
+  photo_path?: string | null;
+  avatar?: string | null;
+  photo?: string | null;
+}
+
+/** auth/me: пользователь бывает в `data.user`, в `data` и в корне ответа. */
+interface IMeResponse extends IMeUser {
+  data?: IMeUser & { user?: IMeUser };
+}
+
 const DEADLINE_TIME = "18:00:00";
 
 const STATUS_OPTIONS: readonly IAssignmentStatusOption[] = [
@@ -53,14 +70,14 @@ export const CreateAssignmentModal = ({ open, onClose, correspondenceId }: IProp
   const [priority, setPriority] = useState<PriorityLevel>("medium");
   const [shouldCreateTask, setShouldCreateTask] = useState(true);
 
-  const { data: meData } = useGetQuery({
+  const { data: meData } = useGetQuery<Record<string, unknown>, IMeResponse>({
     url: ApiRoutes.AUTH_ME,
     useToken: true,
     options: { staleTime: 5 * 60 * 1000 },
   });
 
   const leader = useMemo<IAssignmentPerson>(() => {
-    const raw = (meData as any)?.data?.user ?? (meData as any)?.data ?? meData;
+    const raw = meData?.data?.user ?? meData?.data ?? meData;
     const fullName =
       raw?.full_name ||
       [raw?.last_name, raw?.first_name, raw?.middle_name].filter(Boolean).join(" ") ||

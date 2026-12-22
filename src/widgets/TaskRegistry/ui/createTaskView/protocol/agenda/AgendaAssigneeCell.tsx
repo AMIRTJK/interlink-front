@@ -1,6 +1,6 @@
 import { Select } from "antd";
 import { Tooltip } from "@shared/ui";
-import type { BatchRow, Colleague } from "../../../../model/types";
+import type { BatchRow, Colleague, TUpdateBatchRow } from "../../../../model/types";
 import { Avatar } from "../../../Avatar";
 import type { TAgendaColleagueOption } from "./useAgendaColleagueOptions";
 
@@ -11,7 +11,7 @@ interface IProps {
   assignedCol: Colleague | undefined;
   assigneeList: Colleague[];
   isView: boolean;
-  onUpdateBatchRow: (id: number, field: keyof BatchRow, value: any) => void;
+  onUpdateBatchRow: TUpdateBatchRow;
 }
 
 export function AgendaAssigneeCell({
@@ -77,7 +77,7 @@ export function AgendaAssigneeCell({
             styles={{ popup: { root: { minWidth: 280 } } }}
             optionLabelProp="shortLabel"
             filterOption={(input, option) =>
-              Boolean((option as any)?.searchStr?.includes(input.toLowerCase()))
+              Boolean(option?.searchStr?.includes(input.toLowerCase()))
             }
             options={colleagueOptions}
             size="small"

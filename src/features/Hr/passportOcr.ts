@@ -1,4 +1,16 @@
 import { IPassportOcrFields } from "@entities/hr";
+import type { IEmployeeFormValues } from "./formValues";
+
+type TOcrFormField =
+  | "last_name"
+  | "first_name"
+  | "middle_name"
+  | "passport_series"
+  | "passport_number"
+  | "inn"
+  | "address"
+  | "birth_date"
+  | "gender";
 
 // Нормализация даты рождения из OCR к формату формы (YYYY-MM-DD).
 const normalizeOcrDate = (raw?: string | null): string | undefined => {
@@ -25,14 +37,14 @@ const normalizeOcrGender = (raw?: string | null): string | undefined => {
  * При overwrite = true (по умолчанию) перезаписывает поля распознанными данными из скана.
  */
 export const applyPassportOcr = (
-  values: Record<string, any>,
+  values: IEmployeeFormValues,
   fields?: IPassportOcrFields | null,
   overwrite: boolean = true
-): Record<string, any> => {
+): IEmployeeFormValues => {
   if (!fields) return values;
   const next = { ...values };
 
-  const setField = (key: string, incoming?: string) => {
+  const setField = (key: TOcrFormField, incoming?: string) => {
     if (incoming == null || incoming === "") {
       if (overwrite) {
         next[key] = "";

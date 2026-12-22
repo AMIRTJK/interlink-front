@@ -2,21 +2,7 @@ import { useState } from "react";
 import { Modal, Avatar } from "antd";
 import { Users } from "lucide-react";
 import { Tooltip } from "@shared/ui";
-
-// Пользователь, совершивший действие над письмом (ответил / переслал /
-// ознакомился). Дата приходит в action_at (ответ/пересылка) либо в
-// acknowledged_at (ознакомление).
-interface ActionUser {
-  id?: string | number;
-  user_id?: string | number;
-  action_at?: string;
-  acknowledged_at?: string;
-  user?: {
-    id?: string | number;
-    full_name?: string;
-    position?: string;
-  };
-}
+import type { ILetterActionUser } from "../lib/letter";
 
 const initialsOf = (name?: string) => {
   if (!name) return "?";
@@ -35,7 +21,7 @@ export const PeopleViewer = ({
 }: {
   label: string;
   avatarBg: string;
-  users: ActionUser[];
+  users: ILetterActionUser[];
 }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
 

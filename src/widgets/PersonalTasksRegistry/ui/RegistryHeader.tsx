@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, memo } from "react";
 import { Search, Plus } from "lucide-react";
+import type { ThemeInfo } from "@shared/config";
 import { If } from "@shared/ui/If";
 import type { TSortField, ISortConfig } from "../model/types";
 
@@ -10,7 +11,7 @@ interface IProps {
   sortConfig: ISortConfig;
   onSortChange: (field: TSortField) => void;
   onCreateClick: () => void;
-  activeTheme: any;
+  activeTheme: ThemeInfo;
 }
 
 const sortLabels: Record<TSortField, string> = {

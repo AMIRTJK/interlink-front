@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import {
   buildApprovalVersionWarning,
   correspondencePermissionsKey,
+  type ICorrespondenceApproval,
 } from "@entities/correspondence";
 import { ApiRoutes } from "@shared/api";
 import { useMutationQuery } from "@shared/lib";
@@ -22,6 +23,19 @@ type TParams = { id?: string | number } & Pick<
   Pick<TDocumentAccess, "currentUserId" | "canApproveDocument"> &
   Pick<TDocumentData, "allVersions">;
 
+interface IApprovalConfirmRequest {
+  approvalRecordId: string;
+  status: string;
+  note: string | null;
+  version_id: number | string;
+}
+
+/** Запись согласования приходит в `data` либо в `item`. */
+interface IApprovalConfirmResponse {
+  data?: ICorrespondenceApproval;
+  item?: ICorrespondenceApproval;
+}
+
 /** Согласование версии текущим пользователем и список согласующих. */
 export const useApprovalWorkflow = ({
   id,
@@ -32,7 +46,10 @@ export const useApprovalWorkflow = ({
   canApproveDocument,
   allVersions,
 }: TParams) => {
-  const { mutate: approvalsConfirm } = useMutationQuery<any, any>({
+  const { mutate: approvalsConfirm } = useMutationQuery<
+    IApprovalConfirmRequest,
+    IApprovalConfirmResponse
+  >({
     url: (req) =>
       ApiRoutes.INTERNAL_APPROVALS_CONFIRM?.replace(
         ":id",
@@ -48,7 +65,7 @@ export const useApprovalWorkflow = ({
       ],
     },
     queryOptions: {
-      onSuccess: (res, req) => {
+      onSuccess: (res: IApprovalConfirmResponse | undefined, req) => {
         const item = res?.data || res?.item;
         setApprovers((prev) =>
           prev.map((a) =>
@@ -120,12 +137,11 @@ export const useApprovalWorkflow = ({
     if (!recordId) return;
 
     const targetVer = allVersions.find(
-      (v: any) => String(v.id) === String(versionId),
+      (v) => String(v.id) === String(versionId),
     );
     setPendingApprovalVersion({
       id: versionId,
-      versionNumber:
-        targetVer?.versionNumber ?? (targetVer as any)?.version,
+      versionNumber: targetVer?.versionNumber,
     });
   };
 

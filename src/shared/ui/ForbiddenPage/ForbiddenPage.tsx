@@ -1,6 +1,7 @@
 import { Result, Button } from "antd";
 import { Link } from "react-router-dom";
 import { AppRoutes } from "@shared/config";
+import { COMMON_TEXTS } from "@shared/config/texts";
 
 export const ForbiddenPage = () => {
   return (
@@ -13,7 +14,7 @@ export const ForbiddenPage = () => {
         extra={
           <Link to={AppRoutes.PROFILE}>
             <Button type="primary" size="large">
-              На главную
+              {COMMON_TEXTS.toHome}
             </Button>
           </Link>
         }

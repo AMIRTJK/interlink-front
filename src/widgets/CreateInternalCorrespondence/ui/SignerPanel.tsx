@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { PenLine, UserPlus, User, X } from "lucide-react";
 import { cn } from "@shared/lib";
 import { If, Tooltip } from "@shared/ui";
+import type { ICorrespondencePerson } from "@entities/correspondence";
 import type { FinalSigner, RecipientOption } from "../types";
 import { SignerCard } from "./SignerCard";
 import { useAutoPositionDrawer } from "../lib/useAutoPositionDrawer";
@@ -15,7 +16,7 @@ interface IProps {
   onOpen: () => void;
   onClose: () => void;
   finalSigner: FinalSigner | null;
-  onAssignSigner: (user: any) => void;
+  onAssignSigner: (user: RecipientOption) => void;
   assignSelfAsSigner: () => void;
   inviteSigner: (vars: { docId: string | number; users: number[] }) => void;
   isSignerInviting: boolean;
@@ -25,8 +26,8 @@ interface IProps {
   setStampVisible: (v: boolean) => void;
   handleInsertStamp: () => void;
   availableUsers: RecipientOption[];
-  isSigned: boolean;
-  docCreator: any;
+  isSigned: boolean | undefined;
+  docCreator: ICorrespondencePerson | null;
   docId?: string | number;
   /** Разрешает ли роль пользователя в документе подписывать его */
   canSign: boolean;
@@ -70,7 +71,7 @@ export const SignerPanel = ({
             onClick={isOpen ? onClose : onOpen}
             className={cn(
               "bg-white border border-slate-200 border-l-0 rounded-r-xl shadow-md px-2 py-3 h-[160px] cursor-pointer flex flex-col items-center gap-1.5 select-none transition-all duration-200 dark:bg-th-raised dark:border-th-high",
-              isOpen ? "bg-slate-50 dark:bg-th-base" : "hover:bg-slate-50 dark:hover:bg-th-high"
+              !isOpen && "hover:bg-slate-50 dark:hover:bg-th-high"
             )}
             aria-label="Подписывающий"
           >

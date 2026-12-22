@@ -60,7 +60,7 @@ export const CommentsPanel: React.FC<ICommentsPanelProps> = ({
             onClick={isOpen ? onClose : onOpen}
             className={cn(
               "bg-white border border-slate-200 border-l-0 rounded-r-xl shadow-md px-2 py-3 h-[160px] cursor-pointer flex flex-col items-center gap-1.5 select-none transition-all duration-200 dark:bg-th-raised dark:border-th-high",
-              isOpen ? "bg-slate-50 dark:bg-th-base" : "hover:bg-slate-50 dark:hover:bg-th-high",
+              !isOpen && "hover:bg-slate-50 dark:hover:bg-th-high",
             )}
             aria-label="Комментарии"
           >
@@ -205,7 +205,7 @@ export const CommentsPanel: React.FC<ICommentsPanelProps> = ({
                       "absolute right-2 bottom-2.5 p-1.5 rounded-lg transition-all cursor-pointer",
                       !isSendDisabled
                         ? "bg-th-accent-600 text-white shadow-sm hover:bg-th-accent-700"
-                        : "bg-slate-100 text-slate-300 cursor-not-allowed dark:bg-th-high",
+                        : "bg-slate-100 text-slate-300 dark:bg-th-high",
                     )}
                     aria-label="Отправить комментарий"
                   >

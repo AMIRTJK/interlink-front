@@ -75,17 +75,6 @@ export const parseDate = (dateStr: string) => {
   return { day: "___", month: "______", year: "____" };
 };
 
-export const getExecutorInitials = (executorName: string) => {
-  if (!executorName) return "";
-  return executorName
-    .split(" ")
-    .filter(Boolean)
-    .map((w) => w[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
-};
-
 export const useOrdersLogic = () => {
   const { data, isLoading } = useGetQuery({
     url: ApiRoutes.GET_HR_ORDERS,
@@ -193,12 +182,6 @@ export const useOrdersLogic = () => {
     setDateTo("");
     setExecutorQuery("");
     setMinisterFilter("all");
-  };
-
-  const handleTypeToggle = (type: string) => {
-    setSelectedTypes((prev) =>
-      prev.includes(type) ? prev.filter((t) => t !== type) : [...prev, type]
-    );
   };
 
   return {

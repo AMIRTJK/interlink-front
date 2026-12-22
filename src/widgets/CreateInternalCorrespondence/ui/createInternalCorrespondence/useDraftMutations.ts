@@ -5,10 +5,15 @@ import { ApiRoutes } from "@shared/api";
 import { AppRoutes, CORRESPONDENCE_INVALIDATE_KEYS } from "@shared/config";
 import { buildFormData, useMutationQuery } from "@shared/lib";
 
-import { mapServerAttachment } from "../../lib/utils";
-import type { AttachedFile } from "../../types";
+import {
+  mapServerAttachment,
+  type AttachedFile,
+  mergeSignedDuplicateVersions,
+  type ICorrespondenceDetails,
+  type ICorrespondenceVersionsResponse,
+} from "@entities/correspondence";
 
-import { mergeSignedDuplicateVersions } from "./versionsLib";
+import type { TDraftPayload } from "./compose/buildDraftPayload";
 
 interface IParams {
   id?: string | number;
@@ -16,7 +21,7 @@ interface IParams {
   locationState: unknown;
   attachments: AttachedFile[];
   setAttachments: Dispatch<SetStateAction<AttachedFile[]>>;
-  refetchVersions: () => Promise<any>;
+  refetchVersions: () => Promise<{ data?: ICorrespondenceVersionsResponse }>;
   setActiveVersionId: Dispatch<SetStateAction<string | number | null>>;
 }
 
@@ -33,22 +38,24 @@ export const useDraftMutations = ({
   // очередь списком из ответа. Иначе следующее сохранение отправит те же файлы
   // повторно и в письме появятся дубликаты.
   const syncAttachmentsAfterSave = useCallback(
-    (data: any) => {
+    (data: ICorrespondenceDetails | undefined) => {
       const saved = data?.item?.attachments;
       const docId = id || data?.item?.id;
       if (Array.isArray(saved))
-        setAttachments(saved.map((a: any) => mapServerAttachment(a, docId)));
+        setAttachments(saved.map((a) => mapServerAttachment(a, docId)));
       else setAttachments((prev) => prev.filter((a) => !a.file));
     },
     [id, setAttachments],
   );
 
-  const { mutate: createDraft, isPending: isCreating } = useMutationQuery<any>({
+  const { mutate: createDraft, isPending: isCreating } = useMutationQuery<
+    TDraftPayload | FormData
+  >({
     url: ApiRoutes.CREATE_INTERNAL,
     method: "POST",
     messages: { invalidate: [...CORRESPONDENCE_INVALIDATE_KEYS] },
     queryOptions: {
-      onSuccess: (data: any) => {
+      onSuccess: (data: ICorrespondenceDetails | undefined) => {
         syncAttachmentsAfterSave(data);
         const newId = data?.item?.id;
         if (newId)
@@ -66,7 +73,7 @@ export const useDraftMutations = ({
   // Обновление черновика создаёт на бэкенде новую версию письма — общий хвост
   // для обоих режимов сохранения (JSON и multipart, см. saveDraft ниже).
   const handleDraftUpdated = useCallback(
-    (data: any) => {
+    (data: ICorrespondenceDetails | undefined) => {
       syncAttachmentsAfterSave(data);
       // 1. Сначала стягиваем свежие версии, чтобы узнать ID только что созданной
       refetchVersions().then((updatedResponse) => {
@@ -93,14 +100,14 @@ export const useDraftMutations = ({
     ],
   };
 
-  const { mutate: updateDraft, isPending: isUpdating } = useMutationQuery<any>({
+  const { mutate: updateDraft, isPending: isUpdating } = useMutationQuery<TDraftPayload>({
     url: ApiRoutes.PUT_INTERNAL.replace(":id", String(id || "")),
     method: "PUT",
     messages: updateDraftMessages,
     queryOptions: { onSuccess: handleDraftUpdated },
   });
 
-  const { mutate: updateDraftSilent } = useMutationQuery<any>({
+  const { mutate: updateDraftSilent } = useMutationQuery<TDraftPayload>({
     url: ApiRoutes.PUT_INTERNAL.replace(":id", String(id || "")),
     method: "PUT",
     messages: {
@@ -138,7 +145,7 @@ export const useDraftMutations = ({
    * корреспонденции нет, они принимаются прямо в создании/обновлении письма.
    */
   const saveDraft = (
-    requestPayload: Record<string, any>,
+    requestPayload: TDraftPayload,
     options?: { suppressToast?: boolean },
   ) => {
     const pending = attachments.filter((a) => a.file);
@@ -176,7 +183,6 @@ export const useDraftMutations = ({
       createDraft(form);
     }
   };
-
 
   // Загрузка файлов идёт тем же запросом, что и сам черновик, поэтому
   // «Сохранить» ждёт и её тоже.

@@ -3,12 +3,12 @@ import { Link2, ArrowRight } from "lucide-react";
 import { cn } from "@shared/lib";
 import { useNavigate } from "react-router-dom";
 import { AppRoutes } from "@shared/config";
-import { IRelatedDocumentLink } from "../../lib/structure/types";
 import {
+  type IRelatedDocumentLink,
   buildRelatedChain,
   UserAvatar,
   RelatedPairCard,
-} from "@widgets/CreateInternalCorrespondence/ui/RelatedDocsBlock";
+} from "@entities/correspondence";
 
 interface IRelatedDocsSectionProps {
   relatedDocuments?: IRelatedDocumentLink[];

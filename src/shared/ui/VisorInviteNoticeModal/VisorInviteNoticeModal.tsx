@@ -2,6 +2,7 @@ import React from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { UserPlus, X, AlertCircle } from "lucide-react";
+import { COMMON_TEXTS } from "@shared/config/texts";
 import { If } from "../If";
 
 interface IProps {
@@ -63,7 +64,7 @@ export const VisorInviteNoticeModal = ({
                 onClick={onClose}
                 className="flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-th-raised text-slate-700 dark:text-zinc-200 hover:bg-slate-200 dark:hover:bg-th-high transition-colors cursor-pointer"
               >
-                Закрыть
+                {COMMON_TEXTS.close}
               </button>
               <If is={!!onInviteVisor}>
                 <button

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { Form } from "antd";
 import { FilterType, useFilterValues } from "../FiltersContainer";
 import { useDynamicSearchParams, useGetQuery, sortCorrespondenceById } from "@shared/lib";
@@ -13,7 +14,11 @@ const defaultGetItemsFromResponse = (response: unknown) => {
   return nested.data ?? nested.items ?? [];
 };
 
-export function useUniversalTableState<RecordType = any, ResponseType = any>(
+interface IPagedResponse {
+  data?: { total?: number; meta?: { total?: number } | null } | null;
+}
+
+export function useUniversalTableState<RecordType, ResponseType>(
   props: IProps<RecordType, ResponseType>
 ) {
   const {
@@ -33,7 +38,7 @@ export function useUniversalTableState<RecordType = any, ResponseType = any>(
   const getItemsFromResponse =
     props.getItemsFromResponse ?? defaultGetItemsFromResponse;
 
-  const [activeFilters, setActiveFilters] = useState<Record<string, any>>({});
+  const [activeFilters, setActiveFilters] = useState<Record<string, unknown>>({});
 
   const page = searchParams.page;
   const perPage = searchParams.per_page;
@@ -42,7 +47,7 @@ export function useUniversalTableState<RecordType = any, ResponseType = any>(
   const filterValues = useFilterValues(
     currentFilterSource ?? {},
     filters ?? []
-  ) as Record<string, any>;
+  );
 
   const transformedFilters = useMemo(() => {
     return transformFilterValues(filterValues, filters ?? []);
@@ -52,7 +57,7 @@ export function useUniversalTableState<RecordType = any, ResponseType = any>(
     const baseParams = { ...queryParams };
     const currentFilters = autoFilter ? searchParams : transformedFilters;
 
-    const rawParams: Record<string, any> = {
+    const rawParams: Record<string, unknown> = {
       ...baseParams,
       ...currentFilters,
       sort: queryParams?.sort || "id",
@@ -61,7 +66,7 @@ export function useUniversalTableState<RecordType = any, ResponseType = any>(
       per_page: Number(perPage) || DEFAULT_PAGE_SIZE,
     };
 
-    const cleanParams: Record<string, any> = {};
+    const cleanParams: Record<string, unknown> = {};
 
     Object.entries(rawParams).forEach(([key, value]) => {
       const filterConfig = filters?.find((f) => f.name === key);
@@ -126,13 +131,14 @@ export function useUniversalTableState<RecordType = any, ResponseType = any>(
             title: "ID",
             dataIndex: "id",
             key: "id",
-            render: (_: any, record: any) => record.id,
+            render: (_: unknown, record: RecordType) =>
+              (record as { id?: ReactNode }).id,
           },
           ...columns,
         ];
   }, [columns, idColumnHidden]);
 
-  const handleSearch = (values: Record<string, any>) => {
+  const handleSearch = (values: Record<string, unknown>) => {
     const transformed = transformFilterValues(values, filters ?? []);
     if (autoFilter) {
       Object.entries(transformed).forEach(([key, value]) =>
@@ -188,7 +194,8 @@ export function useUniversalTableState<RecordType = any, ResponseType = any>(
     return sortCorrespondenceById(rawTableData) as RecordType[];
   }, [dataSource, data, getItemsFromResponse]);
 
-  const total = (data as any)?.data?.meta?.total || (data as any)?.data?.total || 0;
+  const paged = data as IPagedResponse | undefined;
+  const total = paged?.data?.meta?.total || paged?.data?.total || 0;
 
   return {
     form,

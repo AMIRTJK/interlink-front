@@ -38,10 +38,10 @@ export const UserAvatar = ({
   const rawPhoto =
     user?.photo_url ||
     user?.photo_path ||
-    (user as any)?.avatar ||
-    (user as any)?.photo ||
-    (user as any)?.avatar_url ||
-    (user as any)?.profile_photo_url;
+    user?.avatar ||
+    user?.photo ||
+    user?.avatar_url ||
+    user?.profile_photo_url;
   const photo = resolveFilePhotoUrl(rawPhoto);
   const colorClass = AVATAR_COLORS[(user?.id ?? 0) % AVATAR_COLORS.length];
   const ringClass = ring ? "ring-2 ring-white dark:ring-th-base" : "";

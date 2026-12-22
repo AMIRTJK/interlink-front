@@ -1,4 +1,10 @@
 import React from "react";
+import type {
+  ICorrespondenceApproval,
+  ICorrespondenceSignature,
+  IServerAttachment,
+} from "@entities/correspondence";
+import type { IVersionsPanelItem } from "../VersionsPanel";
 
 export interface PreviewApprover {
   id: string;
@@ -31,15 +37,15 @@ export interface IncomingPreviewModalProps {
   html?: string | null;
   fontSize?: number;
   onClose: () => void;
-  signatures?: any[];
-  approvals?: any[];
-  versions?: any[];
+  signatures?: ICorrespondenceSignature[];
+  approvals?: ICorrespondenceApproval[];
+  versions?: IVersionsPanelItem[];
   activeVersionId?: number | string | null;
   onSelectVersion?: (versionId: number | string) => void;
   panelsInToolbar?: boolean;
   onTogglePanelsInToolbar?: (value: boolean) => void;
   correspondenceId?: string | number;
-  attachments?: any[];
+  attachments?: IServerAttachment[];
 }
 
 export const GRADIENTS = [

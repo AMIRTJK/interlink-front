@@ -1,5 +1,4 @@
-import * as React from "react";
-import { T, labelStyle, inputStyle } from "../../theme/tokens";
+import { T, labelStyle } from "../../theme/tokens";
 
 export function FieldLabel({
   text,
@@ -35,12 +34,3 @@ export function FieldLabel({
     </label>
   );
 }
-
-export const autofillInputStyle = (
-  autofilled: boolean,
-  isAutofilled: boolean,
-): React.CSSProperties => ({
-  ...inputStyle,
-  background: autofilled && isAutofilled ? T.successSoft : T.surface,
-  borderColor: autofilled && isAutofilled ? T.successBorder : T.border,
-});

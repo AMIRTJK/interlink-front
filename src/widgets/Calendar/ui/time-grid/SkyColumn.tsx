@@ -1,6 +1,6 @@
 import { memo } from "react";
 import type { Dayjs } from "dayjs";
-import type { Task } from "@features/tasks";
+import type { Task } from "@entities/task";
 import {
   formatCompactTemperature,
   formatDegrees,

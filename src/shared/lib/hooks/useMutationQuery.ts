@@ -13,12 +13,13 @@ import {
 import axios, { AxiosError, AxiosRequestConfig } from "axios";
 import { useCallback, useMemo } from "react";
 import { toast } from "@shared/lib/toast";
+import { COMMON_TEXTS } from "@shared/config/texts";
 import { tokenControl } from "../tokenControl";
 
 /* ===================== TYPES ===================== */
-type TBaseRequest = Record<string, string | number | boolean | undefined | any>;
+type TBaseRequest = Record<string, any>;
 
-interface CustomAxiosRequestConfig<T = any> extends Omit<AxiosRequestConfig<T>, "headers"> {
+interface CustomAxiosRequestConfig<T = unknown> extends Omit<AxiosRequestConfig<T>, "headers"> {
   suppressErrorToast?: boolean;
   skipAuth?: boolean;
   headers?: Record<string, string>;
@@ -30,13 +31,13 @@ export interface IApiResponse<TData = any> {
   data: TData;
 }
 
-interface ISecondMutationQuery<TFirstData, TSecondData> {
+interface ISecondMutationQuery<TFirstData> {
   url: string | ((data: TFirstData) => string);
   method?: "GET" | "POST";
-  paramsFromFirst?: (data: TFirstData) => any;
+  paramsFromFirst?: (data: TFirstData) => unknown;
 }
 
-interface IUseMutationQueryOptions<TRequest = TBaseRequest, TData = any, TSecondData = any> {
+interface IUseMutationQueryOptions<TRequest, TData, TSecondData> {
   url: string | ((data: TRequest) => string);
   method: "POST" | "PUT" | "DELETE" | "GET" | "PATCH";
   messages?: {
@@ -50,10 +51,10 @@ interface IUseMutationQueryOptions<TRequest = TBaseRequest, TData = any, TSecond
      */
     suppressErrorToast?: boolean;
     invalidate?: string[];
-    onSuccessCb?: (data: any) => void;
+    onSuccessCb?: (data: TData | TSecondData) => void;
     onErrorCb?: () => void;
   };
-  transformBody?: (data: TRequest) => any;
+  transformBody?: (data: TRequest) => unknown;
   /**
    * Доп. настройки axios для основного запроса, вычисляемые по данным вызова.
    * Нужны, когда настройка своя у каждого mutate (например, onUploadProgress
@@ -61,8 +62,8 @@ interface IUseMutationQueryOptions<TRequest = TBaseRequest, TData = any, TSecond
    */
   requestConfig?: (data: TRequest) => Pick<AxiosRequestConfig, "onUploadProgress" | "signal">;
   queryParams?: Record<string, unknown>;
-  queryOptions?: UseMutationOptions<any, AxiosError, TRequest, unknown>;
-  secondQuery?: ISecondMutationQuery<TData, TSecondData>;
+  queryOptions?: UseMutationOptions<TData | TSecondData, AxiosError, TRequest, unknown>;
+  secondQuery?: ISecondMutationQuery<TData>;
   skipAuth?: boolean;
   preload?: boolean;
   preloadConditional?: string[];
@@ -122,7 +123,7 @@ export const useMutationQuery = <
   const mutationFn = useCallback(
     async (requestData: TRequest): Promise<TSecondData | TData> => {
       if (preload && !isAllowedResult) {
-        const errorMsg = "У вас недостаточно прав для выполнения этой операции";
+        const errorMsg = COMMON_TEXTS.operationForbidden;
         toast.error(errorMsg);
         throw new Error(errorMsg);
       }
@@ -215,7 +216,7 @@ export const useMutationQuery = <
         !messages?.suppressErrorToast &&
         !axios.isCancel(error) &&
         !isHandledUnauthorized &&
-        error.message !== "У вас недостаточно прав для выполнения этой операции"
+        error.message !== COMMON_TEXTS.operationForbidden
       ) {
         toast.error(resolveMutationErrorMessage(error, messages?.error));
       }

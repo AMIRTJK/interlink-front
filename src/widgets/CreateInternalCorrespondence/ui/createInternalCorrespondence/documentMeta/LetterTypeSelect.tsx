@@ -2,7 +2,7 @@ import { useCallback, type Dispatch, type SetStateAction } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, ChevronDown, FileType } from "lucide-react";
 
-import { cn } from "../../../lib/utils";
+import { cn } from "@shared/lib";
 import type { ILetterTypeOption } from "./model";
 import { useBlurCloseTimer } from "./useBlurCloseTimer";
 

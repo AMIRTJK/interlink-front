@@ -187,8 +187,6 @@ export const drawFire = (
   ctx: CanvasRenderingContext2D,
   state: IFireState,
   sprites: IFireSprites,
-  place: IFirePlace,
-  _flicker: number,
 ) => {
   state.smoke.forEach((puff) => {
     const progress = puff.life / puff.maxLife;

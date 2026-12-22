@@ -1,6 +1,6 @@
 import { memo, useMemo, type CSSProperties, type MouseEvent } from "react";
 import type { Dayjs } from "dayjs";
-import type { Task } from "@features/tasks";
+import type { Task } from "@entities/task";
 import { Tooltip } from "@shared/ui";
 import { HOUR_HEIGHT_PX } from "../../model";
 import { layoutDay, type ILayoutItem } from "../../lib/dayLayout";

@@ -1,4 +1,5 @@
 import { Avatar, Tooltip } from "antd";
+import type { IAcknowledgedUser } from "../../registryRow";
 
 const initials = (name: string) => {
   if (!name) return "?";
@@ -8,13 +9,17 @@ const initials = (name: string) => {
   ).toUpperCase();
 };
 
-export const AcknowledgedUsersCell = ({ users }: { users: any[] }) => {
+interface IProps {
+  users?: IAcknowledgedUser[];
+}
+
+export const AcknowledgedUsersCell = ({ users }: IProps) => {
   const list = Array.isArray(users) ? users : [];
   if (list.length === 0) return <>—</>;
 
   return (
     <Avatar.Group max={{ count: 3 }} size="small">
-      {list.map((au: any) => {
+      {list.map((au) => {
         const u = au?.user || au;
         return (
           <Tooltip key={au?.id || u?.id} title={u?.full_name || "Сотрудник"}>

@@ -59,7 +59,7 @@ export default defineConfig([
     plugins: { boundaries },
     settings: {
       "import/resolver": {
-        [new URL("./eslint/aliasResolver.cjs", import.meta.url).pathname.replace(/^\/(\w:)/, "$1")]: {},
+        [decodeURIComponent(new URL("./eslint/aliasResolver.cjs", import.meta.url).pathname).replace(/^\/(\w:)/, "$1")]: {},
       },
       "boundaries/elements": [
         { type: "app", pattern: "src/app" },

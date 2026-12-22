@@ -1,4 +1,5 @@
 import { TableColumnsType } from "antd";
+import type { IRegistryRow } from "./registryRow";
 import { useCorrespondenseIncomingColumns } from "./getCorrespondenseIncomingColumns";
 import { useCorrespondenseOutgoingColumns } from "./getCorrespondenseOutgoingColumns";
 
@@ -7,7 +8,7 @@ export type RegistryType = "correspondence" | "crm" | "primary-documents";
 export const useRegistryColumns = (
   type: string,
   onOpenFolderModal?: (id: number) => void
-): TableColumnsType<any> => {
+): TableColumnsType<IRegistryRow> => {
   // EXTERNAL
   const mainExternalColumns = useCorrespondenseIncomingColumns(type, onOpenFolderModal);
   const incomingColumns = useCorrespondenseIncomingColumns(type, onOpenFolderModal);

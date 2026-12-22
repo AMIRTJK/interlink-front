@@ -3,6 +3,7 @@ import type { IAdminUser, IPassportOcrResponse } from "@entities/hr";
 import { ApiRoutes } from "@shared/api";
 import { useMutationQuery, tokenControl, toast } from "@shared/lib";
 import type { IPassportSides } from "../PassportUploadStep";
+import type { IEmployeeFormValues, TEmployeeFormChange } from "../../formValues";
 import {
   applyPassportOcr,
   buildEmployeeFormData,
@@ -32,7 +33,7 @@ export function useEmployeeFormModalState({
   const isEdit = !!employee?.id;
   const currentUserId = tokenControl.getUserId();
   const isSelf = isEdit && String(employee?.id) === String(currentUserId);
-  const [values, setValues] = useState<Record<string, any>>(() =>
+  const [values, setValues] = useState<IEmployeeFormValues>(() =>
     open && employee ? mapEmployeeToForm(employee) : {},
   );
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -136,9 +137,9 @@ export function useEmployeeFormModalState({
     }
   };
 
-  const handleChange = (name: string, value: any) => {
+  const handleChange: TEmployeeFormChange = (name, value) => {
     setValues((prev) => {
-      const next = { ...prev, [name]: value };
+      const next: IEmployeeFormValues = { ...prev, [name]: value };
       if (name === "organization_id") {
         next.department_ids = undefined;
       }
@@ -189,7 +190,7 @@ export function useEmployeeFormModalState({
       return;
     }
 
-    const payload: Record<string, any> = {
+    const payload: Record<string, unknown> = {
       ...prepareEmployeePayload(values),
       ...(passportMeta ?? {}),
     };

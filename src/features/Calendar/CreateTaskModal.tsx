@@ -10,6 +10,16 @@ import dayjs, { Dayjs } from "dayjs";
 import "./create-event-modal.css";
 import { THEME_EVENT_COLOR } from "./eventColors";
 
+interface IEventFormValues {
+	title: string;
+	description?: string;
+	date?: Dayjs | null;
+	time?: Dayjs | null;
+	endTime?: Dayjs | null;
+	color?: string;
+	assignees?: (string | number)[];
+}
+
 interface IProps {
 	isOpen: boolean;
 	onClose: () => void;
@@ -63,7 +73,7 @@ export const CreateTaskModal = ({
 		},
 	});
 
-	const onFinish = (values: any) => {
+	const onFinish = (values: IEventFormValues) => {
 		if (isSubmitting) return;
 		const dateStr = values.date?.format("YYYY-MM-DD");
 		const timeStr = values.time?.format("HH:mm");

@@ -1,4 +1,4 @@
-import type { IApiFile } from "./lib";
+import type { IApiFile, IApiFolder } from "./lib";
 import type { IFilesCategory, IFilesParams } from "./filesDataModel";
 
 export const buildFolderFileCounts = (
@@ -11,7 +11,9 @@ export const buildFolderFileCounts = (
 		return acc;
 	}, {});
 
-export const getArrayData = (response: any): any[] => {
+export const getArrayData = <T>(
+	response: T[] | { data?: T[] } | null | undefined,
+): T[] => {
 	if (!response) return [];
 	if (Array.isArray(response)) return response;
 	if (response.data && Array.isArray(response.data)) return response.data;
@@ -48,7 +50,7 @@ export const getFolderIcon = (name: string): string => {
 
 export const buildCategoriesList = (
 	rootEntry: { name: string; icon: string; count: number },
-	folders: any[],
+	folders: IApiFolder[],
 	folderFileCounts: Record<number, number>,
 ): IFilesCategory[] => {
 	const list: IFilesCategory[] = [];

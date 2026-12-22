@@ -7,7 +7,7 @@ import {
   structuralBreakBefore,
   truncateToChars,
   wordBoundaryBefore,
-} from "../../../InternalCorrespondenceIncomingView/lib";
+} from "@entities/correspondence";
 import { nextSplitGroupId } from "./editorSplitGroup";
 import { makeSpacer } from "./editorSpacer";
 import { createListItemSplitter, createTableRowSplitter } from "./editorRowSplitters";

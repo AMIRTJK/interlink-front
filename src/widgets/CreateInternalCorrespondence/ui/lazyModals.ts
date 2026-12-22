@@ -46,10 +46,6 @@ export const ParagraphSettingsModal = lazy(() =>
   ),
 );
 
-// Берём файл напрямую, а не через index профиля: динамический импорт индекса
-// потянул бы вместе с окном весь личный кабинет.
-export const FilePreviewModal = lazy(() =>
-  import("@features/Profile/ui/tabs/files/FilePreviewModal").then((m) => ({
-    default: m.FilePreviewModal,
-  })),
-);
+// Берём файл напрямую, а не через index профиля: индекс потянул бы вместе с
+// окном весь личный кабинет.
+export { FilePreviewModal } from "@features/Profile/ui/tabs/files/lazyModals";

@@ -11,6 +11,11 @@ type TParams = { id?: string | number } & Pick<TDocumentData, "refetchWorkflow">
   Pick<TSigningState, "setFinalSigner"> &
   Pick<TComposeDialogs, "setSent">;
 
+interface IInviteRequest {
+  docId: string | number;
+  users: number[];
+}
+
 /**
  * Действия маршрута документа: версия для подписи, приглашения согласующего и
  * подписывающего, прикрепление входящих писем и отправка.
@@ -22,7 +27,7 @@ export const useWorkflowMutations = ({
   setSent,
 }: TParams) => {
   const { mutate: selectVersionForSign, isPending: isSelectingVersion } =
-    useMutationQuery<{ versionId: string | number }, any>({
+    useMutationQuery<{ versionId: string | number }>({
       url: (requestData) =>
         ApiRoutes.SELECT_INTERNAL_VERISION_FOR_SIGN.replace(
           ":correspondenceId",
@@ -44,7 +49,7 @@ export const useWorkflowMutations = ({
   };
 
   const { mutate: inviteSigner, isPending: isSignerInviting } =
-    useMutationQuery<any>({
+    useMutationQuery<IInviteRequest>({
       url: (req) =>
         ApiRoutes.INTERNAL_INVITE_SIGNER?.replace(":id", String(req.docId)),
       method: "POST",
@@ -66,7 +71,7 @@ export const useWorkflowMutations = ({
     });
 
   const { mutate: inviteApprover, isPending: isApproverInviting } =
-    useMutationQuery<any>({
+    useMutationQuery<IInviteRequest>({
       url: (req) =>
         ApiRoutes.INTERNAL_INVITE_APPROVER?.replace(":id", String(req.docId)),
       method: "POST",
@@ -82,7 +87,7 @@ export const useWorkflowMutations = ({
       queryOptions: { onSuccess: () => refetchWorkflow() },
     });
 
-  const { mutate: attachIncoming } = useMutationQuery<any>({
+  const { mutate: attachIncoming } = useMutationQuery<{ incoming_id: string }>({
     url: id
       ? ApiRoutes.ATTACH_INTERNAL_INCOMING?.replace(":id", String(id))
       : "",
@@ -99,7 +104,7 @@ export const useWorkflowMutations = ({
   });
 
   const { mutate: sendCorrespondence, isPending: isSending } =
-    useMutationQuery<any>({
+    useMutationQuery<Record<string, never>>({
       url: ApiRoutes.SEND_INTERNAL.replace(":id", String(id || "")),
       method: "POST",
       messages: {

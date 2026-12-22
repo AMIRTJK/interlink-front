@@ -1,5 +1,7 @@
 import { useLocation, useNavigate } from "react-router-dom";
 
+import type { ICorrespondenceDetails } from "@entities/correspondence";
+
 import { useDraftMutations } from "../useDraftMutations";
 
 import { useActiveVersion } from "./useActiveVersion";
@@ -39,7 +41,7 @@ import { useWorkflowMutations } from "./useWorkflowMutations";
 
 interface IParams {
   id?: string | number;
-  initialData?: any;
+  initialData?: ICorrespondenceDetails;
 }
 
 /**

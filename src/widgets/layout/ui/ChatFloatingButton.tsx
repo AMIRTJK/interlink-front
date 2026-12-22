@@ -3,8 +3,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { MessageSquare } from "lucide-react";
 import { Tooltip } from "@shared/ui";
 import { AppRoutes } from "@shared/config";
-import { tokenControl, useDesignSettings } from "@shared/lib";
-import { useChat, useChatCounters } from "@widgets/Chat";
+import { useDesignSettings } from "@shared/lib";
+import type { IChatLauncherState } from "./chatConnector";
 import { LayoutMode, THEMES } from "./designSettings";
 import {
   useSidebarCollapsed,
@@ -25,26 +25,26 @@ const LAYOUT_GAP = 24;
 /** Высота нижнего меню плюс отступ над ним. */
 const BOTTOM_NAV_OFFSET = 92;
 
-interface IProps {
+interface IProps extends IChatLauncherState {
   /** Текущая раскладка страницы: от неё зависит положение кнопки. */
   layoutMode: LayoutMode;
 }
 
-export const ChatFloatingButton = ({ layoutMode }: IProps) => {
+export const ChatFloatingButton = ({
+  layoutMode,
+  isChatOpen,
+  unreadCount,
+  onOpenChat,
+}: IProps) => {
   const { pathname } = useLocation();
-  const { isOpen, openChat } = useChat();
   const [collapsed] = useSidebarCollapsed();
   const { currentTheme } = useDesignSettings();
-
-  const isAuthenticated = Boolean(tokenControl.get());
-  const counters = useChatCounters(!isOpen && isAuthenticated);
-  const unreadCount = counters.unread_messages || counters.unread_conversations || 0;
 
   const isChatModule =
     pathname === AppRoutes.CHAT || pathname.startsWith(`${AppRoutes.CHAT}/`);
 
   // В самом разделе «Чат» и при уже открытом окне кнопка не нужна.
-  if (isChatModule || isOpen) return null;
+  if (isChatModule || isChatOpen) return null;
 
   const gradient = THEMES[currentTheme]?.gradient || THEMES.emerald.gradient;
   const sidebarWidth = collapsed ? SIDEBAR_WIDTH_COLLAPSED : SIDEBAR_WIDTH;
@@ -87,7 +87,7 @@ export const ChatFloatingButton = ({ layoutMode }: IProps) => {
 
         <motion.button
           type="button"
-          onClick={openChat}
+          onClick={onOpenChat}
           aria-label={tooltipTitle}
           initial={{ opacity: 0, scale: 0.8 }}
           animate={{

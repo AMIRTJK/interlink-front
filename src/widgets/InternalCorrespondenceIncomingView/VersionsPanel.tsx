@@ -3,6 +3,22 @@ import { motion, AnimatePresence } from "framer-motion";
 import { X, Check } from "lucide-react";
 import { cn } from "@shared/lib";
 
+interface IVersionAuthor {
+  full_name?: string;
+  name?: string;
+}
+
+/** Версия после mapDocumentVersions либо прямо из ответа: имена полей разные. */
+export interface IVersionsPanelItem {
+  id: number | string;
+  version?: number | string | null;
+  versionNumber?: number | string;
+  created_at?: string;
+  date?: string;
+  author?: IVersionAuthor | null;
+  is_selected?: boolean;
+}
+
 export const VersionsPanel = ({
   isOpen,
   hideTab,
@@ -16,7 +32,7 @@ export const VersionsPanel = ({
   hideTab?: boolean;
   onOpen: () => void;
   onClose: () => void;
-  versions?: any[];
+  versions?: IVersionsPanelItem[];
   activeVersionId: number | string | null;
   onSelectVersion: (versionId: number | string) => void;
 }) => {
@@ -33,7 +49,7 @@ export const VersionsPanel = ({
             transition={{ type: "spring", stiffness: 300, damping: 24 }}
             className={cn(
               "bg-white border border-slate-200 border-r-0 rounded-l-xl shadow-md px-2 py-3 h-[160px] cursor-pointer flex flex-col items-center gap-1.5 select-none transition-all duration-200 dark:bg-th-raised dark:border-th-high",
-              isOpen ? "bg-slate-50 dark:bg-th-base" : "hover:bg-slate-50 dark:hover:bg-th-high",
+              !isOpen && "hover:bg-slate-50 dark:hover:bg-th-high",
             )}
             aria-label="История версий"
           >
@@ -88,7 +104,7 @@ export const VersionsPanel = ({
 
             <div className="flex-1 overflow-y-auto px-4 py-3 flex flex-col gap-3 min-h-0">
               {versions.map((v, idx) => {
-                const author = v.author || {};
+                const author: IVersionAuthor = v.author || {};
                 const authorName =
                   author.full_name || author.name || "Неизвестный автор";
                 const isActive =

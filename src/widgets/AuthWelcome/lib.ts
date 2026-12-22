@@ -109,9 +109,23 @@ export const useTimedPhase = <T extends string>(
   return phase;
 };
 
+interface IWarmupUser {
+  first_name?: string | null;
+  last_name?: string | null;
+  full_name?: string | null;
+}
+
+// auth/me отдаёт пользователя либо в `data.user`, либо в `user`, либо прямо в `data`.
+interface IWarmupProfile {
+  user?: IWarmupUser | null;
+  data?: (IWarmupUser & { user?: IWarmupUser | null }) | null;
+}
+
 export const resolveUserName = (): string => {
-  const cached = queryClient.getQueryData<any>(PROFILE_WARMUP_QUERY_KEY);
-  const raw =
+  const cached = queryClient.getQueryData<IWarmupProfile>(
+    PROFILE_WARMUP_QUERY_KEY,
+  );
+  const raw: IWarmupUser | null | undefined =
     cached?.data?.user ||
     cached?.user ||
     cached?.data ||

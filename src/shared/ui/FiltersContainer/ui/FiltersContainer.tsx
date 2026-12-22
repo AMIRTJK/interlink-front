@@ -6,6 +6,7 @@ import { FilterDate } from "./FilterDate";
 import { Form, FormInstance, ConfigProvider, Button as ButtonAntd } from "antd";
 import { Button } from "@shared/ui";
 import { useDebouncedCallback } from "@shared/lib";
+import { COMMON_TEXTS } from "@shared/config/texts";
 import { FilterOutlined, SyncOutlined } from "@ant-design/icons";
 import FilterSettingsIcon from "../../../../assets/icons/filter-settings-icon.svg";
 
@@ -13,7 +14,7 @@ const TEXT_FILTER_DELAY_MS = 400;
 
 interface IProps {
   filters: IFilterItem[];
-  onSearch: (filters: Record<string, any>) => void;
+  onSearch: (filters: Record<string, unknown>) => void;
   onReset: () => void;
   form: FormInstance;
 }
@@ -119,7 +120,7 @@ export const FiltersContainer: FC<IProps> = ({
                 className="w-full! h-10! bg-transparent! border-white/40! text-white! hover:bg-white/10! flex items-center justify-center gap-2 rounded-lg!"
               >
                 <SyncOutlined className="text-xs" />
-                Сбросить
+                {COMMON_TEXTS.reset}
               </ButtonAntd>
             </div>
 

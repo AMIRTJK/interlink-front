@@ -4,8 +4,8 @@ import { Clock } from "lucide-react";
 // правая колонка выводится всеми листами сразу, напротив соответствующих
 // страниц слева, и листается общей прокруткой страницы.
 interface IProps {
-  latestVersionNumber?: number;
-  activeVersionNumber?: number;
+  latestVersionNumber?: number | string;
+  activeVersionNumber?: number | string;
   activeVersionDate?: string;
   versionCompareTotal: number;
 }

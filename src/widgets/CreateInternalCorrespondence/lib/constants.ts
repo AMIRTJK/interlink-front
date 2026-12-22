@@ -277,7 +277,6 @@ export const OUTBOX_STATUS_STYLE: Record<Status, string> = {
 export const SPACER_ATTR = "data-page-spacer"; // невидимая распорка на границе страниц
 export const AUTOSPLIT_ATTR = "data-page-split"; // части одного блока, разрезанного по высоте
 export const PAGE_BREAK_ATTR = "data-page-break"; // ручной разрыв страницы (кнопка «Новая страница»)
-export const STAMP_ATTR = "data-signature-stamp"; // печать ЭЦП (вне потока, не трогаем)
 
 // ===== Тело документа =====
 // Базовый кегль холста: размер, которым рисуется текст без собственного

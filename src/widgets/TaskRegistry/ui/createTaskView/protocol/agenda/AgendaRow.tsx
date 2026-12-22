@@ -1,7 +1,7 @@
 import { Trash2, ChevronDown, ChevronRight } from "lucide-react";
 import { Select, Input } from "antd";
 import { Tooltip } from "@shared/ui";
-import type { BatchRow, Colleague, SubRow } from "../../../../model/types";
+import type { BatchRow, Colleague, SubRow, TUpdateBatchRow } from "../../../../model/types";
 import { PRIORITY_OPTIONS, STATUS_OPTIONS } from "../../../../model/constants";
 import { AgendaAssigneeCell } from "./AgendaAssigneeCell";
 import { AgendaSubRows } from "./AgendaSubRows";
@@ -16,7 +16,7 @@ interface IProps {
   colleagueOptions: TAgendaColleagueOption[];
   isView: boolean;
   onRemoveBatchRow: (id: number) => void;
-  onUpdateBatchRow: (id: number, field: keyof BatchRow, value: any) => void;
+  onUpdateBatchRow: TUpdateBatchRow;
   onToggleRowExpand: (id: number) => void;
   onAddSubRow: (rowId: number) => void;
   onUpdateSubRow: (rowId: number, subId: number, title: string) => void;

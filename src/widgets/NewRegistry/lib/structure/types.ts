@@ -1,3 +1,6 @@
+import type { IRelatedDocumentLink } from "@entities/correspondence";
+import type { IRegistryLetter } from "../letter";
+
 export type LetterDirection = "incoming" | "outgoing";
 
 export interface IStructureDocument {
@@ -38,6 +41,39 @@ export interface ITimelineActor {
   phone?: string;
 }
 
+/** Участник этапа: бэкенд присылает объект, а у части событий — просто имя. */
+type TTimelinePerson =
+  | { full_name?: string; user?: { full_name?: string } | null }
+  | string
+  | null;
+
+/** Подробности этапа; набор полей зависит от типа события. */
+export interface ITimelineEventData {
+  approver?: TTimelinePerson;
+  signer?: TTimelinePerson;
+  visor?: TTimelinePerson;
+  target_user?: TTimelinePerson;
+  invited_user?: TTimelinePerson;
+  user?: TTimelinePerson;
+  recipient?: TTimelinePerson;
+  target_name?: string;
+  user_name?: string;
+  user_full_name?: string;
+  invited_user_name?: string;
+  visor_name?: string;
+  recipient_name?: string;
+  full_name?: string;
+  name?: string;
+  version?: string | number | null;
+  version_number?: string | number | null;
+  version_id?: number;
+  status?: string;
+  decline_reason?: string | null;
+  reason?: string | null;
+  note?: string | null;
+  text?: string | null;
+}
+
 export interface ITimelineEvent {
   type: string;
   action: string;
@@ -49,43 +85,7 @@ export interface ITimelineEvent {
   signature_id?: number;
   resolution_id?: number;
   assignment_id?: number;
-  data?: Record<string, any>;
-}
-
-export interface IRelatedDocCreator {
-  id?: number | string;
-  first_name?: string;
-  last_name?: string;
-  middle_name?: string | null;
-  full_name?: string;
-  phone?: string;
-  position?: string | null;
-  photo_path?: string | null;
-  photo_url?: string | null;
-}
-
-export interface IRelatedDocItem {
-  id: number;
-  role?: string;
-  channel?: string;
-  kind?: string;
-  status?: string;
-  subject?: string;
-  reg_number?: string;
-  tracking_number?: string | null;
-  created_at?: string;
-  sent_at?: string | null;
-  doc_date?: string;
-  date?: string;
-  creator?: IRelatedDocCreator | null;
-}
-
-export interface IRelatedDocumentLink {
-  type?: string;
-  link_type?: string;
-  link_label?: string;
-  incoming?: IRelatedDocItem;
-  outgoing?: IRelatedDocItem;
+  data?: ITimelineEventData;
 }
 
 // Количество этапов структуры письма. Реестры внутренней корреспонденции
@@ -106,8 +106,7 @@ export interface IInternalStructureResponse {
   related_documents: IRelatedDocumentLink[];
 }
 
-// Поля письма из реестра, которые нужны блоку структуры: реестр отдаёт
-// документы нетипизированными, здесь фиксируем только используемый минимум.
+// Поля письма из реестра, которые нужны блоку структуры.
 export interface IStructureLetterRef {
   id: number;
   kind?: string;
@@ -119,5 +118,5 @@ export interface IStructureLetterRef {
 
 export interface IGroupedStructureLetters {
   label: string;
-  items: any[];
+  items: IRegistryLetter[];
 }

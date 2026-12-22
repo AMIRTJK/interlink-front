@@ -1,6 +1,6 @@
 import React from "react";
 
-import { cn } from "../../../lib/utils";
+import { cn } from "@shared/lib";
 
 interface IProps {
   incomingOpen: boolean;

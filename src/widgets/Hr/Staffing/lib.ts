@@ -94,6 +94,18 @@ export function useAnimatedCounter(target: number, duration = 900, startDelay = 
   return count;
 }
 
+export function findStaffingPosition(
+  organizations: ISubOrganization[],
+  orgId: number,
+  deptId: number,
+  posId: number,
+) {
+  return organizations
+    .find((o) => o.id === orgId)
+    ?.departments.find((d) => d.id === deptId)
+    ?.positions.find((p) => p.id === posId);
+}
+
 export function calcStaffingTotals(organizations: ISubOrganization[]) {
   let totalDepts = 0,
     totalPositions = 0,

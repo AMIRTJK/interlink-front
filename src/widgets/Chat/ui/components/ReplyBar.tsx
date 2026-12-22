@@ -6,7 +6,6 @@ import { ReplyPreview } from "../../model";
 interface ReplyBarProps {
   reply: ReplyPreview;
   onCancel: () => void;
-  isDark: boolean;
 }
 
 export const ReplyBar: React.FC<ReplyBarProps> = ({ reply, onCancel }) => (

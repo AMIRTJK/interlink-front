@@ -1,5 +1,5 @@
 import dayjs from "dayjs";
-import type { Task } from "@features/tasks";
+import type { Task } from "@entities/task";
 
 export const UPCOMING_SIDEBAR_LIMIT = 2;
 

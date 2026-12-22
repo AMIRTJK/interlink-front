@@ -113,7 +113,7 @@ export const SidebarItem: React.FC<SidebarItemProps> = ({
         className={cn(
           "flex items-center group focus:outline-none! active:outline-none! border border-transparent rounded-2xl cursor-pointer relative isolate select-none px-3 py-2",
           variant === "vertical" ? "w-full" : "max-w-[180px]",
-          isCollapsedMode ? "justify-center px-0" : "gap-1",
+          isCollapsedMode ? "justify-center" : "gap-1",
           isSelected
             ? isTopLevel
               ? "text-white!"
@@ -230,7 +230,7 @@ export const SidebarItem: React.FC<SidebarItemProps> = ({
        >
          {isExpanded && item.children && (
            <div className="flex flex-col gap-1 mt-1">
-             {item.children.map((child: MenuItem, idx: number) => (
+             {item.children.map((child, idx) => (
                <SidebarItem
                  key={child.key || `sub-${idx}`}
                  item={child}

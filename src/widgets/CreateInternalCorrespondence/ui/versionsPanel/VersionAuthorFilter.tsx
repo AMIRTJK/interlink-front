@@ -78,7 +78,7 @@ export const VersionAuthorFilter = ({
               className={cn(
                 "w-full flex items-center justify-between px-3 py-2 text-left text-xs transition-colors hover:bg-slate-50 font-medium cursor-pointer dark:hover:bg-th-high",
                 !selectedAuthorId
-                  ? "bg-slate-50 text-th-accent-600 font-bold dark:bg-th-base"
+                  ? "bg-slate-50 text-th-accent-600 dark:bg-th-base"
                   : "text-slate-700 dark:text-slate-200",
               )}
             >

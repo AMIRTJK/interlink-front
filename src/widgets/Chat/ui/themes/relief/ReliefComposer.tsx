@@ -25,7 +25,6 @@ interface IProps {
   onSend: () => void;
   canSend: boolean;
   hasPendingFiles: boolean;
-  isDark: boolean;
   t: Translations;
   fileInputRef: React.RefObject<HTMLInputElement | null>;
   onFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
@@ -45,7 +44,6 @@ export const ReliefComposer = ({
   onSend,
   canSend,
   hasPendingFiles,
-  isDark,
   t,
   fileInputRef,
   onFileChange,
@@ -119,7 +117,6 @@ export const ReliefComposer = ({
         <VoiceRecorder
           onSend={onSendVoice}
           onCancel={() => setIsRecording(false)}
-          isDark={isDark}
         />
       ) : (
         <div
@@ -160,7 +157,6 @@ export const ReliefComposer = ({
                     categories={emojiCategories}
                     onSelect={onEmojiSelect}
                     onClose={() => setShowEmojiPicker(false)}
-                    isDark={isDark}
                   />
                 )}
               </AnimatePresence>

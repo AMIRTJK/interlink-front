@@ -78,7 +78,7 @@ export const useFilesTabActions = ({
 				...(payload.allowed_user_ids
 					? { allowed_user_ids: payload.allowed_user_ids }
 					: {}),
-			} as any);
+			});
 		},
 		[createFolder],
 	);

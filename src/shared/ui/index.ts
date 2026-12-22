@@ -6,11 +6,6 @@ export * from "./If";
 export * from "./Tabs/ui";
 export * from "./UniversalTable";
 export * from "./FiltersContainer";
-export * from "./Breadcrumbs";
-export * from './ActionToolbar'
-export * from './SmartSearchModal'
-export * from './CommentCard'
-export * from './Chat'
 export * from './Count'
 export * from './EmptyState'
 export * from './ChartEmptyState'
@@ -22,7 +17,6 @@ export * from "./VisorInviteNoticeModal";
 
 export * from "./ToastContainer";
 export * from "./OfflineBanner";
-export * from "./PdfPreview";
 export * from "./PageScrollRail";
 export * from "./ErrorBoundary";
 export * from "./Icons";

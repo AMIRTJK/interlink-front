@@ -1,4 +1,5 @@
 import { Settings } from "lucide-react";
+import type { IProfileSlots } from "../model";
 import { SettingsModalShell } from "./settings/SettingsModalShell";
 import { MfaSecurity } from "./MfaSecurity";
 import { ChangePassword } from "./ChangePassword";
@@ -10,6 +11,7 @@ interface IProps {
   mfaEnabled: boolean;
   isStatusLoading: boolean;
   onRefresh: () => void;
+  welcomePreview: IProfileSlots["welcomePreview"];
 }
 
 export const ProfileSettingsModal = ({
@@ -18,6 +20,7 @@ export const ProfileSettingsModal = ({
   mfaEnabled,
   isStatusLoading,
   onRefresh,
+  welcomePreview,
 }: IProps) => {
   return (
     <SettingsModalShell
@@ -34,7 +37,7 @@ export const ProfileSettingsModal = ({
           onRefresh={onRefresh}
         />
         <ChangePassword />
-        <WelcomeAnimationSettings />
+        <WelcomeAnimationSettings preview={welcomePreview} />
       </div>
     </SettingsModalShell>
   );

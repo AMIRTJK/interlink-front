@@ -1,9 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Search, X, Loader2 } from "lucide-react";
-import { useDebouncedCallback, useGetQuery } from "@shared/lib";
+import { getInitials, useDebouncedCallback, useGetQuery } from "@shared/lib";
 import { ApiRoutes } from "@shared/api";
 import { Avatar } from "@shared/ui";
-import { ExecutorUser, getInitials } from "./taskFormFieldsModel";
+import { INITIALS_OPTIONS } from "../model";
+import { ExecutorUser } from "./taskFormFieldsModel";
 
 const extractUserPhoto = (u: ExecutorUser): string | null =>
   u.photo_url || u.photo_path || u.avatar || u.photo || null;
@@ -80,7 +81,7 @@ export const ExecutorSearchInput: React.FC<IProps> = ({
                 id: selectedExecutor.id,
                 name: selectedExecutor.full_name,
                 photo: extractUserPhoto(selectedExecutor),
-                initials: getInitials(selectedExecutor.full_name),
+                initials: getInitials(selectedExecutor.full_name, INITIALS_OPTIONS),
               }}
               className="w-8 h-8 text-xs"
               allowPreview={true}
@@ -143,7 +144,7 @@ export const ExecutorSearchInput: React.FC<IProps> = ({
                     id: u.id,
                     name: u.full_name,
                     photo: extractUserPhoto(u),
-                    initials: getInitials(u.full_name),
+                    initials: getInitials(u.full_name, INITIALS_OPTIONS),
                   }}
                   className="w-8 h-8 text-xs"
                   allowPreview={true}

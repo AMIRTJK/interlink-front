@@ -23,7 +23,6 @@ interface IProps {
   onSend: () => void;
   canSend: boolean;
   hasPendingFiles: boolean;
-  isDark: boolean;
   t: Translations;
   fileInputRef: React.RefObject<HTMLInputElement | null>;
   onFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
@@ -43,7 +42,6 @@ export const ModernComposer = ({
   onSend,
   canSend,
   hasPendingFiles,
-  isDark,
   t,
   fileInputRef,
   onFileChange,
@@ -90,7 +88,6 @@ export const ModernComposer = ({
         <VoiceRecorder
           onSend={onSendVoice}
           onCancel={() => setIsRecording(false)}
-          isDark={isDark}
         />
       ) : (
         <>
@@ -136,7 +133,6 @@ export const ModernComposer = ({
                   categories={emojiCategories}
                   onSelect={onEmojiSelect}
                   onClose={() => setShowEmojiPicker(false)}
-                  isDark={isDark}
                 />
               )}
             </AnimatePresence>

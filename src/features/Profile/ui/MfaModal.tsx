@@ -5,8 +5,8 @@ import {
   OtpInput,
   PlainButton,
   PrimaryButton,
-  useSettingsTheme,
 } from "./settings/settingsUi";
+import { useSettingsTheme } from "./settings/useSettingsTheme";
 
 interface IMfaModalProps {
   isOpen: boolean;

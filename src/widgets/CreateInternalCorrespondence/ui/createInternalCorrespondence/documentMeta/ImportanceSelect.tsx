@@ -2,7 +2,7 @@ import { useCallback, type Dispatch, type SetStateAction } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, ChevronDown, Flag } from "lucide-react";
 
-import { cn } from "../../../lib/utils";
+import { cn } from "@shared/lib";
 import { IMPORTANCE_DOT } from "../../../lib/constants";
 import type { ImportanceLevel } from "../../../types";
 import type { IImportanceOption } from "./model";

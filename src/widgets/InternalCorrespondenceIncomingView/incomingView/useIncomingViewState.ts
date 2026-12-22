@@ -1,9 +1,12 @@
 import { useState, type RefObject } from "react";
 import { useNavigate } from "react-router-dom";
-import type { TCorrespondenceAction } from "@entities/correspondence";
+import type {
+  TCorrespondenceAction,
+  AttachedFile,
+} from "@entities/correspondence";
 import { AppRoutes } from "@shared/config";
-import { type AttachedFile } from "@widgets/CreateInternalCorrespondence";
 import { type ToolbarSection } from "../EditorToolbar";
+import type { IVisorUser } from "../model";
 import { RegistryItem, TActionId, ACTION_MENU_ITEMS } from "./incomingViewModel";
 import { useActionMenu } from "./useActionMenu";
 import { useIncomingPanelsFollow } from "./useIncomingPanelsFollow";
@@ -13,7 +16,7 @@ interface IDataArgs {
   canCreateAssignment: boolean;
   canInviteVisor: boolean;
   can: (action: TCorrespondenceAction) => boolean;
-  visors: any[];
+  visors: IVisorUser[];
   isVisorsAvailable: boolean;
   assignmentsCount: number;
   mappedAttachments: AttachedFile[];
@@ -22,7 +25,7 @@ interface IDataArgs {
   senderName: string;
   formattedSentDate: string;
   inboundNumber: string;
-  seenMutate: (variables: any) => void;
+  seenMutate: (variables: Record<string, never>) => void;
   activeVersionId?: number | string | null;
   setActiveVersionId?: (id: number | string | null) => void;
   actionMenuRef: RefObject<HTMLDivElement | null>;

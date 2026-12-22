@@ -9,7 +9,9 @@ export interface IApiAssignee {
   position?: string;
   role?: string;
   photo_path?: string | null;
+  photo_url?: string | null;
   avatar?: string | null;
+  photo?: string | null;
   [key: string]: unknown;
 }
 

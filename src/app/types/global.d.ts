@@ -6,7 +6,7 @@ declare global {
     total: number;
   }
 
-  interface ISelectOption<T = any> {
+  interface ISelectOption<T = unknown> {
     label: ReactNode | string;
     value: string | number;
     data?: T;

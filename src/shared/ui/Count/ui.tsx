@@ -35,7 +35,7 @@ export const Count: React.FC<IProps> = ({
   const content = (
     <span
       className={cn(
-        "flex items-center justify-center rounded-full shrink-0 leading-none font-bold text-[10px] h-5 min-w-[20px] px-1 transition-all duration-300 border",
+        "flex items-center justify-center rounded-full shrink-0 font-bold text-[10px] leading-none h-5 min-w-[20px] px-1 transition-all duration-300 border",
         // Стили для красного варианта (сайдбар)
         variant === "red" && "bg-[#E30613] text-white border-transparent shadow-sm",
         // Стили для белого варианта (реестр)

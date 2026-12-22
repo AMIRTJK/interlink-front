@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import type { IStructureLetterRef } from "./types";
 
 const STORAGE_KEY = "correspondence_open_structures";
 
@@ -6,7 +7,7 @@ const STORAGE_KEY = "correspondence_open_structures";
  * Раскрыта ли структура письма в реестре. Состояние запоминается в
  * localStorage по id письма, чтобы раскрытые карточки переживали перезагрузку.
  */
-export const useStructureOpenState = (item: any) => {
+export const useStructureOpenState = (item: Pick<IStructureLetterRef, "id">) => {
   const [open, setOpen] = useState<boolean>(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);

@@ -3,13 +3,18 @@ import { RouteOutlet } from "./RouteOutlet";
 import { Sidebar } from "./Sidebar";
 import { BottomNav } from "./BottomNav";
 import { ChatFloatingButton } from "./ChatFloatingButton";
+import type { TChatConnector } from "./chatConnector";
 import { THEMES, resolveBackground } from "./designSettings";
 import { useLayoutMode } from "./useLayoutMode";
 import { useDesignSettings } from "@shared/lib";
 import { If } from "@shared/ui";
 import { NEW_YEAR_WINTER_BG, NewYearLayer, useNewYearMode } from "@features/NewYearMode";
 
-export const ProfileLayout = () => {
+interface IProps {
+  ChatConnector: TChatConnector;
+}
+
+export const ProfileLayout = ({ ChatConnector }: IProps) => {
   const { currentTheme, setCurrentTheme, currentBg, setCurrentBg, isDarkMode } =
     useDesignSettings();
 
@@ -69,7 +74,9 @@ export const ProfileLayout = () => {
 
       {layoutMode === "bottom" && <BottomNav />}
 
-      <ChatFloatingButton layoutMode={layoutMode} />
+      <ChatConnector>
+        {(chat) => <ChatFloatingButton layoutMode={layoutMode} {...chat} />}
+      </ChatConnector>
 
       <NewYearLayer isBottomNav={layoutMode === "bottom"} />
     </div>

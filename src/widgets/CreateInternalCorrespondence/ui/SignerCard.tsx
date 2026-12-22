@@ -15,9 +15,9 @@ import {
   buildFallbackCertSerial,
   buildFallbackCertValidity,
   formatDSStampDate,
-} from "../lib/utils";
+  DSStampPreview,
+} from "@entities/correspondence";
 import type { FinalSigner } from "../types";
-import { DSStampPreview } from "./DSStampPreview";
 import { ConfirmationModal } from "./ConfirmationModal";
 
 interface IProps {

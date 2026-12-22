@@ -17,7 +17,6 @@ interface MessageActionMenuProps {
   onReactionClick?: () => void;
   pinLabel: string;
   onClose: () => void;
-  isDark: boolean;
 }
 
 export const MessageActionMenu: React.FC<MessageActionMenuProps> = ({
@@ -32,7 +31,6 @@ export const MessageActionMenu: React.FC<MessageActionMenuProps> = ({
   onReactionClick,
   pinLabel,
   onClose,
-  isDark,
 }) => {
   const ref = useRef<HTMLDivElement>(null);
 

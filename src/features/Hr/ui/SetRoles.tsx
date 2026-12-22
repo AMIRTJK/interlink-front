@@ -1,8 +1,13 @@
 import { useState, useMemo } from "react";
 import { Shield, Loader2 } from "lucide-react";
-import { SetRoleDTO } from "@entities/hr";
+import type {
+  IAdminUser,
+  IRoleShort,
+  SetRoleDTO,
+  TListResponse,
+} from "@entities/hr";
 import { ApiRoutes } from "@shared/api";
-import { useDebouncedCallback, useGetQuery, useMutationQuery } from "@shared/lib";
+import { getInitials, useDebouncedCallback, useGetQuery, useMutationQuery } from "@shared/lib";
 import { If } from "@shared/ui";
 import { SingleSelect } from "./setRoles/SingleSelect";
 import { SetRolesMultiSelect } from "./setRoles/SetRolesMultiSelect";
@@ -40,45 +45,43 @@ export const SetUserRole = () => {
     [userSearch],
   );
 
-  const { data: usersData, isFetching: usersLoading } = useGetQuery({
+  const { data: usersData, isFetching: usersLoading } = useGetQuery<
+    Record<string, unknown>,
+    TListResponse<IAdminUser>
+  >({
     url: ApiRoutes.GET_USERS,
     params: userParams,
     useToken: true,
     options: { keepPreviousData: true },
   });
-  const { data: rolesData } = useGetQuery({
+  const { data: rolesData } = useGetQuery<undefined, TListResponse<IRoleShort>>({
     url: ApiRoutes.GET_ROLES,
     useToken: true,
   });
 
   const userOptions: IOption[] = useMemo(() => {
     const arr =
-      (usersData as any)?.data?.data ?? (usersData as any)?.data ?? [];
+      usersData?.data?.data ?? usersData?.data ?? [];
     if (!Array.isArray(arr)) return [];
-    const mapped = arr.map((u: any) => {
+    const mapped = arr.map((u: IAdminUser) => {
       const label =
         u.full_name ??
         [u.last_name, u.first_name].filter(Boolean).join(" ");
-      const parts = String(label).trim().split(/\s+/).filter(Boolean);
-      const initials =
-        parts.length >= 2
-          ? `${parts[0][0]}${parts[1][0]}`.toUpperCase()
-          : (parts[0]?.slice(0, 2) || "").toUpperCase();
       return {
         value: String(u.id),
         label,
         photo: u.photo_url || u.photo_path || u.avatar || u.photo || null,
-        initials,
+        initials: getInitials(String(label), { singleWordLetters: 2 }),
       };
     });
     return mapped;
   }, [usersData]);
 
   const roleOptions: IOption[] = useMemo(() => {
-    const raw = (rolesData as any)?.data;
+    const raw = rolesData?.data;
     const arr = Array.isArray(raw) ? raw : (raw?.data ?? []);
     return Array.isArray(arr)
-      ? arr.map((r: any) => ({ value: r.name, label: r.name }))
+      ? arr.map((r: IRoleShort) => ({ value: r.name, label: r.name }))
       : [];
   }, [rolesData]);
 

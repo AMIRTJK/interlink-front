@@ -1,10 +1,16 @@
 import { useEffect, type Dispatch, type SetStateAction } from "react";
 
-import { mapServerAttachment } from "../../lib/utils";
-import { extractApprovalVersionSummary } from "@entities/correspondence";
+import {
+  extractApprovalVersionSummary,
+  mapServerAttachment,
+  type AttachedFile,
+  type ICorrespondenceDetails,
+  type ICorrespondencePerson,
+  hasSignatures,
+  pickActiveSignature,
+} from "@entities/correspondence";
 import type {
   Approver,
-  AttachedFile,
   FinalSigner,
   ImportanceLevel,
   RecipientOption,
@@ -13,13 +19,12 @@ import {
   approverFromApproval,
   finalSignerFromCreator,
   finalSignerFromSignature,
-  pickActiveSignature,
   recipientFromUser,
 } from "./documentPrefillMappers";
 
 interface IParams {
   id?: string | number;
-  initialData: any;
+  initialData: ICorrespondenceDetails | undefined;
   setSubject: Dispatch<SetStateAction<string>>;
   setImportance: Dispatch<SetStateAction<ImportanceLevel>>;
   setLetterType: Dispatch<SetStateAction<string | null>>;
@@ -28,7 +33,7 @@ interface IParams {
   setShowCcField: Dispatch<SetStateAction<boolean>>;
   setApprovers: Dispatch<SetStateAction<Approver[]>>;
   setAttachments: Dispatch<SetStateAction<AttachedFile[]>>;
-  setDocCreator: Dispatch<SetStateAction<any>>;
+  setDocCreator: Dispatch<SetStateAction<ICorrespondencePerson | null>>;
   setFinalSigner: Dispatch<SetStateAction<FinalSigner | null>>;
   setStampVisible: Dispatch<SetStateAction<boolean>>;
 }
@@ -68,7 +73,7 @@ export const useSavedDocumentPrefill = ({
       if (item.recipients && Array.isArray(item.recipients)) {
         const toUsers: RecipientOption[] = [];
         const ccUsers: RecipientOption[] = [];
-        item.recipients.forEach((r: any) => {
+        item.recipients.forEach((r) => {
           if (!r.user) return;
           const mappedUser = recipientFromUser(r.user);
           if (r.type === "to") toUsers.push(mappedUser);
@@ -84,7 +89,7 @@ export const useSavedDocumentPrefill = ({
       if (item.approvals && Array.isArray(item.approvals)) {
         const versionSummary = extractApprovalVersionSummary(initialData);
         setApprovers(
-          item.approvals.map((approval: any) =>
+          item.approvals.map((approval) =>
             approverFromApproval(approval, versionSummary),
           ),
         );
@@ -93,9 +98,10 @@ export const useSavedDocumentPrefill = ({
       // Уже сохранённые вложения. Файлы, выбранные пользователем прямо сейчас,
       // оставляем: письмо перезапрашивается и после посторонних действий,
       // и такой рефетч не должен съедать несохранённый выбор.
-      if (Array.isArray(item.attachments)) {
+      const savedAttachments = item.attachments;
+      if (Array.isArray(savedAttachments)) {
         setAttachments((prev) => [
-          ...item.attachments.map((a: any) =>
+          ...savedAttachments.map((a) =>
             mapServerAttachment(a, item.id || id),
           ),
           ...prev.filter((a) => a.file),
@@ -106,9 +112,9 @@ export const useSavedDocumentPrefill = ({
         setDocCreator(item.creator);
       }
 
-      if (item.signatures && item.signatures.length > 0) {
+      if (item.signatures && hasSignatures(item.signatures)) {
         const s = pickActiveSignature(item.signatures);
-        setFinalSigner(finalSignerFromSignature(s));
+        setFinalSigner(finalSignerFromSignature(s, s.user));
         if (s.status === "signed") {
           setStampVisible(false);
         }

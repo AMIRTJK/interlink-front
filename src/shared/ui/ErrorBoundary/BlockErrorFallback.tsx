@@ -1,4 +1,5 @@
 import { AlertTriangle, RotateCcw } from "lucide-react";
+import { COMMON_TEXTS } from "@shared/config/texts";
 
 interface IProps {
   onRetry?: () => void;
@@ -30,13 +31,8 @@ export const BlockErrorFallback = ({
         className="inline-flex items-center gap-1.5 rounded-xl bg-th-accent-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-th-accent-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-th-accent-500/40 cursor-pointer"
       >
         <RotateCcw size={14} aria-hidden />
-        Повторить
+        {COMMON_TEXTS.retry}
       </button>
     )}
   </div>
-);
-
-/** Готовый `fallback` для `ErrorBoundary` с кнопкой «Повторить». */
-export const renderBlockErrorFallback = (reset: () => void) => (
-  <BlockErrorFallback onRetry={reset} />
 );

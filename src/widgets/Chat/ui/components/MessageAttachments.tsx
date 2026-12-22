@@ -15,7 +15,6 @@ import { Tooltip } from "@shared/ui";
 interface IProps {
   attachments: MessageAttachment[];
   isMe: boolean;
-  isDark: boolean;
   /** Наведение ловит вся группа сообщения — свечение общее для всех вложений. */
   isHovered?: boolean;
   isTargetHighlighted?: boolean;
@@ -34,7 +33,6 @@ interface IProps {
 export const MessageAttachments = ({
   attachments,
   isMe,
-  isDark,
   isHovered = false,
   isTargetHighlighted,
   status,
@@ -69,7 +67,6 @@ export const MessageAttachments = ({
               attachmentId={attachment.attachmentId}
               mimeType={attachment.mimeType}
               isMe={isMe}
-              isDark={isDark}
               isHovered={isHovered}
               isTargetHighlighted={isTargetHighlighted}
               status={status}
@@ -98,7 +95,6 @@ export const MessageAttachments = ({
             style={getAttachmentBubbleStyle({
               isImage,
               isMe,
-              isDark,
               isHovered,
               isTargetHighlighted,
             })}

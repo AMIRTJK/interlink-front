@@ -3,7 +3,15 @@ import { useGetQuery } from "@shared/lib";
 import { ApiRoutes } from "@shared/api";
 import {
 	IFilesAnalyticsData,
+	IFilesAnalyticsStorage,
+	IFilesAnalyticsSummary,
+	IRawFilesAnalyticsData,
 	IRawFilesAnalyticsResponse,
+	IRawFilesAnalyticsStorage,
+	IRawFilesAnalyticsSummary,
+	IRawFilesFolderItem,
+	IRawFilesTypeBreakdownItem,
+	IRawFilesUploadActivityItem,
 	IFilesFolderBreakdownItem,
 	IFilesTypeBreakdownItem,
 	IFilesUploadActivityItem,
@@ -14,14 +22,25 @@ interface IParams {
 	limit: number;
 }
 
-const normalizeSummary = (summary?: any) => ({
+// Нормализаторы принимают и прежние имена полей ответа, поэтому сырой тип —
+// объединение «серверных» и «экранных» полей, все необязательные.
+type TRawSummary = Partial<IRawFilesAnalyticsSummary & IFilesAnalyticsSummary>;
+type TRawStorage = Partial<IRawFilesAnalyticsStorage & IFilesAnalyticsStorage>;
+type TRawTypeItem = Partial<IRawFilesTypeBreakdownItem & IFilesTypeBreakdownItem>;
+type TRawFolderItem = Partial<IRawFilesFolderItem & IFilesFolderBreakdownItem>;
+type TRawActivityItem = Partial<IRawFilesUploadActivityItem & IFilesUploadActivityItem>;
+type TRawFolderBreakdown =
+	| { folders?: TRawFolderItem[]; without_folder?: TRawFolderItem }
+	| (TRawFolderItem[] & { folders?: undefined; without_folder?: undefined });
+
+const normalizeSummary = (summary?: TRawSummary) => ({
 	files_count: summary?.total_files ?? summary?.files_count ?? 0,
 	folders_count: summary?.total_folders ?? summary?.folders_count ?? 0,
 	starred_count: summary?.starred_files ?? summary?.starred_count ?? 0,
 	shared_count: summary?.shared_files ?? summary?.shared_count ?? 0,
 });
 
-const normalizeStorage = (storage?: any) => {
+const normalizeStorage = (storage?: TRawStorage) => {
 	const used = storage?.used_bytes ?? 0;
 	const limit = storage?.limit_bytes ?? storage?.total_bytes ?? 0;
 	const free = storage?.free_bytes ?? Math.max(0, limit - used);
@@ -42,7 +61,7 @@ const normalizeStorage = (storage?: any) => {
 };
 
 const normalizeTypeBreakdown = (
-	items?: any[],
+	items?: TRawTypeItem[],
 ): IFilesTypeBreakdownItem[] =>
 	Array.isArray(items)
 		? items.map((item) => ({
@@ -55,12 +74,12 @@ const normalizeTypeBreakdown = (
 		: [];
 
 const normalizeFolderBreakdown = (
-	breakdown?: any,
+	breakdown?: TRawFolderBreakdown,
 ): IFilesFolderBreakdownItem[] => {
 	if (!breakdown) return [];
 
 	const folders: IFilesFolderBreakdownItem[] = Array.isArray(breakdown.folders)
-		? breakdown.folders.map((folder: any) => ({
+		? breakdown.folders.map((folder) => ({
 				folder_id: folder.id ?? folder.folder_id ?? null,
 				folder_name: folder.name ?? folder.folder_name ?? "Папка",
 				emoji: folder.emoji ?? null,
@@ -69,7 +88,7 @@ const normalizeFolderBreakdown = (
 				total_size_human: folder.total_size_human,
 		  }))
 		: Array.isArray(breakdown)
-		? breakdown.map((folder: any) => ({
+		? breakdown.map((folder) => ({
 				folder_id: folder.id ?? folder.folder_id ?? null,
 				folder_name: folder.name ?? folder.folder_name ?? "Папка",
 				emoji: folder.emoji ?? null,
@@ -97,7 +116,7 @@ const normalizeFolderBreakdown = (
 };
 
 const normalizeUploadActivity = (
-	items?: any[],
+	items?: TRawActivityItem[],
 ): IFilesUploadActivityItem[] =>
 	Array.isArray(items)
 		? items.map((item) => ({
@@ -109,7 +128,7 @@ const normalizeUploadActivity = (
 		: [];
 
 const normalizeAnalyticsData = (
-	raw?: any,
+	raw?: IRawFilesAnalyticsData,
 ): IFilesAnalyticsData => ({
 	summary: normalizeSummary(raw?.summary),
 	storage: normalizeStorage(raw?.storage),

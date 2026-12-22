@@ -6,6 +6,7 @@ import { Loader } from "@shared/ui/Loader";
 import PrivateRoute from "./PrivateRoute";
 import WelcomeRoute from "./WelcomeRoute";
 import { TabNavigation } from "@widgets/TabNavigation";
+import { ChatConnector } from "../providers";
 import { renderCorrespondenceRoutes } from "./correspondenceRoutes";
 import {
   Auth,
@@ -31,6 +32,7 @@ import {
   AdminRolesPage,
   AdminTabsLayout,
   ChatModulePage,
+  PROFILE_WARMUP_IMPORTS,
 } from "./lazyPages";
 
 export const AppRouter = () => {
@@ -52,20 +54,25 @@ export const AppRouter = () => {
           />
 
           {/* Публичный маршрут */}
-          <Route path={AppRoutes.LOGIN} element={<Auth />} />
+          <Route
+            path={AppRoutes.LOGIN}
+            element={<Auth warmupImports={PROFILE_WARMUP_IMPORTS} />}
+          />
 
           {/* Экран приветствия сразу после входа */}
           <Route element={<WelcomeRoute />}>
             <Route
               path={AppRoutes.AUTH_WELCOME}
-              element={<AuthWelcomePage />}
+              element={
+                <AuthWelcomePage warmupImports={PROFILE_WARMUP_IMPORTS} />
+              }
             />
           </Route>
 
           {/* Приватные маршруты */}
           <Route element={<PrivateRoute />}>
             {/* Профиль */}
-            <Route element={<ProfileLayout />}>
+            <Route element={<ProfileLayout ChatConnector={ChatConnector} />}>
               <Route path={AppRoutes.PROFILE} element={<ProfilePage />}>
                 <Route path="tasks" element={<TasksPage />} />
                 <Route path="calendar" element={<CalendarPage />} />
@@ -75,7 +82,7 @@ export const AppRouter = () => {
             </Route>
 
             {/* Модули */}
-            <Route path={AppRoutes.MODULES} element={<MainLayout />}>
+            <Route path={AppRoutes.MODULES} element={<MainLayout ChatConnector={ChatConnector} />}>
               <Route path="hr" element={<HrLayoutPage />}>
                 <Route index element={<Navigate to="employees" replace />} />
                 <Route path="employees" element={<HrEmployeesPage />} />

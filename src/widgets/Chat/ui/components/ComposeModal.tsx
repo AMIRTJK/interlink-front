@@ -22,7 +22,6 @@ interface ComposeModalProps {
   /** Создаёт (или открывает существующий) личный чат с сотрудником. */
   onSelectUser: (userId: number) => void;
   isCreating: boolean;
-  isDark: boolean;
   labels: IChatLabels;
   title: string;
   searchPlaceholder: string;
@@ -33,7 +32,6 @@ export const ComposeModal: React.FC<ComposeModalProps> = ({
   onClose,
   onSelectUser,
   isCreating,
-  isDark,
   labels,
   title,
   searchPlaceholder,

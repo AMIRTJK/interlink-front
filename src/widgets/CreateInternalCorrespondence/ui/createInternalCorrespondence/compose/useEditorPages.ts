@@ -1,10 +1,10 @@
 import { useCallback } from "react";
 
+import { STAMP_ATTR } from "@entities/correspondence";
 import {
   EDITOR_BASE_FONT_SIZE,
   PAGE_BREAK_ATTR,
   SPACER_ATTR,
-  STAMP_ATTR,
 } from "../../../lib/constants";
 import { wrapBareTopLevelNodes } from "../editorCaret";
 import { printDocumentPages } from "../printDocument";

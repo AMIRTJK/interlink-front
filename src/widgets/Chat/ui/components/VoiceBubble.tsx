@@ -15,7 +15,6 @@ interface VoiceBubbleProps {
   /** MIME записи — ручка скачивания отдаёт octet-stream, плееру этого мало. */
   mimeType?: string;
   isMe: boolean;
-  isDark: boolean;
   /** Наведение на сообщение целиком — от него зависит свечение пузыря. */
   isHovered?: boolean;
   isTargetHighlighted?: boolean;
@@ -33,7 +32,6 @@ export const VoiceBubble: React.FC<VoiceBubbleProps> = ({
   attachmentId,
   mimeType,
   isMe,
-  isDark,
   isHovered = false,
   isTargetHighlighted,
   status,
@@ -76,7 +74,7 @@ export const VoiceBubble: React.FC<VoiceBubbleProps> = ({
           ? "0 0 28px rgb(var(--th-accent-2-rgb) / 0.9), 0 0 12px rgb(var(--th-accent-rgb) / 0.8)"
           : withHoverGlow(
               isMe ? "var(--th-bubble-out-shadow)" : "var(--th-bubble-in-shadow)",
-              getHoverGlow({ isDark, isHovered, isMe }),
+              getHoverGlow({ isHovered, isMe }),
             ),
       }}
     >

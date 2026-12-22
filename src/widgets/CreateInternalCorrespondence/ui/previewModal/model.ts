@@ -1,5 +1,3 @@
-import type { CSSProperties } from "react";
-
 export interface IPreviewStamp {
   pageIndex: number;
   x: number;
@@ -7,26 +5,6 @@ export interface IPreviewStamp {
   width: string;
   html?: string;
 }
-
-export const PAGE_PAD_H = 80;
-export const PAGE_PAD_V = 72;
-export const PAGE_GAP = 32;
-// ВАЖНО: должно совпадать с className холста редактора в
-// CreateInternalCorrespondence (таблицы, рамки, отступы), иначе предпросмотр
-// будет отличаться от того, что видно в редакторе.
-export const CONTENT_CLASS =
-  "doc-preview-content max-w-full [&_*]:max-w-full [&_*]:whitespace-pre-wrap! [&_*]:break-words [&_img]:h-auto [&_table]:w-full [&_table]:table-auto [&_table]:border-collapse [&_td]:break-words [&_td]:align-top [&_td]:border [&_td]:border-slate-300 [&_td]:px-2 [&_td]:py-1 [&_th]:break-words [&_th]:align-top [&_th]:border [&_th]:border-slate-300 [&_th]:px-2 [&_th]:py-1";
-
-export const contentStyle = (fontSize: number): CSSProperties => ({
-  fontFamily: "Times New Roman, serif",
-  fontSize,
-  lineHeight: "1.8",
-  color: "#1e293b",
-  maxWidth: "100%",
-  overflowWrap: "break-word",
-  wordBreak: "break-word",
-  whiteSpace: "pre-wrap",
-});
 
 export const PREVIEW_SCROLL_CSS = `
     .preview-scroll { scrollbar-width: thin; scrollbar-color: rgba(148,163,184,0.5) transparent; }

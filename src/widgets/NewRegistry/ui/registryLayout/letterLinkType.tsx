@@ -1,6 +1,7 @@
 import { CornerUpLeft, Forward } from "lucide-react";
+import type { IRegistryLetter } from "../../lib/letter";
 
-export const getLinkTypeInfo = (data: any, isIncoming?: boolean) => {
+export const getLinkTypeInfo = (data: IRegistryLetter, isIncoming?: boolean) => {
   if (isIncoming) return null;
   const linkType = data?.link_type || data?.relation_type;
   if (linkType === "reply") {

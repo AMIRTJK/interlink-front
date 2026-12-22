@@ -2,9 +2,9 @@ import { FilterType, IFilterItem } from "../FiltersContainer";
 import dayjs from "dayjs";
 
 export const transformFilterValues = (
-  rawValues: Record<string, any>,
+  rawValues: Record<string, unknown>,
   filters: IFilterItem[]
-): Record<string, any> => {
+): Record<string, unknown> => {
   return Object.entries(rawValues).reduce(
     (acc, [key, rawValue]) => {
       const filter = filters.find((f) => f.name === key);
@@ -49,6 +49,6 @@ export const transformFilterValues = (
 
       return acc;
     },
-    {} as Record<string, any>
+    {} as Record<string, unknown>
   );
 };

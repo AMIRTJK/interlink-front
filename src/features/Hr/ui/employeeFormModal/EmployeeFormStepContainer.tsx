@@ -4,6 +4,7 @@ import { If } from "@shared/ui";
 import { EmployeeFormFields } from "../EmployeeFormFields";
 import type { IPassportSides } from "../PassportUploadStep";
 import { resolveEmployeePhotoUrl } from "../../lib";
+import type { IEmployeeFormValues, TEmployeeFormChange } from "../../formValues";
 import type { IAdminUser } from "@entities/hr";
 
 interface IProps {
@@ -11,9 +12,9 @@ interface IProps {
   canProceed: boolean;
   passport: IPassportSides;
   onShowPassportStep: () => void;
-  values: Record<string, any>;
+  values: IEmployeeFormValues;
   errors: Record<string, string>;
-  onChange: (name: string, value: any) => void;
+  onChange: TEmployeeFormChange;
   employee?: IAdminUser | null;
 }
 
