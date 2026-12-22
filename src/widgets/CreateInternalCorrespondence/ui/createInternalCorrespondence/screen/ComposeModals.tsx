@@ -5,9 +5,9 @@ import { If } from "@shared/ui";
 import {
   CORRESPONDENCE_ATTACHMENT_PREVIEW_NOTICE,
   useAttachmentPreviewFile,
-} from "../../../lib/utils";
+  MountOnOpen,
+} from "@entities/correspondence";
 import { ConfirmationModal } from "../../ConfirmationModal";
-import { MountOnOpen } from "../../MountOnOpen";
 import {
   ApprovalConfirmModal,
   CancelSignatureModal,

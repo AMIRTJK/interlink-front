@@ -4,7 +4,7 @@ import { FileType } from "lucide-react";
 import { If } from "@shared/ui";
 
 import { EDITOR_BASE_FONT_SIZE } from "../../../lib/constants";
-import { cn } from "../../../lib/utils";
+import { cn } from "@shared/lib";
 import { NavigationPane } from "../../NavigationPane";
 import { OriginalLetterCanvas } from "../../OriginalLetterCanvas";
 import { VersionCompareCanvas } from "../../VersionCompareCanvas";

@@ -3,12 +3,22 @@ import { Modal, Form, ConfigProvider } from "antd";
 import { Loader2 } from "lucide-react";
 import { useMutationQuery } from "@shared/lib";
 import { ApiRoutes } from "@shared/api";
-import { THEMES, THEME_STORAGE_KEY, readThemeKey } from "@shared/config";
+import { THEME_STORAGE_KEY, getThemeInfo, readThemeKey } from "@shared/config";
 import { EventFormFields } from "./ui/EventFormFields";
 import { useEventParticipantUsers } from "./lib/useEventParticipantUsers";
 import dayjs, { Dayjs } from "dayjs";
 import "./create-event-modal.css";
 import { THEME_EVENT_COLOR } from "./eventColors";
+
+interface IEventFormValues {
+	title: string;
+	description?: string;
+	date?: Dayjs | null;
+	time?: Dayjs | null;
+	endTime?: Dayjs | null;
+	color?: string;
+	assignees?: (string | number)[];
+}
 
 interface IProps {
 	isOpen: boolean;
@@ -30,7 +40,7 @@ export const CreateTaskModal = ({
 	const [form] = Form.useForm();
 	const activeColor = Form.useWatch("color", form);
 	const [themeKey, setThemeKey] = useState(readThemeKey);
-	const activeTheme = THEMES[themeKey] || THEMES.emerald;
+	const activeTheme = getThemeInfo(themeKey);
 
 	useEffect(() => {
 		const onStorage = (e: StorageEvent) => {
@@ -63,7 +73,7 @@ export const CreateTaskModal = ({
 		},
 	});
 
-	const onFinish = (values: any) => {
+	const onFinish = (values: IEventFormValues) => {
 		if (isSubmitting) return;
 		const dateStr = values.date?.format("YYYY-MM-DD");
 		const timeStr = values.time?.format("HH:mm");

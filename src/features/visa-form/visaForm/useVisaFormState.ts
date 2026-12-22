@@ -81,10 +81,15 @@ export const useVisaFormState = ({
     setAreFieldsFilled(Boolean(due_at) && Boolean(note) && Boolean(status));
   };
 
-  const isFormValid = areFieldsFilled && hasSelection;
+  const correspondenceId = correspondenceData?.id;
 
-  const { mutate } = useMutationQuery<CreateAssignmentRequest>({
-    url: ApiRoutes.ASSIGNMENTS_CORRESPONDENCE,
+  const { mutate, isPending } = useMutationQuery<
+    Partial<CreateAssignmentRequest>
+  >({
+    url: ApiRoutes.ASSIGNMENTS_CORRESPONDENCE.replace(
+      ":id",
+      String(correspondenceId),
+    ),
     method: "POST",
     messages: {
       invalidate: [ApiRoutes.GET_CORRESPONDENCES],
@@ -92,6 +97,8 @@ export const useVisaFormState = ({
     preload: true,
     preloadConditional: ["correspondence.assign"],
   });
+
+  const isFormValid = areFieldsFilled && hasSelection && !isPending;
 
   const handleSubmit = () => {
     form.validateFields().then((values) => {
@@ -103,6 +110,11 @@ export const useVisaFormState = ({
         return;
       }
 
+      if (!correspondenceId) {
+        message.error("Письмо не найдено: визу отправить нельзя");
+        return;
+      }
+
       const assignmentsList = correspondenceData?.assignments || [];
 
       const myAssignment = assignmentsList.find(
@@ -111,7 +123,9 @@ export const useVisaFormState = ({
 
       const resolutionId = myAssignment?.resolution_id;
 
-      const payload: any = {
+      // Поле status формы не отправляем: в API поручений его при создании нет, а
+      // одноимённое поле поручения — ход исполнения (pending, done…), не вид визы.
+      const payload: Partial<CreateAssignmentRequest> = {
         resolution_id: resolutionId,
         note: values.note,
         due_at: values.due_at,
@@ -130,10 +144,10 @@ export const useVisaFormState = ({
           if (onSuccess) onSuccess();
           form.resetFields();
           setAreFieldsFilled(false);
+          onClose();
         },
       });
     });
-    onClose();
   };
 
   return {

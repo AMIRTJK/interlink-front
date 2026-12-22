@@ -2,15 +2,15 @@ import { useCallback, useMemo, useState } from "react";
 
 import { toast, tokenControl } from "@shared/lib";
 
-import type { PageOrientation } from "../../../types";
 import {
+  type PageOrientation,
   DEFAULT_DOC_LAYOUT,
   RULER_MIN_CONTENT,
   RULER_MIN_MARGIN,
   hasDefaultRulerMargins,
   pageWidthForOrientation,
   type DocLayout,
-} from "../docLayout";
+} from "@entities/correspondence";
 
 /**
  * Раскладка листа: ориентация, поля линейки, переключатели «Вида» (линейка,

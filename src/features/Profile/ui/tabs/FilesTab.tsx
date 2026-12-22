@@ -1,4 +1,4 @@
-import { useMemo, useState, Suspense } from "react";
+import { useMemo, Suspense } from "react";
 import { useFilesData } from "./files/useFilesData";
 import { FilesHeader } from "./files/FilesHeader";
 import { CategoryFilters } from "./files/CategoryFilters";
@@ -13,11 +13,7 @@ import { useFilesTabActions } from "./files/useFilesTabActions";
 import { useFileUpload } from "./files/useFileUpload";
 import { useFilesViewMode } from "./files/useFilesViewMode";
 import { UploadingFiles } from "./files/UploadingFiles";
-import {
-	type TFilesSort,
-	type TFilesSortDir,
-	type TFilesViewContext,
-} from "./files/filesTabModel";
+import { useFilesFilters } from "./files/useFilesFilters";
 import { If, Loader } from "@shared/ui";
 import "./FilesTab.css";
 
@@ -30,13 +26,21 @@ export const FilesTab = ({
 	unreadSharedCount = 0,
 	onSharedFilesViewed,
 }: IFilesTabProps) => {
-	const [activeFolderId, setActiveFolderId] = useState<number | "all">("all");
-	const [viewContext, setViewContext] = useState<TFilesViewContext>("personal");
-	const [searchQuery, setSearchQuery] = useState("");
-	const [sortBy, setSortBy] = useState<TFilesSort>("manual");
-	const [sortDir, setSortDir] = useState<TFilesSortDir>("desc");
+	const {
+		viewContext,
+		activeFolderId,
+		searchQuery,
+		sortBy,
+		sortDir,
+		filesPage,
+		setViewContext,
+		setActiveFolderId,
+		setSearchQuery,
+		setSortBy,
+		toggleSortDir,
+		setFilesPage,
+	} = useFilesFilters();
 	const { viewMode, handleViewModeChange } = useFilesViewMode();
-	const [filesPage, setFilesPage] = useState(1);
 
 	const filesParams = useMemo(
 		() => ({
@@ -96,20 +100,11 @@ export const FilesTab = ({
 			{/* Header */}
 			<FilesHeader
 				searchQuery={searchQuery}
-				onSearchChange={(q) => {
-					setSearchQuery(q);
-					setFilesPage(1);
-				}}
+				onSearchChange={setSearchQuery}
 				sortBy={sortBy}
-				onSortChange={(sort) => {
-					setSortBy(sort);
-					setFilesPage(1);
-				}}
+				onSortChange={setSortBy}
 				sortDir={sortDir}
-				onSortDirToggle={() => {
-					setSortDir((prev) => (prev === "asc" ? "desc" : "asc"));
-					setFilesPage(1);
-				}}
+				onSortDirToggle={toggleSortDir}
 				viewMode={viewMode}
 				onViewModeChange={handleViewModeChange}
 				onUpload={uploadFiles}
@@ -121,8 +116,6 @@ export const FilesTab = ({
 				viewContext={viewContext}
 				onViewContextChange={(ctx) => {
 					setViewContext(ctx);
-					setActiveFolderId("all");
-					setFilesPage(1);
 					selection.clear();
 					if (ctx === "shared" && unreadSharedCount > 0) {
 						onSharedFilesViewed?.();
@@ -152,7 +145,6 @@ export const FilesTab = ({
 						activeCategory={activeCategoryId}
 						onCategorySelect={(id) => {
 							setActiveFolderId(id);
-							setFilesPage(1);
 							selection.clear();
 						}}
 						onAddCategoryClick={

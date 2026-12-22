@@ -1,4 +1,4 @@
-import type { ComponentProps, Dispatch, SetStateAction } from "react";
+import type { ComponentProps } from "react";
 import { FileGridList } from "./FileGridList";
 import { FilesEmptyState, FilesLoadingState } from "./FilesStates";
 import type { IApiFile } from "./lib";
@@ -15,7 +15,7 @@ interface IProps {
 	viewMode: TFilesViewMode;
 	selection: TFilesSelection;
 	actions: TFilesTabActions;
-	setFilesPage: Dispatch<SetStateAction<number>>;
+	setFilesPage: (page: number) => void;
 }
 
 /** Файлы и подпапки текущей папки: загрузка, пустое состояние или сетка/список. */

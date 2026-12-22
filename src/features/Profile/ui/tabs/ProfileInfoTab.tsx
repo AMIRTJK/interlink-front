@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { IUser } from "@entities/login";
 import { Loader, If } from "@shared/ui";
-import { THEMES, readThemeKey } from "@shared/config";
+import { getThemeInfo, readThemeKey } from "@shared/config";
 import { ProfileAvatarCard } from "./profileInfo/ProfileAvatarCard";
 import { Card, InfoRow } from "./profileInfo/ProfileInfoCards";
 import { formatDate, orDash } from "./profileInfo/profileInfoLib";
@@ -30,7 +30,7 @@ export const ProfileInfoTab = memo(({
 	currentTheme,
 }: IProps) => {
 	const themeKey = currentTheme || readThemeKey();
-	const activeTheme = THEMES[themeKey] || THEMES.emerald;
+	const activeTheme = getThemeInfo(themeKey);
 
 	return (
 		<div>
@@ -70,13 +70,13 @@ export const ProfileInfoTab = memo(({
 								icon={<CalendarIcon size={16} />}
 								label="Дата рождения"
 								value={formatDate(
-									(userData as any)?.birth_date || (userData as any)?.birthday,
+									userData?.birth_date || userData?.birthday,
 								)}
 							/>
 							<InfoRow
 								icon={<MapPin size={16} />}
 								label="Адрес"
-								value={orDash((userData as any)?.address)}
+								value={orDash(userData?.address)}
 							/>
 							<InfoRow
 								icon={<FileText size={16} />}
@@ -99,12 +99,12 @@ export const ProfileInfoTab = memo(({
 							<InfoRow
 								icon={<Mail size={16} />}
 								label="Корпоративный Email"
-								value={orDash((userData as any)?.work_email)}
+								value={orDash(userData?.work_email)}
 							/>
 							<InfoRow
 								icon={<Phone size={16} />}
 								label="Корпоративный телефон"
-								value={orDash((userData as any)?.work_phone)}
+								value={orDash(userData?.work_phone)}
 							/>
 						</Card>
 

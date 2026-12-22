@@ -1,4 +1,5 @@
-import { PAGE_GAP, type IPreviewStamp } from "./model";
+import { PAGE_GAP } from "@entities/correspondence";
+import { type IPreviewStamp } from "./model";
 
 interface IExtractPreviewStampParams {
   source: HTMLDivElement;

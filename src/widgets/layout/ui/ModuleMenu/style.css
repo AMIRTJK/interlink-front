@@ -1,4 +1,5 @@
-@import "./moduleMenuFull.css";
-@import "./moduleMenuCompact.css";
-@import "./moduleMenuModern.css";
+@import "../menuStyles/menuFull.css";
+@import "../menuStyles/menuCompact.css";
+@import "../menuStyles/menuModern.css";
+@import "../menuStyles/menuGlass.css";
 @import "./moduleMenuGlass.css";

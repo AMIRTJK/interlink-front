@@ -20,6 +20,7 @@ export const fileToDataUrl = (file: File): Promise<string> =>
 
 export const dataUrlToFile = (dataUrl: string, name: string, type: string): File => {
   const [meta, base64] = dataUrl.split(",");
+  if (meta === undefined || base64 === undefined) throw new Error("Некорректный data URL");
   const mime = type || meta.match(/:(.*?);/)?.[1] || "image/png";
   const bstr = atob(base64);
   let n = bstr.length;

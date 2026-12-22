@@ -1,7 +1,8 @@
+import type { IRegistryLetter } from "../letter";
 import { IGroupedStructureLetters } from "./types";
 
-export const groupLettersByDate = (documents: any[]): IGroupedStructureLetters[] => {
-  const map: Record<string, any[]> = {};
+export const groupLettersByDate = (documents: IRegistryLetter[]): IGroupedStructureLetters[] => {
+  const groups = new Map<string, IRegistryLetter[]>();
   const today = new Date().toDateString();
   const yesterday = new Date(Date.now() - 86400000).toDateString();
 
@@ -17,9 +18,10 @@ export const groupLettersByDate = (documents: any[]): IGroupedStructureLetters[]
     if (dateStr === today) label = "Сегодня";
     else if (dateStr === yesterday) label = "Вчера";
 
-    if (!map[label]) map[label] = [];
-    map[label].push(doc);
+    const group = groups.get(label);
+    if (group) group.push(doc);
+    else groups.set(label, [doc]);
   });
 
-  return Object.keys(map).map((label) => ({ label, items: map[label] }));
+  return Array.from(groups, ([label, items]) => ({ label, items }));
 };

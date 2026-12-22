@@ -28,8 +28,9 @@ export const getCommentInitials = (fullName?: string | null): string => {
     .trim()
     .split(/\s+/)
     .filter((p) => p && p !== ".");
-  if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  const [first, second] = parts;
+  if (first && second) return (first.charAt(0) + second.charAt(0)).toUpperCase();
+  if (first) return first.slice(0, 2).toUpperCase();
   return "—";
 };
 

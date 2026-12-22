@@ -1,11 +1,10 @@
 import React from "react";
 import { AnimatePresence } from "framer-motion";
-import { Smile, Paperclip, Clock3, Mic, Send, Upload } from "lucide-react";
+import { Smile, Paperclip, Mic, Send, Upload } from "lucide-react";
 import { If } from "@shared/ui";
 import { CHAT_ATTACHMENT_ACCEPT, type EmojiCategory } from "../../model";
 import { Translations } from "../../lib/translations";
 import { EmojiPicker } from "./EmojiPicker";
-import { SchedulePicker } from "./SchedulePicker";
 import { VoiceRecorder } from "./VoiceRecorder";
 import { useAutoResizeTextarea } from "../../lib/useAutoResizeTextarea";
 import { useComposerDropzone } from "../../lib/useComposerDropzone";
@@ -14,7 +13,7 @@ import { useStoreValue, type IValueStore } from "../../lib/valueStore";
 
 const INPUT_MAX_ROWS = 5;
 
-// Панель ввода: текст, эмодзи, вложения, отложенная отправка и голосовое.
+// Панель ввода: текст, эмодзи, вложения и голосовое.
 // Без права chat.send поле не показывается — отправлять всё равно нечем.
 
 interface IProps {
@@ -22,9 +21,7 @@ interface IProps {
   onInputChange: (value: string) => void;
   onSend: () => void;
   canSend: boolean;
-  isSending: boolean;
   hasPendingFiles: boolean;
-  isDark: boolean;
   t: Translations;
   fileInputRef: React.RefObject<HTMLInputElement | null>;
   onFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
@@ -32,12 +29,6 @@ interface IProps {
   setShowEmojiPicker: React.Dispatch<React.SetStateAction<boolean>>;
   emojiCategories: EmojiCategory[];
   onEmojiSelect: (emoji: string) => void;
-  showSchedulePicker?: boolean;
-  setShowSchedulePicker?: React.Dispatch<React.SetStateAction<boolean>>;
-  scheduleOptions?: { label: string; offset: number }[];
-  onSchedule?: (label: string, offset: number) => void;
-  showAIPanel: boolean;
-  setShowAIPanel: React.Dispatch<React.SetStateAction<boolean>>;
   isRecording: boolean;
   setIsRecording: React.Dispatch<React.SetStateAction<boolean>>;
   onSendVoice: (duration: number, audio: Blob) => void;
@@ -50,9 +41,7 @@ export const MessageComposer = ({
   onInputChange,
   onSend,
   canSend,
-  // isSending,
   hasPendingFiles,
-  isDark,
   t,
   fileInputRef,
   onFileChange,
@@ -60,12 +49,6 @@ export const MessageComposer = ({
   setShowEmojiPicker,
   emojiCategories,
   onEmojiSelect,
-  // showSchedulePicker,
-  // setShowSchedulePicker,
-  // scheduleOptions,
-  // onSchedule,
-  showAIPanel,
-  setShowAIPanel,
   isRecording,
   setIsRecording,
   onSendVoice,
@@ -109,7 +92,6 @@ export const MessageComposer = ({
           <VoiceRecorder
             onSend={onSendVoice}
             onCancel={() => setIsRecording(false)}
-            isDark={isDark}
           />
         ) : (
           <div className="flex items-end gap-2 w-full">
@@ -127,7 +109,6 @@ export const MessageComposer = ({
                     categories={emojiCategories}
                     onSelect={onEmojiSelect}
                     onClose={() => setShowEmojiPicker(false)}
-                    isDark={isDark}
                   />
                 )}
               </AnimatePresence>
@@ -177,29 +158,6 @@ export const MessageComposer = ({
               }}
               className="flex-1 bg-transparent outline-none text-sm px-2 py-2 resize-none leading-relaxed text-[var(--th-text)] placeholder:text-[var(--th-text-faint)]"
             />
-
-            {/* Отложенная отправка сообщений (временное скрытие кнопкой часов):
-            <div className="relative flex items-center">
-              <button
-                onClick={() => setShowSchedulePicker?.((v) => !v)}
-                aria-label={t.scheduleMessage}
-                className={`w-9 h-9 rounded-full flex items-center justify-center transition-all duration-200 ease-in-out hover:scale-110 flex-shrink-0 hover:bg-[var(--th-hover-bg)] ${showSchedulePicker ? "text-[var(--th-accent-text)] bg-[var(--th-accent-soft)]" : "text-[var(--th-text-faint)] hover:text-[rgb(var(--th-warning-rgb))]"}`}
-              >
-                <Clock3 className="w-5 h-5" />
-              </button>
-              <AnimatePresence>
-                {showSchedulePicker && scheduleOptions && onSchedule && setShowSchedulePicker && (
-                  <SchedulePicker
-                    options={scheduleOptions}
-                    title={t.scheduleMessage}
-                    onSchedule={onSchedule}
-                    onClose={() => setShowSchedulePicker(false)}
-                    isDark={isDark}
-                  />
-                )}
-              </AnimatePresence>
-            </div>
-            */}
 
             <button
               onClick={() => setIsRecording(true)}

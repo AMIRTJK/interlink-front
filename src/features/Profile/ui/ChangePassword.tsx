@@ -6,8 +6,8 @@ import {
   PasswordField,
   PlainButton,
   PrimaryButton,
-  useSettingsTheme,
 } from "./settings/settingsUi";
+import { useSettingsTheme } from "./settings/useSettingsTheme";
 
 interface IForm {
   currentPassword: string;

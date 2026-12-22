@@ -17,7 +17,7 @@ export interface IProps<RecordType, ResponseType> {
   url?: string;
   filters?: IFilterItem[];
   columns: TableColumnsType<RecordType>;
-  queryParams?: Record<string, any>;
+  queryParams?: Record<string, unknown>;
   style?: string;
   getItemsFromResponse?: (response: ResponseType) => RecordType[];
   handleRowClick?: (row: RecordType) => void;
@@ -29,10 +29,9 @@ export interface IProps<RecordType, ResponseType> {
   direction?: number;
   actionButton?: ReactNode;
   className?: string;
-  autoFilter?: boolean;
   scroll?: { x?: number | string | true; y?: number | string };
   showSizeChanger?: boolean;
   customPagination?: boolean;
   expandable?: TableProps<RecordType>["expandable"];
-  onRow?: (record: RecordType) => React.HTMLAttributes<any>;
+  onRow?: (record: RecordType) => React.HTMLAttributes<HTMLElement>;
 }

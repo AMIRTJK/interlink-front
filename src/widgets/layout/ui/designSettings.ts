@@ -10,7 +10,8 @@ export interface BackgroundInfo {
   dark: string;
 }
 
-export const BACKGROUNDS: Record<string, BackgroundInfo> = {
+export const BACKGROUNDS: Record<string, BackgroundInfo> &
+  Record<"arctic" | "graphite", BackgroundInfo> = {
   arctic: {
     name: "Arctic Mist",
     light: "from-white via-slate-50 to-blue-50",

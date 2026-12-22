@@ -28,8 +28,8 @@ export const getEventColor = (color?: string): string => {
   // Событие без цвета или с «Цветом темы» следует выбранной теме.
   if (!value || value === THEME_EVENT_COLOR.toLowerCase()) return THEME_EVENT_COLOR_CSS;
   if (EVENT_HEX_COLOR_RE.test(value)) return value;
-  const name = Object.keys(NAMED_EVENT_COLORS).find((key) => value.includes(key));
-  return name ? NAMED_EVENT_COLORS[name] : THEME_EVENT_COLOR_CSS;
+  const named = Object.entries(NAMED_EVENT_COLORS).find(([name]) => value.includes(name));
+  return named ? named[1] : THEME_EVENT_COLOR_CSS;
 };
 
 /** Цвет события для классов `cal-event` и `cal-event-line` (event.css). */

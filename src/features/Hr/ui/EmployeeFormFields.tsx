@@ -3,9 +3,11 @@ import {
   CircleUserRound, ScrollText, Briefcase, Phone, Landmark,
   Mail, Wallet, CreditCard, Hash, MapPin, KeyRound,
 } from "lucide-react";
+import type { IAdminUser, TListResponse } from "@entities/hr";
 import { ApiRoutes } from "@shared/api";
 import { useGetQuery } from "@shared/lib";
 import { If } from "@shared/ui";
+import type { IEmployeeFormValues, TEmployeeFormChange } from "../formValues";
 import {
   transformOrgs,
   transformDeps,
@@ -30,9 +32,9 @@ interface ISegOption {
 }
 
 interface IProps {
-  values: Record<string, any>;
+  values: IEmployeeFormValues;
   errors: Record<string, string>;
-  handleChange: (name: string, value: any) => void;
+  handleChange: TEmployeeFormChange;
   organizationId?: string;
   isEdit: boolean;
   initialPhoto?: string;
@@ -54,7 +56,7 @@ const iconEl = (Icon: typeof Mail) => <Icon size={14} />;
 export const EmployeeFormFields = ({ values, errors, handleChange, organizationId, isEdit, initialPhoto }: IProps) => {
   const { data: orgRes } = useGetQuery({ url: ApiRoutes.GET_ORGANIZATIONS, method: "GET", options: { staleTime: 300000 } });
   const { data: roleRes } = useGetQuery({ url: ApiRoutes.GET_ROLES, method: "GET", options: { staleTime: 300000 } });
-  const { data: userRes } = useGetQuery({
+  const { data: userRes } = useGetQuery<Record<string, number>, TListResponse<IAdminUser>>({
     url: ApiRoutes.GET_USERS,
     method: "GET",
     params: { with_departments: 1, per_page: 1000 },
@@ -71,7 +73,7 @@ export const EmployeeFormFields = ({ values, errors, handleChange, organizationI
   const roles = useMemo<IOption[]>(() => transformRoles(roleRes), [roleRes]);
   const departments = useMemo<IOption[]>(() => transformDeps(deptRes), [deptRes]);
   const supervisors = useMemo<IOption[]>(() =>
-    ((userRes as any)?.data?.data || []).map((u: any) => ({
+    (userRes?.data?.data || []).map((u) => ({
       value: String(u.id),
       label: [u.last_name, u.first_name].filter(Boolean).join(" "),
     })), [userRes]

@@ -1,30 +1,12 @@
 import { useState } from "react";
 import { Modal, Avatar } from "antd";
 import { Users } from "lucide-react";
+import { getInitials } from "@shared/lib";
 import { Tooltip } from "@shared/ui";
+import type { ILetterActionUser } from "../lib/letter";
 
-// Пользователь, совершивший действие над письмом (ответил / переслал /
-// ознакомился). Дата приходит в action_at (ответ/пересылка) либо в
-// acknowledged_at (ознакомление).
-interface ActionUser {
-  id?: string | number;
-  user_id?: string | number;
-  action_at?: string;
-  acknowledged_at?: string;
-  user?: {
-    id?: string | number;
-    full_name?: string;
-    position?: string;
-  };
-}
-
-const initialsOf = (name?: string) => {
-  if (!name) return "?";
-  const parts = name.trim().split(/\s+/);
-  return (
-    parts.length >= 2 ? parts[0][0] + parts[1][0] : parts[0].slice(0, 2)
-  ).toUpperCase();
-};
+const initialsOf = (name?: string) =>
+  getInitials(name, { fallback: "?", singleWordLetters: 2 });
 
 // Ячейка-триггер списка пользователей для реестра: показывает первого + «+N»,
 // по клику открывает окно со всем списком (по образцу RecipientsViewer).
@@ -35,7 +17,7 @@ export const PeopleViewer = ({
 }: {
   label: string;
   avatarBg: string;
-  users: ActionUser[];
+  users: ILetterActionUser[];
 }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
 

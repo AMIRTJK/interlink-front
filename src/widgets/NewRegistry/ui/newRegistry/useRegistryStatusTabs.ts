@@ -3,12 +3,16 @@ import { useQueries } from "@tanstack/react-query";
 import { _axios } from "@shared/api";
 import type { TUnreadCounts } from "@entities/correspondence";
 import { REJECTED_TAB_KEY } from "../../model";
-import { STATUS_CONFIG } from "./newRegistryModel";
+import type { IRegistryTab } from "../registryLayout/registryLayoutModel";
+import { STATUS_CONFIG } from "./registryStatusConfig";
+
+/** Счётчики писем по статусам, как их отдаёт бэкенд. */
+export type TRegistryCounts = Record<string, number | null | undefined>;
 
 interface IParams {
 	activeStatusKeys: string[];
-	counts: Record<string, any>;
-	currentTab: string;
+	counts: TRegistryCounts;
+	currentTab?: string;
 	metaTotal?: number;
 	fetchUrl: string;
 	extraParams?: Record<string, unknown>;
@@ -52,19 +56,19 @@ export const useRegistryStatusTabs = ({
 
 	const fallbackQueries = useQueries({
 		queries: tabsToFetch.map((key) => {
-			const config = STATUS_CONFIG[key] || {};
-			const configUrl = config.apiUrl || fetchUrl;
-			const configParams = config.apiParams || {};
+			const config = STATUS_CONFIG[key];
+			const configUrl = config?.apiUrl || fetchUrl;
+			const configParams = config?.apiParams || {};
 
-			const queryParams: Record<string, any> = {
+			const queryParams: Record<string, unknown> = {
 				...extraParams,
 				...configParams,
 				per_page: 1,
 			};
 
-			if (config.paramKey === "type") {
+			if (config?.paramKey === "type") {
 				queryParams.type = key;
-			} else if (!config.omitStatus) {
+			} else if (!config?.omitStatus) {
 				queryParams.status = key;
 			}
 
@@ -128,6 +132,6 @@ export const useRegistryStatusTabs = ({
 					count,
 				};
 			})
-			.filter(Boolean);
+			.filter((tab): tab is IRegistryTab => Boolean(tab));
 	}, [counts, activeStatusKeys, currentTab, metaTotal, fallbackCounts, unreadCounts]);
 };

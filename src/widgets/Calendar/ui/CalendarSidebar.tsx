@@ -2,7 +2,7 @@ import { useMemo, useState, memo } from "react";
 import dayjs, { Dayjs } from "dayjs";
 import "dayjs/locale/ru";
 import { Plus, ChevronLeft, ChevronRight } from "lucide-react";
-import type { Task } from "@features/tasks";
+import type { Task } from "@entities/task";
 import { If } from "@shared/ui";
 import { UpcomingEventsList } from "./upcoming/UpcomingEventsList";
 import { UpcomingEventsModal } from "./upcoming/UpcomingEventsModal";

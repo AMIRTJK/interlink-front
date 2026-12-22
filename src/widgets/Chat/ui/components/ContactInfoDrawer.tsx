@@ -155,7 +155,6 @@ export const ContactInfoDrawer: React.FC<ContactInfoDrawerProps> = ({
         {drawerTab === "media" && (
           <ConversationMediaTab
             conversationId={conversationId}
-            isDark={isDark}
             labels={labels}
             t={t}
           />

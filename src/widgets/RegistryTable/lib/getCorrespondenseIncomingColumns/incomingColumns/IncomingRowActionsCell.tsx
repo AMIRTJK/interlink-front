@@ -4,9 +4,10 @@ import archiveIcon from "../../../../../assets/icons/archive-icon.svg";
 import pinnedIcon from "../../../../../assets/icons/pinned-icon.svg";
 import folderIcon from "../../../../../assets/icons/folder-icon.svg";
 import trashIcon from "../../../../../assets/icons/trash-icon.svg";
+import type { IRegistryRow } from "../../registryRow";
 
 interface IProps {
-  record: any;
+  record: Pick<IRegistryRow, "id">;
   type?: string;
   onOpenFolderModal?: (id: number) => void;
   onArchive: (payload: { id: number; is_archived: boolean }) => void;

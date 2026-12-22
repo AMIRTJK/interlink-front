@@ -30,7 +30,7 @@ export const FilterDate: FC<IProps> = ({ config }) => {
   return (
     <Form.Item name={name} noStyle>
       <RangePicker
-        placeholder={placeholder as any}
+        placeholder={placeholder as [string, string] | undefined}
         format="YYYY-MM-DD"
         style={{ width: "100%" }}
       />

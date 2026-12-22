@@ -105,6 +105,7 @@ export const stepRain = (state: IRainState, width: number, height: number, dt: n
 
   for (let i = splashes.length - 1; i >= 0; i--) {
     const splash = splashes[i];
+    if (!splash) continue;
     splash.r += splash.speed * dt;
     if (splash.r >= splash.maxR) {
       splashes.splice(i, 1);

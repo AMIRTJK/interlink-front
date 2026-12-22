@@ -2,9 +2,9 @@ import { FilterType, IFilterItem } from "../FiltersContainer";
 import dayjs from "dayjs";
 
 export const transformFilterValues = (
-  rawValues: Record<string, any>,
+  rawValues: Record<string, unknown>,
   filters: IFilterItem[]
-): Record<string, any> => {
+): Record<string, unknown> => {
   return Object.entries(rawValues).reduce(
     (acc, [key, rawValue]) => {
       const filter = filters.find((f) => f.name === key);
@@ -18,15 +18,12 @@ export const transformFilterValues = (
 
       if (
         (type === FilterType.DATE || type === FilterType.DATE_RANGE) &&
-        rangeNames &&
-        Array.isArray(rawValue)
+        rangeNames
       ) {
-        acc[rangeNames[0]] = rawValue[0]
-          ? dayjs(rawValue[0]).format("YYYY-MM-DD")
-          : undefined;
-        acc[rangeNames[1]] = rawValue[1]
-          ? dayjs(rawValue[1]).format("YYYY-MM-DD")
-          : undefined;
+        // Очищенное поле приходит как null: границы диапазона тоже снимаем.
+        const [from, to] = Array.isArray(rawValue) ? rawValue : [];
+        acc[rangeNames[0]] = from ? dayjs(from).format("YYYY-MM-DD") : undefined;
+        acc[rangeNames[1]] = to ? dayjs(to).format("YYYY-MM-DD") : undefined;
         acc[key] = undefined;
         return acc;
       }
@@ -49,6 +46,6 @@ export const transformFilterValues = (
 
       return acc;
     },
-    {} as Record<string, any>
+    {} as Record<string, unknown>
   );
 };

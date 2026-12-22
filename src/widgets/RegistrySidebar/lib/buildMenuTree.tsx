@@ -137,14 +137,12 @@ export const buildMenuTree = ({
     .map((f) => buildFullItem(f))
     .filter(Boolean) as MenuItem[];
 
-  Object.keys(definitions).forEach((name) => {
+  Object.entries(definitions).forEach(([name, def]) => {
     if (
       !rootItems.find(
-        (i) => i.folderName === name || i.key === definitions[name].key,
+        (i) => i.folderName === name || i.key === def.key,
       )
     ) {
-      const def = definitions[name];
-
       rootItems.push({
         key: def.key || name,
         folderName: name,

@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { ArrowLeft, Pencil, X, ShieldCheck, Shield } from 'lucide-react';
+import { Tooltip } from '@shared/ui';
 import { If } from '@shared/ui/If';
 import { IOrderRecord, ORDER_STATUS_LABELS } from '../model';
 import { getStatusConfig, parseDate } from '../lib';
@@ -9,13 +10,11 @@ import { OrderDetailSidebar } from './orderDetailModal/OrderDetailSidebar';
 export interface IOrderDetailModalProps {
   record: IOrderRecord;
   onClose: () => void;
-  onEdit: () => void;
 }
 
 export const OrderDetailModal = ({
   record,
   onClose,
-  onEdit,
 }: IOrderDetailModalProps) => {
   const statusCfg = getStatusConfig(record.status);
   const { day, month, year } = parseDate(record.date || record.orderDate || '');
@@ -54,13 +53,19 @@ export const OrderDetailModal = ({
           </span>
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          <button
-            onClick={onEdit}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[#1E3A5F] text-[#1E3A5F] dark:border-th-accent-500/60 dark:text-th-accent-300 text-sm font-medium hover:bg-[#1E3A5F]/5 dark:hover:bg-th-accent-900/30 transition-colors cursor-pointer"
-          >
-            <Pencil size={14} />
-            <span>Редактировать</span>
-          </button>
+          {/* Сервер пока умеет только создавать приказы: «правка» порождала бы дубль. */}
+          <Tooltip title="Изменение приказа пока не поддерживается сервером">
+            <span className="inline-flex cursor-not-allowed">
+              <button
+                type="button"
+                disabled
+                className="flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[#1E3A5F] text-[#1E3A5F] dark:border-th-accent-500/60 dark:text-th-accent-300 text-sm font-medium opacity-50 pointer-events-none"
+              >
+                <Pencil size={14} />
+                <span>Редактировать</span>
+              </button>
+            </span>
+          </Tooltip>
           <button
             type="button"
             onClick={onClose}

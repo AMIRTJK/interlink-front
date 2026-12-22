@@ -9,13 +9,11 @@ import type { CSSProperties } from "react";
 
 interface IBubbleStyleParams {
   isMe: boolean;
-  isDark: boolean;
   isHovered: boolean;
   isEffectivelyDeleted: boolean;
   isTargetHighlighted: boolean;
   currentMatchMsg: boolean;
   highlighted: boolean;
-  hasThread: boolean;
 }
 
 /** Базовое оформление пузыря без учёта наведения. */
@@ -25,8 +23,7 @@ const getBaseBubbleStyle = ({
   isTargetHighlighted,
   currentMatchMsg,
   highlighted,
-  hasThread,
-}: Omit<IBubbleStyleParams, "isHovered" | "isDark">): CSSProperties => {
+}: Omit<IBubbleStyleParams, "isHovered">): CSSProperties => {
   if (isTargetHighlighted) {
     const baseStyle = isMe
       ? {
@@ -80,7 +77,6 @@ const getBaseBubbleStyle = ({
 };
 
 interface IHoverGlowParams {
-  isDark?: boolean;
   isHovered: boolean;
   isMe: boolean;
   /** У подсвеченного перехода своя пульсация — свечение к ней не добавляем. */
@@ -111,7 +107,6 @@ export const withHoverGlow = (
 
 export const getMessageBubbleStyle = ({
   isHovered,
-  isDark,
   ...base
 }: IBubbleStyleParams): CSSProperties => {
   const style = getBaseBubbleStyle(base);
@@ -119,7 +114,6 @@ export const getMessageBubbleStyle = ({
   const glow = base.isEffectivelyDeleted
     ? null
     : getHoverGlow({
-        isDark,
         isHovered,
         isMe: base.isMe,
         isTargetHighlighted: base.isTargetHighlighted,

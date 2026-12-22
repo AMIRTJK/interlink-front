@@ -65,10 +65,12 @@ const fetchArchive = async (lat: number, lon: number, range: IRange): Promise<TD
 };
 
 const toRange = (days: Dayjs[], shiftYears = 0): IRange | null => {
-  if (!days.length) return null;
+  const first = days[0];
+  const last = days[days.length - 1];
+  if (!first || !last) return null;
   return {
-    start: days[0].subtract(shiftYears, "year").format(DATE_FORMAT),
-    end: days[days.length - 1].subtract(shiftYears, "year").format(DATE_FORMAT),
+    start: first.subtract(shiftYears, "year").format(DATE_FORMAT),
+    end: last.subtract(shiftYears, "year").format(DATE_FORMAT),
   };
 };
 

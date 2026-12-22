@@ -1,6 +1,9 @@
-import { AuthWelcome } from "@widgets/AuthWelcome";
-import { PROFILE_WARMUP_IMPORTS } from "./lib/profileWarmup";
+import { AuthWelcome, type TWarmupImport } from "@widgets/AuthWelcome";
 
-export const AuthWelcomePage = () => (
-  <AuthWelcome warmupImports={PROFILE_WARMUP_IMPORTS} />
+interface IProps {
+  warmupImports: TWarmupImport[];
+}
+
+export const AuthWelcomePage = ({ warmupImports }: IProps) => (
+  <AuthWelcome warmupImports={warmupImports} />
 );

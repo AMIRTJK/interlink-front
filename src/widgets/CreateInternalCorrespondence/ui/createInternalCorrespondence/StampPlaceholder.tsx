@@ -6,8 +6,8 @@ import {
   buildFallbackCertSerial,
   buildFallbackCertValidity,
   formatDSStampDate,
-} from "../../lib/utils";
-import { DSStamp } from "../DSStamp";
+  DSStamp,
+} from "@entities/correspondence";
 
 interface IProps {
   stampRef: RefObject<HTMLDivElement | null>;

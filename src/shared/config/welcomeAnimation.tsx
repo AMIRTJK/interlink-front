@@ -31,7 +31,10 @@ export interface IWelcomeModeOption {
   labelRu: string;
 }
 
-export const WELCOME_ANIMATIONS: IWelcomeAnimationOption[] = [
+export const WELCOME_ANIMATIONS: [
+  IWelcomeAnimationOption,
+  ...IWelcomeAnimationOption[],
+] = [
   {
     key: "dossier",
     labelRu: "Досье",

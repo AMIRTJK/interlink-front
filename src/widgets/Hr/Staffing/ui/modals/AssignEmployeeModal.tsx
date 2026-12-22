@@ -16,6 +16,7 @@ export interface IAssignEmployeeModalProps {
   onClose: () => void;
   onAssign: (emp: IEmployee) => void;
   onUnassign: (empId: number) => void;
+  isBusy?: boolean;
   dark?: boolean;
 }
 
@@ -27,6 +28,7 @@ export const AssignEmployeeModal = ({
   onClose,
   onAssign,
   onUnassign,
+  isBusy = false,
   dark = false,
 }: IAssignEmployeeModalProps) => {
   const [search, setSearch] = useState('');
@@ -99,6 +101,7 @@ export const AssignEmployeeModal = ({
           <AssignedEmployeesBlock
             assignedEmps={assignedEmps}
             onUnassign={onUnassign}
+            isBusy={isBusy}
             dark={dark}
             theme={theme}
           />
@@ -124,6 +127,7 @@ export const AssignEmployeeModal = ({
           isFull={isFull}
           onAssign={onAssign}
           onUnassign={onUnassign}
+          isBusy={isBusy}
           dark={dark}
           theme={theme}
         />

@@ -51,18 +51,21 @@ const isUiBackground = (rawVal: string): boolean => {
   const hex6 = v.match(/^#([0-9a-f]{6})$/);
   const hex3 = v.match(/^#([0-9a-f]{3})$/);
   if (rgb) {
-    r = +rgb[1];
-    g = +rgb[2];
-    b = +rgb[3];
-    if (rgb[4] != null) a = parseFloat(rgb[4]);
+    const [, red = "", green = "", blue = "", alpha] = rgb;
+    r = +red;
+    g = +green;
+    b = +blue;
+    if (alpha != null) a = parseFloat(alpha);
   } else if (hex6) {
-    r = parseInt(hex6[1].slice(0, 2), 16);
-    g = parseInt(hex6[1].slice(2, 4), 16);
-    b = parseInt(hex6[1].slice(4, 6), 16);
+    const [, digits = ""] = hex6;
+    r = parseInt(digits.slice(0, 2), 16);
+    g = parseInt(digits.slice(2, 4), 16);
+    b = parseInt(digits.slice(4, 6), 16);
   } else if (hex3) {
-    r = parseInt(hex3[1][0] + hex3[1][0], 16);
-    g = parseInt(hex3[1][1] + hex3[1][1], 16);
-    b = parseInt(hex3[1][2] + hex3[1][2], 16);
+    const [, digits = ""] = hex3;
+    r = parseInt(digits.charAt(0).repeat(2), 16);
+    g = parseInt(digits.charAt(1).repeat(2), 16);
+    b = parseInt(digits.charAt(2).repeat(2), 16);
   } else {
     return false; // незнакомый формат — не трогаем
   }

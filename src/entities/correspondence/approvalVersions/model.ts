@@ -56,6 +56,13 @@ export interface IApprovalVersionSource {
   version_id?: number | string | null;
   version?: string | null;
   version_number?: string | null;
+  /** Часть ручек кладёт версию не в саму запись, а во вложенный объект. */
+  payload_json?: {
+    version_id?: number | string | null;
+    version?: string | null;
+    version_number?: string | null;
+  } | null;
+  decision?: { version_id?: number | string | null } | null;
 }
 
 /** Согласующие, одобрившие одну и ту же версию. */

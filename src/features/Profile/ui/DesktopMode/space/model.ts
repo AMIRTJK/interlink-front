@@ -12,7 +12,7 @@ export interface ISpaceVariantOption {
   objectPosition: string;
 }
 
-export const SPACE_VARIANTS: ISpaceVariantOption[] = [
+export const SPACE_VARIANTS: [ISpaceVariantOption, ...ISpaceVariantOption[]] = [
   {
     key: "horizon",
     label: "Горизонт",

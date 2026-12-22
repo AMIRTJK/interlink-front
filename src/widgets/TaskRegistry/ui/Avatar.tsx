@@ -4,7 +4,7 @@ import { Search, X, ZoomIn, ZoomOut, RotateCcw, User } from "lucide-react";
 import { cn } from "@shared/lib";
 import type { Colleague } from "../model/types";
 import { resolveTaskPhotoUrl } from "../model/api";
-import { Tooltip } from "@shared/ui";
+import { getInitialsSizeClass, Tooltip } from "@shared/ui";
 
 interface IAvatarProps {
   colleague: Colleague;
@@ -21,6 +21,7 @@ export const Avatar = ({
   const [loaded, setLoaded] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   const [scale, setScale] = useState(1);
+  const initialsSizeClass = getInitialsSizeClass(className);
 
   const photo = resolveTaskPhotoUrl(colleague.photo);
 
@@ -45,7 +46,8 @@ export const Avatar = ({
     return (
       <div
         className={cn(
-          "relative flex items-center justify-center rounded-full text-[10px] font-bold text-white shrink-0 select-none",
+          "relative flex items-center justify-center rounded-full font-bold text-white shrink-0 select-none",
+          initialsSizeClass,
           colleague.color || "bg-slate-400 dark:bg-th-higher",
           className || "w-8 h-8",
         )}
@@ -103,7 +105,8 @@ export const Avatar = ({
         {!loaded && (
           <div
             className={cn(
-              "absolute inset-0 rounded-full animate-pulse flex items-center justify-center text-[10px] font-bold text-white shrink-0",
+              "absolute inset-0 rounded-full animate-pulse flex items-center justify-center font-bold text-white shrink-0",
+              initialsSizeClass,
               colleague.color || "bg-slate-400 dark:bg-th-higher",
             )}
           >

@@ -62,7 +62,7 @@ export const VerificationStep = ({
 			<button
 				type="submit"
 				disabled={otp.join("").length !== OTP_LENGTH || isVerifying}
-				className="w-full h-12 bg-blue-600 hover:bg-blue-500 disabled:bg-th-raised disabled:text-slate-500 text-white font-semibold rounded-xl transition-all active:scale-[0.98]"
+				className="w-full h-12 bg-blue-600 hover:bg-blue-500 disabled:bg-th-raised text-white font-semibold rounded-xl transition-all active:scale-[0.98]"
 			>
 				{isVerifying ? "Проверка..." : "Подтвердить вход"}
 			</button>

@@ -76,10 +76,10 @@ export const VersionAuthorFilter = ({
                 setShowAuthorDropdown(false);
               }}
               className={cn(
-                "w-full flex items-center justify-between px-3 py-2 text-left text-xs transition-colors hover:bg-slate-50 font-medium cursor-pointer dark:hover:bg-th-high",
+                "w-full flex items-center justify-between px-3 py-2 text-left text-xs transition-colors hover:bg-slate-50 cursor-pointer dark:hover:bg-th-high",
                 !selectedAuthorId
                   ? "bg-slate-50 text-th-accent-600 font-bold dark:bg-th-base"
-                  : "text-slate-700 dark:text-slate-200",
+                  : "font-medium text-slate-700 dark:text-slate-200",
               )}
             >
               <span>Все авторы</span>

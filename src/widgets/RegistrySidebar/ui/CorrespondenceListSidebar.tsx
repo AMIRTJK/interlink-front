@@ -4,6 +4,19 @@ import { Loader } from "@shared/ui";
 import { useNavigate, useParams } from "react-router-dom";
 import { AppRoutes } from "@shared/config";
 import { useMemo } from "react";
+import type { CorrespondenceResponse } from "@entities/correspondence";
+
+type TListLetter = Pick<
+  CorrespondenceResponse,
+  "id" | "subject" | "sender_name" | "status" | "created_at" | "doc_date"
+>;
+
+// Список приходит в `data.items`, `data.data` либо сразу массивом в `data`.
+interface ILetterListResponse {
+  data?:
+    | { items?: TListLetter[]; data?: TListLetter[] }
+    | (TListLetter[] & { items?: undefined; data?: undefined });
+}
 
 const getStatusStyle = (status: string) => {
   const s = status?.toLowerCase() || "";
@@ -33,7 +46,10 @@ export const CorrespondenceListSidebar = ({
   const navigate = useNavigate();
   const { id } = useParams();
 
-  const { data, isLoading } = useGetQuery({
+  const { data, isLoading } = useGetQuery<
+    Record<string, unknown>,
+    ILetterListResponse
+  >({
     url: ApiRoutes.GET_CORRESPONDENCES,
     params: {
       kind: "incoming",
@@ -43,8 +59,8 @@ export const CorrespondenceListSidebar = ({
   });
 
   const list = useMemo(() => {
-    const responseBody = (data as any)?.data;
-    let rawItems: any[] = [];
+    const responseBody = data?.data;
+    let rawItems: TListLetter[] = [];
     if (responseBody?.items && Array.isArray(responseBody.items)) {
       rawItems = responseBody.items;
     } else if (responseBody?.data && Array.isArray(responseBody.data)) {
@@ -79,7 +95,7 @@ export const CorrespondenceListSidebar = ({
         )}
       >
         {list.length > 0 ? (
-          list.map((item: any) => {
+          list.map((item) => {
             const isActive = String(item.id) === id;
             return (
               <div

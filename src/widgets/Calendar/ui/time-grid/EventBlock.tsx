@@ -1,5 +1,5 @@
 import { memo, type MouseEvent } from "react";
-import type { Task } from "@features/tasks";
+import type { Task } from "@entities/task";
 import { Tooltip } from "@shared/ui";
 import { getEventColorStyle } from "../../model";
 import { formatEventTime } from "../../lib";

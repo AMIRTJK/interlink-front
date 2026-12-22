@@ -5,14 +5,29 @@ import { X, Search, Mail, Plus } from "lucide-react";
 import { useDebouncedCallback, useGetQuery } from "@shared/lib";
 import { ApiRoutes } from "@shared/api";
 import { If } from "@shared/ui";
+import type { IncomingLetterOption } from "../types";
 
 const SEARCH_DELAY_MS = 300;
+
+interface IIncomingPickerResponse {
+  data?: {
+    data?: {
+      id: number | string;
+      subject?: string | null;
+      reg_number?: string | null;
+      my_prefix?: string | null;
+      sent_at?: string | null;
+      created_at?: string | null;
+      creator?: { full_name?: string | null } | null;
+    }[];
+  };
+}
 
 interface IProps {
   open: boolean;
   onClose: () => void;
-  attachedLetters: any[];
-  onAddLetter: (letter: any) => void;
+  attachedLetters: IncomingLetterOption[];
+  onAddLetter: (letter: IncomingLetterOption) => void;
   docId?: string | number;
 }
 
@@ -30,16 +45,19 @@ export const IncomingLetterSelectModal = ({
     setQuery(String(value ?? ""));
   }, SEARCH_DELAY_MS);
 
-  const { data: incomingLettersData, isLoading, mainQuery } = useGetQuery({
+  const { data: incomingLettersData, isLoading, mainQuery } = useGetQuery<
+    { query: string },
+    IIncomingPickerResponse
+  >({
     url: docId ? ApiRoutes.GET_INTERNAL_INCOMING_PICKER : "",
     useToken: true,
     options: { enabled: !!docId && open, keepPreviousData: true },
     params: { query },
   });
 
-  const availableIncomingLetters =
+  const availableIncomingLetters: IncomingLetterOption[] =
     incomingLettersData?.data?.data
-      ?.map((letter: any) => ({
+      ?.map((letter) => ({
         id: String(letter.id),
         subject: letter.subject || "Без темы",
         regNumber: letter.reg_number
@@ -53,7 +71,7 @@ export const IncomingLetterSelectModal = ({
         sender: letter.creator?.full_name || "Не указано",
       }))
       .filter(
-        (letter: any) =>
+        (letter) =>
           (letter.subject.toLowerCase().includes(search.toLowerCase()) ||
             letter.sender.toLowerCase().includes(search.toLowerCase()) ||
             letter.regNumber.toLowerCase().includes(search.toLowerCase())) &&
@@ -155,7 +173,7 @@ export const IncomingLetterSelectModal = ({
                     </tr>
                   </If>
                   <If is={!isEmpty}>
-                    {availableIncomingLetters.map((letter: any) => (
+                    {availableIncomingLetters.map((letter) => (
                       <tr
                         key={letter.id}
                         className="border-b border-slate-100 dark:border-th-raised/50 hover:bg-slate-50/50 dark:hover:bg-th-raised/30 transition-colors"

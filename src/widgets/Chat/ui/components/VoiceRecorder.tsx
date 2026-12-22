@@ -8,7 +8,6 @@ interface VoiceRecorderProps {
   /** Готовая запись: длительность в секундах и сам аудиофайл. */
   onSend: (duration: number, audio: Blob) => void;
   onCancel: () => void;
-  isDark: boolean;
 }
 
 // Запись голосового сообщения через MediaRecorder. Файл уходит в ту же ручку
@@ -17,7 +16,6 @@ interface VoiceRecorderProps {
 export const VoiceRecorder: React.FC<VoiceRecorderProps> = ({
   onSend,
   onCancel,
-  isDark,
 }) => {
   const [seconds, setSeconds] = useState(0);
   const [waveHeights] = useState(() =>

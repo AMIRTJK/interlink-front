@@ -1,15 +1,15 @@
 import React from "react";
 import { X, Send } from "lucide-react";
-import { ApprovalVersionBadge } from "@entities/correspondence";
-import { cn } from "@shared/lib";
-import { If } from "@shared/ui";
 import {
+  ApprovalVersionBadge,
   buildFallbackCertSerial,
   buildFallbackCertValidity,
   formatDSStampDate,
-} from "../lib/utils";
+  DSStampPreview,
+} from "@entities/correspondence";
+import { cn } from "@shared/lib";
+import { If } from "@shared/ui";
 import type { Approver } from "../types";
-import { DSStampPreview } from "./DSStampPreview";
 
 interface IProps {
   approver: Approver;

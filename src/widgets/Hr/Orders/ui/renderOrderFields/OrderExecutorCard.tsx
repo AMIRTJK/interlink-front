@@ -2,17 +2,17 @@ import { useRef, useState } from 'react';
 import { X, UploadCloud, FileText, ShieldCheck } from 'lucide-react';
 import { Select } from 'antd';
 import { ORDER_ATTACHMENT_ACCEPT } from '../../model';
+import { OrderUserOptionLabel, SectionTitle } from './OrderFieldParts';
 import {
-  SectionTitle,
-  OrderUserOptionLabel,
   labelCls,
   selectStyle,
   type IOrderUserOption,
 } from './orderFieldsModel';
+import type { TOrderFormMethods, TOrderFormState } from '../useOrderForm';
 
 interface IProps {
-  state: any;
-  methods: any;
+  state: TOrderFormState;
+  methods: TOrderFormMethods;
   executors: IOrderUserOption[];
   executorsLoading: boolean;
   onExecutorSearch: (q: string) => void;
@@ -98,7 +98,7 @@ export const OrderExecutorCard = ({
           <p className="text-[11px] text-slate-400 mt-4 text-center">Нет загруженных файлов</p>
         ) : (
           <div className="space-y-2 mt-4">
-            {state.attachments.map((file: any) => (
+            {state.attachments.map((file) => (
               <div key={file.id} className="flex items-center justify-between px-3 py-2 bg-slate-50 border border-slate-100 rounded-lg dark:bg-th-base dark:border-th-high">
                 <div className="flex items-center gap-2 overflow-hidden">
                   <FileText size={14} className="text-slate-400 shrink-0" />

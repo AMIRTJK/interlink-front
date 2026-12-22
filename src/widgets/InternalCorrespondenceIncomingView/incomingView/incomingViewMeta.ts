@@ -1,13 +1,6 @@
+import { getInitials } from "@shared/lib";
+import { INITIALS_OPTIONS } from "../model";
 import { RegistryItem } from "./incomingViewModel";
-
-const getInitials = (fullName: string) => {
-  if (!fullName) return "??";
-  const parts = fullName.trim().split(/\s+/);
-  if (parts.length >= 2) {
-    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
-  }
-  return parts[0].slice(0, 2).toUpperCase();
-};
 
 /** Подписи шапки письма: отправитель, номера, дата и списки получателей. */
 export const buildIncomingLetterMeta = (item: RegistryItem) => {
@@ -20,7 +13,7 @@ export const buildIncomingLetterMeta = (item: RegistryItem) => {
 
   const senderName = item.creator?.full_name || "Министерство Финансов";
   const senderInitials = item.creator?.full_name
-    ? getInitials(item.creator.full_name)
+    ? getInitials(item.creator.full_name, INITIALS_OPTIONS)
     : "МФ";
   const inboundNumber = item.reg_number
     ? item.reg_number.replace(/^[A-Z]+/i, item.my_prefix || "IN")

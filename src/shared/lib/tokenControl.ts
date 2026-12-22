@@ -68,7 +68,7 @@ export const tokenControl = {
   },
 
   // User data
-  setUserData: (user: any) => {
+  setUserData: (user: unknown) => {
     localStorage.setItem(USER_DATA_KEY, JSON.stringify(user));
   },
 

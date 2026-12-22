@@ -61,11 +61,12 @@ const createEngine = (video: HTMLVideoElement, onFail: () => void) => {
   document.addEventListener("visibilitychange", apply);
 
   const prepare = async () => {
-    const [knocks, ...layers] = await Promise.all(
-      [KNOCKS_FILE, ...LAYER_NAMES.map((name) => LAYERS[name].file)].map((file) => load(context, file, abort.signal)),
-    );
+    const [knocks, layers] = await Promise.all([
+      load(context, KNOCKS_FILE, abort.signal),
+      Promise.all(LAYER_NAMES.map(async (name) => [name, await load(context, LAYERS[name].file, abort.signal)] as const)),
+    ]);
     if (abort.signal.aborted) return;
-    const buffers = Object.fromEntries(LAYER_NAMES.map((name, i) => [name, layers[i]])) as Record<TLayer, AudioBuffer>;
+    const buffers = Object.fromEntries(layers) as Record<TLayer, AudioBuffer>;
     ambience = startAmbience(context, master, buffers);
     knock = createKnocks(context, master, knocks);
     apply();

@@ -65,8 +65,9 @@ export const useFeedEffects = (
   }, [messages, activeConversationId, activeTopicId, scrollRef]);
 
   useEffect(() => {
-    if (!searchMatches.length || searchMatchIndex >= searchMatches.length) return;
-    messageRefs.current[searchMatches[searchMatchIndex].id]?.scrollIntoView({
+    const match = searchMatches[searchMatchIndex];
+    if (!match) return;
+    messageRefs.current[match.id]?.scrollIntoView({
       behavior: "smooth",
       block: "center",
     });

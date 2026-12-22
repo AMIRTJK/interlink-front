@@ -67,7 +67,7 @@ const drawPine = (ctx: CanvasRenderingContext2D, x: number, baseY: number, h: nu
   ctx.lineTo(x + trunkHalf, baseY + 4);
   ctx.lineTo(x - trunkHalf, baseY + 4);
   ctx.lineTo(x - trunkHalf, crownBottom + droop);
-  for (let i = left.length - 1; i >= 0; i--) ctx.lineTo(left[i][0], left[i][1]);
+  left.reverse().forEach(([px, py]) => ctx.lineTo(px, py));
   ctx.closePath();
   ctx.fill();
 };
@@ -105,7 +105,8 @@ export const drawMountains = (
   color: string,
 ) => {
   const random = createSeededRandom(3);
-  const [a, b, c] = [random(), random(), random()].map((value) => value * Math.PI * 2);
+  const phase = () => random() * Math.PI * 2;
+  const a = phase(), b = phase(), c = phase();
   const ridge = (x: number) => {
     const wave = Math.sin(x * 0.0021 + a) * 0.55 + Math.sin(x * 0.0057 + b) * 0.3 + Math.sin(x * 0.014 + c) * 0.15;
     return base - peak * (0.5 + wave * 0.5);

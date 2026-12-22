@@ -1,6 +1,7 @@
 import { DatePicker } from "antd";
 import dayjs from "dayjs";
 import { cn } from "@shared/lib";
+import { COMMON_TEXTS } from "@shared/config/texts";
 import { If } from "../If";
 import { CARD_CLS, LABEL_CLS, type IAssignmentStatusOption } from "./model";
 
@@ -67,7 +68,7 @@ export const AssignmentStatusDeadline = ({
           value={deadline ? dayjs(deadline) : null}
           onChange={(d) => onDeadlineChange?.(d ? d.format("YYYY-MM-DD") : "")}
           format="DD.MM.YYYY"
-          placeholder="Выберите дату"
+          placeholder={COMMON_TEXTS.selectDate}
           variant="borderless"
           className="w-full! p-0! [&_.ant-picker-input>input]:text-red-600! dark:[&_.ant-picker-input>input]:text-red-400! [&_.ant-picker-input>input]:font-medium! [&_.ant-picker-input>input]:text-sm!"
         />

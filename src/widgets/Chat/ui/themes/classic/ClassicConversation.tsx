@@ -17,22 +17,15 @@ interface IProps {
 export const ClassicConversation = ({ state }: IProps) => {
   const {
     t,
-    isDark,
     activeContact,
     activeConversationId,
     topics,
     isLoadingChats,
-    isSending,
     draftStore,
     setInput,
-    setCallState,
-    setIncomingCall,
     showEmojiPicker,
     setShowEmojiPicker,
     EMOJI_CATEGORIES_LOCALIZED,
-    SCHEDULE_OPTIONS_LOCALIZED,
-    showSchedulePicker,
-    setShowSchedulePicker,
     pendingFiles,
     addFiles,
     handleFileChange,
@@ -43,12 +36,9 @@ export const ClassicConversation = ({ state }: IProps) => {
     showMsgSearch,
     setShowMsgSearch,
     handleMsgSearchChange,
-    showAIPanel,
-    setShowAIPanel,
     isRecording,
     setIsRecording,
     handleSend,
-    handleSchedule,
     handleSendVoice,
   } = state;
 
@@ -67,7 +57,6 @@ export const ClassicConversation = ({ state }: IProps) => {
         <>
           <ChatSubHeader
             activeContact={activeContact}
-            isDark={isDark}
             t={t}
             showMsgSearch={showMsgSearch}
             showContactDrawer={showContactDrawer}
@@ -76,8 +65,6 @@ export const ClassicConversation = ({ state }: IProps) => {
               handleMsgSearchChange("");
             }}
             onToggleDrawer={() => setShowContactDrawer((v) => !v)}
-            onStartCall={setCallState}
-            onSimulateIncomingCall={() => setIncomingCall({ callType: "audio" })}
           />
 
           <ConversationFeed state={state} activeContact={activeContact} />
@@ -100,9 +87,7 @@ export const ClassicConversation = ({ state }: IProps) => {
                 onInputChange={setInput}
                 onSend={handleSend}
                 canSend={!!activeConversationId}
-                isSending={isSending}
                 hasPendingFiles={pendingFiles.length > 0}
-                isDark={isDark}
                 t={t}
                 fileInputRef={fileInputRef}
                 onFileChange={handleFileChange}
@@ -110,12 +95,6 @@ export const ClassicConversation = ({ state }: IProps) => {
                 setShowEmojiPicker={setShowEmojiPicker}
                 emojiCategories={EMOJI_CATEGORIES_LOCALIZED}
                 onEmojiSelect={handleEmojiSelect}
-                showSchedulePicker={showSchedulePicker}
-                setShowSchedulePicker={setShowSchedulePicker}
-                scheduleOptions={SCHEDULE_OPTIONS_LOCALIZED}
-                onSchedule={handleSchedule}
-                showAIPanel={showAIPanel}
-                setShowAIPanel={setShowAIPanel}
                 isRecording={isRecording}
                 setIsRecording={setIsRecording}
                 onSendVoice={handleSendVoice}

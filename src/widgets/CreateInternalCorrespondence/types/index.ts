@@ -23,8 +23,6 @@ export interface MetaOption {
   label: string;
 }
 
-export type PageOrientation = "portrait" | "landscape";
-
 export interface RegistryItem {
   id: string;
   inboundNumber: string;
@@ -47,26 +45,13 @@ export interface RecipientOption {
   color: string;
 }
 
-// Вложение письма. Живёт в двух состояниях, и их важно различать:
-// выбранное в браузере (есть `file`) уходит на бэкенд ближайшим сохранением
-// черновика, уже сохранённое (есть `url`) — только скачивается.
-export interface AttachedFile {
+/** Входящее письмо в окне выбора и в списке прикрепляемых. */
+export interface IncomingLetterOption {
   id: string;
-  name: string;
-  /** Размер, уже приведённый к «2.4 МБ» / «845 КБ» для показа на чипе. */
-  size: string;
-  type: string;
-  /** Выбран в браузере и ещё не отправлен на сервер. */
-  file?: File;
-  /** Ссылка на скачивание; есть только у вложений, сохранённых на бэкенде. */
-  url?: string;
-  /**
-   * Готовые ссылки от бэкенда (как отдаёт /my-files): просмотр в браузере
-   * (inline) и скачивание — оба под /api/… с CORS и Bearer-токеном. Если бэкенд
-   * их вернёт, фронт возьмёт именно их (см. createApiFileFromAttachedFile).
-   */
-  previewUrl?: string;
-  downloadUrl?: string;
+  subject: string;
+  regNumber: string;
+  date: string;
+  sender: string;
 }
 
 export interface Approver {

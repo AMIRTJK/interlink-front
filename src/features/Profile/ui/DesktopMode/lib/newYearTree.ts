@@ -32,10 +32,10 @@ export interface ITreeLayer {
 
 export const LIGHT_COLORS = ["#fde68a", "#f87171", "#60a5fa", "#4ade80", "#f472b6"] as const;
 
-const TIERS = 5;
 const WIDTH_RATIO = 0.62;
 const TRUNK_RATIO = 0.07;
 const STAR_RATIO = 0.06;
+// Огоньков на каждом ярусе сверху вниз; длина списка — число ярусов.
 const LIGHTS_PER_TIER = [4, 6, 8, 10, 12];
 const FIT_GAP = 8;
 const MIN_HEIGHT = 140;
@@ -63,6 +63,7 @@ interface ITier {
   bottom: number;
   halfWidth: number;
   sag: number;
+  lightCount: number;
 }
 
 // Ярусы сверху вниз, в долях высоты ёлки от основания (y растёт вниз, основание = 0).
@@ -70,11 +71,12 @@ const getTiers = (): ITier[] => {
   const foliageTop = -(1 - STAR_RATIO);
   const foliageBottom = -TRUNK_RATIO;
   const span = foliageBottom - foliageTop;
-  return Array.from({ length: TIERS }, (_, i) => ({
+  return LIGHTS_PER_TIER.map((lightCount, i) => ({
     top: foliageTop + span * i * 0.17,
     bottom: foliageTop + span * (0.3 + i * 0.175),
     halfWidth: (WIDTH_RATIO / 2) * (0.34 + i * 0.165),
     sag: 0.03,
+    lightCount,
   }));
 };
 
@@ -136,9 +138,9 @@ const drawTree = (ctx: CanvasRenderingContext2D, tiers: ITier[]) => {
 
 const createLights = (tiers: ITier[]): ITreeLight[] => {
   const random = createSeededRandom(SEED);
-  return tiers.flatMap((tier, i) =>
-    Array.from({ length: LIGHTS_PER_TIER[i] }, (_, j) => {
-      const t = (j + 0.5) / LIGHTS_PER_TIER[i];
+  return tiers.flatMap((tier) =>
+    Array.from({ length: tier.lightCount }, (_, j) => {
+      const t = (j + 0.5) / tier.lightCount;
       const point = pointOnEdge(tier, t);
       return {
         dx: point.x * 0.92,

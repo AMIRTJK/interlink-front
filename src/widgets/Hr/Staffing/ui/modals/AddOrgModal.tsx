@@ -31,7 +31,7 @@ export const AddOrgModal = ({
 }: IAddOrgModalProps) => {
   const [name, setName] = useState('');
   const [shortName, setShortName] = useState('');
-  const [type, setType] = useState(ORG_TYPES[0]);
+  const [type, setType] = useState<string>(ORG_TYPES[0]);
   const [isMain, setIsMain] = useState(organizations.length === 0);
   const [curatorId, setCuratorId] = useState<number | null>(null);
   const [curatorName, setCuratorName] = useState('');

@@ -2,6 +2,7 @@ import * as React from "react";
 import { X, Check } from "lucide-react";
 import { Select } from "antd";
 import { T, getRoleColor } from "../../theme/tokens";
+import { USER_STATUS_OPTIONS } from "./usersViewModel";
 
 interface IProps {
   searchValue: string;
@@ -142,11 +143,7 @@ export function UsersViewFilterBar({
           style={{ width: 160, height: 36 }}
           options={[
             { value: "", label: "Все статусы" },
-            { value: "active", label: "Активен" },
-            { value: "inactive", label: "Неактивен" },
-            { value: "blocked", label: "Заблокирован" },
-            { value: "vacation", label: "В отпуске" },
-            { value: "business_trip", label: "В командировке" },
+            ...USER_STATUS_OPTIONS,
           ]}
         />
       </div>

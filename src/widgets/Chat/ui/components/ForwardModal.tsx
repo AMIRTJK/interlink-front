@@ -9,7 +9,6 @@ interface ForwardModalProps {
   message: Message;
   /** Беседы, доступные для пересылки, — тот же реестр, что и в списке чатов. */
   contacts: Contact[];
-  isDark: boolean;
   t: Translations;
   onForwardSend: (targetContactId: string) => void;
   onClose: () => void;
@@ -18,7 +17,6 @@ interface ForwardModalProps {
 export const ForwardModal: React.FC<ForwardModalProps> = ({
   message,
   contacts,
-  isDark,
   t,
   onForwardSend,
   onClose,

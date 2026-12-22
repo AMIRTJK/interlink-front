@@ -1,4 +1,14 @@
 import { lazy } from "react";
+import type { TWarmupImport } from "@widgets/AuthWelcome";
+
+const loadLayout = () => import("@widgets/layout");
+const loadProfilePage = () => import("@pages/modules/profile/ProfilePage");
+
+/** Код экрана, который откроется сразу после входа. */
+export const PROFILE_WARMUP_IMPORTS: TWarmupImport[] = [
+  loadLayout,
+  loadProfilePage,
+];
 
 // Lazy-loaded страницы и макеты
 export const Auth = lazy(() =>
@@ -12,15 +22,15 @@ export const AuthWelcomePage = lazy(() =>
 );
 
 export const ProfileLayout = lazy(() =>
-  import("@widgets/layout").then((m) => ({ default: m.ProfileLayout })),
+  loadLayout().then((m) => ({ default: m.ProfileLayout })),
 );
 
 export const MainLayout = lazy(() =>
-  import("@widgets/layout").then((m) => ({ default: m.MainLayout })),
+  loadLayout().then((m) => ({ default: m.MainLayout })),
 );
 
 export const ProfilePage = lazy(() =>
-  import("@pages/modules/profile/ProfilePage").then((m) => ({
+  loadProfilePage().then((m) => ({
     default: m.ProfilePage,
   })),
 );

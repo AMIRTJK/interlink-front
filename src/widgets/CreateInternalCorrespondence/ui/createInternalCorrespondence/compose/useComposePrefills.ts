@@ -1,5 +1,7 @@
 import type { Location } from "react-router-dom";
 
+import type { ICorrespondenceDetails } from "@entities/correspondence";
+
 import { useComposeReplyPrefill } from "../useComposeReplyPrefill";
 import { useLocationStatePrefill } from "../useLocationStatePrefill";
 import { useSavedDocumentPrefill } from "../useSavedDocumentPrefill";
@@ -18,7 +20,7 @@ import type { TSigningState } from "./useSigningState";
 
 type TParams = {
   id?: string | number;
-  initialData?: any;
+  initialData?: ICorrespondenceDetails;
   location: Pick<Location, "state">;
 } & Pick<TLetterDraftState, "subject" | "setSubject" | "setAttachments"> &
   Pick<TEditorDocState, "editorContent" | "setEditorContent"> &

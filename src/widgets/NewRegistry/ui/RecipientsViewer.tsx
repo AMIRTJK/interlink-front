@@ -1,26 +1,10 @@
 import React, { useState } from "react";
-import { Modal, Tag, Avatar, Tooltip } from "antd";
+import { Modal, Avatar, Tooltip } from "antd";
 import { User, Users, Copy } from "lucide-react";
-
-// Типы (адаптируйте под вашу реальную структуру данных)
-interface RecipientUser {
-  id: number;
-  full_name: string;
-  // другие поля...
-}
-
-interface Recipient {
-  user?: RecipientUser;
-  recipient_name?: string; // на случай если это просто строка
-  type: "to" | "cc" | string;
-}
+import type { IRegistryLetter } from "../lib/letter";
 
 interface RecipientsViewerProps {
-  data: {
-    recipient_name?: string;
-    recipients?: Recipient[];
-    status?: string;
-  };
+  data: Pick<IRegistryLetter, "recipient_name" | "recipients" | "status">;
 }
 
 export const RecipientsViewer = ({ data }: RecipientsViewerProps) => {

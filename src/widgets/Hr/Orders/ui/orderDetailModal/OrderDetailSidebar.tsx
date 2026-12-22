@@ -3,7 +3,8 @@ import { ShieldCheck, Shield, FileText } from 'lucide-react';
 import { Avatar } from '@shared/ui';
 import { If } from '@shared/ui/If';
 import { IOrderRecord, ORDER_STATUS_LABELS } from '../../model';
-import { getStatusConfig, getExecutorInitials } from '../../lib';
+import { getInitials } from '@shared/lib';
+import { getStatusConfig } from '../../lib';
 
 interface IProps {
   record: IOrderRecord;
@@ -11,7 +12,7 @@ interface IProps {
 
 export const OrderDetailSidebar = ({ record }: IProps) => {
   const statusCfg = getStatusConfig(record.status);
-  const executorInitials = getExecutorInitials(record.executorName);
+  const executorInitials = getInitials(record.executorName);
 
   const sideCardCls =
     'bg-white dark:bg-th-raised border border-slate-100 dark:border-th-high rounded-2xl shadow-sm p-4';

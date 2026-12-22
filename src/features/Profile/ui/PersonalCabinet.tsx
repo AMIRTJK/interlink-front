@@ -9,15 +9,14 @@ import {
   FolderOpen,
 } from "lucide-react";
 import { IUser } from "@entities/login";
-import { AppRoutes, THEMES, readThemeKey } from "@shared/config";
+import { AppRoutes, getThemeInfo, readThemeKey } from "@shared/config";
 import { Loader, Tooltip } from "@shared/ui";
 
+import type { IProfileSlots } from "../model";
 import { ProfileInfoTab } from "./tabs/ProfileInfoTab";
 
 const importAnalyticsTab = () => import("./tabs/AnalyticsTab");
 const importFilesTab = () => import("./tabs/FilesTab");
-const importCalendar = () => import("@widgets/Calendar");
-const importPersonalTasksRegistry = () => import("@widgets/PersonalTasksRegistry");
 
 const AnalyticsTab = lazy(() =>
   importAnalyticsTab().then((m) => ({ default: m.AnalyticsTab }))
@@ -25,24 +24,10 @@ const AnalyticsTab = lazy(() =>
 const FilesTab = lazy(() =>
   importFilesTab().then((m) => ({ default: m.FilesTab }))
 );
-const Calendar = lazy(() =>
-  importCalendar().then((m) => ({ default: m.Calendar }))
-);
-const PersonalTasksRegistry = lazy(() =>
-  importPersonalTasksRegistry().then((m) => ({
-    default: m.PersonalTasksRegistry,
-  }))
-);
 
 type TabKey = "profile" | "tasks" | "calendar" | "analytics" | "files";
 
-/**
- * Прогрев чанка вкладки до перехода: к моменту переключения модуль уже в кэше
- * загрузчика, поэтому Suspense чаще всего вообще не срабатывает.
- */
-const TAB_PRELOADERS: Partial<Record<TabKey, () => Promise<unknown>>> = {
-  tasks: importPersonalTasksRegistry,
-  calendar: importCalendar,
+const OWN_TAB_PRELOADERS: Partial<Record<TabKey, () => Promise<unknown>>> = {
   analytics: importAnalyticsTab,
   files: importFilesTab,
 };
@@ -68,6 +53,7 @@ const TABS: ITab[] = [
 ];
 
 interface IProps {
+  slots: IProfileSlots;
   userData: IUser | null;
   isLoading: boolean;
   onOpenSettings: () => void;
@@ -81,6 +67,7 @@ interface IProps {
 }
 
 export const PersonalCabinet = ({
+  slots,
   userData,
   isLoading,
   onOpenSettings,
@@ -95,7 +82,7 @@ export const PersonalCabinet = ({
   const location = useLocation();
   const navigate = useNavigate();
   const themeKey = currentTheme || readThemeKey();
-  const activeTheme = THEMES[themeKey] || THEMES.emerald;
+  const activeTheme = getThemeInfo(themeKey);
 
   const getTabFromPath = (pathname: string): TabKey => {
     if (pathname.includes(AppRoutes.PROFILE_TASKS)) return "tasks";
@@ -116,12 +103,23 @@ export const PersonalCabinet = ({
     }
   }, [activeTab, unreadCalendarCount, onCalendarViewed, unreadTasksCount, onTasksViewed]);
 
-  const preloadTab = useCallback((key: TabKey) => {
-    TAB_PRELOADERS[key]?.().catch(() => undefined);
-  }, []);
+  // Прогрев чанка вкладки до перехода: к моменту переключения модуль уже в кэше
+  // загрузчика, поэтому Suspense чаще всего вообще не срабатывает.
+  const preloadTab = useCallback(
+    (key: TabKey) => {
+      const preload =
+        key === "tasks" || key === "calendar"
+          ? slots[key].preload
+          : OWN_TAB_PRELOADERS[key];
+      preload?.().catch(() => undefined);
+    },
+    [slots],
+  );
 
   const handleTabChange = (key: TabKey) => {
     preloadTab(key);
+    // Повторный клик по открытой вкладке не должен стирать её фильтры из адреса.
+    if (key === activeTab) return;
     const tabRoutes: Record<TabKey, string> = {
       profile: AppRoutes.PROFILE,
       tasks: AppRoutes.PROFILE_TASKS,
@@ -146,9 +144,9 @@ export const PersonalCabinet = ({
       case "analytics":
         return <AnalyticsTab />;
       case "tasks":
-        return <PersonalTasksRegistry />;
+        return <slots.tasks.Component />;
       case "calendar":
-        return <Calendar />;
+        return <slots.calendar.Component />;
       case "files":
         return (
           <FilesTab

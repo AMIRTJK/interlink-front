@@ -1,11 +1,14 @@
 import { Plus, X, UserCircle2, ShieldCheck } from 'lucide-react';
 import { DatePicker } from 'antd';
 import dayjs from 'dayjs';
-import { SectionTitle, inputCls } from './orderFieldsModel';
+import { SectionTitle } from './OrderFieldParts';
+import { inputCls } from './orderFieldsModel';
+import { ORDER_DATE_FORMAT } from '../../orderPayload';
+import type { TOrderFormMethods, TOrderFormState } from '../useOrderForm';
 
 interface IProps {
-  state: any;
-  methods: any;
+  state: TOrderFormState;
+  methods: TOrderFormMethods;
 }
 
 export const OrderDocumentCard = ({ state, methods }: IProps) => (
@@ -31,7 +34,7 @@ export const OrderDocumentCard = ({ state, methods }: IProps) => (
           <span>от</span>
           <DatePicker
             value={state.orderDate ? dayjs(state.orderDate) : null}
-            onChange={(_date, dateString) => state.setOrderDate(dateString as string)}
+            onChange={(date) => state.setOrderDate(date ? date.format(ORDER_DATE_FORMAT) : '')}
             format="DD.MM.YYYY"
             variant="borderless"
             style={{ width: 140, fontSize: 13 }}
@@ -65,7 +68,7 @@ export const OrderDocumentCard = ({ state, methods }: IProps) => (
       </div>
 
       <div className="space-y-3 mb-6">
-        {state.orderPoints.map((point: any, idx: number) => (
+        {state.orderPoints.map((point, idx) => (
           <div key={point.id} className={`flex items-start gap-2 transition-all ${point.removing ? 'opacity-0 scale-95' : 'opacity-100 scale-100'}`}>
             <span className="text-sm font-semibold text-gray-400 mt-2.5 w-6 text-right shrink-0">{idx + 1}.</span>
             <input

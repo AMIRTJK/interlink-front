@@ -1,21 +1,19 @@
 import {
   IApprovalVersionSummary,
+  type ICorrespondenceApproval,
+  type ICorrespondencePerson,
+  type ICorrespondenceSignature,
+  initialsOf,
   resolveApprovalVersionId,
   resolveApprovalVersionLabel,
 } from "@entities/correspondence";
 import type { Approver, FinalSigner, RecipientOption } from "../../types";
 
-// Инициалы как их показывает интерфейс: первые буквы первых двух слов ФИО.
-export const initialsOf = (fullName: string): string =>
-  fullName
-    .split(" ")
-    .map((n) => n[0])
-    .slice(0, 2)
-    .join("");
+const UNKNOWN_NAME = "Неизвестно";
 
-export const recipientFromUser = (user: any): RecipientOption => ({
+export const recipientFromUser = (user: ICorrespondencePerson): RecipientOption => ({
   id: String(user.id),
-  name: user.full_name,
+  name: user.full_name || UNKNOWN_NAME,
   org: user.position || user.department || "Сотрудник",
   initials: initialsOf(user.full_name),
   color: "bg-blue-100 text-blue-700 dark:bg-blue-900/35 dark:text-blue-400",
@@ -43,7 +41,7 @@ export const recipientFromComposeCreator = (creator: {
 
 // Согласующий из записи согласования сохранённого письма.
 export const approverFromApproval = (
-  a: any,
+  a: ICorrespondenceApproval,
   summary?: IApprovalVersionSummary | null,
 ): Approver => {
   const userData = a.approver || a.user;
@@ -52,9 +50,9 @@ export const approverFromApproval = (
     id: String(userData?.id),
     approvalRecordId: String(a.id),
     isInvited: true,
-    name: userData?.full_name || "Неизвестно",
+    name: userData?.full_name || UNKNOWN_NAME,
     role: userData?.position || "Сотрудник",
-    initials: userData?.full_name ? initialsOf(userData.full_name) : "",
+    initials: initialsOf(userData?.full_name),
     color: "bg-slate-100 text-slate-700",
     approved: a.status === "approved",
     approving: false,
@@ -74,14 +72,14 @@ export const approverFromApproval = (
 
 // Согласующий из маршрута согласования (workflow) — комментарий там не приходит.
 export const approverFromWorkflow = (
-  wfA: any,
-  user: any,
+  wfA: ICorrespondenceApproval,
+  user: ICorrespondencePerson,
   summary?: IApprovalVersionSummary | null,
 ): Approver => ({
   id: String(user.id),
   approvalRecordId: String(wfA.id),
   isInvited: true,
-  name: user.full_name,
+  name: user.full_name || UNKNOWN_NAME,
   role: user.position || "Сотрудник",
   initials: initialsOf(user.full_name),
   color: "bg-slate-100 text-slate-700",
@@ -98,45 +96,17 @@ export const approverFromWorkflow = (
   validUntil: wfA.cert_valid_until || wfA.valid_until || null,
 });
 
-// Актуальная подпись: подписанная, а если нет — последняя неотозванная (или последняя).
-export const pickActiveSignature = (signatures: any[]) => {
-  if (!Array.isArray(signatures) || signatures.length === 0) return null;
-  const signedSigs = signatures.filter((s: any) => s.status === "signed");
-  if (signedSigs.length > 0) {
-    return signedSigs[signedSigs.length - 1];
-  }
-  const activeSigs = signatures.filter((s: any) => s.status !== "revoked");
-  return activeSigs.length > 0
-    ? activeSigs[activeSigs.length - 1]
-    : signatures[signatures.length - 1];
-};
-
-// Нормализация подписей: для каждого подписанта оставляем только 1 актуальную запись (подписанную > ожидающую).
-export const normalizeSignatures = (signatures: any[]): any[] => {
-  if (!Array.isArray(signatures) || signatures.length === 0) return [];
-  const userGroups = new Map<string | number, any[]>();
-  signatures.forEach((sig: any) => {
-    const userId = sig.user?.id || sig.user_id || sig.approver?.id || "default";
-    const existing = userGroups.get(userId) || [];
-    existing.push(sig);
-    userGroups.set(userId, existing);
-  });
-
-  const result: any[] = [];
-  userGroups.forEach((userSigs) => {
-    const active = pickActiveSignature(userSigs);
-    if (active) result.push(active);
-  });
-
-  return result;
-};
-
-export const finalSignerFromSignature = (s: any): FinalSigner => ({
-  id: String(s.user.id),
+// Подписант передаётся отдельно: в маршруте согласования он может не прийти,
+// и его наличие проверяет вызывающий код.
+export const finalSignerFromSignature = (
+  s: ICorrespondenceSignature,
+  user: ICorrespondencePerson,
+): FinalSigner => ({
+  id: String(user.id),
   isInvited: true,
-  name: s.user.full_name,
-  role: s.user.position || "Сотрудник",
-  initials: initialsOf(s.user.full_name),
+  name: user.full_name || UNKNOWN_NAME,
+  role: user.position || "Сотрудник",
+  initials: initialsOf(user.full_name),
   color: "bg-purple-100 text-purple-700 dark:bg-purple-900/35 dark:text-purple-400",
   dsApplied: s.status === "signed",
   dsDeclined: s.status === "declined",
@@ -148,10 +118,10 @@ export const finalSignerFromSignature = (s: any): FinalSigner => ({
 });
 
 // Подписывающего ещё не приглашали — по умолчанию им считается автор документа.
-export const finalSignerFromCreator = (creator: any): FinalSigner => ({
+export const finalSignerFromCreator = (creator: ICorrespondencePerson): FinalSigner => ({
   id: String(creator.id),
   isInvited: false,
-  name: creator.full_name,
+  name: creator.full_name || UNKNOWN_NAME,
   role: creator.position || "Автор документа",
   initials: initialsOf(creator.full_name),
   color: "bg-purple-100 text-purple-700 dark:bg-purple-900/35 dark:text-purple-400",

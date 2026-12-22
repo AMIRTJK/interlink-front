@@ -4,11 +4,9 @@ import { ResponsiveContainer } from "recharts";
 import { ChartEmptyState } from "@shared/ui";
 import { cn } from "@shared/lib";
 import { AnalyticsChartSwitcher, ChartType } from "./AnalyticsChartSwitcher";
-import {
-	CalendarEventsChart,
-	CALENDAR_PIE_COLORS,
-	formatEventsWord,
-} from "./AnalyticsCharts";
+import { CalendarEventsChart } from "./CalendarEventsChart";
+import { CALENDAR_PIE_COLORS } from "./chartConstants";
+import { formatEventsWord } from "./eventsWord";
 import type { IMonthlyDatum } from "./lib";
 
 interface IProps {
@@ -30,7 +28,9 @@ export const CalendarEventsSection = memo(
 					sum += entry.count;
 					return {
 						...entry,
-						color: CALENDAR_PIE_COLORS[idx % CALENDAR_PIE_COLORS.length],
+						color:
+							CALENDAR_PIE_COLORS[idx % CALENDAR_PIE_COLORS.length] ??
+							CALENDAR_PIE_COLORS[0],
 					};
 				})
 				.filter((entry) => entry.count > 0);

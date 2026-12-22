@@ -1,9 +1,11 @@
 import * as React from "react";
 import type { TableRowSelection } from "antd/es/table/interface";
-import { useDebouncedCallback, useGetQuery } from "@shared/lib";
+import { useGetQuery } from "@shared/lib";
 import { ApiRoutes } from "@shared/api";
 import { useRoleUserCounts, type IAdminUser } from "@entities/hr";
+import { usePageWithinRange } from "../../lib/usePageWithinRange";
 import { useToasts } from "../../lib/useToasts";
+import { useRolesUrlState } from "./useRolesUrlState";
 import type { RoleCard, ExtUser, TableUser } from "../../model";
 import {
   adaptRoleCard,
@@ -18,12 +20,10 @@ import {
   type RolesViewMode,
 } from "./rolesViewModel";
 
-const SEARCH_DEBOUNCE_MS = 300;
-
 export function useRolesViewState() {
   const { toasts, addToast, removeToast } = useToasts();
-  const [selectedRoleId, setSelectedRoleId] = React.useState<string | null>(null);
-  const [drawerOpen, setDrawerOpen] = React.useState(true);
+  // Удалить роль можно и при закрытой панели: в адресе такой выбор не нужен.
+  const [roleToDeleteId, setRoleToDeleteId] = React.useState<string | null>(null);
   const [isFirstOpen, setIsFirstOpen] = React.useState(false);
   const [pulsingCardId, setPulsingCardId] = React.useState<string | null>(null);
   const [viewMode, setViewMode] = React.useState<RolesViewMode>(() => {
@@ -37,16 +37,6 @@ export function useRolesViewState() {
   });
   const [viewTransitioning, setViewTransitioning] = React.useState(false);
   const [checkedUsers, setCheckedUsers] = React.useState<Set<string>>(() => new Set());
-  const [searchInput, setSearchInput] = React.useState("");
-  const [searchQuery, setSearchQuery] = React.useState("");
-  const applySearch = useDebouncedCallback((value: unknown) => {
-    setSearchQuery(String(value ?? ""));
-  }, SEARCH_DEBOUNCE_MS);
-  const handleSearchChange = (value: string) => {
-    setSearchInput(value);
-    applySearch(value);
-  };
-  const [currentPage, setCurrentPage] = React.useState(1);
   const [showCreateRole, setShowCreateRole] = React.useState(false);
   const [showCreateUiPerm, setShowCreateUiPerm] = React.useState(false);
   const [showDeleteRole, setShowDeleteRole] = React.useState(false);
@@ -62,7 +52,7 @@ export function useRolesViewState() {
     [],
   );
 
-  const { data: rolesData } = useGetQuery({
+  const { data: rolesData, isLoading: isRolesLoading } = useGetQuery({
     url: ApiRoutes.GET_ROLES,
     useToken: true,
     options: { refetchOnWindowFocus: false, staleTime: 30 * 60 * 1000 },
@@ -90,6 +80,21 @@ export function useRolesViewState() {
     [rolesData],
   );
 
+  const roleIds = React.useMemo(() => rolesList.map((r) => String(r.id)), [rolesList]);
+  const {
+    searchInput,
+    handleSearchChange,
+    searchQuery,
+    currentPage,
+    setCurrentPage,
+    drawerOpen,
+    openRoleId,
+    isRolePending,
+    openRole,
+    closeRole,
+  } = useRolesUrlState(roleIds, isRolesLoading);
+  const selectedRoleId = openRoleId ?? roleToDeleteId;
+
   const allPermNames = React.useMemo(() => {
     const set = new Set<string>();
     const rawSystem = (allPermsData as { data?: unknown })?.data ?? allPermsData;
@@ -114,18 +119,6 @@ export function useRolesViewState() {
     [rolesList, allPermNames, roleUserCounts],
   );
 
-  // Выбор первой роли по умолчанию и сброс пагинации при смене фильтров
-  const firstRoleId = roleCards[0]?.id ?? null;
-  if (firstRoleId !== null && selectedRoleId === null && drawerOpen) {
-    setSelectedRoleId(firstRoleId);
-  }
-
-  const [prevPageKey, setPrevPageKey] = React.useState({ selectedRoleId, searchQuery });
-  if (prevPageKey.selectedRoleId !== selectedRoleId || prevPageKey.searchQuery !== searchQuery) {
-    setPrevPageKey({ selectedRoleId, searchQuery });
-    if (currentPage !== 1) setCurrentPage(1);
-  }
-
   const selectedCard = roleCards.find((c) => c.id === selectedRoleId) ?? null;
   const selectedRoleName = selectedCard?.name ?? null;
   const isRoleFiltered = drawerOpen && selectedRoleName !== null;
@@ -146,6 +139,7 @@ export function useRolesViewState() {
     useToken: true,
     params: usersParams,
     options: {
+      enabled: !isRolePending,
       keepPreviousData: true,
       refetchOnWindowFocus: false,
       staleTime: 5 * 60 * 1000,
@@ -160,6 +154,8 @@ export function useRolesViewState() {
       | undefined;
     return d?.data?.total ?? d?.total ?? displayedUsers.length;
   }, [usersData, displayedUsers.length]);
+
+  usePageWithinRange(currentPage, totalUsers, PER_PAGE, setCurrentPage);
 
   const memberInitials = React.useMemo(
     () => displayedUsers.slice(0, 12).map((u) => u.avatarInitials),
@@ -184,18 +180,22 @@ export function useRolesViewState() {
   const handleCardClick = (cardId: string) => {
     setProfileUser(null);
     if (selectedRoleId === cardId && drawerOpen) {
-      setDrawerOpen(false);
-      setSelectedRoleId(null);
+      closeRole();
       setPulsingCardId(null);
     } else {
       const isOpening = !drawerOpen || selectedRoleId === null;
       setIsFirstOpen(isOpening);
-      setSelectedRoleId(cardId);
-      setDrawerOpen(true);
+      openRole(cardId);
       setPulsingCardId(cardId);
       if (pulseTimerRef.current) clearTimeout(pulseTimerRef.current);
       pulseTimerRef.current = setTimeout(() => setPulsingCardId(null), 700);
     }
+  };
+
+  const requestDeleteRole = (cardId: string) => {
+    if (!drawerOpen) setRoleToDeleteId(cardId);
+    else if (cardId !== openRoleId) openRole(cardId);
+    setShowDeleteRole(true);
   };
 
   const handleRowClick = (userId: string) => {
@@ -217,9 +217,9 @@ export function useRolesViewState() {
     addToast,
     removeToast,
     selectedRoleId,
-    setSelectedRoleId,
     drawerOpen,
-    setDrawerOpen,
+    closeRole,
+    requestDeleteRole,
     isFirstOpen,
     pulsingCardId,
     viewMode,

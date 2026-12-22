@@ -1,6 +1,7 @@
 import { T, getRoleColor, inputStyle } from "../../theme/tokens";
 import type { UserFormData } from "./addUserModalModel";
-import { FieldLabel, autofillInputStyle } from "./AddUserFieldHelpers";
+import { FieldLabel } from "./AddUserFieldHelpers";
+import { autofillInputStyle } from "./addUserFieldStyles";
 
 interface IProps {
   formData: UserFormData;

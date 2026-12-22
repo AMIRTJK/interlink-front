@@ -1,6 +1,7 @@
-import { IAdminUser } from "@entities/hr";
+import { IAdminUser, IRoleShort } from "@entities/hr";
 import { getEnvVar } from "@shared/config";
 import { buildFormData } from "@shared/lib";
+import type { IEmployeeFormValues } from "./formValues";
 
 export { applyPassportOcr } from "./passportOcr";
 
@@ -64,9 +65,9 @@ export const mapEmployeeToForm = (employee: IAdminUser) => {
       ? [String(employee.department.id)]
       : undefined;
 
-  const rawRoles = employee.roles || [];
+  const rawRoles: (IRoleShort | string)[] = employee.roles || [];
   const roles = rawRoles
-    .map((r: any) => (typeof r === "string" ? r : r?.name))
+    .map((r) => (typeof r === "string" ? r : r?.name))
     .filter(Boolean);
 
   return {
@@ -106,7 +107,7 @@ export const mapEmployeeToForm = (employee: IAdminUser) => {
   };
 };
 
-export const prepareEmployeePayload = (values: Record<string, unknown>) => {
+export const prepareEmployeePayload = (values: IEmployeeFormValues) => {
   const withCode = (v: unknown) => {
     const s = String(v || "").trim();
     if (!s) return undefined;
@@ -114,7 +115,7 @@ export const prepareEmployeePayload = (values: Record<string, unknown>) => {
   };
 
   const deptIds = Array.isArray(values.department_ids)
-    ? (values.department_ids as string[]).map(Number)
+    ? values.department_ids.map(Number)
     : undefined;
 
   return {
@@ -142,7 +143,7 @@ export const MAX_PHOTO_SIZE_MB = 5;
 export const buildEmployeeFormData = (payload: Record<string, unknown>): FormData =>
   buildFormData(payload);
 
-export const validateEmployee = (values: Record<string, any>, isEdit: boolean) => {
+export const validateEmployee = (values: IEmployeeFormValues, isEdit: boolean) => {
   const errs: Record<string, string> = {};
   if (!values.last_name) errs.last_name = "Введите фамилию";
   if (!values.first_name) errs.first_name = "Введите имя";

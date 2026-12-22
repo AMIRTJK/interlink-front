@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { Search, SlidersHorizontal, BarChart3, LayoutGrid, Table as TableIcon, Plus, X } from "lucide-react";
 import { If, Tooltip } from "@shared/ui";
 import { EmployeesFilter } from "./EmployeesFilter";
-import { IEmployeesFilters, TEmployeesView } from "./model";
+import { EMPTY_EMPLOYEES_FILTERS, IEmployeesFilters, TEmployeesView } from "./model";
 
 interface IProps {
   search: string;
@@ -15,13 +15,6 @@ interface IProps {
   onOpenAnalytics: () => void;
   onCreate: () => void;
 }
-
-const emptyFilters: IEmployeesFilters = {
-  status: "all",
-  department: "all",
-  salaryMin: "",
-  salaryMax: "",
-};
 
 export const EmployeesToolbar = ({
   search,
@@ -94,8 +87,8 @@ export const EmployeesToolbar = ({
                 setShowFilter(false);
               }}
               onReset={() => {
-                setDraft(emptyFilters);
-                onApplyFilters(emptyFilters);
+                setDraft(EMPTY_EMPLOYEES_FILTERS);
+                onApplyFilters(EMPTY_EMPLOYEES_FILTERS);
                 setShowFilter(false);
               }}
             />

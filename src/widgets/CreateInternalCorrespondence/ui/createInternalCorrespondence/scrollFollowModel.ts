@@ -1,6 +1,6 @@
 import type { RefObject } from "react";
 
-import type { PageOrientation } from "../../types";
+import type { PageOrientation } from "@entities/correspondence";
 
 // Рефы, общие для всех «пришвартованных» блоков: вертикальный скроллер
 // страницы, холст-опора (его верх — точка отсчёта) и липкая шапка редактора,

@@ -2,7 +2,7 @@ import { ReactNode, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
-import { useSettingsTheme } from "./settingsUi";
+import { useSettingsTheme } from "./useSettingsTheme";
 
 interface Props {
   isOpen: boolean;

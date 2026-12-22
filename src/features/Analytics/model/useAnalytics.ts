@@ -15,7 +15,7 @@ const mockData: IAnalyticsData = {
     const d = new Date();
     d.setDate(d.getDate() - (6 - i));
     return {
-      date: d.toISOString().split("T")[0],
+      date: d.toISOString().slice(0, 10),
       count: Math.floor(Math.random() * 10) + 1,
     };
   }),

@@ -1,5 +1,8 @@
 import type { TQuat, TVec3 } from "../model";
 
+/** Номера осей вектора: с ними обращение к TVec3 по индексу остаётся проверенным. */
+export const AXES = [0, 1, 2] as const;
+
 export const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x));
 
 /** Плавная ступень с нулевыми скоростью и ускорением на концах. */
@@ -61,13 +64,13 @@ export const rotationBetween = (from: TQuat, to: TQuat): TVec3 => {
   return [d[0] * k, d[1] * k, d[2] * k];
 };
 
-/** Матрица «тело → мир» по столбцам, как ждёт WebGL. */
-export const composeMatrix = (p: TVec3, q: TQuat, out: Float32Array) => {
+/** Матрица «тело → мир» по столбцам, как ждёт WebGL; s — равномерный масштаб тела. */
+export const composeMatrix = (p: TVec3, q: TQuat, out: Float32Array, s = 1) => {
   const [x, y, z, w] = q;
   out.set([
-    1 - 2 * (y * y + z * z), 2 * (x * y + z * w), 2 * (x * z - y * w), 0,
-    2 * (x * y - z * w), 1 - 2 * (x * x + z * z), 2 * (y * z + x * w), 0,
-    2 * (x * z + y * w), 2 * (y * z - x * w), 1 - 2 * (x * x + y * y), 0,
+    (1 - 2 * (y * y + z * z)) * s, 2 * (x * y + z * w) * s, 2 * (x * z - y * w) * s, 0,
+    2 * (x * y - z * w) * s, (1 - 2 * (x * x + z * z)) * s, 2 * (y * z + x * w) * s, 0,
+    2 * (x * z + y * w) * s, 2 * (y * z - x * w) * s, (1 - 2 * (x * x + y * y)) * s, 0,
     p[0], p[1], p[2], 1,
   ]);
   return out;
@@ -75,8 +78,8 @@ export const composeMatrix = (p: TVec3, q: TQuat, out: Float32Array) => {
 
 export const mulMatrix = (a: ArrayLike<number>, b: ArrayLike<number>) => {
   const r = new Float32Array(16);
+  const cell = (c: number, i: number, k: number) => (a[k * 4 + i] ?? 0) * (b[c * 4 + k] ?? 0);
   for (let c = 0; c < 4; c++)
-    for (let i = 0; i < 4; i++)
-      r[c * 4 + i] = a[i] * b[c * 4] + a[4 + i] * b[c * 4 + 1] + a[8 + i] * b[c * 4 + 2] + a[12 + i] * b[c * 4 + 3];
+    for (let i = 0; i < 4; i++) r[c * 4 + i] = cell(c, i, 0) + cell(c, i, 1) + cell(c, i, 2) + cell(c, i, 3);
   return r;
 };

@@ -70,13 +70,13 @@ export const useTabs = () => {
             : t
         );
 
-        const existingIndex = cleanedPrev.findIndex((tab) => tab.key === newTab.key);
-        
-        if (existingIndex >= 0) {
-          const current = cleanedPrev[existingIndex];
+        const current = cleanedPrev.find((tab) => tab.key === newTab.key);
+
+        if (current) {
           if (newTab.label && current.label !== newTab.label && !newTab.label.includes("[object Object]")) {
-            const updated = [...cleanedPrev];
-            updated[existingIndex] = { ...current, label: newTab.label };
+            const updated = cleanedPrev.map((tab) =>
+              tab === current ? { ...current, label: newTab.label } : tab,
+            );
             localStorage.setItem(TABS_STORAGE_KEY, JSON.stringify(updated, (k, v) => k === 'icon' ? undefined : v));
             window.dispatchEvent(new Event("tabs-update"));
             return updated;
@@ -108,11 +108,7 @@ export const useTabs = () => {
           currentPathInfo && 
           (currentPathInfo.pathname === key || currentPathInfo.pathname.startsWith(key + "/") || currentPathInfo.activeKey === key)
         ) {
-          if (newTabs.length > 0) {
-            navigate(newTabs[newTabs.length - 1].path);
-          } else {
-            navigate("/");
-          }
+          navigate(newTabs.at(-1)?.path ?? "/");
         }
 
         return newTabs;

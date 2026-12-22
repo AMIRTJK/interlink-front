@@ -86,22 +86,22 @@ export const useFileUpload = (activeFolderId: number | "all") => {
 
 			isBusyRef.current = true;
 
-			const items: IUploadingFile[] = valid.map((file) => {
+			const batch = valid.map((file) => {
 				nextIdRef.current += 1;
-				return {
+				const upload: IUploadingFile = {
 					id: `upload-${nextIdRef.current}`,
 					name: file.name,
 					size: file.size,
 					progress: null,
 				};
+				return { file, upload };
 			});
-			setUploads(items);
+			setUploads(batch.map(({ upload }) => upload));
 
 			// Ошибки показывает тостом сам useMutationQuery, здесь их только гасим,
 			// чтобы одна неудача не обрывала остальные загрузки пачки.
 			const results = await Promise.allSettled(
-				valid.map((file, index) => {
-					const { id } = items[index];
+				batch.map(({ file, upload: { id } }) => {
 					return mutateAsync({
 						formData: buildUploadFormData(file, activeFolderId),
 						onProgress: (percent) => setProgress(id, percent),

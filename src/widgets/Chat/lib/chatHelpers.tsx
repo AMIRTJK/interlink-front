@@ -31,7 +31,6 @@ export const GLASS_CARD =
 interface IAttachmentBubbleStyle {
   isImage: boolean;
   isMe: boolean;
-  isDark: boolean;
   isHovered?: boolean;
   isTargetHighlighted?: boolean;
 }
@@ -48,11 +47,10 @@ interface IAttachmentBubbleStyle {
 export const getAttachmentBubbleStyle = ({
   isImage,
   isMe,
-  isDark,
   isHovered = false,
   isTargetHighlighted,
 }: IAttachmentBubbleStyle): React.CSSProperties => {
-  const glow = getHoverGlow({ isDark, isHovered, isMe, isTargetHighlighted });
+  const glow = getHoverGlow({ isHovered, isMe, isTargetHighlighted });
   const baseBg = isMe ? "var(--th-bubble-out-bg)" : "var(--th-bubble-in-bg)";
 
   if (isTargetHighlighted) {

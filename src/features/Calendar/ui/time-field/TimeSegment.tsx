@@ -42,7 +42,7 @@ export const TimeSegment = ({
 
   const typed = query ?? seed;
   const options = filterSegmentOptions(typed ?? "", segment);
-  const fallbackOption = !typed && options.includes(value) ? value : options[0];
+  const fallbackOption = !typed && options.includes(value) ? value : (options[0] ?? value);
   const highlighted = activeOption && options.includes(activeOption) ? activeOption : fallbackOption;
   const listId = id ? `${id}-${segment}-list` : undefined;
 
@@ -94,7 +94,7 @@ export const TimeSegment = ({
   const moveActive = (step: number) => {
     setIsOpen(true);
     const index = options.indexOf(highlighted);
-    setActiveOption(options[(index + step + options.length) % options.length]);
+    setActiveOption(options[(index + step + options.length) % options.length] ?? null);
   };
 
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {

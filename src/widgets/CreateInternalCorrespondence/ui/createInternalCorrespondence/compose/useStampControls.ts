@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 
-import { SPACER_ATTR, STAMP_ATTR } from "../../../lib/constants";
+import { STAMP_ATTR } from "@entities/correspondence";
+import { SPACER_ATTR } from "../../../lib/constants";
 import { snapCaretOutOfPageGap } from "../editorClickCaret";
 import {
   DS_STAMP_DEFAULT_HEIGHT,

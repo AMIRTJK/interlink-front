@@ -3,6 +3,7 @@ import { MoreHorizontal, FileType } from "lucide-react";
 import { ActionsMenu, If, Tooltip } from "@shared/ui";
 import { cn } from "@shared/lib";
 import { PeopleViewer } from "../PeopleViewer";
+import type { IDocumentViewProps } from "./registryLayoutModel";
 import { HighlightOverlay } from "./HighlightOverlay";
 import { getLinkTypeInfo } from "./letterLinkType";
 import { getBadgeStyles } from "./badgeStyles";
@@ -13,12 +14,11 @@ import { isLetterUnread, getSubjectTone, UNREAD_BORDER_CLASS } from "./unreadLet
 export const DocumentCard = ({
   data,
   statusData,
-  _index,
   onClick,
   activeStatusData,
   fieldConfig,
   isHighlighted,
-}: any) => {
+}: IDocumentViewProps) => {
   // Получаем действия (меню) для этой записи
   const actionItems = fieldConfig?.getActions
     ? fieldConfig.getActions(data)
@@ -151,7 +151,7 @@ export const DocumentCard = ({
         {/* DYNAMIC BADGES */}
         {fieldConfig?.badges && fieldConfig.badges.length > 0 && (
           <div className="pt-3 border-t border-gray-100 dark:border-th-high flex gap-2">
-            {fieldConfig.badges.map((badge: any) => {
+            {fieldConfig.badges.map((badge) => {
               const style = getBadgeStyles(badge.color);
               return (
                 <div
@@ -176,7 +176,7 @@ export const DocumentCard = ({
         {/* PEOPLE COLUMNS (списки пользователей с окном по клику) */}
         {fieldConfig?.people && fieldConfig.people.length > 0 && (
           <div className="pt-3 mt-1 border-t border-gray-100 dark:border-th-high flex gap-2">
-            {fieldConfig.people.map((col: any) => (
+            {fieldConfig.people.map((col) => (
               <div key={col.key} className="flex-1 min-w-0">
                 <div className="flex items-center gap-1 mb-0.5 text-gray-400 dark:text-slate-500">
                   {col.icon}

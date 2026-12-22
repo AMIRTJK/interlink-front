@@ -1,9 +1,14 @@
 import React, { useState } from "react";
 import { Search, Loader2, UserPlus } from "lucide-react";
-import { cn, useDebouncedCallback, useGetQuery } from "@shared/lib";
+import {
+  cn,
+  getInitials,
+  useDebouncedCallback,
+  useGetQuery,
+} from "@shared/lib";
 import { ApiRoutes } from "@shared/api";
 import { If } from "@shared/ui";
-import { IVisorUser, getVisorInitials, normalizeVisors } from "./model";
+import { IVisorUser, INITIALS_OPTIONS, normalizeVisors } from "./model";
 
 const CANDIDATES_PER_PAGE = 20;
 
@@ -97,7 +102,7 @@ export const VisorCandidatePicker: React.FC<IProps> = ({
               )}
             >
               <span className="w-8 h-8 rounded-full bg-th-accent-50 text-th-accent-600 border border-th-accent-100 flex items-center justify-center text-[11px] font-bold flex-shrink-0 dark:bg-th-accent-900/35 dark:text-th-accent-400 dark:border-th-accent-800/50">
-                {getVisorInitials(candidate.full_name)}
+                {getInitials(candidate.full_name, INITIALS_OPTIONS)}
               </span>
               <span className="flex-1 min-w-0">
                 <span className="block text-xs font-semibold text-slate-900 truncate dark:text-slate-100">

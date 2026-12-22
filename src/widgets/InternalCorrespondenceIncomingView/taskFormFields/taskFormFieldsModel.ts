@@ -19,32 +19,23 @@ export const AVATAR_COLORS = [
   "bg-th-accent-50 text-th-accent-600 border-th-accent-100 dark:bg-th-accent-900/35 dark:text-th-accent-400 dark:border-th-accent-800/50",
 ];
 
-export const getInitials = (fullName: string) => {
-  if (!fullName) return "??";
-  const parts = fullName.trim().split(/\s+/);
-  if (parts.length >= 2) {
-    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
-  }
-  return parts[0].slice(0, 2).toUpperCase();
-};
-
 export const priorityConfig: Record<
   PriorityLevel,
   { label: string; activeClass: string; inactiveClass: string }
 > = {
   low: {
     label: "Низкий",
-    activeClass: "bg-emerald-500 text-white border-emerald-500",
+    activeClass: "bg-emerald-500 text-white",
     inactiveClass: "border-slate-200 text-slate-500 hover:border-emerald-300",
   },
   medium: {
     label: "Средний",
-    activeClass: "bg-amber-500 text-white border-amber-500",
+    activeClass: "bg-amber-500 text-white",
     inactiveClass: "border-slate-200 text-slate-500 hover:border-amber-300",
   },
   high: {
     label: "Высокий",
-    activeClass: "bg-rose-500 text-white border-rose-500",
+    activeClass: "bg-rose-500 text-white",
     inactiveClass: "border-slate-200 text-slate-500 hover:border-rose-300",
   },
 };

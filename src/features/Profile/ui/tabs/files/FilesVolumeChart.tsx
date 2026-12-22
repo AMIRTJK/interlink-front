@@ -29,8 +29,8 @@ const FilesVolumeTooltip = ({
 	label?: string;
 	payload?: { value?: number; name?: string; color?: string; payload?: { count?: number; sizeHuman?: string } }[];
 }) => {
-	if (!active || !payload?.length) return null;
-	const item = payload[0];
+	const item = payload?.[0];
+	if (!active || !item) return null;
 	const title = label || item.name || "";
 	const dotColor = item.color || "var(--th-accent-500)";
 	return (
@@ -60,12 +60,10 @@ const formatMonthLabel = (mStr?: string): string => {
 	if (!mStr || typeof mStr !== "string") {
 		return "";
 	}
-	const parts = mStr.split("-");
-	if (parts.length === 2) {
-		const monthIdx = parseInt(parts[1], 10) - 1;
-		return MONTHS[monthIdx] ? `${MONTHS[monthIdx]} '${parts[0].slice(-2)}` : mStr;
-	}
-	return mStr;
+	const [year, month, ...rest] = mStr.split("-");
+	if (year === undefined || month === undefined || rest.length > 0) return mStr;
+	const monthName = MONTHS[parseInt(month, 10) - 1];
+	return monthName ? `${monthName} '${year.slice(-2)}` : mStr;
 };
 
 interface IProps {

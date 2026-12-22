@@ -4,6 +4,7 @@ import type { Location } from "react-router-dom";
 import {
   buildApprovalVersionWarning,
   extractApprovalVersionSummary,
+  isSameVersionNumber,
 } from "@entities/correspondence";
 
 import type { TDocumentData } from "./useDocumentData";
@@ -38,24 +39,12 @@ const resolveNavTargetVersionId = (
   allVersions: TDocumentData["allVersions"],
 ): string | number | null => {
   if (!navState?.openVersions) return null;
-  if (navState.targetVersionId) {
-    return Number(navState.targetVersionId);
-  }
-  if (navState.targetVersionNum && allVersions.length > 0) {
-    const found = allVersions.find((v) => {
-      const candidate = v as {
-        id: string | number;
-        version?: string | number;
-        number?: string | number;
-      };
-      return (
-        String(candidate.version || candidate.number) ===
-        String(navState.targetVersionNum)
-      );
-    });
-    if (found) return found.id;
-  }
-  return null;
+  const { targetVersionId, targetVersionNum } = navState;
+  const target =
+    (targetVersionId &&
+      allVersions.find((v) => String(v.id) === String(targetVersionId))) ||
+    allVersions.find((v) => isSameVersionNumber(v.versionNumber, targetVersionNum));
+  return target?.id ?? null;
 };
 
 /**
@@ -77,29 +66,17 @@ export const useActiveVersion = ({
   setAttachmentsOpen,
   setCommentsOpen,
 }: TParams) => {
-  const navState = location.state as INavVersionsState | undefined;
+  const navTargetVersionId = resolveNavTargetVersionId(
+    location.state as INavVersionsState | undefined,
+    allVersions,
+  );
   const initialActiveVersion =
-    resolveNavTargetVersionId(navState, allVersions) ??
+    navTargetVersionId ??
     (signedVersionId ||
-      (allVersions.length > 0 ? allVersions[allVersions.length - 1].id : null));
+      (allVersions[allVersions.length - 1]?.id ?? null));
   const [activeVersionId, setActiveVersionId] = useState<
     string | number | null
   >(initialActiveVersion);
-  const [prevNavSync, setPrevNavSync] = useState({
-    locationState: location.state,
-    allVersions,
-  });
-
-  if (
-    prevNavSync.locationState !== location.state ||
-    prevNavSync.allVersions !== allVersions
-  ) {
-    setPrevNavSync({ locationState: location.state, allVersions });
-    const targetVersionId = resolveNavTargetVersionId(navState, allVersions);
-    if (targetVersionId !== null) {
-      setActiveVersionId(targetVersionId);
-    }
-  }
 
   const latestVersion = useMemo(
     () => (allVersions.length > 0 ? allVersions[allVersions.length - 1] : null),
@@ -118,7 +95,7 @@ export const useActiveVersion = ({
 
   const activeVersion = useMemo(
     () =>
-      allVersions.find((v: any) => v.id === activeVersionId) ||
+      allVersions.find((v) => v.id === activeVersionId) ||
       signedVersionObj ||
       latestVersion ||
       null,
@@ -179,6 +156,7 @@ export const useActiveVersion = ({
   ]);
 
   return {
+    navTargetVersionId,
     activeVersionId,
     setActiveVersionId,
     latestVersion,

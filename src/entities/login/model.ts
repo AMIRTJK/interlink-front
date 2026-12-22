@@ -1,4 +1,4 @@
-import type { IPassportOcrData } from "@entities/hr";
+import type { IPassportOcrData } from "@shared/types";
 
 export interface ILoginRequest {
 	phone: string;
@@ -16,6 +16,9 @@ export interface IUser {
 	organization_id?: number | string;
 	inn?: string;
 	birth_date?: string | null;
+	birthday?: string | null;
+	work_email?: string | null;
+	work_phone?: string | null;
 	gender?: string | null;
 	address?: string | null;
 	// Паспортные и OCR-данные — теперь доступны в GET /api/v1/auth/me

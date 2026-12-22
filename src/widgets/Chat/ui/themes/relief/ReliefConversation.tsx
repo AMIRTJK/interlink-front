@@ -25,7 +25,6 @@ export const ReliefConversation = ({
 }: IProps) => {
   const {
     t,
-    isDark,
     activeContact,
     activeConversationId,
     topics,
@@ -62,7 +61,8 @@ export const ReliefConversation = ({
   // тредов в системе нет, а поднимать нужно то, где разговор ещё идёт.
   const latestThreadMsgId = useMemo(() => {
     for (let i = messages.length - 1; i >= 0; i -= 1) {
-      if ((messages[i].threadCount ?? 0) > 0) return messages[i].id;
+      const message = messages[i];
+      if (message && (message.threadCount ?? 0) > 0) return message.id;
     }
     return null;
   }, [messages]);
@@ -138,7 +138,6 @@ export const ReliefConversation = ({
             onSend={handleSend}
             canSend={!!activeConversationId}
             hasPendingFiles={pendingFiles.length > 0}
-            isDark={isDark}
             t={t}
             fileInputRef={fileInputRef}
             onFileChange={handleFileChange}

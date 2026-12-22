@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Paperclip, X, Eye, Download, FileText, AlertCircle } from "lucide-react";
 import { cn } from "@shared/lib";
 import { If, Tooltip } from "@shared/ui";
-import type { AttachedFile } from "@widgets/CreateInternalCorrespondence";
+import type { AttachedFile } from "@entities/correspondence";
 
 interface IProps {
   isOpen: boolean;
@@ -45,9 +45,11 @@ export const AttachmentsPanel: React.FC<IProps> = ({
           <motion.button
             onClick={isOpen ? onClose : onOpen}
             className={cn(
-              "bg-white border border-slate-200 shadow-md px-2 py-3 h-[160px] cursor-pointer flex flex-col items-center gap-1.5 select-none transition-all duration-200 dark:bg-th-raised dark:border-th-high",
+              "border border-slate-200 shadow-md px-2 py-3 h-[160px] cursor-pointer flex flex-col items-center gap-1.5 select-none transition-all duration-200 dark:border-th-high",
               openLeft ? "border-r-0 rounded-l-xl" : "border-l-0 rounded-r-xl",
-              isOpen ? "bg-slate-50 dark:bg-th-base" : "hover:bg-slate-50 dark:hover:bg-th-high",
+              isOpen
+                ? "bg-slate-50 dark:bg-th-base"
+                : "bg-white hover:bg-slate-50 dark:bg-th-raised dark:hover:bg-th-high",
             )}
             aria-label="Вложения"
           >

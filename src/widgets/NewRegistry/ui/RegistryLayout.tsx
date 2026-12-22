@@ -1,4 +1,3 @@
-import "./style.css";
 
 import React, { useState, useEffect, useRef } from "react";
 import dayjs from "dayjs";
@@ -19,14 +18,6 @@ import { DocumentRows } from "./registryLayout/DocumentRows";
 import { FilterDrawer } from "./registryLayout/FilterDrawer";
 import { Pagination } from "./registryLayout/Pagination";
 
-export {
-  getLetterStatusBadge,
-  getEffectiveStatusData,
-} from "./registryLayout/letterStatus";
-export { SectionHeader } from "./registryLayout/SectionHeader";
-export { DocumentCard } from "./registryLayout/DocumentCard";
-export { DocumentListItem } from "./registryLayout/DocumentListItem";
-
 dayjs.locale("ru");
 
 export const RegistryLayout = ({
@@ -45,7 +36,6 @@ export const RegistryLayout = ({
   currentFilters,
   statusConfig,
   fieldConfig,
-  breadcrumbs,
 }: RegistryLayoutProps) => {
   const [viewMode, setViewMode] = useState<ViewMode>(() => {
     const savedMode = tokenControl.getViewMode();
@@ -151,7 +141,7 @@ export const RegistryLayout = ({
 
       <AnimatePresence mode="wait">
         <motion.div
-          key={activeTabId + currentPage}
+          key={`${activeTabId ?? ""}-${currentPage}`}
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -20 }}
@@ -163,7 +153,7 @@ export const RegistryLayout = ({
           <div className="flex-1 min-h-0 pr-1 m-0">
             <AnimatePresence mode="wait">
               <motion.div
-                key={viewMode + activeTabId + currentPage}
+                key={`${viewMode}-${activeTabId ?? ""}-${currentPage}`}
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}

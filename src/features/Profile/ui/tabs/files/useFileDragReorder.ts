@@ -28,12 +28,13 @@ export const useFileDragReorder = (
 
 		const updated = [...files];
 		const [moved] = updated.splice(draggedIndex, 1);
-		updated.splice(targetIndex, 0, moved);
+		// Список мог сократиться, пока карточку тащили: переставлять уже нечего.
+		if (moved) updated.splice(targetIndex, 0, moved);
 
 		setDraggedIndex(null);
 		setDragOverIndex(null);
 
-		if (onReorderFiles) {
+		if (moved && onReorderFiles) {
 			onReorderFiles(updated.map((f) => f.id));
 		}
 	};

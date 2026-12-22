@@ -59,17 +59,11 @@ export const EmployeesWidget: React.FC = () => {
     <div className="space-y-4">
       <EmployeesToolbar
         search={search}
-        onSearch={(v) => {
-          setSearch(v);
-          setPage(1);
-        }}
+        onSearch={setSearch}
         view={view}
         onView={setView}
         filters={filters}
-        onApplyFilters={(f) => {
-          setFilters(f);
-          setPage(1);
-        }}
+        onApplyFilters={setFilters}
         departments={departments}
         onOpenAnalytics={() => setShowAnalytics(true)}
         onCreate={openCreate}
@@ -109,10 +103,7 @@ export const EmployeesWidget: React.FC = () => {
               <PageSizeSelect
                 value={pageSize}
                 options={PAGE_SIZE_OPTIONS}
-                onChange={(size) => {
-                  setPageSize(size);
-                  setPage(1);
-                }}
+                onChange={setPageSize}
               />
             </div>
           </div>
@@ -120,7 +111,7 @@ export const EmployeesWidget: React.FC = () => {
             <div className="flex items-center gap-1">
               <button
                 type="button"
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                onClick={() => setPage(safePage - 1)}
                 disabled={safePage === 1}
                 aria-label="Предыдущая страница"
                 className="p-2 rounded-lg border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-all dark:border-th-high dark:bg-th-raised dark:text-slate-400 dark:hover:bg-th-high"
@@ -146,7 +137,7 @@ export const EmployeesWidget: React.FC = () => {
               })}
               <button
                 type="button"
-                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                onClick={() => setPage(safePage + 1)}
                 disabled={safePage === totalPages}
                 aria-label="Следующая страница"
                 className="p-2 rounded-lg border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-all dark:border-th-high dark:bg-th-raised dark:text-slate-400 dark:hover:bg-th-high"

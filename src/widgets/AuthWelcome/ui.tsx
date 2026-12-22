@@ -10,7 +10,7 @@ import {
   WELCOME_TIMEOUT_MS,
 } from "@shared/config";
 import { If, Logo } from "@shared/ui";
-import { THEMES } from "@shared/config";
+import { getThemeInfo } from "@shared/config";
 import { useDesignSettings } from "@shared/lib";
 import { resolveUserName, useProfileWarmup, useReducedMotion } from "./lib";
 import { TWarmupImport } from "./model";
@@ -48,7 +48,7 @@ export const AuthWelcome = ({ warmupImports }: IProps) => {
 
   const target =
     (location.state as { to?: string } | null)?.to || AppRoutes.PROFILE;
-  const theme = THEMES[currentTheme] || THEMES.emerald;
+  const theme = getThemeInfo(currentTheme);
 
   const leave = useCallback(() => setIsManualLeaving(true), []);
 

@@ -2,7 +2,6 @@ import { useState, useMemo, useCallback, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Form } from "antd";
 import { useGetQuery } from "@shared/lib";
-import { useQueryClient } from "@tanstack/react-query";
 import { ApiRoutes } from "@shared/api";
 import { buildMenuTree } from "../lib/buildMenuTree";
 import {
@@ -125,9 +124,6 @@ export const useModuleSidebar = () => {
       }),
     [counts, mailboxBadges, isInternal, foldersData],
   );
-
-  const queryClient = useQueryClient();
-
 
   const finalMenuItems = useMemo(
     () =>

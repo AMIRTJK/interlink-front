@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Tooltip } from "@shared/ui";
-import { AppRoutes } from "@shared/config/AppRoutes";
+import { AppRoutes, getThemeInfo } from "@shared/config";
 import {
   User,
   Mail,
@@ -10,7 +10,6 @@ import {
   ClipboardList,
   MessageSquare,
 } from "lucide-react";
-import { THEMES } from "../designSettings";
 import { useDesignSettings } from "@shared/lib";
 import type { MenuItem } from "./lib";
 
@@ -31,7 +30,7 @@ export const ModuleMenuHeader = ({
 }: IHeaderNavProps) => {
   const { currentTheme } = useDesignSettings();
   const activeGradient =
-    THEMES[currentTheme]?.gradient || THEMES.emerald.gradient;
+    getThemeInfo(currentTheme).gradient;
 
   const headerIcon: Record<string, ReactNode> = {
     [AppRoutes.PROFILE]: <User size={18} />,

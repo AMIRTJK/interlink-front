@@ -58,7 +58,7 @@ export const TaskAssigneeCell = ({ task }: IProps) => (
 					</div>
 					<div className="flex flex-col leading-tight min-w-0">
 						<span className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate max-w-[180px]">
-							{`${task.assignees[0].name.split(" ")[0]} +${task.assignees.length - 1}`}
+							{`${task.assignees[0]?.name.split(" ")[0] ?? ""} +${task.assignees.length - 1}`}
 						</span>
 						<span className="text-[10px] text-slate-400 font-medium truncate max-w-[180px]">
 							{formatAssigneesCount(task.assignees.length)}

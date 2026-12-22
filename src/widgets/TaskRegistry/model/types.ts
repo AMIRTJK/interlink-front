@@ -81,6 +81,13 @@ export interface BatchRow {
 	assigneeIds?: string[];
 }
 
+/** Правка одного поля строки протокола. */
+export type TUpdateBatchRow = <K extends keyof BatchRow>(
+	id: number,
+	field: K,
+	value: BatchRow[K],
+) => void;
+
 /** Подпункт строки протокола. */
 export interface SubRow {
 	id: number;

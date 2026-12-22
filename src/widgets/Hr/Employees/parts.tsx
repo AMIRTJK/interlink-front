@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { ScrollText, FileText, ClipboardList, Shield } from "lucide-react";
-import { IEmployee, initials, statusMeta } from "./model";
+import { getInitials } from "@shared/lib";
+import { IEmployee, statusMeta } from "./model";
 
 export const Avatar = ({
   e,
@@ -30,7 +31,7 @@ export const Avatar = ({
       className={`${rounded} bg-th-accent-100 text-th-accent-700 font-bold flex items-center justify-center flex-shrink-0 text-xs`}
       style={{ width: size, height: size }}
     >
-      {initials(e.fullName)}
+      {getInitials(e.fullName)}
     </div>
   );
 };

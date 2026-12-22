@@ -4,10 +4,11 @@ import "./style.css";
 import { Button, If, UniversalTable } from "@shared/ui";
 import AddIcon from "../../../assets/icons/add-icon.svg";
 import { useRegistryColumns, getRegistryFilters } from "../lib";
+import type { IRegistryRow } from "../lib/registryRow";
 import { ApiRoutes } from "@shared/api";
 import { StatusTabs } from "@features/StatusTabs";
-import { BookModal } from "@widgets/BookModal";
-import { MoveToFolderModal } from "@widgets/NewRegistry";
+import { BookModal } from "@features/BookModal";
+import { MoveToFolderModal } from "@features/MoveToFolderModal";
 import { CorrespondenceResponse } from "@entities/correspondence";
 import { useRegistryTableState } from "./registryTable/useRegistryTableState";
 import { ExpandedRowDetails } from "./registryTable/ExpandedRowDetails";
@@ -60,6 +61,7 @@ export const RegistryTable = <T extends Record<string, unknown>>({
     customTabs,
     showTabs,
     tabCounts,
+    openFolderId,
     showCreateButton,
     handleCreate,
     isAllowed,
@@ -113,7 +115,7 @@ export const RegistryTable = <T extends Record<string, unknown>>({
           />
         </div>
         <div className={`${isAllowed ? "block! px-2!" : "hidden!"}`}>
-          <UniversalTable
+          <UniversalTable<IRegistryRow>
             url={currentUrl}
             filters={filters}
             columns={columns}
@@ -132,10 +134,10 @@ export const RegistryTable = <T extends Record<string, unknown>>({
               return "";
             }}
             direction={1}
-            autoFilter={true}
             queryParams={{
               ...(extraParams as Record<string, unknown>),
               ...(showTabs ? { status: currentTab } : {}),
+              ...(openFolderId ? { folder_id: openFolderId } : {}),
             }}
             scroll={{}}
             showSizeChanger={false}

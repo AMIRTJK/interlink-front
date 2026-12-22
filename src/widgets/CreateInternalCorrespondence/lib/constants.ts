@@ -113,7 +113,7 @@ export const LETTER_TYPE_DESC: Record<string, string> = {
   Мактуб: "Письмо",
 };
 
-export const IMPORTANCE_OPTIONS: {
+interface IImportanceStyle {
   value: ImportanceLevel;
   label: string;
   desc: string;
@@ -121,7 +121,13 @@ export const IMPORTANCE_OPTIONS: {
   badgeBg: string;
   badgeBorder: string;
   badgeText: string;
-}[] = [
+}
+
+export const IMPORTANCE_OPTIONS: [
+  IImportanceStyle,
+  IImportanceStyle,
+  IImportanceStyle,
+] = [
   {
     value: "high",
     label: "Высокая важность",
@@ -277,7 +283,6 @@ export const OUTBOX_STATUS_STYLE: Record<Status, string> = {
 export const SPACER_ATTR = "data-page-spacer"; // невидимая распорка на границе страниц
 export const AUTOSPLIT_ATTR = "data-page-split"; // части одного блока, разрезанного по высоте
 export const PAGE_BREAK_ATTR = "data-page-break"; // ручной разрыв страницы (кнопка «Новая страница»)
-export const STAMP_ATTR = "data-signature-stamp"; // печать ЭЦП (вне потока, не трогаем)
 
 // ===== Тело документа =====
 // Базовый кегль холста: размер, которым рисуется текст без собственного

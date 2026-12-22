@@ -25,7 +25,6 @@ interface IProps {
 
 export const ChatOverlays = ({ state }: IProps) => {
   const {
-    isDark,
     t,
     labels,
     activeContact,
@@ -133,7 +132,6 @@ export const ChatOverlays = ({ state }: IProps) => {
                 )
               }
               isCreating={isCreatingDirect}
-              isDark={isDark}
               labels={labels}
               title={t.newMessage}
               searchPlaceholder={t.searchContacts}
@@ -154,7 +152,6 @@ export const ChatOverlays = ({ state }: IProps) => {
                 setShowGroupModal(false);
               }}
               isCreating={isCreatingGroup}
-              isDark={isDark}
               labels={labels}
               t={t}
             />
@@ -168,7 +165,6 @@ export const ChatOverlays = ({ state }: IProps) => {
             <ForwardModal
               message={forwardingMsg}
               contacts={contacts}
-              isDark={isDark}
               t={t}
               onForwardSend={handleForwardSend}
               onClose={() => setForwardingMsg(null)}
@@ -200,7 +196,6 @@ export const ChatOverlays = ({ state }: IProps) => {
               onDeleteForMe={handleDeleteForMe}
               onDeleteForEveryone={handleDeleteForEveryone}
               onCancel={() => setDeletingMsgId(null)}
-              isDark={isDark}
               title={t.deleteMessage}
               subtitle={t.cannotBeUndone}
               deleteForMeLabel={t.deleteForMe}
@@ -222,7 +217,6 @@ export const ChatOverlays = ({ state }: IProps) => {
               contactName={activeContact.name}
               onDeleteForMe={handleDeleteConversation}
               onCancel={() => setShowDeleteConversation(false)}
-              isDark={isDark}
               title={t.deleteConversationTitle}
               descPrefix={t.deleteConversationDesc}
               deleteForMeLabel={t.deleteConversationForMe}

@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from "framer-motion";
 
-import { cn } from "../../../lib/utils";
+import { cn } from "@shared/lib";
 import type { RecipientOption } from "../../../types";
 
 const MAX_VISIBLE_USERS = 15;

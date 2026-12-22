@@ -8,7 +8,7 @@ import { IProps } from "./model";
 import { renderPaginationItem } from "./customItemRender";
 import { useUniversalTableState } from "./useUniversalTableState";
 
-export function UniversalTable<RecordType = any, ResponseType = any>(
+export function UniversalTable<RecordType, ResponseType = unknown>(
   props: IProps<RecordType, ResponseType>
 ) {
   const {
@@ -80,8 +80,7 @@ export function UniversalTable<RecordType = any, ResponseType = any>(
           pageSizeOptions: [10, 20, 50, 100],
           showSizeChanger: props.showSizeChanger ?? true,
           onChange(page, pageSize) {
-            setParams("page", page);
-            setParams("per_page", pageSize);
+            setParams({ page, per_page: pageSize });
           },
           itemRender: (current, type, originalElement) =>
             renderPaginationItem(current, type, originalElement, customPagination),

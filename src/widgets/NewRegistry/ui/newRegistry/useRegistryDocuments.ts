@@ -1,5 +1,7 @@
 import { useMemo, useState } from "react";
 import { sortCorrespondenceById, useGetQuery } from "@shared/lib";
+import type { IRegistryLetter } from "../../lib/letter";
+import type { IRegistryMeta } from "../registryLayout/registryLayoutModel";
 
 interface IParams {
   url: string;
@@ -29,13 +31,13 @@ export const useRegistryDocuments = ({ url, params, scope }: IParams) => {
 
   const documents = useMemo(
     () =>
-      sortCorrespondenceById(
+      sortCorrespondenceById<IRegistryLetter>(
         responseData?.data?.data || responseData?.data || [],
       ),
     [responseData],
   );
   // Laravel часто вкладывает мета-данные в объект meta
-  const meta = useMemo(
+  const meta = useMemo<IRegistryMeta>(
     () => responseData?.data?.meta || responseData?.data || {},
     [responseData],
   );

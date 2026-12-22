@@ -2,8 +2,8 @@ import { useState, useEffect, useMemo, type RefObject } from "react";
 import {
   mapServerAttachment,
   type AttachedFile,
-} from "@widgets/CreateInternalCorrespondence";
-import { paginateHtml } from "../lib";
+  paginateHtml,
+} from "@entities/correspondence";
 import {
   PreviewApprover,
   IncomingPreviewModalProps,
@@ -57,7 +57,7 @@ export function useIncomingPreviewState(
   }, [zoomedStampSrc]);
 
   const mappedAttachments: AttachedFile[] = useMemo(
-    () => (attachments || []).map((att: any) => mapServerAttachment(att, correspondenceId)),
+    () => (attachments || []).map((att) => mapServerAttachment(att, correspondenceId)),
     [attachments, correspondenceId]
   );
 

@@ -29,9 +29,9 @@ const isSameHeadings = (a: HeadingItem[], b: HeadingItem[]) =>
   a.length === b.length &&
   a.every(
     (item, i) =>
-      item.level === b[i].level &&
-      item.text === b[i].text &&
-      item.top === b[i].top,
+      item.level === b[i]?.level &&
+      item.text === b[i]?.text &&
+      item.top === b[i]?.top,
   );
 
 interface IProps {
@@ -126,7 +126,8 @@ export const NavigationPane = ({
     headings.forEach((h, i) => {
       if (!collapsed.has(i)) return;
       for (let k = i + 1; k < headings.length; k++) {
-        if (headings[k].level <= h.level) break;
+        const nested = headings[k];
+        if (!nested || nested.level <= h.level) break;
         hidden.add(k);
       }
     });
@@ -134,8 +135,11 @@ export const NavigationPane = ({
   }, [headings, collapsed]);
 
   const hasChildren = useCallback(
-    (i: number) =>
-      i + 1 < headings.length && headings[i + 1].level > headings[i].level,
+    (i: number) => {
+      const heading = headings[i];
+      const next = headings[i + 1];
+      return !!heading && !!next && next.level > heading.level;
+    },
     [headings],
   );
 

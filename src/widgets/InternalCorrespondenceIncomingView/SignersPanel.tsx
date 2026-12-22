@@ -1,13 +1,14 @@
 import React, { useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
-import { cn } from "@shared/lib";
-import { normalizeSignatures } from "@widgets/CreateInternalCorrespondence";
+import { cn, getInitials } from "@shared/lib";
 import {
-  DocSignerItem,
-  GRADIENTS,
-  getInitials,
-} from "./signersPanel/signersPanelModel";
+  normalizeSignatures,
+  type ICorrespondencePerson,
+  type ICorrespondenceSignature,
+} from "@entities/correspondence";
+import { DocSignerItem, GRADIENTS } from "./signersPanel/signersPanelModel";
+import { INITIALS_OPTIONS } from "./model";
 import { SignerCard } from "./signersPanel/SignerCard";
 import { SignersPanelHistory } from "./signersPanel/SignersPanelHistory";
 
@@ -22,7 +23,7 @@ export const SignersPanel = ({
   hideTab?: boolean;
   onOpen: () => void;
   onClose: () => void;
-  signatures?: any[];
+  signatures?: ICorrespondenceSignature[];
 }) => {
   const normalizedSignatures = useMemo(
     () => normalizeSignatures(signatures),
@@ -30,10 +31,10 @@ export const SignersPanel = ({
   );
 
   const items: DocSignerItem[] = normalizedSignatures.map(
-    (sig: any, idx: number) => {
-    const user = sig.user || sig.approver || {};
-    const initials = getInitials(user.full_name || "");
-    const grad = GRADIENTS[idx % GRADIENTS.length];
+    (sig, idx) => {
+    const user: Partial<ICorrespondencePerson> = sig.user || sig.approver || {};
+    const initials = getInitials(user.full_name, INITIALS_OPTIONS);
+    const grad = GRADIENTS[idx % GRADIENTS.length] ?? GRADIENTS[0];
     const isSigned = sig.status === "signed";
 
     let signedDateStr = "";
@@ -63,8 +64,8 @@ export const SignersPanel = ({
   });
 
   const historyEvents = normalizedSignatures
-    .filter((sig: any) => sig.status === "signed")
-    .map((sig: any, idx: number) => {
+    .filter((sig) => sig.status === "signed")
+    .map((sig, idx) => {
       const name = (sig.user || sig.approver)?.full_name || "Сотрудник";
       const dateVal = sig.signed_at || sig.updated_at;
       let dateStr = "";
@@ -93,8 +94,10 @@ export const SignersPanel = ({
             whileHover={{ scale: 1.02 }}
             transition={{ type: "spring", stiffness: 300, damping: 24 }}
             className={cn(
-              "bg-white border border-slate-200 border-l-0 rounded-r-xl shadow-md px-2 py-3 h-[160px] cursor-pointer flex flex-col items-center gap-1.5 select-none transition-all duration-200 dark:bg-th-raised dark:border-th-high",
-              isOpen ? "bg-slate-50 dark:bg-th-base" : "hover:bg-slate-50 dark:hover:bg-th-high"
+              "border border-slate-200 border-l-0 rounded-r-xl shadow-md px-2 py-3 h-[160px] cursor-pointer flex flex-col items-center gap-1.5 select-none transition-all duration-200 dark:border-th-high",
+              isOpen
+                ? "bg-slate-50 dark:bg-th-base"
+                : "bg-white hover:bg-slate-50 dark:bg-th-raised dark:hover:bg-th-high"
             )}
             aria-label="Подписывающий"
           >

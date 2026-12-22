@@ -1,10 +1,17 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Key } from "react";
-import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { useGetQuery } from "@shared/lib";
+import { useLocation, useNavigate } from "react-router-dom";
+import { pickUrlOption, useDynamicSearchParams, useGetQuery } from "@shared/lib";
 import { ApiRoutes } from "@shared/api";
 import { AppRoutes } from "@shared/config";
-import { CorrespondenceResponse } from "@entities/correspondence";
+import {
+  CorrespondenceResponse,
+  CorrespondenseStatus,
+} from "@entities/correspondence";
+import type { IFolder } from "@features/MoveToFolderModal";
+
+/** Вкладка статуса в адресе. Не `status`: так называется фильтр таблицы. */
+const TAB_PARAM = "tab";
 
 interface IParams {
   type: string;
@@ -30,15 +37,23 @@ export const useRegistryTableState = ({ type, extraParams }: IParams) => {
   const shouldOpenBookModal = Boolean(locationState?.openBookModal);
   const savedCorrespondenceId = locationState?.savedCorrespondenceId;
 
-  const [currentTab, setCurrentTab] = useState(initialTab);
   const [correspondenceId, setCorrespondenceId] = useState<string | number | undefined>(() =>
     shouldOpenBookModal && savedCorrespondenceId ? savedCorrespondenceId : undefined,
   );
 
-  const [searchParams] = useSearchParams();
-  const folderId = searchParams.get("folderId");
+  const { params: searchParams, setParams } = useDynamicSearchParams();
+  const { folderId } = searchParams;
 
-  const isDefaultFolder = !!searchParams.get("defaultFolder");
+  const isDefaultFolder = !!searchParams.defaultFolder;
+
+  const currentTab = pickUrlOption<string>(
+    searchParams[TAB_PARAM] ?? "",
+    Object.values(CorrespondenseStatus),
+    initialTab,
+  );
+
+  const setCurrentTab = (tab: string) =>
+    setParams({ [TAB_PARAM]: tab === initialTab ? undefined : tab, page: 1 });
 
   const customTabs = useMemo(() => {
     if (type === "internal-incoming") {
@@ -46,9 +61,6 @@ export const useRegistryTableState = ({ type, extraParams }: IParams) => {
     }
     if (type === "internal-outgoing") {
       return [];
-    }
-    if (type === "internal-drafts") {
-      // return INTERNAL_OUTGOING_TABS;
     }
     return undefined;
   }, [type]);
@@ -61,7 +73,9 @@ export const useRegistryTableState = ({ type, extraParams }: IParams) => {
     !type.includes("archive");
 
   const handleCreate = () => {
-    navigate(`${location.pathname}/create`);
+    navigate(`${location.pathname}/create`, {
+      state: { fromRegistry: `${location.pathname}${location.search}` },
+    });
   };
 
   const [folderModalRecordId, setFolderModalRecordId] = useState<number | null>(null);
@@ -71,22 +85,28 @@ export const useRegistryTableState = ({ type, extraParams }: IParams) => {
     preloadConditional: ["correspondence.create", "correspondence.view"],
   });
 
-  const { data: countersData } = useGetQuery({
+  const { data: countersData } = useGetQuery<
+    Record<string, unknown>,
+    { data?: Record<string, number> }
+  >({
     url: ApiRoutes.GET_COUNTERS_CORRESPONDENCE,
     params: extraParams?.kind ? { kind: extraParams.kind } : {},
   });
 
   const tabCounts = useMemo(
-    () => (countersData as Record<string, any>)?.data || {},
+    () => countersData?.data || {},
     [countersData],
   );
 
-  const { data: foldersData } = useGetQuery({
+  const { data: foldersData } = useGetQuery<
+    Record<string, unknown>,
+    { data?: IFolder[] | { custom_flat?: IFolder[] } }
+  >({
     url: type.includes("internal") ? ApiRoutes.GET_INTERNAL_FOLDERS : ApiRoutes.GET_FOLDERS,
   });
 
   const folders = useMemo(() => {
-    const apiData = (foldersData as any)?.data;
+    const apiData = foldersData?.data;
     if (apiData && typeof apiData === "object" && !Array.isArray(apiData)) {
       return apiData.custom_flat || [];
     }
@@ -171,6 +191,7 @@ export const useRegistryTableState = ({ type, extraParams }: IParams) => {
     customTabs,
     showTabs,
     tabCounts,
+    openFolderId: searchParams.folder_id,
     showCreateButton,
     handleCreate,
     isAllowed,

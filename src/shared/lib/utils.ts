@@ -1,11 +1,12 @@
-export type ClassValue = string | number | boolean | undefined | null;
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
 
+/**
+ * Склейка классов: из конфликтующих утилит Tailwind остаётся последняя.
+ * Порядок аргументов — от базовых стилей к уточняющим, внешний className в конце.
+ */
 export function cn(...inputs: ClassValue[]) {
-  // Simple fallback if deps are missing, or keep using them if we install them. 
-  // Since user doesn't have them, let's use a simple joiner for now, 
-  // but ideally we should install them.
-  // Actually, let's use a custom implementation to be safe.
-  return inputs.filter(Boolean).join(" ");
+  return twMerge(clsx(inputs));
 }
 
 export const requiredRule = {

@@ -1,8 +1,5 @@
-import {
-  SPACER_ATTR,
-  PAGE_BREAK_ATTR,
-  STAMP_ATTR,
-} from "../../lib/constants";
+import { STAMP_ATTR } from "@entities/correspondence";
+import { SPACER_ATTR, PAGE_BREAK_ATTR } from "../../lib/constants";
 
 export type PaneTab = "headings" | "pages" | "results";
 

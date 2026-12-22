@@ -1,13 +1,24 @@
+import { parseUrlPage } from "@shared/lib";
+import { pickFilterParams, type IFilterItem } from "@shared/ui";
 import {
   REJECTED_TAB_KEY,
   REJECTION_TYPE_ALL,
   REJECTION_TYPE_PARAM,
 } from "../../model";
+import type { IRegistryStatusConfig } from "../registryLayout/registryLayoutModel";
+
+const DEFAULT_PER_PAGE = 9;
 
 interface IParams {
-  currentTab: string;
+  /** Не задана у входящих в папке (`?folder_id`): статус тогда не отправляется. */
+  currentTab?: string;
   /** Запись вкладки из STATUS_CONFIG (apiParams / paramKey / omitStatus). */
-  currentConfig: Record<string, any>;
+  currentConfig?: Pick<
+    IRegistryStatusConfig,
+    "apiParams" | "paramKey" | "omitStatus"
+  >;
+  /** Фильтры текущей вкладки: остальные параметры адреса серверу не нужны. */
+  filters: IFilterItem[];
   searchParams: Record<string, string>;
   extraParams?: Record<string, unknown>;
 }
@@ -19,21 +30,23 @@ interface IParams {
 export const buildRegistryQueryParams = ({
   currentTab,
   currentConfig,
+  filters,
   searchParams,
   extraParams,
-}: IParams): Record<string, any> => {
-  const params: Record<string, any> = {
+}: IParams): Record<string, unknown> => {
+  const params: Record<string, unknown> = {
     ...extraParams,
-    ...searchParams,
-    ...(currentConfig.apiParams || {}),
-    page: searchParams.page || 1,
-    per_page: searchParams.per_page || 9,
+    ...(searchParams.folder_id ? { folder_id: searchParams.folder_id } : {}),
+    ...pickFilterParams(searchParams, filters),
+    ...currentConfig?.apiParams,
+    page: parseUrlPage(searchParams.page ?? ""),
+    per_page: Number(searchParams.per_page) || DEFAULT_PER_PAGE,
   };
 
-  if (currentConfig.paramKey === "type") {
+  if (currentConfig?.paramKey === "type") {
     params.type = currentTab;
     delete params.status;
-  } else if (!currentConfig.omitStatus) {
+  } else if (!currentConfig?.omitStatus) {
     params.status = currentTab;
     delete params.type;
   }

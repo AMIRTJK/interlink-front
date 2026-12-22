@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { StampZoomOverlay } from "@widgets/CreateInternalCorrespondence";
 import {
+  StampZoomOverlay,
   paginateHtml,
   contentStyle,
   CONTENT_CLASS,
@@ -9,7 +9,7 @@ import {
   PAGE_PAD_H,
   PAGE_PAD_V,
   PAGE_GAP,
-} from "./lib";
+} from "@entities/correspondence";
 import { Tooltip } from "@shared/ui";
 
 // Read-only постраничный рендер тела письма для просмотра входящего.

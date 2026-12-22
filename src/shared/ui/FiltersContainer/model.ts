@@ -14,7 +14,7 @@ export interface IFilterItem {
   placeholder?: string | [string, string];
   options?: ISelectOption[];
   inputProps?: Partial<InputProps>;
-  transform?: (value: any, options?: ISelectOption[]) => any;
-  formatValue?: (value: any) => any;
+  transform?: (value: unknown, options?: ISelectOption[]) => unknown;
+  formatValue?: (value: unknown) => unknown;
   rangeNames?: [string, string];
 }

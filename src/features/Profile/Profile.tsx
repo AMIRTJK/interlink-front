@@ -3,6 +3,7 @@ import { ApiRoutes } from "@shared/api";
 import { IUser } from "@entities/login";
 import { lazy, Suspense, useState } from "react";
 import { useGetQuery } from "@shared/lib/hooks";
+import type { IProfileSlots } from "./model";
 import { PersonalCabinet } from "./ui/PersonalCabinet";
 import "./style.css";
 
@@ -10,7 +11,13 @@ const ProfileSettingsModal = lazy(() =>
   import("./ui/ProfileSettingsModal").then((m) => ({ default: m.ProfileSettingsModal })),
 );
 
+type TMePayload = Partial<IUser> & { user?: IUser };
+
+/** auth/me отдаёт пользователя в `data`, в `data.user`, в `user` или прямо в теле. */
+type TAuthMeResponse = TMePayload & { data?: TMePayload };
+
 interface IProps {
+  slots: IProfileSlots;
   currentTheme?: string;
   unreadFilesCount?: number;
   onSharedFilesViewed?: () => void;
@@ -21,6 +28,7 @@ interface IProps {
 }
 
 export const Profile = ({
+  slots,
   currentTheme,
   unreadFilesCount = 0,
   onSharedFilesViewed,
@@ -38,12 +46,12 @@ export const Profile = ({
     setIsSettingsOpen(true);
   };
 
-  const { data: rawUserData, isLoading, isFetching, refetch } = useGetQuery<any>({
+  const { data: rawUserData, isLoading, isFetching, refetch } = useGetQuery<undefined, TAuthMeResponse>({
     url: ApiRoutes.AUTH_ME,
     useToken: true,
     options: {
       enabled: !!tokenControl.get(),
-      onSuccess: (data: any) => {
+      onSuccess: (data) => {
         const user = data?.data || data;
         if (user) {
           tokenControl.setUserData(user);
@@ -61,8 +69,8 @@ export const Profile = ({
         .filter(Boolean)
         .join(" ");
     }
-    if (!user.phone && (user as any).work_phone) {
-      user.phone = (user as any).work_phone;
+    if (!user.phone && user.work_phone) {
+      user.phone = user.work_phone;
     }
     return user;
   })();
@@ -77,11 +85,13 @@ export const Profile = ({
             mfaEnabled={!!userData?.mfa_enabled}
             isStatusLoading={isFetching}
             onRefresh={refetch}
+            welcomePreview={slots.welcomePreview}
           />
         </Suspense>
       )}
 
       <PersonalCabinet
+        slots={slots}
         userData={userData}
         isLoading={!!isLoading}
         onOpenSettings={handleOpenSettings}

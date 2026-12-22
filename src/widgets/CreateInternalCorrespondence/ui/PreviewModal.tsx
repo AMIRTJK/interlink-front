@@ -2,21 +2,19 @@ import { useCallback, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
 import { If } from "@shared/ui";
-import type { PageOrientation, AttachedFile } from "../types";
 import {
+  type PageOrientation,
+  type AttachedFile,
   useAttachmentPreviewFile,
   CORRESPONDENCE_ATTACHMENT_PREVIEW_NOTICE,
-} from "../lib/utils";
-import { MountOnOpen } from "./MountOnOpen";
-import { FilePreviewModal } from "./lazyModals";
-import {
+  MountOnOpen,
   CONTENT_CLASS,
   PAGE_PAD_H,
   PAGE_PAD_V,
-  PREVIEW_SCROLL_CSS,
   contentStyle,
-  type IPreviewStamp,
-} from "./previewModal/model";
+} from "@entities/correspondence";
+import { FilePreviewModal } from "./lazyModals";
+import { PREVIEW_SCROLL_CSS, type IPreviewStamp } from "./previewModal/model";
 import { usePreviewPagination } from "./previewModal/usePreviewPagination";
 import { usePreviewKeyboard } from "./previewModal/usePreviewKeyboard";
 import { PreviewTitle } from "./previewModal/PreviewTitle";

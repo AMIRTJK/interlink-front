@@ -2,6 +2,12 @@ import type { IHrOrder, IHrOrderAttachment, IHrOrderEmployee } from "@entities/h
 
 export type TOrderStatus = "draft" | "pending" | "signed" | "approved";
 
+export const ORDER_STATUS_FILTERS = ["all", "draft", "pending", "signed", "approved"] as const;
+export type TOrderStatusFilter = (typeof ORDER_STATUS_FILTERS)[number];
+
+export const MINISTER_FILTERS = ["all", "signed", "unsigned"] as const;
+export type TMinisterFilter = (typeof MINISTER_FILTERS)[number];
+
 export interface IOrderRecord {
   id: number;
   organizationId: number;

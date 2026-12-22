@@ -81,7 +81,9 @@ export const nodeBeforeCaret = (range: Range): Node | null => {
   if (startContainer.nodeType === Node.TEXT_NODE) {
     return startOffset === 0 ? startContainer.previousSibling : null;
   }
-  return startOffset > 0 ? startContainer.childNodes[startOffset - 1] : null;
+  return startOffset > 0
+    ? (startContainer.childNodes[startOffset - 1] ?? null)
+    : null;
 };
 
 // Узел непосредственно справа от свёрнутой каретки (или null).
@@ -142,7 +144,7 @@ export const closestLiOf = (
 export const getTextIndentCm = (block: HTMLElement | null): number => {
   const v = block?.style?.textIndent || "";
   const m = /^(-?[\d.]+)cm$/.exec(v.trim());
-  return m ? parseFloat(m[1]) : 0;
+  return m?.[1] ? parseFloat(m[1]) : 0;
 };
 
 // Удаляет один табулятор слева от свёрнутой каретки. true — если удалил.

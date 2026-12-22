@@ -1,11 +1,11 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { ShieldCheck, X, Trash2, Loader2 } from "lucide-react";
-import { cn, useMutationQuery } from "@shared/lib";
+import { cn, getInitials, useMutationQuery } from "@shared/lib";
 import { ApiRoutes } from "@shared/api";
 import { If } from "@shared/ui";
 import { getVisorInvalidateKeys } from "./visorInvalidateKeys";
-import { IVisorUser, formatVisorDate, getVisorInitials } from "./model";
+import { IVisorUser, INITIALS_OPTIONS, formatVisorDate } from "./model";
 
 interface IProps {
   correspondenceId: string | number;
@@ -99,7 +99,7 @@ export const VisorsPanel: React.FC<IProps> = ({
               className="flex items-center gap-2.5 rounded-xl border border-slate-100 bg-slate-50 px-2.5 py-2 dark:border-th-high dark:bg-th-base"
             >
               <span className="w-8 h-8 rounded-full bg-violet-100 text-violet-700 border border-violet-200 flex items-center justify-center text-[11px] font-bold flex-shrink-0 dark:bg-violet-900/35 dark:text-violet-400 dark:border-violet-800/50">
-                {getVisorInitials(visor.full_name)}
+                {getInitials(visor.full_name, INITIALS_OPTIONS)}
               </span>
               <div className="flex-1 min-w-0">
                 <p className="text-xs font-semibold text-slate-900 truncate dark:text-slate-100">

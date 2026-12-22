@@ -1,4 +1,5 @@
 import { memo } from "react";
+import type { ThemeInfo } from "@shared/config";
 import type { TFilterTab } from "../model/types";
 
 interface IStats {
@@ -14,7 +15,7 @@ interface IProps {
   activeTab: TFilterTab;
   onTabChange: (tab: TFilterTab) => void;
   stats: IStats;
-  activeTheme: any;
+  activeTheme: ThemeInfo;
 }
 
 export const FilterTabs = memo(({ activeTab, onTabChange, stats, activeTheme }: IProps) => {

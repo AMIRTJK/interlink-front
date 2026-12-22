@@ -1,11 +1,14 @@
 import { useMemo } from "react";
 import type { Location } from "react-router-dom";
 
-import { stripDocLayout } from "../docLayout";
+import {
+  stripDocLayout,
+  type ICorrespondenceDetails,
+} from "@entities/correspondence";
 
 interface IParams {
   location: Pick<Location, "state">;
-  initialData?: any;
+  initialData?: ICorrespondenceDetails;
 }
 
 /**
@@ -65,7 +68,7 @@ export const useComposeSource = ({ location, initialData }: IParams) => {
   // Тело исходного письма source_document не содержит — достаём из incoming_links.
   const savedSourceBody: string | undefined =
     savedItem?.incoming_links?.find(
-      (l: any) => Number(l?.incoming_id) === Number(savedSourceDoc?.id),
+      (l) => Number(l?.incoming_id) === Number(savedSourceDoc?.id),
     )?.incoming?.body ?? undefined;
 
   const panelMode: "reply" | "forward" | undefined =

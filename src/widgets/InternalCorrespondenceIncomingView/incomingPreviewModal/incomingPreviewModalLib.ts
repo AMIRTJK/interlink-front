@@ -1,20 +1,18 @@
-import { normalizeSignatures } from "@widgets/CreateInternalCorrespondence";
+import {
+  normalizeSignatures,
+  type ICorrespondenceApproval,
+  type ICorrespondencePerson,
+  type ICorrespondenceSignature,
+} from "@entities/correspondence";
+import { getInitials } from "@shared/lib";
+import { INITIALS_OPTIONS } from "../model";
 import { PreviewApprover, GRADIENTS } from "./incomingPreviewModalModel";
-
-export const getInitials = (fullName: string): string => {
-  if (!fullName) return "??";
-  const parts = fullName.trim().split(/\s+/);
-  if (parts.length >= 2) {
-    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
-  }
-  return parts[0].slice(0, 2).toUpperCase();
-};
 
 export const getShortName = (fullName: string): string => {
   if (!fullName) return "";
-  const parts = fullName.trim().split(/\s+/);
-  if (parts.length >= 2) {
-    return `${parts[1][0]}. ${parts[0]}`;
+  const [surname, firstName] = fullName.trim().split(/\s+/);
+  if (surname && firstName) {
+    return `${firstName.charAt(0)}. ${surname}`;
   }
   return fullName;
 };
@@ -28,16 +26,16 @@ export const getCertSnippet = (initials: string): string => {
 };
 
 export const buildPreviewApproversList = (
-  signatures: any[] = [],
-  approvals: any[] = []
+  signatures: ICorrespondenceSignature[] = [],
+  approvals: ICorrespondenceApproval[] = []
 ): PreviewApprover[] => {
   const list: PreviewApprover[] = [];
   const normalizedSignatures = normalizeSignatures(signatures || []);
 
-  normalizedSignatures.forEach((sig: any, idx: number) => {
-    const user = sig.user || sig.approver || {};
+  normalizedSignatures.forEach((sig, idx) => {
+    const user: Partial<ICorrespondencePerson> = sig.user || sig.approver || {};
     const name = user.full_name || "Неизвестно";
-    const initials = getInitials(name);
+    const initials = getInitials(name, INITIALS_OPTIONS);
     const isSigned = sig.status === "signed";
     let signedDateStr = "";
     if (isSigned) {
@@ -54,7 +52,7 @@ export const buildPreviewApproversList = (
       name,
       shortName: getShortName(name),
       initials,
-      gradient: GRADIENTS[idx % GRADIENTS.length],
+      gradient: GRADIENTS[idx % GRADIENTS.length] ?? GRADIENTS[0],
       role: "Подписывающий",
       signed: isSigned,
       date: signedDateStr,
@@ -62,10 +60,10 @@ export const buildPreviewApproversList = (
     });
   });
 
-  (approvals || []).forEach((app: any, idx: number) => {
-    const user = app.approver || app.user || {};
+  (approvals || []).forEach((app, idx) => {
+    const user: Partial<ICorrespondencePerson> = app.approver || app.user || {};
     const name = user.full_name || "Неизвестно";
-    const initials = getInitials(name);
+    const initials = getInitials(name, INITIALS_OPTIONS);
     const isSigned = app.status === "approved";
     let signedDateStr = "";
     if (isSigned) {
@@ -82,7 +80,9 @@ export const buildPreviewApproversList = (
       name,
       shortName: getShortName(name),
       initials,
-      gradient: GRADIENTS[(idx + (signatures?.length || 0)) % GRADIENTS.length],
+      gradient:
+        GRADIENTS[(idx + (signatures?.length || 0)) % GRADIENTS.length] ??
+        GRADIENTS[0],
       role: "Согласующий",
       signed: isSigned,
       date: signedDateStr,

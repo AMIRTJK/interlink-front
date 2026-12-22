@@ -13,8 +13,17 @@ import type { TEditorDocState } from "./useEditorDocState";
 import type { TPageLayout } from "./usePageLayout";
 import type { TSideModes } from "./useSideModes";
 
-type TParams = Pick<TDocumentData, "allVersions" | "signedVersionObj"> &
-  Pick<TActiveVersion, "activeVersionId" | "setActiveVersionId" | "latestVersionId"> &
+type TParams = { locationState: unknown } & Pick<
+  TDocumentData,
+  "allVersions" | "signedVersionObj" | "rawWorkflowData"
+> &
+  Pick<
+    TActiveVersion,
+    | "navTargetVersionId"
+    | "activeVersionId"
+    | "setActiveVersionId"
+    | "latestVersionId"
+  > &
   Pick<TPageLayout, "applyDocLayout"> &
   Pick<
     TComposeRefs,
@@ -26,12 +35,15 @@ type TParams = Pick<TDocumentData, "allVersions" | "signedVersionObj"> &
   Pick<TSideModes, "showVersionCompareSides" | "setShowVersionCompareSides">;
 
 /**
- * Загрузка актуальной (или подписанной) версии в холст при появлении новой
- * версии и выбор версии по умолчанию для режима сравнения.
+ * Загрузка в холст версии из перехода (navigate state) либо актуальной или
+ * подписанной при появлении новой, и выбор версии по умолчанию для режима сравнения.
  */
 export const useVersionAutoload = ({
+  locationState,
   allVersions,
   signedVersionObj,
+  rawWorkflowData,
+  navTargetVersionId,
   activeVersionId,
   setActiveVersionId,
   latestVersionId,
@@ -50,15 +62,37 @@ export const useVersionAutoload = ({
   // Позволяет переключаться на новую версию после сохранения/подписания,
   // но не сбрасывать выбранную вручную старую версию при обычном рефетче.
   const autoLoadedLatestRef = useRef<string | number | null>(null);
+  // Переход, версия которого уже открыта: каждый срабатывает один раз, иначе
+  // рефетч версий возвращал бы пользователя к ней после ручного выбора.
+  const appliedNavStateRef = useRef<unknown>(null);
+  // Подписанная версия определяется только по маршруту согласования. Если он
+  // пришёл позже перехода, она не должна сменить открытую по ссылке версию.
+  const isNavAwaitingWorkflowRef = useRef(false);
+  const isWorkflowLoaded = Boolean(rawWorkflowData);
 
   useEffect(() => {
     if (allVersions.length === 0) return;
-    const targetVersion =
+    const defaultVersion =
       signedVersionObj || allVersions[allVersions.length - 1];
+    if (!defaultVersion) return;
+    const navVersion =
+      appliedNavStateRef.current !== locationState
+        ? allVersions.find((v) => v.id === navTargetVersionId)
+        : undefined;
+    const targetVersion = navVersion ?? defaultVersion;
 
-    const isNewVersionId = autoLoadedLatestRef.current !== targetVersion.id;
-    if (isNewVersionId) {
-      autoLoadedLatestRef.current = targetVersion.id;
+    if (navVersion) {
+      appliedNavStateRef.current = locationState;
+      isNavAwaitingWorkflowRef.current = !isWorkflowLoaded;
+    } else if (isNavAwaitingWorkflowRef.current && isWorkflowLoaded) {
+      isNavAwaitingWorkflowRef.current = false;
+      autoLoadedLatestRef.current = defaultVersion.id;
+    }
+
+    const shouldLoadVersion =
+      Boolean(navVersion) || autoLoadedLatestRef.current !== defaultVersion.id;
+    if (shouldLoadVersion) {
+      autoLoadedLatestRef.current = defaultVersion.id;
       setActiveVersionId(targetVersion.id);
       applyDocLayout(targetVersion.layout);
     }
@@ -69,7 +103,7 @@ export const useVersionAutoload = ({
       );
       const incomingCleanHtml = cleanEditorArtifacts(targetVersion.content);
 
-      if (isNewVersionId && currentCleanHtml !== incomingCleanHtml) {
+      if (shouldLoadVersion && currentCleanHtml !== incomingCleanHtml) {
         const safeContent = sanitizeHtml(targetVersion.content);
         editorRef.current.innerHTML = safeContent;
         setEditorContent(safeContent);
@@ -86,6 +120,9 @@ export const useVersionAutoload = ({
       }
     }
   }, [
+    locationState,
+    navTargetVersionId,
+    isWorkflowLoaded,
     allVersions,
     signedVersionObj,
     applyDocLayout,
@@ -120,7 +157,8 @@ export const useVersionAutoload = ({
     ) {
       return;
     }
-    setActiveVersionId(allVersions[allVersions.length - 2].id);
+    const previousVersion = allVersions[allVersions.length - 2];
+    if (previousVersion) setActiveVersionId(previousVersion.id);
   }, [
     showVersionCompareSides,
     allVersions,

@@ -1,0 +1,6 @@
+@import "../menuStyles/menuFull.css";
+@import "../menuStyles/menuCompact.css";
+@import "../menuStyles/menuModern.css";
+@import "../menuStyles/menuGlass.css";
+@import "./navbarModern.css";
+@import "./navbarGlass.css";

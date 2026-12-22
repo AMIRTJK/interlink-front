@@ -2,10 +2,14 @@ import React from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@shared/lib";
 import { If } from "@shared/ui";
-import { downloadAttachment } from "@widgets/CreateInternalCorrespondence";
+import {
+  downloadAttachment,
+  type ICorrespondenceApproval,
+  type ICorrespondenceSignature,
+} from "@entities/correspondence";
 import { ApproversPanel } from "../ApproversPanel";
 import { SignersPanel } from "../SignersPanel";
-import { VersionsPanel } from "../VersionsPanel";
+import { VersionsPanel, type IVersionsPanelItem } from "../VersionsPanel";
 import { TaskPanel } from "../TaskPanel";
 import { AttachmentsPanel } from "../AttachmentsPanel";
 import { IncomingPreviewModalProps } from "./incomingPreviewModalModel";
@@ -15,9 +19,9 @@ interface IProps {
   state: TIncomingPreviewState;
   panelsGroupRef: React.RefObject<HTMLDivElement | null>;
   panelsInToolbar: boolean;
-  signatures: any[];
-  approvals: any[];
-  versions: any[];
+  signatures: ICorrespondenceSignature[];
+  approvals: ICorrespondenceApproval[];
+  versions: IVersionsPanelItem[];
   activeVersionId: number | string | null;
   onSelectVersion: IncomingPreviewModalProps["onSelectVersion"];
   correspondenceId: IncomingPreviewModalProps["correspondenceId"];
@@ -78,7 +82,7 @@ export const PreviewSidePanels: React.FC<IProps> = ({
             }}
             className={cn(
               "bg-white border border-slate-200 border-r-0 rounded-l-xl shadow-md px-2 py-3 h-[160px] flex flex-col items-center gap-1.5 select-none transition-all duration-200 cursor-pointer dark:bg-th-raised dark:border-th-high",
-              state.showTaskPanel ? "bg-slate-50 dark:bg-th-base" : "hover:bg-slate-50 dark:hover:bg-th-high"
+              !state.showTaskPanel && "hover:bg-slate-50 dark:hover:bg-th-high"
             )}
             aria-label="Поручение"
           >

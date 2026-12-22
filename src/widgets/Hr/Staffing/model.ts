@@ -1,4 +1,4 @@
-import type { IStaffingStructureApi, IStaffingSubOrgApi, IStaffingDeptApi, IStaffingPositionApi } from "@entities/hr";
+import type { IAdminUser, IStaffingDeptApi, IStaffingStructureApi } from "@entities/hr";
 import { getEnvVar } from "@shared/config";
 
 export const resolvePhotoUrl = (path?: string | null): string => {
@@ -14,6 +14,11 @@ export const resolvePhotoUrl = (path?: string | null): string => {
 };
 
 export type TEmployeeStatus = 'active' | 'vacation' | 'business_trip';
+
+/** Пользователь из GET_USERS: статус приходит уже из набора штатного расписания. */
+export interface IStaffingUserApi extends Omit<IAdminUser, "hr_status"> {
+  hr_status?: TEmployeeStatus;
+}
 
 export interface IEmployee {
   id: number;
@@ -53,6 +58,7 @@ export interface IStaffingPosition {
 export interface IStaffingDepartment {
   id: number;
   name: string;
+  code: string;
   positions: IStaffingPosition[];
   collapsed: boolean;
   curatorId: number | null;
@@ -91,19 +97,24 @@ export interface IPdfFile {
   size: string;
 }
 
-export type TStaffingViewMode = 'list' | 'grid' | 'tree' | 'bubble';
+export const STAFFING_VIEW_MODES = ['list', 'grid', 'tree', 'bubble'] as const;
+export type TStaffingViewMode = (typeof STAFFING_VIEW_MODES)[number];
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
-export const ORG_COLORS = [
+const ORG_COLORS = [
   '#6366f1', '#10b981', '#f59e0b', '#ec4899', '#3b82f6', 
   '#ef4444', '#14b8a6', '#7c3aed', '#f97316', '#8b5cf6'
-];
+] as const;
+
+/** Цвет по порядковому номеру или id: палитра повторяется по кругу. */
+export const getOrgColor = (index: number): string =>
+  ORG_COLORS[index % ORG_COLORS.length] ?? ORG_COLORS[0];
 
 export const ORG_TYPES = [
   'Министерство', 'Агентство', 'Служба', 'Комитет', 
   'Главное управление', 'Управление', 'Отдел'
-];
+] as const;
 
 export const DEPT_COLORS = [
   '#6366f1', '#10b981', '#f59e0b', '#ec4899', '#3b82f6', '#ef4444', '#14b8a6'
@@ -143,6 +154,29 @@ export const STATUS_CONFIG: Record<TEmployeeStatus, {
   }
 };
 
+const normalizeDepartment = (
+  dept: IStaffingDeptApi,
+  positions: IStaffingPosition[]
+): IStaffingDepartment => ({
+  id: dept.id,
+  name: dept.name,
+  code: dept.code || '',
+  positions,
+  collapsed: false,
+  curatorId: dept.curator_user_id,
+  curatorName: dept.curator_name || '—',
+  managerId: null,
+  managerName: '—',
+  parentDeptId: dept.parent_id,
+});
+
+export const getDepartmentsWithoutPositions = (
+  raw?: IStaffingStructureApi | null
+): IStaffingDepartment[] =>
+  (raw?.departments || [])
+    .filter((dept) => !dept.positions?.length)
+    .map((dept) => normalizeDepartment(dept, []));
+
 // Map raw API staffing structure to frontend ISubOrganization[]
 export const normalizeStaffingStructure = (
   raw?: IStaffingStructureApi | null
@@ -168,22 +202,12 @@ export const normalizeStaffingStructure = (
               id: ae.id,
               name: ae.name,
               initials: ae.initials || '??',
-              color: ORG_COLORS[ae.id % ORG_COLORS.length],
+              color: getOrgColor(ae.id),
               photo: resolvePhotoUrl(ae.photo),
             })),
           }));
 
-        return {
-          id: dept.id,
-          name: dept.name,
-          positions: filteredPositions,
-          collapsed: false,
-          curatorId: dept.curator_user_id,
-          curatorName: dept.curator_name || '—',
-          managerId: null,
-          managerName: '—',
-          parentDeptId: dept.parent_id,
-        };
+        return normalizeDepartment(dept, filteredPositions);
       })
       .filter((dept) => dept.positions.length > 0);
 
@@ -194,7 +218,7 @@ export const normalizeStaffingStructure = (
       type: org.type,
       departments: orgDepts,
       collapsed: false,
-      color: org.color || ORG_COLORS[orgIdx % ORG_COLORS.length],
+      color: org.color || getOrgColor(orgIdx),
       isMain: org.is_main,
       curatorId: org.curator_user_id,
       curatorName: org.curator_name || '—',

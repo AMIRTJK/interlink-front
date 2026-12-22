@@ -1,7 +1,7 @@
 import type { ChangeEvent, ReactNode } from "react";
 import { X } from "lucide-react";
 
-import { cn } from "../../../lib/utils";
+import { cn } from "@shared/lib";
 import type { RecipientOption } from "../../../types";
 import { Tooltip } from "@shared/ui";
 

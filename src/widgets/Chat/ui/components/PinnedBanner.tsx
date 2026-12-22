@@ -7,7 +7,6 @@ interface PinnedBannerProps {
   message: Message;
   onDismiss: () => void;
   onJump: () => void;
-  isDark: boolean;
   label: string;
 }
 

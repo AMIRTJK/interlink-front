@@ -1,13 +1,9 @@
 import * as React from "react";
 import { AnimatePresence } from "framer-motion";
 import { useTasks } from "../model/useTasks";
+import { useTaskUrlFilters } from "../model/useTaskUrlFilters";
 import type { Task, TaskPayload, TaskStatus, ViewState } from "../model/types";
-import {
-  DEFAULT_FILTERS,
-  TASKS_DISPLAY_MODE_STORAGE_KEY,
-  type TaskDisplayMode,
-  type TaskFilters,
-} from "../model/filters";
+import { TASKS_DISPLAY_MODE_STORAGE_KEY, type TaskDisplayMode } from "../model/filters";
 import { TaskStatsCards } from "./TaskStatsCards";
 import { TasksFilterBar } from "./TasksFilterBar";
 import { TaskListView } from "./TaskListView";
@@ -31,8 +27,7 @@ export const TaskRegistry = () => {
     }
     return "table";
   });
-  const [filters, setFilters] = React.useState<TaskFilters>(DEFAULT_FILTERS);
-  const [page, setPage] = React.useState(1);
+  const { filters, setFilters, page, setPage } = useTaskUrlFilters();
   const [detailTask, setDetailTask] = React.useState<Task | null>(null);
   const [editingTask, setEditingTask] = React.useState<Task | null>(null);
 
@@ -52,6 +47,13 @@ export const TaskRegistry = () => {
     downloadAttachment,
     deleteAttachment,
   } = useTasks({ filters, active: view === "list", displayMode, page });
+
+  // Страница из старой ссылки может быть дальше последней: список пуст, а
+  // пагинация не даёт вернуться.
+  const { total, lastPage } = pagination;
+  React.useEffect(() => {
+    if (total > 0 && page > lastPage) setPage(lastPage);
+  }, [total, page, lastPage, setPage]);
 
   // Открытие карточки: мгновенно показываем снимок из списка, затем подтягиваем
   // свежую задачу через GET /tasks/{id}.
@@ -81,11 +83,6 @@ export const TaskRegistry = () => {
   const handleDeleteAttachment = async (taskId: number, attachmentId: number) => {
     await deleteAttachment(taskId, attachmentId);
     await refreshDetail(taskId);
-  };
-
-  const handleFilterChange = (patch: Partial<TaskFilters>) => {
-    setFilters((prev) => ({ ...prev, ...patch }));
-    setPage(1);
   };
 
   const handleDisplayMode = (mode: TaskDisplayMode) => {
@@ -153,7 +150,7 @@ export const TaskRegistry = () => {
             <TaskStatsCards stats={stats} />
             <TasksFilterBar
               filters={filters}
-              onFilterChange={handleFilterChange}
+              onFilterChange={setFilters}
               stats={stats}
               colleagues={colleagues}
               displayMode={displayMode}

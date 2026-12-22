@@ -50,8 +50,7 @@ export function PersonalAssigneesField({
   const filteredColleagues = React.useMemo(() => {
     const q = assigneeQuery.trim().toLowerCase();
     const result: Colleague[] = [];
-    for (let i = 0; i < colleagues.length; i++) {
-      const c = colleagues[i];
+    for (const c of colleagues) {
       if (!q || c.name.toLowerCase().includes(q) || (c.role && c.role.toLowerCase().includes(q))) {
         result.push(c);
         if (result.length >= 30) break;

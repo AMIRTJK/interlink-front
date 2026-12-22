@@ -1,5 +1,5 @@
 import type { ImportanceLevel } from "../../../types";
-import { withDocLayout, type DocLayout } from "../docLayout";
+import { withDocLayout, type DocLayout } from "@entities/correspondence";
 
 interface IWithId {
   id: string;

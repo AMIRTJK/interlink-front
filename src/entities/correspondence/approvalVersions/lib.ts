@@ -65,9 +65,8 @@ export const resolveApprovalVersionLabel = (
   const inline = formatApprovalVersionLabel(approval);
   if (inline) return inline;
 
-  const asAny = approval as any;
-  if (asAny?.payload_json) {
-    const payloadLabel = formatApprovalVersionLabel(asAny.payload_json);
+  if (approval.payload_json) {
+    const payloadLabel = formatApprovalVersionLabel(approval.payload_json);
     if (payloadLabel) return payloadLabel;
   }
 
@@ -87,9 +86,8 @@ export const resolveApprovalVersionId = (
   if (!approval) return null;
   if (approval.version_id != null) return approval.version_id;
 
-  const asAny = approval as any;
-  if (asAny?.payload_json?.version_id != null) return asAny.payload_json.version_id;
-  if (asAny?.decision?.version_id != null) return asAny.decision.version_id;
+  if (approval.payload_json?.version_id != null) return approval.payload_json.version_id;
+  if (approval.decision?.version_id != null) return approval.decision.version_id;
 
   const approvalId = approval.approval_id ?? approval.id;
   const decision = (summary?.approvers || []).find((item) =>

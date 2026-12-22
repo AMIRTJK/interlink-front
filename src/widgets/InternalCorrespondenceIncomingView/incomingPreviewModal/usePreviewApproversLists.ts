@@ -1,10 +1,14 @@
 import { useMemo } from "react";
-import { resolveApprovalVersionId } from "@entities/correspondence";
+import {
+  resolveApprovalVersionId,
+  type ICorrespondenceApproval,
+  type ICorrespondenceSignature,
+} from "@entities/correspondence";
 import { buildPreviewApproversList } from "./incomingPreviewModalLib";
 
 interface IParams {
-  signatures: any[];
-  approvals: any[];
+  signatures: ICorrespondenceSignature[];
+  approvals: ICorrespondenceApproval[];
   activeVersionId: number | string | null | undefined;
   roleFilter: "all" | "signer" | "approver";
   panelSearch: string;
@@ -19,7 +23,7 @@ export function usePreviewApproversLists({
 }: IParams) {
   const previewApproversList = useMemo(() => {
     const filteredApprovals = activeVersionId
-      ? approvals.filter((app: any) => {
+      ? approvals.filter((app) => {
           const vId = resolveApprovalVersionId(app);
           if (vId != null) {
             return String(vId) === String(activeVersionId);

@@ -68,11 +68,14 @@ const lcsOps = (before: string[], after: string[]): TDiffOp[] => {
   );
 
   for (let i = n - 1; i >= 0; i -= 1) {
+    const row = table[i];
+    const below = table[i + 1];
+    if (!row || !below) continue;
     for (let j = m - 1; j >= 0; j -= 1) {
-      table[i][j] =
+      row[j] =
         before[i] === after[j]
-          ? table[i + 1][j + 1] + 1
-          : Math.max(table[i + 1][j], table[i][j + 1]);
+          ? (below[j + 1] ?? 0) + 1
+          : Math.max(below[j] ?? 0, row[j + 1] ?? 0);
     }
   }
 
@@ -90,7 +93,7 @@ const lcsOps = (before: string[], after: string[]): TDiffOp[] => {
       push("equal");
       i += 1;
       j += 1;
-    } else if (table[i + 1][j] >= table[i][j + 1]) {
+    } else if ((table[i + 1]?.[j] ?? 0) >= (table[i]?.[j + 1] ?? 0)) {
       push("delete");
       i += 1;
     } else {

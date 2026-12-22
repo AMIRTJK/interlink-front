@@ -100,7 +100,6 @@ export const PositionRow = ({
     >
       <If is={editing}>
         <PositionRowEditForm
-          pos={pos}
           dark={dark}
           editName={editName}
           setEditName={setEditName}

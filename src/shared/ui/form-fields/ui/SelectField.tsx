@@ -35,8 +35,8 @@ interface ISelectFieldProps {
 	extraTransformParams?: unknown;
 	searchParamKey?: string;
 	onChange?: (
-		value: any,
-		option?: any,
+		value: unknown,
+		option?: DefaultOptionType | DefaultOptionType[],
 	) => void;
 	mode?: "multiple" | "tags";
 	autoComplete?: string;

@@ -1,6 +1,7 @@
 import { useOutletContext } from "react-router-dom";
 import { Profile } from "@features/Profile";
 import { useFileShareNotifications } from "@features/notifications";
+import { PROFILE_SLOTS } from "./lib/profileSlots";
 
 export const ProfilePage = () => {
   const { currentTheme } = useOutletContext<{ currentTheme: string }>();
@@ -16,6 +17,7 @@ export const ProfilePage = () => {
   return (
     <div className="mb-4">
       <Profile
+        slots={PROFILE_SLOTS}
         currentTheme={currentTheme}
         unreadFilesCount={unreadFilesCount}
         onSharedFilesViewed={markFilesRead}

@@ -34,6 +34,7 @@ export const startStage = async ({ host, video, root, signal, onReady, onImpact 
   const world = createPropWorld(assets.manifest.bodies);
   world.onImpact = onImpact;
   const holder = world.bodies.find((b) => b.spec.name === "holder") ?? world.bodies[0];
+  if (!holder) throw new Error("В манифесте сцены нет предметов");
   const tea = createTea(holder);
   world.bodies.push(...tea.drops);
   const renderer = createRenderer(gl, assets, world.bodies, tea);

@@ -1,12 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { sanitizeHtml } from "@shared/lib";
-import type { PageOrientation } from "../../types";
 import {
+  type PageOrientation,
   ATOMIC,
   BLOCK_TAGS,
   structuralBreakBefore,
   wordBoundaryBefore,
-} from "../../../InternalCorrespondenceIncomingView/lib";
+} from "@entities/correspondence";
 import type { IPreviewStamp } from "./model";
 import { extractPreviewStamp } from "./extractPreviewStamp";
 

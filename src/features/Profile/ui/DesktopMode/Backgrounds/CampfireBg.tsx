@@ -105,7 +105,7 @@ export const CampfireBg = () => {
       if (meadow) drawMeadowFog(ctx, meadow, time);
       drawFireGlow(ctx, place, flicker);
       if (pit) drawCenteredLayer(ctx, pit, place, target.scale);
-      drawFire(ctx, fire, sprites, place, flicker);
+      drawFire(ctx, fire, sprites);
     };
 
     // Без анимации огонь «разгорается» заранее и рисуется одним кадром.

@@ -3,7 +3,7 @@ import React, { useEffect, useMemo } from "react";
 import { Form, notification } from "antd";
 import { If } from "@shared/ui";
 import { useModalState } from "@shared/lib";
-import { ExecutionModal } from "@widgets/ExecutionModal";
+import { ExecutionModal } from "./executionModal/ExecutionModal";
 import { AppRoutes } from "@shared/config";
 import { useLocation, useNavigate } from "react-router-dom";
 import {

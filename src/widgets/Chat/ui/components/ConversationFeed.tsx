@@ -26,7 +26,6 @@ interface IProps {
 export const ConversationFeed = ({ state, activeContact }: IProps) => {
   const {
     t,
-    isDark,
     lang,
     currentUserId,
     messages,
@@ -115,7 +114,6 @@ export const ConversationFeed = ({ state, activeContact }: IProps) => {
             currentMatch={searchMatchIndex}
             onPrev={handleSearchPrev}
             onNext={handleSearchNext}
-            isDark={isDark}
             placeholder={t.searchMessagesPlaceholder}
           />
         )}
@@ -127,7 +125,6 @@ export const ConversationFeed = ({ state, activeContact }: IProps) => {
             message={pinnedMessage}
             onDismiss={() => setShowPinnedBanner(false)}
             onJump={handleJumpToPinned}
-            isDark={isDark}
             label={t.pinnedMessage}
           />
         )}
@@ -147,7 +144,6 @@ export const ConversationFeed = ({ state, activeContact }: IProps) => {
         switchDirection={1}
         hoveredMessageStore={hoveredMessageStore}
         activeActionStore={activeActionStore}
-        isDark={isDark}
         lang={lang}
         t={t}
         isHighlighted={isHighlighted}
@@ -179,7 +175,6 @@ export const ConversationFeed = ({ state, activeContact }: IProps) => {
             lastMessage={lastReceivedMessage.text}
             onSelect={(text) => setInput(text)}
             onClose={() => setShowAIPanel(false)}
-            isDark={isDark}
             title={t.aiSuggestions}
             loadingText={t.generatingSuggestions}
           />
@@ -191,12 +186,11 @@ export const ConversationFeed = ({ state, activeContact }: IProps) => {
           <ReplyBar
             reply={replyingTo}
             onCancel={() => setReplyingTo(null)}
-            isDark={isDark}
           />
         )}
       </AnimatePresence>
 
-      {!isActiveClosed && <LinkPreviewBar draftStore={draftStore} isDark={isDark} t={t} />}
+      {!isActiveClosed && <LinkPreviewBar draftStore={draftStore} t={t} />}
 
       <AnimatePresence>
         {pendingFiles.length > 0 && !isActiveClosed && (
@@ -204,7 +198,6 @@ export const ConversationFeed = ({ state, activeContact }: IProps) => {
             files={pendingFiles}
             onRemove={removePendingFile}
             onSend={handleSend}
-            isDark={isDark}
             countLabel={`${pendingFiles.length} ${t.filesReadyToSend}`}
             sendAllLabel={t.sendAll}
           />

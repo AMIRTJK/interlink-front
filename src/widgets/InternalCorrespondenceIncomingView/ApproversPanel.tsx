@@ -4,13 +4,12 @@ import { X } from "lucide-react";
 import {
   resolveApprovalVersionId,
   resolveApprovalVersionLabel,
+  type ICorrespondenceApproval,
+  type ICorrespondencePerson,
 } from "@entities/correspondence";
-import { cn } from "@shared/lib";
-import {
-  DocApproverItem,
-  GRADIENTS,
-  getInitials,
-} from "./approversPanel/approversPanelModel";
+import { cn, getInitials } from "@shared/lib";
+import { DocApproverItem, GRADIENTS } from "./approversPanel/approversPanelModel";
+import { INITIALS_OPTIONS } from "./model";
 import { ApproverCard } from "./approversPanel/ApproverCard";
 import { ApproversPanelHistory } from "./approversPanel/ApproversPanelHistory";
 
@@ -26,12 +25,12 @@ export const ApproversPanel = ({
   hideTab?: boolean;
   onOpen: () => void;
   onClose: () => void;
-  approvals?: any[];
+  approvals?: ICorrespondenceApproval[];
   activeVersionId?: string | number | null;
 }) => {
   const filteredApprovals = useMemo(() => {
     if (!activeVersionId) return approvals;
-    return approvals.filter((app: any) => {
+    return approvals.filter((app) => {
       const vId = resolveApprovalVersionId(app);
       if (vId != null) {
         return String(vId) === String(activeVersionId);
@@ -40,10 +39,10 @@ export const ApproversPanel = ({
     });
   }, [approvals, activeVersionId]);
 
-  const items: DocApproverItem[] = filteredApprovals.map((app: any, idx: number) => {
-    const user = app.approver || app.user || {};
-    const initials = getInitials(user.full_name || "");
-    const grad = GRADIENTS[idx % GRADIENTS.length];
+  const items: DocApproverItem[] = filteredApprovals.map((app, idx) => {
+    const user: Partial<ICorrespondencePerson> = app.approver || app.user || {};
+    const initials = getInitials(user.full_name, INITIALS_OPTIONS);
+    const grad = GRADIENTS[idx % GRADIENTS.length] ?? GRADIENTS[0];
     const isSigned = app.status === "approved";
 
     let signedDateStr = "";
@@ -75,8 +74,8 @@ export const ApproversPanel = ({
   });
 
   const historyEvents = filteredApprovals
-    .filter((app: any) => app.status === "approved")
-    .map((app: any, idx: number) => {
+    .filter((app) => app.status === "approved")
+    .map((app, idx) => {
       const name = (app.approver || app.user)?.full_name || "Сотрудник";
       const dateVal = app.signed_at || app.updated_at;
       let dateStr = "";
@@ -105,8 +104,10 @@ export const ApproversPanel = ({
             whileHover={{ scale: 1.02 }}
             transition={{ type: "spring", stiffness: 300, damping: 24 }}
             className={cn(
-              "bg-white border border-slate-200 border-l-0 rounded-r-xl shadow-md px-2 py-3 h-[160px] cursor-pointer flex flex-col items-center gap-1.5 select-none transition-all duration-200 dark:bg-th-raised dark:border-th-high",
-              isOpen ? "bg-slate-50 dark:bg-th-base" : "hover:bg-slate-50 dark:hover:bg-th-high"
+              "border border-slate-200 border-l-0 rounded-r-xl shadow-md px-2 py-3 h-[160px] cursor-pointer flex flex-col items-center gap-1.5 select-none transition-all duration-200 dark:border-th-high",
+              isOpen
+                ? "bg-slate-50 dark:bg-th-base"
+                : "bg-white hover:bg-slate-50 dark:bg-th-raised dark:hover:bg-th-high"
             )}
             aria-label="Согласующие"
           >

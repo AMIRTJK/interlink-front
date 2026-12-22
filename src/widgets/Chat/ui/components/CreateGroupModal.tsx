@@ -30,7 +30,6 @@ interface IProps {
     avatar: File | null;
   }) => void;
   isCreating: boolean;
-  isDark: boolean;
   labels: IChatLabels;
   t: Translations;
 }
@@ -39,7 +38,6 @@ export const CreateGroupModal = ({
   onClose,
   onCreate,
   isCreating,
-  isDark,
   labels,
   t,
 }: IProps) => {

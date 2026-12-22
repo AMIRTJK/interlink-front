@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, ChevronDown } from "lucide-react";
 
-import { cn } from "../../../../lib/utils";
+import { cn } from "@shared/lib";
 
 const OPTION_HEIGHT = 30;
 const PANEL_MAX_HEIGHT = 240;

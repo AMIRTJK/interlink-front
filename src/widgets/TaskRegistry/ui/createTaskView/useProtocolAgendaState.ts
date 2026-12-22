@@ -1,5 +1,5 @@
 import * as React from "react";
-import type { BatchRow, SubRow } from "../../model/types";
+import type { BatchRow, SubRow, TUpdateBatchRow } from "../../model/types";
 import { MAX_BATCH_ROWS, createEmptyBatchRow } from "./protocolPayloads";
 
 // Монотонный счётчик: исключает коллизии id при быстрых кликах в одну миллисекунду.
@@ -24,7 +24,7 @@ export function useProtocolAgendaState() {
       setBatchRows((prev) => prev.filter((r) => r.id !== id));
     }
   };
-  const updateBatchRow = (id: number, field: keyof BatchRow, value: any) => {
+  const updateBatchRow: TUpdateBatchRow = (id, field, value) => {
     setBatchRows((prev) =>
       prev.map((r) => (r.id === id ? { ...r, [field]: value } : r)),
     );

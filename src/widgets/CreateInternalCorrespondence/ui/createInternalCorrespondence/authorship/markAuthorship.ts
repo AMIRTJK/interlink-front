@@ -80,16 +80,15 @@ export const markAuthorship = (
       const index = bufferIndex;
       buffer = [];
 
-      if (index === null) {
+      const fragment = index === null ? undefined : fragments[index];
+      if (!fragment) {
         output.appendChild(document.createTextNode(text));
         return;
       }
 
       const mark = document.createElement("mark");
       mark.setAttribute(AUTHORSHIP_ATTR, String(index));
-      mark.style.backgroundColor = authorshipColorOf(
-        fragments[index].colorIndex,
-      ).mark;
+      mark.style.backgroundColor = authorshipColorOf(fragment.colorIndex).mark;
       mark.style.color = "inherit";
       mark.style.borderRadius = "2px";
       mark.textContent = text;

@@ -1,5 +1,5 @@
 import { useState, useMemo, useCallback } from "react";
-import { useGetQuery, useMutationQuery, useDebouncedCallback } from "@shared/lib";
+import { useGetQuery, useMutationQuery } from "@shared/lib";
 import { ApiRoutes } from "@shared/api";
 import type { IAdminUser } from "@entities/hr";
 import { toast } from "@shared/lib/toast";
@@ -10,15 +10,8 @@ import {
   EMPLOYEES_VIEW_STORAGE_KEY,
   normalizeUsers,
   exportUsersExcel,
-  PAGE_SIZE,
 } from "./model";
-
-const emptyFilters: IEmployeesFilters = {
-  status: "all",
-  department: "all",
-  salaryMin: "",
-  salaryMax: "",
-};
+import { useEmployeesUrlFilters } from "./useEmployeesUrlFilters";
 
 const buildQueryParams = (
   search: string,
@@ -57,33 +50,26 @@ export const useEmployeesLogic = () => {
     }
   }, []);
 
-  const [search, setSearch] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [filters, setFilters] = useState<IEmployeesFilters>(emptyFilters);
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState<number>(PAGE_SIZE);
+  const {
+    search,
+    searchText,
+    setSearchText,
+    filters,
+    setFilters,
+    page,
+    setPage,
+    pageSize,
+    setPageSize,
+  } = useEmployeesUrlFilters();
   const [showAnalytics, setShowAnalytics] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<IAdminUser | null>(null);
   const [viewing, setViewing] = useState<IEmployee | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
 
-  const updateDebouncedSearch = useDebouncedCallback((val: unknown) => {
-    setDebouncedSearch(String(val ?? ""));
-  }, 350);
-
-  const handleSearch = useCallback(
-    (val: string) => {
-      setSearch(val);
-      setPage(1);
-      updateDebouncedSearch(val);
-    },
-    [updateDebouncedSearch]
-  );
-
   const queryParams = useMemo(
-    () => buildQueryParams(debouncedSearch, filters),
-    [debouncedSearch, filters]
+    () => buildQueryParams(search, filters),
+    [search, filters]
   );
 
   const { data, isLoading } = useGetQuery({
@@ -140,7 +126,7 @@ export const useEmployeesLogic = () => {
 
   const handleExportExcel = useCallback(async () => {
     const params: Record<string, unknown> = {};
-    if (search.trim()) params.search = search.trim();
+    if (searchText.trim()) params.search = searchText.trim();
     if (filters.status !== "all") params.status = filters.status;
     if (filters.department !== "all") params.department = filters.department;
     if (filters.salaryMin) params.salary_min = filters.salaryMin;
@@ -150,7 +136,7 @@ export const useEmployeesLogic = () => {
     } catch {
       toast.error("Не удалось скачать файл");
     }
-  }, [search, filters]);
+  }, [searchText, filters]);
 
   const handleDelete = async (id: number) => {
     await deleteM.mutateAsync({ id });
@@ -159,9 +145,9 @@ export const useEmployeesLogic = () => {
 
   return {
     view, setView: handleSetView,
-    search, setSearch: handleSearch,
+    search: searchText, setSearch: setSearchText,
     filters, setFilters,
-    page, setPage,
+    setPage,
     pageSize, setPageSize,
     showAnalytics, setShowAnalytics,
     modalOpen, setModalOpen,

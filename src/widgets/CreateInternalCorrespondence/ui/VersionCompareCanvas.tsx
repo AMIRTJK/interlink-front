@@ -8,7 +8,7 @@ import {
   PAGE_PAD_H,
   PAGE_PAD_V,
   type StampInfo,
-} from "../../InternalCorrespondenceIncomingView/lib";
+} from "@entities/correspondence";
 
 // Правый холст режима «Просмотр истории версий»: сравниваемая версия целиком,
 // колонкой листов.

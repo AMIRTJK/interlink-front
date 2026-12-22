@@ -1,6 +1,6 @@
 import { useMemo, memo, type CSSProperties } from "react";
 import dayjs, { Dayjs } from "dayjs";
-import type { Task } from "@features/tasks";
+import type { Task } from "@entities/task";
 import { CALENDAR_GRID_BOTTOM_RESERVE_PX, DAYS_IN_WEEK } from "../model";
 import { getMonthGridDays, groupTasksByDate } from "../lib";
 import { useCalendarWeather } from "../lib/useCalendarWeather";

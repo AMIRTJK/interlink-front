@@ -1,9 +1,6 @@
 import { useMemo, useState } from "react";
 
-import {
-  paginateHtml,
-  type StampInfo,
-} from "../../../../InternalCorrespondenceIncomingView/lib";
+import { paginateHtml, type StampInfo } from "@entities/correspondence";
 import { EDITOR_BASE_FONT_SIZE } from "../../../lib/constants";
 import { useAuthorship } from "../authorship";
 

@@ -6,14 +6,12 @@ interface EmojiPickerProps {
   categories: EmojiCategory[];
   onSelect: (e: string) => void;
   onClose: () => void;
-  isDark: boolean;
 }
 
 export const EmojiPicker: React.FC<EmojiPickerProps> = ({
   categories,
   onSelect,
   onClose,
-  isDark,
 }) => {
   const [activeCategory, setActiveCategory] = useState(0);
   const ref = useRef<HTMLDivElement>(null);
@@ -48,7 +46,7 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
         ))}
       </div>
       <div className="p-3 grid grid-cols-8 gap-1 max-h-52 overflow-y-auto">
-        {categories[activeCategory].emojis.map((emoji) => (
+        {categories[activeCategory]?.emojis.map((emoji) => (
           <button
             key={emoji}
             onClick={() => onSelect(emoji)}

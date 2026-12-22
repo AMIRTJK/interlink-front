@@ -2,7 +2,12 @@ import { lazy, Suspense, useState } from "react";
 import { Plus, Search, SlidersHorizontal } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { If } from "@shared/ui/If";
-import { ORDER_STATUS_LABELS, IOrderRecord, TOrderStatus } from "./model";
+import type { ICreateOrderDTO } from "@entities/hr";
+import {
+  ORDER_STATUS_LABELS,
+  IOrderRecord,
+  TOrderStatus,
+} from "./model";
 import { OrderList } from "./ui/OrderList";
 import { useOrdersLogic } from "./lib";
 
@@ -27,9 +32,8 @@ export const OrdersWidget = () => {
     setStatusFilter,
     selectedTypes,
     dateFrom,
-    setDateFrom,
     dateTo,
-    setDateTo,
+    setPeriod,
     executorQuery,
     setExecutorQuery,
     ministerFilter,
@@ -44,15 +48,13 @@ export const OrdersWidget = () => {
   } = useOrdersLogic();
 
   const [selectedExtOrder, setSelectedExtOrder] = useState<IOrderRecord | null>(null);
-  const [editingOrder, setEditingOrder] = useState<IOrderRecord | null>(null);
   const [newOrderOpen, setNewOrderOpen] = useState(false);
 
-  const onSave = (payload: any) => {
-    createM.mutate(payload, {
-      onSuccess: () => {
-        setNewOrderOpen(false);
-        setEditingOrder(null);
-      },
+  const onSave = (payload: ICreateOrderDTO, files: File[]) => {
+    // Загрузка файлов небыстрая: повторный клик не должен создать второй приказ.
+    if (createM.isLoading) return;
+    createM.mutate({ payload, files }, {
+      onSuccess: () => setNewOrderOpen(false),
     });
   };
 
@@ -73,9 +75,9 @@ export const OrdersWidget = () => {
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-1.5 flex-wrap">
             <button
-              onClick={() => setStatusFilter("Все")}
+              onClick={() => setStatusFilter("all")}
               className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all border border-transparent cursor-pointer ${
-                statusFilter === "Все"
+                statusFilter === "all"
                   ? "bg-[#1E3A5F] dark:bg-th-accent-600 text-white"
                   : "text-slate-500 hover:bg-slate-100 hover:text-[#1E3A5F] dark:text-slate-400 dark:hover:bg-th-high dark:hover:text-slate-100"
               }`}
@@ -126,10 +128,7 @@ export const OrdersWidget = () => {
               </If>
             </button>
             <button
-              onClick={() => {
-                setEditingOrder(null);
-                setNewOrderOpen(true);
-              }}
+              onClick={() => setNewOrderOpen(true)}
               className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-th-accent-600 text-white text-sm font-semibold transition-colors shadow-lg shadow-th-accent-900/30 cursor-pointer shrink-0"
             >
               <Plus size={16} />
@@ -152,8 +151,7 @@ export const OrdersWidget = () => {
                     onTypesChange={setSelectedTypes}
                     dateFrom={dateFrom}
                     dateTo={dateTo}
-                    onDateFrom={setDateFrom}
-                    onDateTo={setDateTo}
+                    onPeriodChange={setPeriod}
                     executorQuery={executorQuery}
                     onExecutorQuery={setExecutorQuery}
                     ministerFilter={ministerFilter}
@@ -189,11 +187,6 @@ export const OrdersWidget = () => {
               <OrderDetailModal
                 record={selectedExtOrder!}
                 onClose={() => setSelectedExtOrder(null)}
-                onEdit={() => {
-                  setEditingOrder(selectedExtOrder);
-                  setSelectedExtOrder(null);
-                  setNewOrderOpen(true);
-                }}
               />
             </motion.div>
           </Suspense>
@@ -209,13 +202,10 @@ export const OrdersWidget = () => {
               className="fixed inset-0 z-[200]"
             >
               <OrderForm
-                initialRecord={editingOrder}
+                initialRecord={null}
                 orderCounter={orders.length + 1}
-                title={editingOrder ? `Приказ №${editingOrder.number}` : "Новый приказ"}
-                onClose={() => {
-                  setNewOrderOpen(false);
-                  setEditingOrder(null);
-                }}
+                title="Новый приказ"
+                onClose={() => setNewOrderOpen(false)}
                 onSave={onSave}
               />
             </motion.div>

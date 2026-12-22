@@ -1,6 +1,6 @@
 import { CABIN, FLOAT_TIME, type IPropSpec, type TVec3 } from "../model";
 import { createBody, placeHome, wake, type IBody } from "./body";
-import { add, clamp, rotate, smoother, unrotate } from "./math";
+import { add, clamp, rotate, scale, smoother, sub, unrotate } from "./math";
 
 /** Дно чая относительно центра подстаканника и размеры стакана изнутри, метры. */
 const BASE = CABIN.tableTop + 0.0129;
@@ -22,7 +22,12 @@ const DROPS = [
   [0.0051, 0.01, 0.042, 0.354, 1.7],
 ] as const;
 
+/** Поверхность чая наклоняется по двум горизонтальным осям. */
+const TILT_AXES = [0, 1] as const;
+
 export interface ITea {
+  /** Подстаканник, в котором стоит стакан. */
+  holder: IBody;
   drops: IBody[];
   /** Чай внутри стакана: уровень, радиус и высота шара, пока он ещё соединён с поверхностью. */
   level: number;
@@ -75,6 +80,7 @@ export const createTea = (holder: IBody): ITea => {
   let prevV: TVec3 = [0, 0, 0];
   const slosh = { v: [0, 0] as [number, number] };
   const tea: ITea = {
+    holder,
     drops: drops.map((d) => d.b),
     level: LEVEL,
     neck: { radius: 0, z: 0 },
@@ -93,11 +99,11 @@ export const createTea = (holder: IBody): ITea => {
       });
       // Поверхность наклоняется против ускорения стакана и успокаивается, качнувшись несколько раз.
       const n = Math.max(1, Math.ceil(dt / 0.008)), h = dt / n;
-      const a = [0, 1, 2].map((i) => (holder.v[i] - prevV[i]) / Math.max(dt, 1e-3)) as TVec3;
+      const a = scale(sub(holder.v, prevV), 1 / Math.max(dt, 1e-3));
       prevV = [...holder.v];
       const l = unrotate(holder.q, [clamp(a[0], -25, 25), clamp(a[1], -25, 25), 0]), up = unrotate(holder.q, [0, 0, 1]);
       for (let k = 0; k < n; k++)
-        for (let i = 0; i < 2; i++) {
+        for (const i of TILT_AXES) {
           const goal = e > 0.02 ? 0 : clamp(-l[i] / 9.81 - up[i], -0.5, 0.5);
           slosh.v[i] += (520 * (goal - tea.tilt[i]) - 5.5 * slosh.v[i]) * h;
           tea.tilt[i] = clamp(tea.tilt[i] + slosh.v[i] * h, -0.6, 0.6);
@@ -134,13 +140,13 @@ export const writeTeaMesh = (tea: ITea, out: ArrayBuffer) => {
   const r = z.map((v) => radiusAt(v, tea));
   r[0] = 0; r[rows - 1] = 0;
   for (let i = 0; i < rows; i++) {
-    const a = Math.max(i - 1, 0), b = Math.min(i + 1, rows - 1);
-    const dz = z[b] - z[a], dr = r[b] - r[a], l = Math.hypot(dz, dr) || 1, nr = dz / l, nz = i === rows - 1 ? 1 : i === 0 ? -1 : -dr / l;
+    const a = Math.max(i - 1, 0), b = Math.min(i + 1, rows - 1), zi = z[i] ?? 0, ri = r[i] ?? 0;
+    const dz = (z[b] ?? zi) - (z[a] ?? zi), dr = (r[b] ?? ri) - (r[a] ?? ri), l = Math.hypot(dz, dr) || 1, nr = dz / l, nz = i === rows - 1 ? 1 : i === 0 ? -1 : -dr / l;
     for (let s = 0; s <= segments; s++) {
       const an = (s / segments) * 2 * Math.PI, c = Math.cos(an), sn = Math.sin(an), v = i * (segments + 1) + s;
-      u16[v * 8] = ((r[i] * c - lo[0]) / sz[0]) * 65535;
-      u16[v * 8 + 1] = ((r[i] * sn - lo[1]) / sz[1]) * 65535;
-      u16[v * 8 + 2] = ((z[i] - lo[2]) / sz[2]) * 65535;
+      u16[v * 8] = ((ri * c - lo[0]) / sz[0]) * 65535;
+      u16[v * 8 + 1] = ((ri * sn - lo[1]) / sz[1]) * 65535;
+      u16[v * 8 + 2] = ((zi - lo[2]) / sz[2]) * 65535;
       i8[v * 16 + 8] = nr * c * 127; i8[v * 16 + 9] = nr * sn * 127; i8[v * 16 + 10] = nz * 127; i8[v * 16 + 11] = 127;
     }
   }

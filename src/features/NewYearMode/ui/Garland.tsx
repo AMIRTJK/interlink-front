@@ -10,7 +10,7 @@ interface IBulb {
 // Лампочки статичны, поэтому собираем их один раз на уровне модуля.
 const BULBS: IBulb[] = Array.from({ length: GARLAND_BULB_COUNT }, (_, id) => ({
   id,
-  color: GARLAND_COLORS[id % GARLAND_COLORS.length],
+  color: GARLAND_COLORS[id % GARLAND_COLORS.length] ?? GARLAND_COLORS[0],
   delay: `${(id % GARLAND_COLORS.length) * 0.35}s`,
   offset: id % 2 === 0 ? "translateY(0)" : "translateY(4px)",
 }));

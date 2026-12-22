@@ -142,10 +142,6 @@ export const ModuleSidebarVertical: React.FC<IProps> = ({
             </AnimatePresence>
           </LayoutGroup>
         </motion.div>
-
-        {/* {!collapsed && (
-          <div className="text-xs text-gray-400 text-center">AM | KM</div>
-        )} */}
       </div>
     </Sider>
   );

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { COMMON_TEXTS } from "@shared/config/texts";
 
 export const renderPaginationItem = (
   _current: number,
@@ -10,7 +11,9 @@ export const renderPaginationItem = (
 
   const btnClassName =
     "flex items-center h-9 gap-2 px-4 py-1 border border-[#C9D4EB] rounded-lg text-[#0037AF] transition-all";
-  const isDisabled = (originalElement as any)?.props?.disabled;
+  const isDisabled = (
+    originalElement as { props?: { disabled?: boolean } } | null
+  )?.props?.disabled;
   const activeStyles = isDisabled
     ? "opacity-50 cursor-not-allowed bg-gray-50 text-gray-400"
     : "hover:opacity-80 cursor-pointer active:scale-95";
@@ -20,7 +23,7 @@ export const renderPaginationItem = (
       <div
         className={`${btnClassName} ${activeStyles}`}
         role="button"
-        aria-label="Предыдущая страница"
+        aria-label={COMMON_TEXTS.previousPage}
       >
         <svg
           width="16"
@@ -37,7 +40,7 @@ export const renderPaginationItem = (
           <line x1="19" y1="12" x2="5" y2="12"></line>
           <polyline points="12 19 5 12 12 5"></polyline>
         </svg>
-        <span className="text-sm font-medium">Назад</span>
+        <span className="text-sm font-medium">{COMMON_TEXTS.back}</span>
       </div>
     );
   }
@@ -47,7 +50,7 @@ export const renderPaginationItem = (
       <div
         className={`${btnClassName} ${activeStyles}`}
         role="button"
-        aria-label="Следующая страница"
+        aria-label={COMMON_TEXTS.nextPage}
       >
         <span className="text-sm font-medium">Дальше</span>
         <svg

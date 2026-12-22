@@ -1,8 +1,5 @@
-import {
-  PAGE_BREAK_ATTR,
-  SPACER_ATTR,
-  STAMP_ATTR,
-} from "../../lib/constants";
+import { STAMP_ATTR } from "@entities/correspondence";
+import { PAGE_BREAK_ATTR, SPACER_ATTR } from "../../lib/constants";
 
 // ===== Постраничная разбивка редактора =====
 // Служебные атрибуты (SPACER_ATTR и соседи) вынесены в ../lib/constants —

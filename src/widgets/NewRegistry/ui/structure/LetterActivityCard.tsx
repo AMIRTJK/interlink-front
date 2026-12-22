@@ -5,6 +5,7 @@ import { ApiRoutes } from "@shared/api";
 import { cn, useGetQuery } from "@shared/lib";
 import { If, Tooltip } from "@shared/ui";
 import { HighlightOverlay } from "../registryLayout/HighlightOverlay";
+import type { IRegistryLetter } from "../../lib/letter";
 import { LetterDirection, IInternalStructureResponse } from "../../lib/structure/types";
 import {
   getInitials,
@@ -16,7 +17,7 @@ import {
 import { StructureTimelinePanel } from "./StructureTimelinePanel";
 
 interface ILetterActivityCardProps {
-  item: any;
+  item: IRegistryLetter;
   direction: LetterDirection;
   index: number;
   onClick: () => void;
@@ -58,7 +59,7 @@ export const LetterActivityCard: React.FC<ILetterActivityCardProps> = ({
   );
   const creatorName = item.creator?.full_name || structureData?.document?.creator?.full_name || "—";
   const primaryRecipient =
-    item.recipients?.find((r: any) => r.type === "to")?.user?.full_name ||
+    item.recipients?.find((r) => r.type === "to")?.user?.full_name ||
     item.recipients?.[0]?.user?.full_name;
   const isUnread = Boolean(item.is_unread);
   // Счётчик этапов структуры: берём точное число отфильтрованных этапов,
@@ -100,8 +101,8 @@ export const LetterActivityCard: React.FC<ILetterActivityCardProps> = ({
                 </span>
                 <span
                   className={cn(
-                    "text-sm text-slate-900 dark:text-slate-100",
-                    isUnread ? "font-bold" : "font-semibold text-slate-700 dark:text-slate-200",
+                    "text-sm text-slate-900",
+                    isUnread ? "font-bold dark:text-slate-100" : "font-semibold dark:text-slate-200",
                   )}
                 >
                   {creatorName}

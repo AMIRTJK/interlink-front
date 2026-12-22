@@ -1,14 +1,18 @@
 import { useState } from "react";
 
+import type {
+  ICorrespondenceDetails,
+  ICorrespondencePerson,
+} from "@entities/correspondence";
 import { useCurrentUser } from "@shared/lib";
 
 interface IParams {
-  initialData?: any;
+  initialData?: ICorrespondenceDetails;
 }
 
 /** Отправитель и дата письма для модалки реквизитов. */
 export const useComposeSender = ({ initialData }: IParams) => {
-  const [docCreator, setDocCreator] = useState<any>(null);
+  const [docCreator, setDocCreator] = useState<ICorrespondencePerson | null>(null);
   const { user: currentUser } = useCurrentUser();
   // Отправитель — автор сохранённого письма, а у нового письма — текущий пользователь.
   const composeSender = docCreator || currentUser;

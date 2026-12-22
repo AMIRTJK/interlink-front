@@ -11,7 +11,7 @@ export interface IListViewProps {
   onDeleteOrg: (orgId: number) => void;
   onEditOrg: (org: ISubOrganization) => void;
   onAddPosition: (orgId: number, deptId: number) => void;
-  onDeleteDept: (orgId: number, deptId: number) => void;
+  onDeleteDept: (deptId: number) => void;
   onDeletePosition: (orgId: number, deptId: number, posId: number) => void;
   onUpdatePosition: (
     orgId: number,

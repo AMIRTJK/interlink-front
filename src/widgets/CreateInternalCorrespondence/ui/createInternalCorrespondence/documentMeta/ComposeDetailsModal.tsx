@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Modal } from "antd";
 import { Calendar } from "lucide-react";
+import { getInitials } from "@shared/lib";
 import { If } from "@shared/ui";
 
 interface IProps {
@@ -13,15 +14,6 @@ interface IProps {
   /** Редактируемые реквизиты: тип, важность, получатели, тема, вложения. */
   children: ReactNode;
 }
-
-const getInitials = (name: string) =>
-  name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0])
-    .join("")
-    .toUpperCase() || "?";
 
 /**
  * «Детали письма» при создании, ответе и перенаправлении. Заменяет аккордеон
@@ -59,7 +51,7 @@ export const ComposeDetailsModal = ({
         </If>
         <If is={!senderPhotoUrl}>
           <div className="w-[72px] h-[72px] rounded-full bg-th-accent-100 text-th-accent-600 border border-th-accent-200 dark:bg-th-accent-900/35 dark:text-th-accent-400 dark:border-th-accent-800/50 flex items-center justify-center text-xl font-bold flex-shrink-0">
-            {getInitials(senderName)}
+            {getInitials(senderName, { fallback: "?" })}
           </div>
         </If>
         <div className="flex flex-col gap-1 min-w-0 flex-1">

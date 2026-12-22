@@ -3,7 +3,7 @@ import {
   buildFallbackCertSerial,
   buildFallbackCertValidity,
   formatDSStampDate,
-} from "@widgets/CreateInternalCorrespondence";
+} from "@entities/correspondence";
 
 interface IProps {
   name: string;

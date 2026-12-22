@@ -1,5 +1,7 @@
 import { useMemo } from "react";
 
+import { compareVersionNumbers } from "@entities/correspondence";
+
 import { buildAuthorOrder, buildWordAuthorship } from "./buildAuthorship";
 import { markAuthorship, type IAuthorshipFragment } from "./markAuthorship";
 import type { IAuthorshipVersion } from "./model";
@@ -35,7 +37,9 @@ export const useAuthorship = (
   const ordered = useMemo(() => {
     if (!enabled) return [];
 
-    const sorted = [...versions].sort((a, b) => a.versionNumber - b.versionNumber);
+    const sorted = [...versions].sort((a, b) =>
+      compareVersionNumbers(a.versionNumber, b.versionNumber),
+    );
     if (targetVersionId == null) return sorted;
 
     const index = sorted.findIndex(

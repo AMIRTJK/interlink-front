@@ -20,13 +20,6 @@ import type { ICategoricalDatum, IProgressDatum } from "./lib";
 import { axisTick, CLICKABLE_STYLE } from "./chartConstants";
 import { CustomChartTooltip } from "./CustomChartTooltip";
 
-export { formatEventsWord } from "./CustomChartTooltip";
-export {
-	CalendarEventsChart,
-	CALENDAR_PIE_COLORS,
-	type ICalendarPieDatum,
-} from "./CalendarEventsChart";
-
 interface ICategoricalChartProps {
 	type: ChartType;
 	data: ICategoricalDatum[];

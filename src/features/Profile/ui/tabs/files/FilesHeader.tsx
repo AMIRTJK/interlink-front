@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { Upload, LayoutGrid, List, FolderPlus, Loader2 } from "lucide-react";
 import { If } from "@shared/ui";
-import { THEMES } from "@shared/config";
+import { getThemeInfo } from "@shared/config";
 import { useDesignSettings } from "@shared/lib";
 import type {
 	TFilesSort,
@@ -52,9 +52,8 @@ export const FilesHeader = ({
 }: IProps) => {
 	const fileInputRef = useRef<HTMLInputElement>(null);
 
-	const { currentTheme, isDarkMode } = useDesignSettings();
-	const theme = THEMES[currentTheme] || THEMES.emerald;
-	const accent = isDarkMode ? theme.dark : theme.light;
+	const { currentTheme } = useDesignSettings();
+	const theme = getThemeInfo(currentTheme);
 
 	return (
 		<div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
@@ -89,7 +88,6 @@ export const FilesHeader = ({
 					onSortChange={onSortChange}
 					sortDir={sortDir}
 					onSortDirToggle={onSortDirToggle}
-					accent={accent}
 				/>
 
 				<div className="h-[38px] flex items-center gap-0.5 ui-glass-soft bg-slate-100 dark:bg-th-raised p-1 rounded-full border border-slate-200/50 dark:border-th-high/50">

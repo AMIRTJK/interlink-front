@@ -3,7 +3,7 @@ import { createBody, integrate, placeHome, wake, type IBody } from "./body";
 import { collectContacts, solveContacts } from "./contacts";
 import { floatPose, gravityAt, guidance, isFloatTime } from "./float";
 import { createImpactTracker, type IImpact } from "./impacts";
-import { cross, length, quatConj, quatMul, quatNorm, rotate, rotationBetween, scale, sub } from "./math";
+import { AXES, cross, length, quatConj, quatMul, quatNorm, rotate, rotationBetween, scale, sub } from "./math";
 
 const SUBSTEPS = 8;
 const STEP = 1 / 60;
@@ -40,13 +40,13 @@ const uprightPose = (b: IBody): TQuat => {
 
 const steer = (b: IBody, q: TQuat, rate: number, dt: number) => {
   const e = rotationBetween(b.q, q), k = 1 - Math.exp(-2 * rate * dt), s = rate * rate * dt;
-  for (let i = 0; i < 3; i++) b.w[i] += e[i] * s - b.w[i] * k;
+  for (const i of AXES) b.w[i] += e[i] * s - b.w[i] * k;
 };
 
 const hold = (b: IBody, target: TVec3, g: number, dt: number) => {
   const d = sub(target, b.p), l = length(d), reach = l > 0.35 ? scale(d, 0.35 / l) : d;
   const k = 1 - Math.exp(-2 * HOLD_RATE * dt), s = HOLD_RATE * HOLD_RATE * dt;
-  for (let i = 0; i < 3; i++) b.v[i] += reach[i] * s - b.v[i] * k;
+  for (const i of AXES) b.v[i] += reach[i] * s - b.v[i] * k;
   // Предмет чуть запаздывает за рукой: наклоняется по ходу движения, как настоящий.
   const lean = scale(cross([0, 0, 1], b.v), 0.22), a = length(lean);
   const tilt: TQuat = a > 1e-5
@@ -61,7 +61,7 @@ const applyForces = (b: IBody, t: number, g: number, isFloating: boolean, dt: nu
     if (pose.e > 0.0005 || g < 0.5) {
       const s = rate * rate * dt, c = 1 - Math.exp(-2 * rate * dt);
       const d = sub(pose.p, b.p), l = length(d), near = l > 0.25 ? scale(d, 0.25 / l) : d;
-      for (let i = 0; i < 3; i++) b.v[i] += near[i] * s - b.v[i] * c;
+      for (const i of AXES) b.v[i] += near[i] * s - b.v[i] * c;
       if (rate > 0.4) steer(b, pose.q, rate, dt);
       return;
     }
@@ -70,7 +70,7 @@ const applyForces = (b: IBody, t: number, g: number, isFloating: boolean, dt: nu
   // Лист бумаги планирует: воздух тормозит его плашмя, а ребром почти нет.
   if (b.spec.name === "ticket") {
     const n = rotate(b.q, [0, 0, 1]), vn = b.v[0] * n[0] + b.v[1] * n[1] + b.v[2] * n[2], k = 1 - Math.exp(-7 * dt);
-    for (let i = 0; i < 3; i++) b.v[i] -= n[i] * vn * k;
+    for (const i of AXES) b.v[i] -= n[i] * vn * k;
   }
   // Подстаканник тяжёлый снизу и сам выпрямляется, поэтому чай не проливается.
   if (b.spec.shape === "cyl") steer(b, uprightPose(b), 9 * g, dt);
@@ -81,7 +81,7 @@ const damp = (b: IBody, g: number, dt: number) => {
   // Почти остановившийся предмет гасим сильнее: иначе стопка бесконечно дрожит на доли миллиметра.
   const calm = isRolling && length(b.v) < 0.06 && length(b.w) < 0.6 ? 8 : 0;
   const lin = Math.exp(-(0.15 + (isRolling ? 0.5 : 0) + calm) * dt), ang = Math.exp(-(0.3 + (isRolling ? 3.5 : 0) + calm) * dt);
-  for (let i = 0; i < 3; i++) { b.v[i] *= lin; b.w[i] *= ang; }
+  for (const i of AXES) { b.v[i] *= lin; b.w[i] *= ang; }
 };
 
 const settleDown = (b: IBody, g: number) => {
@@ -169,7 +169,7 @@ export const createPropWorld = (specs: IPropSpec[]): IPropWorld => {
     nudge: (body, impulse) => {
       wake(body);
       body.freeFor = Math.max(body.freeFor, FREE_FLIGHT * 0.6);
-      for (let i = 0; i < 3; i++) body.v[i] += impulse[i];
+      for (const i of AXES) body.v[i] += impulse[i];
     },
   };
   return world;

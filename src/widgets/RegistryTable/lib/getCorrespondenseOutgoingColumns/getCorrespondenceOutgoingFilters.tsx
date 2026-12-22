@@ -14,8 +14,9 @@ export const getCorrespondenceOutgoingFilters = (): IFilterItem[] => {
     },
     {
       type: FilterType.DATE,
-      name: "date",
-      placeholder: "Дата",
+      name: "date_range",
+      placeholder: ["С даты", "По дату"],
+      rangeNames: ["date_from", "date_to"],
     },
     {
       type: FilterType.SELECT,

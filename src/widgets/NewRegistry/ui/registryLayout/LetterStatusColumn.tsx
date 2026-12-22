@@ -1,9 +1,10 @@
 import { Activity } from "lucide-react";
+import type { IRegistryLetter } from "../../lib/letter";
 import { getLetterStatusBadge } from "./letterStatus";
 import { getBadgeStyles } from "./badgeStyles";
 
 interface IProps {
-  data: any;
+  data: IRegistryLetter;
   isIncoming?: boolean;
 }
 

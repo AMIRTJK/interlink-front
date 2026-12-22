@@ -4,16 +4,18 @@ import {
   extractApprovalVersionSummary,
   resolveApprovalVersionId,
   resolveApprovalVersionLabel,
+  hasSignatures,
+  pickActiveSignature,
+  type ICorrespondenceWorkflowResponse,
 } from "@entities/correspondence";
 import type { Approver, FinalSigner } from "../../types";
 import {
   approverFromWorkflow,
   finalSignerFromSignature,
-  pickActiveSignature,
 } from "./documentPrefillMappers";
 
 interface IParams {
-  rawWorkflowData: any;
+  rawWorkflowData: ICorrespondenceWorkflowResponse | undefined;
   setApprovers: Dispatch<SetStateAction<Approver[]>>;
   setFinalSigner: Dispatch<SetStateAction<FinalSigner | null>>;
   setStampVisible: Dispatch<SetStateAction<boolean>>;
@@ -40,7 +42,7 @@ export const useWorkflowPrefill = ({
 
         setApprovers((prev) => {
           const merged = [...prev];
-          wfApprovals.forEach((wfA: any) => {
+          wfApprovals.forEach((wfA) => {
             const user = wfA.approver || wfA.user;
             if (!user) return;
             const versionId = resolveApprovalVersionId(wfA, versionSummary);
@@ -51,9 +53,10 @@ export const useWorkflowPrefill = ({
                   a.id === String(user.id) &&
                   (versionId == null || a.versionId == null || String(a.versionId) === String(versionId))),
             );
-            if (existingIdx !== -1) {
+            const existing = merged[existingIdx];
+            if (existing) {
               merged[existingIdx] = {
-                ...merged[existingIdx],
+                ...existing,
                 approvalRecordId: String(wfA.id),
                 isInvited: true,
                 approved: wfA.status === "approved",
@@ -69,11 +72,11 @@ export const useWorkflowPrefill = ({
         });
       }
 
-      if (wfSignatures.length > 0) {
+      if (hasSignatures(wfSignatures)) {
         const wfS = pickActiveSignature(wfSignatures);
 
         if (wfS.user) {
-          setFinalSigner(finalSignerFromSignature(wfS));
+          setFinalSigner(finalSignerFromSignature(wfS, wfS.user));
           if (wfS.status === "signed") {
             setStampVisible(false);
           }

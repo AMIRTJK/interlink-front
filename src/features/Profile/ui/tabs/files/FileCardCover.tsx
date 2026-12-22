@@ -26,7 +26,7 @@ interface IProps {
 
 const COVER_STYLES: Record<
 	string,
-	{ bg: string; icon: React.ComponentType<any> }
+	{ bg: string; icon: React.ComponentType<{ size?: number; className?: string }> }
 > = {
 	image: { bg: "from-pink-500 to-rose-400", icon: ImageIcon },
 	archive: { bg: "from-amber-500 to-orange-400!", icon: Archive },

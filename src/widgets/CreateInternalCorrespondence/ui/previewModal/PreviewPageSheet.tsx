@@ -1,12 +1,12 @@
 import type { CSSProperties } from "react";
 import { motion } from "framer-motion";
-import { DSStamp } from "../DSStamp";
 import {
+  DSStamp,
   CONTENT_CLASS,
   PAGE_PAD_H,
   PAGE_PAD_V,
-  type IPreviewStamp,
-} from "./model";
+} from "@entities/correspondence";
+import { type IPreviewStamp } from "./model";
 
 interface IProps {
   currentPage: number;

@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { X, Search, Users } from 'lucide-react';
-import { IEmployee, resolvePhotoUrl } from '../../model';
+import type { TListResponse } from '@entities/hr';
+import { IEmployee, IStaffingUserApi, resolvePhotoUrl } from '../../model';
 import { If } from '@shared/ui/If';
 import { useBodyScrollLock } from './lib/useBodyScrollLock';
 import { ApiRoutes } from '@shared/api';
@@ -39,7 +40,10 @@ export const EmployeePickerModal = ({
     return p;
   }, [page, activeSearch]);
 
-  const { data: searchRes, isLoading: isSearchLoading } = useGetQuery({
+  const { data: searchRes, isLoading: isSearchLoading } = useGetQuery<
+    Record<string, unknown>,
+    TListResponse<IStaffingUserApi>
+  >({
     url: ApiRoutes.GET_USERS,
     method: 'GET',
     params: queryParams,
@@ -47,9 +51,9 @@ export const EmployeePickerModal = ({
   });
 
   const serverEmployees = useMemo<IEmployee[]>(() => {
-    const raw = (searchRes?.data?.data || searchRes?.data || searchRes || []) as any[];
+    const raw = (searchRes?.data?.data || searchRes?.data || searchRes || []) as IStaffingUserApi[];
     if (!Array.isArray(raw)) return [];
-    return raw.map((u: any) => ({
+    return raw.map((u) => ({
       id: u.id,
       firstName: u.first_name || '',
       lastName: u.last_name || '',
@@ -68,7 +72,7 @@ export const EmployeePickerModal = ({
   }, [searchRes]);
 
   const paginationMeta = useMemo(() => {
-    const pData = (searchRes as any)?.data;
+    const pData = searchRes?.data;
     return {
       currentPage: pData?.current_page ?? page,
       lastPage: pData?.last_page ?? 1,

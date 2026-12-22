@@ -1,20 +1,22 @@
 import { useState } from "react";
 import { Modal } from "antd";
 import { ClipboardList, Loader2 } from "lucide-react";
-import { cn } from "@shared/lib";
+import { cn, getInitials } from "@shared/lib";
+import { COMMON_TEXTS } from "@shared/config/texts";
 import { Avatar } from "../Avatar";
 import { If } from "../If";
 import {
   CARD_CLS,
   LABEL_CLS,
   DEFAULT_ASSIGNMENT_TEMPLATES,
-  getPersonInitials,
   type IAssignmentResolutionModalProps,
   type TAssignmentTextMode,
 } from "./model";
 import { AssignmentTextCard } from "./AssignmentTextCard";
 import { AssignmentStatusDeadline } from "./AssignmentStatusDeadline";
 import { AssignmentSignatureCard } from "./AssignmentSignatureCard";
+
+const INITIALS_OPTIONS = { singleWordLetters: 2 } as const;
 
 export const AssignmentResolutionModal = ({
   open,
@@ -51,12 +53,12 @@ export const AssignmentResolutionModal = ({
     onTextModeChange?.(mode);
   };
 
-  const leaderInitials = leader.initials || getPersonInitials(leader.fullName);
+  const leaderInitials = leader.initials || getInitials(leader.fullName, INITIALS_OPTIONS);
   const executorInitials = executor
-    ? executor.initials || getPersonInitials(executor.fullName)
+    ? executor.initials || getInitials(executor.fullName, INITIALS_OPTIONS)
     : "";
   const signerInitials = signature
-    ? signature.signer.initials || getPersonInitials(signature.signer.fullName)
+    ? signature.signer.initials || getInitials(signature.signer.fullName, INITIALS_OPTIONS)
     : "";
 
   const activeStatusLabel =
@@ -200,7 +202,7 @@ export const AssignmentResolutionModal = ({
               onClick={onClose}
               className="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-th-high hover:bg-slate-50 dark:hover:bg-th-high/50 transition-colors cursor-pointer"
             >
-              Отмена
+              {COMMON_TEXTS.cancel}
             </button>
           </div>
         </If>

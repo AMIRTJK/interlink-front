@@ -5,6 +5,7 @@ import { IStaffingDepartment, DEPT_COLORS } from '../../../model';
 import { getOccupancyColor } from '../../../lib';
 import { If } from '@shared/ui/If';
 import { OrgTreeDeptPositions } from './OrgTreeDeptPositions';
+import { Unavailable } from '../../components/Unavailable';
 
 interface IProps {
   dept: IStaffingDepartment;
@@ -161,17 +162,19 @@ export function OrgTreeNodeDept({
             </button>
           </If>
         </motion.div>
-        <button
-          onClick={() => onAddDept(orgId)}
-          className={`mt-1.5 flex items-center gap-1 px-2 py-0.5 rounded-lg border border-dashed text-[9px] font-medium transition-all ${
-            dark
-              ? 'border-th-accent-700/40 text-th-accent-500 hover:border-th-accent-500 hover:bg-th-accent-900/20'
-              : 'border-th-accent-200 text-th-accent-400 hover:border-th-accent-400 hover:bg-th-accent-50/50'
-          }`}
-        >
-          <Plus size={8} />
-          <span>Подотдел</span>
-        </button>
+        <Unavailable>
+          <button
+            onClick={() => onAddDept(orgId)}
+            className={`mt-1.5 flex items-center gap-1 px-2 py-0.5 rounded-lg border border-dashed text-[9px] font-medium transition-all ${
+              dark
+                ? 'border-th-accent-700/40 text-th-accent-500 hover:border-th-accent-500 hover:bg-th-accent-900/20'
+                : 'border-th-accent-200 text-th-accent-400 hover:border-th-accent-400 hover:bg-th-accent-50/50'
+            }`}
+          >
+            <Plus size={8} />
+            <span>Подотдел</span>
+          </button>
+        </Unavailable>
       </motion.div>
       <AnimatePresence>
         <If is={hasChildren && isExpanded}>

@@ -1,15 +1,18 @@
 import React, { useState } from "react";
 import { X, Share2, FileText } from "lucide-react";
-import { If } from "@shared/ui";
 import { UserAccessList } from "./UserAccessList";
 import { useCurrentUser } from "@shared/lib/hooks/useCurrentUser";
 import { IApiFile } from "./lib";
 import { toast } from "@shared/lib/toast";
 
+interface IBulkShareResult {
+	created_share_links_count?: number;
+}
+
 interface IProps {
 	selectedFiles: IApiFile[];
 	onClose: () => void;
-	onShare: (payload: { file_ids: number[]; user_ids: number[]; can_download: boolean }) => Promise<any>;
+	onShare: (payload: { file_ids: number[]; user_ids: number[]; can_download: boolean }) => Promise<IBulkShareResult | undefined>;
 }
 
 export const BulkShareModal = ({
@@ -49,7 +52,7 @@ export const BulkShareModal = ({
 				user_ids: selectedUsers,
 				can_download: canDownload,
 			});
-			const createdCount = res?.data?.created_share_links_count ?? 0;
+			const createdCount = res?.created_share_links_count ?? 0;
 			toast.success(`Доступ успешно предоставлен. Создано ссылок: ${createdCount}`);
 			setSelectedUsers([]);
 			onClose();

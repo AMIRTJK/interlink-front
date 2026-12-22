@@ -1,7 +1,7 @@
 import { MoreHorizontal } from "lucide-react";
 import type { ColumnsType } from "antd/es/table/interface";
 import { Avatar } from "@shared/ui";
-import { T, getRoleColor, STATUS_CFG } from "../../theme/tokens";
+import { T, getRoleColor, getStatusCfg } from "../../theme/tokens";
 import type { TableUser } from "../../model";
 
 export const ROLE_USERS_COLUMNS: ColumnsType<TableUser> = [
@@ -90,7 +90,7 @@ export const ROLE_USERS_COLUMNS: ColumnsType<TableUser> = [
     dataIndex: "status",
     key: "status",
     render: (status: string) => {
-      const statusCfg = STATUS_CFG[status] ?? STATUS_CFG["Активен"];
+      const statusCfg = getStatusCfg(status);
       return (
         <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
           <span

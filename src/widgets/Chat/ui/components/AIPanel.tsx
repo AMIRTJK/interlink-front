@@ -7,7 +7,6 @@ interface AIPanelProps {
   onSelect: (text: string) => void;
   onClose: () => void;
   lastMessage: string;
-  isDark: boolean;
   title: string;
   loadingText: string;
 }
@@ -16,7 +15,6 @@ export const AIPanel: React.FC<AIPanelProps> = ({
   onSelect,
   onClose,
   lastMessage,
-  isDark,
   title,
   loadingText,
 }) => {

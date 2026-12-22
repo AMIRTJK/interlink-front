@@ -89,7 +89,6 @@ export const ClassicShell = ({
       style={isHorizontalLayout ? undefined : { width: listPanelWidth }}
     >
       <ChatHeader
-        isDark={isDark}
         lang={lang}
         langLabels={LANG_LABELS}
         onCycleLang={cycleLang}
@@ -214,7 +213,6 @@ export const ClassicShell = ({
                   onClose={() => setOpenThreadMsgId(null)}
                   onSendThread={handleSendThread}
                   isClosed={topics.isActiveClosed}
-                  isDark={isDark}
                   threadLabel={t.thread}
                   originalLabel={t.originalMessage}
                   replyPlaceholder={t.replyInThread}

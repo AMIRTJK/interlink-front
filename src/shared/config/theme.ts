@@ -45,7 +45,11 @@ export interface ThemeInfo {
   };
 }
 
-export const THEMES: Record<string, ThemeInfo> = {
+/** Темы, на которые код опирается по имени, — они есть всегда. */
+type TBaseThemeKey = typeof DEFAULT_THEME_KEY | "blue";
+
+export const THEMES: Record<string, ThemeInfo> &
+  Record<TBaseThemeKey, ThemeInfo> = {
   blue: {
     gradient: "from-blue-500 via-blue-600 to-blue-700",
     light: "#007AFF",
@@ -240,7 +244,7 @@ export const getThemeInfo = (themeKey?: string): ThemeInfo =>
 export const buildThemeTokens = (
   themeKey: string,
   isDark: boolean,
-): Record<string, string> => {
+): Record<string, string> & Record<"--th-accent-rgb", string> => {
   const mode = isDark ? "dark" : "light";
   const { accents, accentText } = getThemeInfo(themeKey).palette;
   const neutral = NEUTRALS[mode];
@@ -273,8 +277,8 @@ export const buildThemeTokens = (
  * читают CSS-переменные (antd считает производные оттенки в JS).
  */
 export const getThemeAccentColor = (themeKey: string, isDark: boolean): string => {
-  const [r, g, b] = buildThemeTokens(themeKey, isDark)["--th-accent-rgb"].split(" ");
-  return `rgb(${r}, ${g}, ${b})`;
+  const triplet = buildThemeTokens(themeKey, isDark)["--th-accent-rgb"];
+  return `rgb(${triplet.split(" ").join(", ")})`;
 };
 
 /** Нейтрали уровней тёмной поверхности — те же, что у `--th-dark-*` в theme.css. */

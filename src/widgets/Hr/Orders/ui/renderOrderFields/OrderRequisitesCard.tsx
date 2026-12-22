@@ -2,18 +2,20 @@ import { useState } from 'react';
 import { Select, DatePicker } from 'antd';
 import dayjs from 'dayjs';
 import { ORDER_TYPES } from '../../model';
+import { OrderUserOptionLabel, SectionTitle } from './OrderFieldParts';
 import {
-  SectionTitle,
-  OrderUserOptionLabel,
   inputCls,
   labelCls,
   selectStyle,
+  type IOrderOrgOption,
   type IOrderUserOption,
 } from './orderFieldsModel';
+import { ORDER_DATE_FORMAT } from '../../orderPayload';
+import type { TOrderFormState } from '../useOrderForm';
 
 interface IProps {
-  state: any;
-  orgs: any[];
+  state: TOrderFormState;
+  orgs: IOrderOrgOption[];
   employees: IOrderUserOption[];
   employeesLoading: boolean;
   onEmployeeSearch: (q: string) => void;
@@ -85,7 +87,7 @@ export const OrderRequisitesCard = ({
           <label className={labelCls}>ДАТА ПРИКАЗА *</label>
           <DatePicker
             value={state.orderDate ? dayjs(state.orderDate) : null}
-            onChange={(_date, dateString) => state.setOrderDate(dateString as string)}
+            onChange={(date) => state.setOrderDate(date ? date.format(ORDER_DATE_FORMAT) : '')}
             format="DD.MM.YYYY"
             placeholder="Выберите дату"
             style={selectStyle}

@@ -69,7 +69,7 @@ test("тёмные hex-поверхности не зашиты в классы"
 const MAP_ENTRY = /^\s*(?:["'][^"']+["']|[\p{L}_$][\p{L}\p{N}_$]*)\s*:\s*[{"'`]/u;
 const ACCENT_EXEMPT = ["src/shared/config/", "src/widgets/layout/ui/designSettings.ts",
   "src/features/Profile/ui/tabs/files/FileCardCover.tsx", "src/features/Profile/ui/tabs/files/StorageUsage.tsx",
-  "src/features/Profile/ui/tabs/mockData.ts", "src/widgets/CreateInternalCorrespondence/lib/constants.ts",
+  "src/widgets/CreateInternalCorrespondence/lib/constants.ts",
   "src/features/Login/"];
 
 test("акцентные цвета берутся из темы (th-accent-N), а не из blue/indigo", () => {

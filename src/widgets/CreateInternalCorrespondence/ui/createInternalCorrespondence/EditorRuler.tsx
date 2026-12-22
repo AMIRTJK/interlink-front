@@ -5,7 +5,7 @@ import {
   RULER_DEFAULT_MARGIN,
   RULER_MIN_CONTENT,
   RULER_MIN_MARGIN,
-} from "./docLayout";
+} from "@entities/correspondence";
 
 const RULER_H = 30;
 const RULER_MARGIN_BOTTOM = 12;

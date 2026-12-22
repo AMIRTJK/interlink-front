@@ -1,8 +1,10 @@
 import type { IFirePlace } from "./campfireScene";
 
+interface IFlameTongue { offset: number; phase: number }
+
 interface IFireParticle {
   x: number; y: number; vx: number; vy: number;
-  life: number; maxLife: number; size: number; tongue: number;
+  life: number; maxLife: number; size: number; tongue: IFlameTongue;
 }
 
 export interface IFireState {
@@ -89,19 +91,19 @@ const spawnFlame = ({ x, y, scale }: IFirePlace): IFireParticle => ({
   life: 0,
   maxLife: 45 + Math.random() * 35,
   size: (20 + Math.random() * 14) * scale,
-  tongue: Math.floor(Math.random() * TONGUES.length),
+  tongue: TONGUES[Math.floor(Math.random() * TONGUES.length)] ?? TONGUES[0],
 });
 
 const spawnSpark = ({ x, y, scale }: IFirePlace): IFireParticle => ({
   x: x + centered() * 22 * scale, y: y - (12 + Math.random() * 20) * scale,
   vx: centered() * 0.8, vy: -(0.65 + Math.random() * 0.85) * scale,
-  life: 0, maxLife: 60 + Math.random() * 60, size: (1.4 + Math.random() * 1.5) * scale, tongue: 0,
+  life: 0, maxLife: 60 + Math.random() * 60, size: (1.4 + Math.random() * 1.5) * scale, tongue: TONGUES[0],
 });
 
 const spawnSmoke = ({ x, y, scale }: IFirePlace): IFireParticle => ({
   x: x + centered() * 16 * scale, y: y - 55 * scale,
   vx: centered() * 0.35, vy: -(0.45 + Math.random() * 0.3) * scale,
-  life: 0, maxLife: 180 + Math.random() * 70, size: (28 + Math.random() * 12) * scale, tongue: 0,
+  life: 0, maxLife: 180 + Math.random() * 70, size: (28 + Math.random() * 12) * scale, tongue: TONGUES[0],
 });
 
 export const stepFire = (state: IFireState, place: IFirePlace) => {
@@ -115,7 +117,7 @@ export const stepFire = (state: IFireState, place: IFirePlace) => {
   state.flames.forEach((flame) => {
     flame.life++;
     const progress = flame.life / flame.maxLife;
-    const tongue = TONGUES[flame.tongue];
+    const { tongue } = flame;
     const sway = Math.sin(state.tick * 0.035 + tongue.phase) * 10 * progress;
     const axis = place.x + (tongue.offset * TONGUE_SPREAD + sway) * place.scale + wind * progress * 14;
     flame.x += flame.vx + (axis - flame.x) * (0.015 + progress * 0.06);
@@ -187,8 +189,6 @@ export const drawFire = (
   ctx: CanvasRenderingContext2D,
   state: IFireState,
   sprites: IFireSprites,
-  place: IFirePlace,
-  _flicker: number,
 ) => {
   state.smoke.forEach((puff) => {
     const progress = puff.life / puff.maxLife;

@@ -4,8 +4,8 @@ import {
   buildFallbackCertValidity,
   dsStampHeightForWidth,
   formatDSStampDate,
-  generateQRMatrix,
-} from "../../lib/utils";
+} from "@entities/correspondence";
+import { generateQRMatrix } from "../../lib/utils";
 
 // Ширина штампа ЭЦП на листе А4 по умолчанию (≈47% ширины полосы) и высота,
 // рассчитанная по пропорциям макета. Один источник правды для плейсхолдера,
@@ -28,7 +28,7 @@ export function buildStampQRSvg(value: string, size = 52) {
   let rects = "";
   for (let row = 0; row < GRID; row++) {
     for (let col = 0; col < GRID; col++) {
-      if (matrix[row][col]) {
+      if (matrix[row]?.[col]) {
         rects += `<rect x="${col * cellSize}" y="${row * cellSize}" width="${cellSize}" height="${cellSize}" fill="#1e3a8a"/>`;
       }
     }

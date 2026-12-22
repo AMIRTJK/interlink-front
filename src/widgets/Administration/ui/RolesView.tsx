@@ -25,9 +25,9 @@ export function RolesView() {
     addToast,
     removeToast,
     selectedRoleId,
-    setSelectedRoleId,
     drawerOpen,
-    setDrawerOpen,
+    closeRole,
+    requestDeleteRole,
     isFirstOpen,
     pulsingCardId,
     viewMode,
@@ -104,10 +104,7 @@ export function RolesView() {
               drawerOpen={drawerOpen}
               pulsingCardId={pulsingCardId}
               onCardClick={handleCardClick}
-              onDeleteRole={(cardId) => {
-                setSelectedRoleId(cardId);
-                setShowDeleteRole(true);
-              }}
+              onDeleteRole={requestDeleteRole}
             />
           )}
 
@@ -117,10 +114,7 @@ export function RolesView() {
               selectedRoleId={selectedRoleId}
               drawerOpen={drawerOpen}
               onCardClick={handleCardClick}
-              onDeleteRole={(cardId) => {
-                setSelectedRoleId(cardId);
-                setShowDeleteRole(true);
-              }}
+              onDeleteRole={requestDeleteRole}
             />
           )}
         </div>
@@ -176,10 +170,7 @@ export function RolesView() {
               allPermNames={allPermNames}
               userCount={selectedCard.userCount}
               memberInitials={memberInitials}
-              onClose={() => {
-                setDrawerOpen(false);
-                setSelectedRoleId(null);
-              }}
+              onClose={closeRole}
               isFirstOpen={isFirstOpen}
               onSaved={() => {}}
               onDeleteRequest={() => setShowDeleteRole(true)}
@@ -215,10 +206,7 @@ export function RolesView() {
           roleName={selectedCard.name}
           userCount={selectedCard.userCount}
           onClose={() => setShowDeleteRole(false)}
-          onDeleted={() => {
-            setDrawerOpen(false);
-            setSelectedRoleId(null);
-          }}
+          onDeleted={closeRole}
           addToast={addToast}
         />
       )}

@@ -133,8 +133,9 @@ export const removePageBlocks = (
   // Ручной разрыв, создавший эту страницу, удаляем вместе с её содержимым
   if (firstIdx > 0) {
     let j = firstIdx - 1;
-    while (j >= 0 && isSpacerNode(children[j])) j--;
-    if (j >= 0 && isPageBreakNode(children[j])) removals.push(children[j]);
+    while (j >= 0 && isSpacerNode(children[j] ?? null)) j--;
+    const before = children[j];
+    if (before && isPageBreakNode(before)) removals.push(before);
   }
 
   if (!removals.length) return false;

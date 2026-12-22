@@ -1,4 +1,5 @@
 import { X, ZoomIn, ZoomOut, RotateCcw } from "lucide-react";
+import { COMMON_TEXTS } from "@shared/config/texts";
 import { Tooltip } from "../Tooltip/ui";
 
 const MIN_SCALE = 0.5;
@@ -28,13 +29,13 @@ export const AvatarPreviewControls = ({
     className="fixed bottom-6 flex items-center gap-2 bg-black/60 backdrop-blur-md px-3 py-2 rounded-2xl border border-white/20 shadow-2xl z-[100000]"
     onClick={(e) => e.stopPropagation()}
   >
-    <Tooltip title="Уменьшить" zIndex={TOOLTIP_Z_INDEX}>
+    <Tooltip title={COMMON_TEXTS.zoomOut} zIndex={TOOLTIP_Z_INDEX}>
       <button
         type="button"
         onClick={onZoomOut}
         disabled={scale <= MIN_SCALE}
         className={ICON_BUTTON_CLASS}
-        aria-label="Уменьшить"
+        aria-label={COMMON_TEXTS.zoomOut}
       >
         <ZoomOut size={16} />
       </button>
@@ -49,34 +50,34 @@ export const AvatarPreviewControls = ({
         {Math.round(scale * 100)}%
       </button>
     </Tooltip>
-    <Tooltip title="Увеличить" zIndex={TOOLTIP_Z_INDEX}>
+    <Tooltip title={COMMON_TEXTS.zoomIn} zIndex={TOOLTIP_Z_INDEX}>
       <button
         type="button"
         onClick={onZoomIn}
         disabled={scale >= MAX_SCALE}
         className={ICON_BUTTON_CLASS}
-        aria-label="Увеличить"
+        aria-label={COMMON_TEXTS.zoomIn}
       >
         <ZoomIn size={16} />
       </button>
     </Tooltip>
     <div className="w-px h-4 bg-white/20 mx-0.5" />
-    <Tooltip title="Сбросить" zIndex={TOOLTIP_Z_INDEX}>
+    <Tooltip title={COMMON_TEXTS.reset} zIndex={TOOLTIP_Z_INDEX}>
       <button
         type="button"
         onClick={onReset}
         className="p-1.5 rounded-xl text-white/80 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-        aria-label="Сбросить"
+        aria-label={COMMON_TEXTS.reset}
       >
         <RotateCcw size={15} />
       </button>
     </Tooltip>
-    <Tooltip title="Закрыть" zIndex={TOOLTIP_Z_INDEX}>
+    <Tooltip title={COMMON_TEXTS.close} zIndex={TOOLTIP_Z_INDEX}>
       <button
         type="button"
         onClick={onClose}
         className="p-1.5 rounded-xl text-white/80 hover:text-red-400 hover:bg-white/10 transition-colors cursor-pointer ml-1"
-        aria-label="Закрыть"
+        aria-label={COMMON_TEXTS.close}
       >
         <X size={16} />
       </button>

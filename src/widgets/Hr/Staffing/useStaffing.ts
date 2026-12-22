@@ -1,27 +1,37 @@
 import { useDeferredValue, useState, useMemo, useCallback } from "react";
 import { ApiRoutes } from "@shared/api";
-import { useGetQuery, useMutationQuery } from "@shared/lib";
+import { pickUrlOption, useGetQuery, useUrlSearchText, useUrlState } from "@shared/lib";
 import {
   ISubOrganization,
   IEmployee,
+  IStaffingUserApi,
   IStaffingDepartment,
-  IStaffingPosition,
+  STAFFING_VIEW_MODES,
   TStaffingViewMode,
   IAssignModalTarget,
   normalizeStaffingStructure,
-  ORG_COLORS,
+  getDepartmentsWithoutPositions,
+  getOrgColor,
   resolvePhotoUrl,
 } from "./model";
-import { calcStaffingTotals, filterStaffingOrgs } from "./lib";
-import type { IStaffingStructureApi } from "@entities/hr";
+import {
+  calcStaffingTotals,
+  filterStaffingOrgs,
+} from "./lib";
+import { useStaffingMutations } from "./useStaffingMutations";
+import type { IStaffingStructureApi, TListResponse } from "@entities/hr";
 
-// Бэкенд отдаёт organization_id в ответе структуры; пока он не пришёл, остаётся
-// прежнее значение по умолчанию, чтобы не менять поведение создания.
-const FALLBACK_ORGANIZATION_ID = 1;
+const URL_DEFAULTS = { search: "", view: "list" };
 
 export const useStaffing = () => {
   // Fetch structure
-  const { data: structureData, isLoading: isStructureLoading } = useGetQuery({
+  const {
+    data: structureData,
+    isLoading: isStructureLoading,
+    isFetching: isStructureFetching,
+    refetch: refetchStructure,
+    mainQuery: structureQuery,
+  } = useGetQuery({
     url: ApiRoutes.GET_STAFFING_STRUCTURE,
     useToken: true,
   });
@@ -29,14 +39,21 @@ export const useStaffing = () => {
   const structure = (structureData?.data || structureData) as
     | IStaffingStructureApi
     | undefined;
-  const organizationId = structure?.organization_id ?? FALLBACK_ORGANIZATION_ID;
 
   const organizations = useMemo<ISubOrganization[]>(() => {
     return normalizeStaffingStructure(structure);
   }, [structure]);
 
+  const emptyDepartments = useMemo(
+    () => getDepartmentsWithoutPositions(structure),
+    [structure],
+  );
+
   // Fetch employees list for pickers
-  const { data: usersData } = useGetQuery({
+  const { data: usersData } = useGetQuery<
+    undefined,
+    TListResponse<IStaffingUserApi>
+  >({
     url: ApiRoutes.GET_USERS,
     useToken: true,
   });
@@ -45,8 +62,8 @@ export const useStaffing = () => {
     const raw = (usersData?.data?.data ||
       usersData?.data ||
       usersData ||
-      []) as any[];
-    return raw.map((u: any) => ({
+      []) as IStaffingUserApi[];
+    return raw.map((u) => ({
       id: u.id,
       firstName: u.first_name || "",
       lastName: u.last_name || "",
@@ -57,7 +74,7 @@ export const useStaffing = () => {
       email: u.corporate_email || u.email || "",
       phone: u.corporate_phone || u.phone || "",
       salary: u.salary ? Number(u.salary) : 0,
-      avatarColor: ORG_COLORS[u.id % ORG_COLORS.length],
+      avatarColor: getOrgColor(u.id),
       avatarInitials:
         `${u.last_name?.[0] || ""}${u.first_name?.[0] || ""}`.toUpperCase() ||
         "??",
@@ -66,38 +83,13 @@ export const useStaffing = () => {
     }));
   }, [usersData]);
 
-  // Mutations
-  const addOrgM = useMutationQuery({
-    url: ApiRoutes.CREATE_SUB_ORGANIZATION,
-    method: "POST",
-    messages: {
-      success: "Подорганизация создана",
-      invalidate: [ApiRoutes.GET_STAFFING_STRUCTURE],
-    },
-  });
-
-  const addPositionM = useMutationQuery({
-    url: ApiRoutes.CREATE_STAFFING_POSITION,
-    method: "POST",
-    messages: {
-      success: "Позиция создана",
-      invalidate: [ApiRoutes.GET_STAFFING_STRUCTURE],
-    },
-  });
-
-  const assignEmployeesM = useMutationQuery({
-    url: (d: { id: number; user_ids: number[] }) =>
-      ApiRoutes.ASSIGN_POSITION_EMPLOYEES.replace(":id", String(d.id)),
-    method: "PUT",
-    messages: {
-      success: "Сотрудники назначены",
-      invalidate: [ApiRoutes.GET_STAFFING_STRUCTURE],
-    },
-  });
-
   // UI States
-  const [viewMode, setViewMode] = useState<TStaffingViewMode>("list");
-  const [search, setSearch] = useState("");
+  const [urlState, setUrlState] = useUrlState(URL_DEFAULTS);
+  const viewMode = pickUrlOption(urlState.view, STAFFING_VIEW_MODES, "list");
+  const setViewMode = (view: TStaffingViewMode) => setUrlState({ view });
+  const [search, setSearch] = useUrlSearchText(urlState.search, (value) =>
+    setUrlState({ search: value }),
+  );
   const [addOrgOpen, setAddOrgOpen] = useState(false);
   const [addDeptOrgId, setAddDeptOrgId] = useState<number | null>(null);
   const [addPositionTarget, setAddPositionTarget] = useState<{
@@ -113,7 +105,8 @@ export const useStaffing = () => {
     null,
   );
   const [editDeptTarget, setEditDeptTarget] = useState<{
-    orgId: number;
+    /** null — отдел без должностей: к организации он ещё не относится. */
+    orgId: number | null;
     dept: IStaffingDepartment;
   } | null>(null);
 
@@ -143,80 +136,28 @@ export const useStaffing = () => {
     return pos?.slots ?? 1;
   }, [assignTarget, organizations]);
 
-  // Operations
-  const handleAddOrg = useCallback(
-    (
-      name: string,
-      shortName: string,
-      type: string,
-      isMain: boolean,
-      curatorName: string,
-      curatorId?: number | null,
-    ) => {
-      addOrgM.mutate(
-        {
-          organization_id: organizationId,
-          name,
-          short_name: shortName,
-          type,
-          color: ORG_COLORS[organizations.length % ORG_COLORS.length],
-          is_main: isMain,
-          sort_order: organizations.length,
-          curator_user_id: curatorId || undefined,
-        },
-        {
-          onSuccess: () => setAddOrgOpen(false),
-        },
-      );
-    },
-    [organizations.length, addOrgM, organizationId],
-  );
+  const closeAddOrg = useCallback(() => setAddOrgOpen(false), []);
+  const closeAddPosition = useCallback(() => setAddPositionTarget(null), []);
+  const closeAddDept = useCallback(() => setAddDeptOrgId(null), []);
+  const closeEditDept = useCallback(() => setEditDeptTarget(null), []);
 
-  const handleAddPosition = useCallback(
-    (orgId: number, deptId: number, pos: Omit<IStaffingPosition, "id">) => {
-      addPositionM.mutate(
-        {
-          organization_id: organizationId,
-          sub_organization_id: orgId,
-          department_id: deptId,
-          name: pos.name,
-          slots: pos.slots,
-          salary: pos.salary,
-          sort_order: 0,
-        },
-        {
-          onSuccess: () => setAddPositionTarget(null),
-        },
-      );
-    },
-    [addPositionM, organizationId],
-  );
-
-  const handleAssignEmployee = useCallback(
-    (orgId: number, deptId: number, posId: number, emp: IEmployee) => {
-      const newUserIds = [...currentAssignedIds, emp.id];
-      assignEmployeesM.mutate({
-        id: posId,
-        user_ids: newUserIds,
-      });
-    },
-    [currentAssignedIds, assignEmployeesM],
-  );
-
-  const handleUnassignEmployee = useCallback(
-    (orgId: number, deptId: number, posId: number, empId: number) => {
-      const newUserIds = currentAssignedIds.filter((id) => id !== empId);
-      assignEmployeesM.mutate({
-        id: posId,
-        user_ids: newUserIds,
-      });
-    },
-    [currentAssignedIds, assignEmployeesM],
-  );
+  const { methods, isAssignBusy, isAddingDept, isUpdatingDept } =
+    useStaffingMutations({
+      structure,
+      organizations,
+      isStructureFetching,
+      isStructureStale: structureQuery.isRefetchError,
+      refetchStructure,
+      onOrgAdded: closeAddOrg,
+      onPositionAdded: closeAddPosition,
+      onDeptAdded: closeAddDept,
+      onDeptUpdated: closeEditDept,
+    });
 
   return {
     state: {
       organizations,
+      emptyDepartments,
       employees,
       isLoading: isStructureLoading,
       viewMode,
@@ -239,12 +180,12 @@ export const useStaffing = () => {
       filteredOrgs,
       currentAssignedIds,
       currentAssignSlots,
+      isAssignBusy,
+      isAddingDept,
+      isUpdatingDept,
     },
-    methods: {
-      handleAddOrg,
-      handleAddPosition,
-      handleAssignEmployee,
-      handleUnassignEmployee,
-    },
+    methods,
   };
 };
+
+export type TStaffing = ReturnType<typeof useStaffing>;

@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 
 import { TBtn } from "../../TBtn";
-import { cn } from "../../../lib/utils";
+import { cn } from "@shared/lib";
 import { FONT_SIZES } from "../../../lib/constants";
 
 interface IProps {

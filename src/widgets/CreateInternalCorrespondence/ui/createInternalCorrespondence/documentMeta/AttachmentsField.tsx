@@ -9,7 +9,7 @@ import {
   MAX_ATTACHMENTS,
   MAX_ATTACHMENT_SIZE_MB,
 } from "../../../lib/constants";
-import type { AttachedFile } from "../../../types";
+import type { AttachedFile } from "@entities/correspondence";
 import { FileTextIcon } from "../FileTextIcon";
 
 interface IProps {

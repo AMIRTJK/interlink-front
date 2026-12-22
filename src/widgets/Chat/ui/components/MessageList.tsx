@@ -30,7 +30,6 @@ interface IProps {
   switchDirection: number;
   hoveredMessageStore: IValueStore<string | null>;
   activeActionStore: IValueStore<string | null>;
-  isDark: boolean;
   lang: Lang;
   t: Translations;
   targetHighlightedMessageId?: string | null;
@@ -76,7 +75,6 @@ export const MessageList = ({
   scrollRef,
   typingNames,
   switchDirection,
-  isDark,
   lang,
   t,
   targetHighlightedMessageId,
@@ -214,7 +212,6 @@ export const MessageList = ({
                 scrollRef={scrollRef}
                 currentUserId={currentUserId}
                 activeContact={feedContact}
-                isDark={isDark}
                 lang={lang}
                 t={t}
                 targetHighlightedMessageId={targetHighlightedMessageId}

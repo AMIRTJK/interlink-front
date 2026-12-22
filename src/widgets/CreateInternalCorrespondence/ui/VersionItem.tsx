@@ -2,17 +2,18 @@ import React from "react";
 import { Check, Clock, Shield, Undo } from "lucide-react";
 import { cn } from "@shared/lib";
 import { If, Tooltip } from "@shared/ui";
+import type { TDocumentVersion } from "@entities/correspondence";
 
 interface IProps {
-  version: any;
+  version: TDocumentVersion;
   activeVersionId: number | string | null;
   latestVersionId?: number | string | null;
   showVersionCompareSides?: boolean;
   signedVersionId: number | string | null;
   isSelectingVersion: boolean;
-  isSigned: boolean;
-  onSelectVersion: (content: string, id: number) => void;
-  onSetVersionForSign: (id: number) => void;
+  isSigned: boolean | undefined;
+  onSelectVersion: (content: string, id: number | string) => void;
+  onSetVersionForSign: (id: number | string) => void;
   onApproveVersion?: (versionId: number | string) => void;
   canApprove?: boolean;
   isApproving?: boolean;
@@ -73,7 +74,7 @@ export const VersionItem = ({
               isSignedVersion
                 ? "bg-emerald-500 text-white"
                 : isRevoked
-                  ? "bg-rose-100 text-rose-600 border-rose-200 dark:bg-rose-900/35 dark:text-rose-400 dark:border-rose-800/50"
+                  ? "bg-rose-100 text-rose-600 dark:bg-rose-900/35 dark:text-rose-400 dark:border-rose-800/50"
                   : "bg-slate-200 text-slate-600 dark:bg-th-higher dark:text-slate-300",
             )}
           >

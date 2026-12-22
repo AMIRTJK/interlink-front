@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { Count, If } from "@shared/ui";
 import { RippleEffect } from "./RippleEffect";
-import type { ViewMode } from "./registryLayoutModel";
+import type { IRegistryTab, ViewMode } from "./registryLayoutModel";
 
 interface IProps {
   createButtonText?: string;
@@ -24,8 +24,8 @@ interface IProps {
   ripples: Array<{ id: number; x: number; y: number }>;
   onCreateClick: (e: React.MouseEvent<HTMLButtonElement>) => void;
   isStatusNavActive: boolean;
-  tabs: any[];
-  activeTabId: string;
+  tabs: IRegistryTab[];
+  activeTabId?: string;
   onTabChange: (id: string) => void;
 }
 

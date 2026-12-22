@@ -1,0 +1,15 @@
+/* Отличия Navbar от общих правил menuStyles/menuModern.css */
+.modern-mode .sub-menu-item {
+  border: 2px solid transparent;
+}
+
+.modern-mode .sub-menu-item .anticon {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
+.modern-mode .sub-menu-item img,
+.modern-mode .sub-menu-item .anticon {
+  font-size: 18px;
+}

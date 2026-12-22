@@ -1,9 +1,7 @@
 import React from 'react';
 import { Check } from 'lucide-react';
-import type { IStaffingPosition } from '../../../model';
 
 interface IProps {
-  pos: IStaffingPosition;
   dark?: boolean;
   editName: string;
   setEditName: (val: string) => void;
@@ -19,7 +17,6 @@ interface IProps {
 }
 
 export function PositionRowEditForm({
-  pos,
   dark = false,
   editName,
   setEditName,

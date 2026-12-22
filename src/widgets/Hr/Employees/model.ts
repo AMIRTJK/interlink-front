@@ -56,15 +56,6 @@ export const STATUS_META: Record<
 export const statusMeta = (s: string) =>
   STATUS_META[s] || { label: s || "—", dot: "bg-slate-400", chip: "bg-slate-100 text-slate-500 dark:bg-th-high dark:text-slate-400" };
 
-export const initials = (name: string) =>
-  name
-    .split(" ")
-    .map((p) => p[0])
-    .filter(Boolean)
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
-
 export const money = (n: number | null) =>
   n == null ? "—" : `₽ ${n.toLocaleString("ru-RU")}`;
 
@@ -127,6 +118,13 @@ export interface IEmployeesFilters {
   salaryMin: string;
   salaryMax: string;
 }
+
+export const EMPTY_EMPLOYEES_FILTERS: IEmployeesFilters = {
+  status: "all",
+  department: "all",
+  salaryMin: "",
+  salaryMax: "",
+};
 
 export const formatLoginForCopy = (login?: string | null): string => {
   if (!login) return "";

@@ -42,13 +42,4 @@ export const GRADIENTS = [
   { from: "#ec4899", to: "#be185d" },
   { from: "#f59e0b", to: "#d97706" },
   { from: "#3b82f6", to: "#1d4ed8" },
-];
-
-export const getInitials = (fullName: string) => {
-  if (!fullName) return "??";
-  const parts = fullName.trim().split(/\s+/);
-  if (parts.length >= 2) {
-    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
-  }
-  return parts[0].slice(0, 2).toUpperCase();
-};
+] as const;

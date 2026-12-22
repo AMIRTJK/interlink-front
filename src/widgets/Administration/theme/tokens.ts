@@ -44,21 +44,27 @@ export { ensureStyles } from "./ensureStyles";
 export { getRoleColor, getRoleBorderColor } from "./roleColors";
 
 // ── Status configs ────────────────────────────────────────────────────────────
-export const STATUS_CFG: Record<string, { dot: string }> = {
-  "Активен": { dot: "#10B981" },
+const ACTIVE_STATUS_CFG = { dot: "#10B981", label: "Активен" };
+
+const STATUS_CFG: Record<string, { dot: string }> = {
+  "Активен": ACTIVE_STATUS_CFG,
   "Неактивен": { dot: "#94A3B8" },
   "Заблокирован": { dot: "#EF4444" },
   "В отпуске": { dot: "#F59E0B" },
   "В командировке": { dot: "#3B82F6" },
 };
 
-export const EXT_STATUS_CFG: Record<string, { dot: string; label: string }> = {
-  "Активен": { dot: "#10B981", label: "Активен" },
+const EXT_STATUS_CFG: Record<string, { dot: string; label: string }> = {
+  "Активен": ACTIVE_STATUS_CFG,
   "Неактивен": { dot: "#94A3B8", label: "Неактивен" },
   "Заблокирован": { dot: "#EF4444", label: "Заблокирован" },
   "В отпуске": { dot: "#F59E0B", label: "В отпуске" },
   "В командировке": { dot: "#3B82F6", label: "В командировке" },
 };
+
+/** Неизвестный статус показываем как «Активен». */
+export const getStatusCfg = (status: string) => STATUS_CFG[status] ?? ACTIVE_STATUS_CFG;
+export const getExtStatusCfg = (status: string) => EXT_STATUS_CFG[status] ?? ACTIVE_STATUS_CFG;
 
 // ── Style constants (перенесены из IAMDashboard) ──────────────────────────────
 export const thStyle: React.CSSProperties = {

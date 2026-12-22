@@ -1,5 +1,5 @@
 import * as React from "react";
-import { getRoleColor, EXT_STATUS_CFG } from "../../theme/tokens";
+import { getRoleColor, getExtStatusCfg } from "../../theme/tokens";
 import type { ExtUser, RoleCard, PermModule, ProfileTab, ExtUserStatus } from "../../model";
 import { extractPermNames, unmapStatus, applyEffectiveState } from "../../lib/adapters";
 import { ACCESS_LEVEL_ITEMS, clonePerms, EMPTY_PERMS } from "./userProfileModalModel";
@@ -59,17 +59,19 @@ export function useUserProfileModalState({
       if (!rolesInitialized) {
         setRolesInitialized(true);
         const roles = extractPermNames(rawUserPerms.roles);
-        if (roles.length) {
+        const [firstRole] = roles;
+        if (firstRole !== undefined) {
           setLocalRoles(roles);
-          setSelectedPermRole(roles[0]);
+          setSelectedPermRole(firstRole);
         }
       }
       setPermsInitialized(true);
     }
   }
 
-  if (localRoles.length && !localRoles.includes(selectedPermRole)) {
-    setSelectedPermRole(localRoles[0]);
+  const [firstLocalRole] = localRoles;
+  if (firstLocalRole !== undefined && !localRoles.includes(selectedPermRole)) {
+    setSelectedPermRole(firstLocalRole);
     setPermStaggerGen((g) => g + 1);
   }
 
@@ -85,7 +87,7 @@ export function useUserProfileModalState({
   const { setUserRolesM, updateDirectM, updateDeniedM, updateStatusM } =
     useUserProfileMutations(user.id, userPermsUrl);
 
-  const statusCfg = EXT_STATUS_CFG[localStatus] ?? EXT_STATUS_CFG["Активен"];
+  const statusCfg = getExtStatusCfg(localStatus);
   const primaryRole = localRoles[0] ?? user.roles[0] ?? "";
   const roleCfg = getRoleColor(primaryRole);
   const selectedRoleCard = roleCards.find((c) => c.name === selectedPermRole);

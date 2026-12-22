@@ -1,14 +1,14 @@
 import React, { useRef } from "react";
 import { If } from "@shared/ui";
 import {
-  FilePreviewModal,
   MountOnOpen,
   StampZoomOverlay,
   useAttachmentPreviewFile,
   CORRESPONDENCE_ATTACHMENT_PREVIEW_NOTICE,
-} from "@widgets/CreateInternalCorrespondence";
-
-import { PAGE_WIDTH, PAGE_HEIGHT } from "./lib";
+  PAGE_WIDTH,
+  PAGE_HEIGHT,
+} from "@entities/correspondence";
+import { FilePreviewModal } from "./lazyModals";
 
 import { IncomingPreviewModalProps } from "./incomingPreviewModal/incomingPreviewModalModel";
 import { useIncomingPreviewState } from "./incomingPreviewModal/useIncomingPreviewState";

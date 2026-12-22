@@ -7,7 +7,7 @@ import {
 } from "react";
 
 import { sanitizeHtml } from "@shared/lib";
-import { splitDocLayout, type DocLayout } from "./docLayout";
+import { splitDocLayout, type DocLayout } from "@entities/correspondence";
 
 interface IParams {
   id?: string | number;

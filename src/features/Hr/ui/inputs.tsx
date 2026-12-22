@@ -35,7 +35,7 @@ const getInputClasses = (hasError?: boolean, disabled?: boolean) => {
 };
 
 interface IIconInputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "value" | "onChange"> {
-  value?: string;
+  value?: string | number;
   onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
   icon?: React.ReactNode;
   hasError?: boolean;

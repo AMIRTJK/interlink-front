@@ -3,10 +3,10 @@ import {
   buildFallbackCertSerial,
   buildFallbackCertValidity,
   formatDSStampDate,
-} from "../../../lib/utils";
-import { MountOnOpen } from "../../MountOnOpen";
+  MountOnOpen,
+  StampZoomOverlay,
+} from "@entities/correspondence";
 import { PreviewModal } from "../../lazyModals";
-import { StampZoomOverlay } from "../StampZoomOverlay";
 import type { TComposeVm } from "../compose/useCreateInternalCorrespondence";
 
 type TProps = Pick<

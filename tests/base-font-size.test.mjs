@@ -12,10 +12,21 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), "utf8");
 
 const WIDGET = "src/widgets/CreateInternalCorrespondence";
-const SCREEN = `${WIDGET}/ui/CreateInternalCorrespondence.tsx`;
+// Экран редактора разложен по файлам, поэтому проверяем их все вместе.
+const SCREEN_DIR = `${WIDGET}/ui/createInternalCorrespondence`;
+const readScreen = () =>
+  [
+    `${WIDGET}/ui/CreateInternalCorrespondence.tsx`,
+    ...fs
+      .readdirSync(path.join(ROOT, SCREEN_DIR), { recursive: true })
+      .filter((file) => /\.tsx?$/.test(file))
+      .map((file) => `${SCREEN_DIR}/${file}`),
+  ]
+    .map(read)
+    .join("\n");
 // Оформление холста живёт отдельно от компонента: файл компонента с
 // посторонними экспортами перестаёт быть границей Fast Refresh.
-const SURFACE = `${WIDGET}/ui/createInternalCorrespondence/editorSurfaceStyle.ts`;
+const SURFACE = `${SCREEN_DIR}/editorSurfaceStyle.ts`;
 
 const { EDITOR_BASE_FONT_SIZE } = await import(`../${WIDGET}/lib/constants.ts`);
 
@@ -40,7 +51,7 @@ test("холст не получает кегль каретки", () => {
 });
 
 test("предпросмотр, печать, эскизы и сравнение версий берут базовый кегль", () => {
-  const screen = read(SCREEN);
+  const screen = readScreen();
 
   assert.equal(
     screen.includes("Number(fontSize) || 14"),

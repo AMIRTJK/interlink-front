@@ -8,7 +8,11 @@ import {
   Typography,
 } from "antd";
 import { getCorrespondenseOutgoingStatusLabel } from "./getCorrespondenseOutgoingStatusLabel";
-import { getCorrespondenceLinkTypeLabel } from "@entities/correspondence";
+import {
+  getCorrespondenceLinkTypeLabel,
+  type CorrespondenceLinkType,
+} from "@entities/correspondence";
+import type { IRegistryRow } from "../registryRow";
 
 import archiveIcon from "../../../../assets/icons/archive-icon.svg";
 import pinnedIcon from "../../../../assets/icons/pinned-icon.svg";
@@ -21,7 +25,7 @@ import { CORRESPONDENCE_INVALIDATE_KEYS } from "@shared/config";
 export const useCorrespondenseOutgoingColumns = (
   type?: string,
   onOpenFolderModal?: (id: number) => void,
-): TableColumnsType => {
+): TableColumnsType<IRegistryRow> => {
   const isInternal = type?.includes("internal");
 
   const { mutate: archiveCorrespondence } = useMutationQuery<{
@@ -83,11 +87,11 @@ export const useCorrespondenseOutgoingColumns = (
 
     {
       title: "Исх. номер",
-      dataIndex: "2",
+      dataIndex: "reg_number",
     },
     {
       title: "Отправитель",
-      dataIndex: "3",
+      dataIndex: "sender_name",
     },
     {
       title: "Дата",
@@ -100,9 +104,9 @@ export const useCorrespondenseOutgoingColumns = (
     {
       title: "Тип письма",
       dataIndex: "link_type",
-      render: (linkType: string, record: any) => {
+      render: (linkType: CorrespondenceLinkType, record) => {
         const info = getCorrespondenceLinkTypeLabel(
-          linkType as any,
+          linkType,
           record?.relation_label,
           record,
         );
@@ -124,16 +128,15 @@ export const useCorrespondenseOutgoingColumns = (
     },
     {
       title: isInternal ? "Получатель" : "Исполнитель",
-      // Условный dataIndex: для внутренней берем из вложенного массива, для внешней - обычное поле
-      dataIndex: isInternal ? "recipient_name" : "6",
-      render: (value, record: any) => {
+      dataIndex: "recipient_name",
+      render: (value, record) => {
         if (isInternal) {
           // Безопасное получение данных для внутренней
           const internalRecipient = record.recipients?.[0]?.user?.full_name;
           return internalRecipient;
         }
         // Для внешней
-        return value || record.recipient_name;
+        return value;
       },
     },
     {

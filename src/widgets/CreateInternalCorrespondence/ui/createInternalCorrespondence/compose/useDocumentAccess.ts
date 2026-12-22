@@ -1,12 +1,17 @@
-import { useCorrespondenceUserContext } from "@entities/correspondence";
+import {
+  useCorrespondenceUserContext,
+  pickActiveSignature,
+  type ICorrespondenceDetails,
+} from "@entities/correspondence";
 import { tokenControl } from "@shared/lib";
-
-import { pickActiveSignature } from "../documentPrefillMappers";
 
 import type { TActiveVersion } from "./useActiveVersion";
 import type { TDocumentData } from "./useDocumentData";
 
-type TParams = { id?: string | number; initialData?: any } & Pick<
+type TParams = {
+  id?: string | number;
+  initialData?: ICorrespondenceDetails;
+} & Pick<
   TDocumentData,
   "rawWorkflowData"
 > &
@@ -37,14 +42,14 @@ export const useDocumentAccess = ({
   const canCancelSignature = userContext.can("cancel_signature");
 
   const pendingSignature = rawWorkflowData?.data?.signatures?.find(
-    (sig: any) => sig.status === "pending"
+    (sig) => sig.status === "pending"
   );
   const isCurrentSigner = pendingSignature && currentUserId && String(currentUserId) === String(pendingSignature.user_id || pendingSignature.user?.id);
   const canDecline =
     !!pendingSignature && !!isCurrentSigner && userContext.can("decline_signature");
 
   const isSigned = rawWorkflowData?.data?.signatures?.some(
-    (sig: any) => sig.status === "signed",
+    (sig) => sig.status === "signed",
   );
 
   // Роль без права edit смотрит документ только на чтение — иначе пользователь

@@ -16,8 +16,20 @@ export interface IFolderDefinition {
   slug?: string;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export type MenuItem = any;
+/** Пункт бокового меню: системная папка, папка пользователя или «Добавить». */
+export interface MenuItem {
+  key: string;
+  folderName: string;
+  /** Разметка svg строкой либо готовый элемент. */
+  icon: React.ReactNode;
+  label: React.ReactNode;
+  path: string;
+  parent_id?: number;
+  children?: MenuItem[];
+  menuActions?: MenuProps["items"];
+  count?: number;
+  onTitleClick?: (e: React.MouseEvent) => void;
+}
 
 export interface IBuildMenuTreeParams {
   folders: IFolder[];

@@ -1,6 +1,12 @@
 import { Pen, Check } from "lucide-react";
 import { motion } from "framer-motion";
-import type { BatchRow, Colleague, SubRow, IBatchGlobal } from "../../model/types";
+import type {
+  BatchRow,
+  Colleague,
+  SubRow,
+  IBatchGlobal,
+  TUpdateBatchRow,
+} from "../../model/types";
 import { ProtocolHeaderDetails } from "./protocol/ProtocolHeaderDetails";
 import { ProtocolAgendaTable } from "./protocol/ProtocolAgendaTable";
 import { ProtocolSignatures } from "./protocol/ProtocolSignatures";
@@ -17,7 +23,7 @@ interface IProps {
   batchRows: BatchRow[];
   onAddBatchRow: () => void;
   onRemoveBatchRow: (id: number) => void;
-  onUpdateBatchRow: (id: number, field: keyof BatchRow, value: any) => void;
+  onUpdateBatchRow: TUpdateBatchRow;
   subRowsMap: Record<number, SubRow[]>;
   expandedRows: number[];
   onToggleRowExpand: (id: number) => void;

@@ -4,6 +4,7 @@ import { ActionsMenu, If, Tooltip } from "@shared/ui";
 import { cn } from "@shared/lib";
 import { getLetterTypeName } from "@entities/correspondence";
 import { PeopleViewer } from "../PeopleViewer";
+import type { IDocumentViewProps } from "./registryLayoutModel";
 import { HighlightOverlay } from "./HighlightOverlay";
 import { getLinkTypeInfo } from "./letterLinkType";
 import { LetterStatusColumn } from "./LetterStatusColumn";
@@ -15,12 +16,11 @@ import { isLetterUnread, getSubjectTone, UNREAD_BORDER_CLASS } from "./unreadLet
 export const DocumentListItem = ({
   data,
   statusData,
-  _index,
   onClick,
   activeStatusData,
   fieldConfig,
   isHighlighted,
-}: any) => {
+}: IDocumentViewProps) => {
   // Получаем действия
   const actionItems = fieldConfig?.getActions
     ? fieldConfig.getActions(data)
@@ -162,7 +162,7 @@ export const DocumentListItem = ({
           <div className="flex items-center gap-4 flex-shrink-0">
             {/* Бейджи-колонки (Дата / Рег. № / Тип письма / Мой статус) —
 						    равномерно, с отступами как у столбца «Статус письма». */}
-            {fieldConfig?.badges?.map((badge: any) => {
+            {fieldConfig?.badges?.map((badge) => {
               const style = getBadgeStyles(badge.color);
               return (
                 <div
@@ -186,7 +186,7 @@ export const DocumentListItem = ({
 
             {/* Колонки-списки пользователей (Ответили / Переслали /
 						    Ознакомились) — равномерно, каждая открывает окно по клику. */}
-            {fieldConfig?.people?.map((col: any) => (
+            {fieldConfig?.people?.map((col) => (
               <div
                 key={col.key}
                 className="w-[112px] flex-shrink-0 overflow-hidden"

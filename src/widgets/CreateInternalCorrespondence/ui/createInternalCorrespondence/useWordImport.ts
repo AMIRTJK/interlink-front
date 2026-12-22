@@ -16,6 +16,23 @@ const WORD_IMPORT_VALIDATION = {
   ext: ["docx"],
 } as const;
 
+/** Абзац документа mammoth: только поля, по которым строим ключ форматирования. */
+interface IMammothParagraph {
+  styleId?: string | null;
+  styleName?: string | null;
+  alignment?: string | null;
+  indent?: { firstLine?: string | null; start?: string | null } | null;
+}
+
+/** В типах mammoth нет `transforms`, хотя в пакете он экспортируется. */
+type TMammoth = typeof import("mammoth") & {
+  transforms: {
+    paragraph: (
+      transform: (paragraph: IMammothParagraph) => IMammothParagraph,
+    ) => (element: unknown) => unknown;
+  };
+};
+
 interface IParams {
   buildFragmentFromHtml: (html: string) => DocumentFragment;
   insertFragmentAtCaret: (fragment: DocumentFragment) => void;
@@ -47,7 +64,7 @@ export const useWordImport = ({
       setImportingWord(true);
       try {
         const mod = await import("mammoth");
-        const mammoth = (mod as any).default ?? mod;
+        const mammoth = (mod.default ?? mod) as TMammoth;
         const arrayBuffer = await file.arrayBuffer();
 
         // Анализируем .docx: форматирование по умолчанию + все нужные ключи
@@ -55,7 +72,7 @@ export const useWordImport = ({
         // styleMap и помечаем абзацы в transformDocument тем же ключом.
         const { defaults, fmtKeys } = await analyzeDocxFormatting(arrayBuffer);
 
-        const transformDocument = mammoth.transforms.paragraph((p: any) => {
+        const transformDocument = mammoth.transforms.paragraph((p) => {
           if (/heading|заголов/i.test(`${p.styleName || ""} ${p.styleId || ""}`))
             return p; // заголовки оставляем семантическими (<h1>…<h6>)
           const key = paragraphFmtKey(
@@ -119,7 +136,8 @@ export const useWordImport = ({
   const handleEditorDrop = useCallback(
     (e: React.DragEvent<HTMLDivElement>) => {
       const files = Array.from(e.dataTransfer?.files || []);
-      if (!files.length) return; // перетаскивание текста — не мешаем
+      const [firstFile] = files;
+      if (!firstFile) return; // перетаскивание текста — не мешаем
       // Любой файл перехватываем, чтобы браузер не открыл/не вставил его сам.
       e.preventDefault();
       e.stopPropagation();
@@ -130,7 +148,7 @@ export const useWordImport = ({
       if (validFile) {
         importWordFile(validFile);
       } else {
-        const firstCheck = validateFile(files[0], WORD_IMPORT_VALIDATION);
+        const firstCheck = validateFile(firstFile, WORD_IMPORT_VALIDATION);
         toast.error(
           firstCheck.ok
             ? "Поддерживаются только файлы Word (.docx)."

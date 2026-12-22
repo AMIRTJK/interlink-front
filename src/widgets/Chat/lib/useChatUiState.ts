@@ -35,9 +35,9 @@ export const useChatUiState = (
 
   const EMOJI_CATEGORIES_LOCALIZED: EmojiCategory[] = useMemo(
     () =>
-      EMOJI_CATEGORY_EMOJIS.map((emojis, i) => ({
-        label: t[EMOJI_CATEGORIES_KEYS[i]],
-        emojis,
+      EMOJI_CATEGORIES_KEYS.map((key, i) => ({
+        label: t[key],
+        emojis: EMOJI_CATEGORY_EMOJIS[i] ?? [],
       })),
     [t],
   );

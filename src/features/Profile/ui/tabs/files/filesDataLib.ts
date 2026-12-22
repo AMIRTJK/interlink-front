@@ -1,4 +1,4 @@
-import type { IApiFile } from "./lib";
+import type { IApiFile, IApiFolder } from "./lib";
 import type { IFilesCategory, IFilesParams } from "./filesDataModel";
 
 export const buildFolderFileCounts = (
@@ -11,7 +11,9 @@ export const buildFolderFileCounts = (
 		return acc;
 	}, {});
 
-export const getArrayData = (response: any): any[] => {
+export const getArrayData = <T>(
+	response: T[] | { data?: T[] } | null | undefined,
+): T[] => {
 	if (!response) return [];
 	if (Array.isArray(response)) return response;
 	if (response.data && Array.isArray(response.data)) return response.data;
@@ -24,17 +26,9 @@ export const sortByManualOrder = <T extends { id?: number; sort_order?: number }
 	sort: IFilesParams["sort"],
 ): T[] => {
 	if (sort && sort !== "manual") return arr;
-	return [...arr].sort((a, b) => {
-		const orderA =
-			a.id != null && manualOrderMap[a.id] !== undefined
-				? manualOrderMap[a.id]
-				: (a.sort_order ?? 0);
-		const orderB =
-			b.id != null && manualOrderMap[b.id] !== undefined
-				? manualOrderMap[b.id]
-				: (b.sort_order ?? 0);
-		return orderA - orderB;
-	});
+	const getOrder = ({ id, sort_order }: T) =>
+		(id != null ? manualOrderMap[id] : undefined) ?? sort_order ?? 0;
+	return [...arr].sort((a, b) => getOrder(a) - getOrder(b));
 };
 
 export const getFolderIcon = (name: string): string => {
@@ -48,7 +42,7 @@ export const getFolderIcon = (name: string): string => {
 
 export const buildCategoriesList = (
 	rootEntry: { name: string; icon: string; count: number },
-	folders: any[],
+	folders: IApiFolder[],
 	folderFileCounts: Record<number, number>,
 ): IFilesCategory[] => {
 	const list: IFilesCategory[] = [];

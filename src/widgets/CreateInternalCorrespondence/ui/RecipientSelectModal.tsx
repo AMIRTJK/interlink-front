@@ -16,6 +16,15 @@ interface IProps {
   onSave: (selectedTo: RecipientOption[], selectedCc: RecipientOption[]) => void;
 }
 
+const hasUser = (users: RecipientOption[], id: string) =>
+  users.some((u) => u.id === id);
+
+const withoutUser = (users: RecipientOption[], id: string) =>
+  users.filter((u) => u.id !== id);
+
+const toggleUser = (users: RecipientOption[], user: RecipientOption) =>
+  hasUser(users, user.id) ? withoutUser(users, user.id) : [...users, user];
+
 export const RecipientSelectModal = ({
   open,
   onClose,
@@ -25,11 +34,13 @@ export const RecipientSelectModal = ({
   onSearchChange,
   onSave,
 }: IProps) => {
-  const [selectedToIds, setSelectedToIds] = useState<string[]>(() =>
-    open ? initialTo.map((u) => u.id) : [],
+  // Выбранных храним целиком: после нового поиска в availableUsers их уже нет,
+  // и по одним id получателей было бы не восстановить.
+  const [selectedTo, setSelectedTo] = useState<RecipientOption[]>(() =>
+    open ? initialTo : [],
   );
-  const [selectedCcIds, setSelectedCcIds] = useState<string[]>(() =>
-    open ? initialCc.map((u) => u.id) : [],
+  const [selectedCc, setSelectedCc] = useState<RecipientOption[]>(() =>
+    open ? initialCc : [],
   );
   const [search, setSearch] = useState("");
   const [prevSync, setPrevSync] = useState({ open, initialTo, initialCc });
@@ -41,8 +52,8 @@ export const RecipientSelectModal = ({
   ) {
     setPrevSync({ open, initialTo, initialCc });
     if (open) {
-      setSelectedToIds(initialTo.map((u) => u.id));
-      setSelectedCcIds(initialCc.map((u) => u.id));
+      setSelectedTo(initialTo);
+      setSelectedCc(initialCc);
       setSearch("");
     }
   }
@@ -55,25 +66,17 @@ export const RecipientSelectModal = ({
     return () => clearTimeout(timer);
   }, [search, open, onSearchChange]);
 
-  const toggleTo = (id: string) => {
-    setSelectedToIds((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
-    );
-    setSelectedCcIds((prev) => prev.filter((x) => x !== id));
+  const toggleTo = (user: RecipientOption) => {
+    setSelectedTo((prev) => toggleUser(prev, user));
+    setSelectedCc((prev) => withoutUser(prev, user.id));
   };
 
-  const toggleCc = (id: string) => {
-    setSelectedCcIds((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
-    );
-    setSelectedToIds((prev) => prev.filter((x) => x !== id));
+  const toggleCc = (user: RecipientOption) => {
+    setSelectedCc((prev) => toggleUser(prev, user));
+    setSelectedTo((prev) => withoutUser(prev, user.id));
   };
 
-  const handleSave = () => {
-    const nextTo = availableUsers.filter((u) => selectedToIds.includes(u.id));
-    const nextCc = availableUsers.filter((u) => selectedCcIds.includes(u.id));
-    onSave(nextTo, nextCc);
-  };
+  const handleSave = () => onSave(selectedTo, selectedCc);
 
   return createPortal(
     <AnimatePresence>
@@ -155,16 +158,16 @@ export const RecipientSelectModal = ({
                       <td className="px-6 py-3 text-center">
                         <input
                           type="checkbox"
-                          checked={selectedToIds.includes(u.id)}
-                          onChange={() => toggleTo(u.id)}
+                          checked={hasUser(selectedTo, u.id)}
+                          onChange={() => toggleTo(u)}
                           className="w-4.5 h-4.5 rounded border-slate-300 dark:border-th-high text-th-accent-600 focus:ring-th-accent-500 cursor-pointer"
                         />
                       </td>
                       <td className="px-6 py-3 text-center">
                         <input
                           type="checkbox"
-                          checked={selectedCcIds.includes(u.id)}
-                          onChange={() => toggleCc(u.id)}
+                          checked={hasUser(selectedCc, u.id)}
+                          onChange={() => toggleCc(u)}
                           className="w-4.5 h-4.5 rounded border-slate-300 dark:border-th-high text-th-accent-600 focus:ring-th-accent-500 cursor-pointer"
                         />
                       </td>

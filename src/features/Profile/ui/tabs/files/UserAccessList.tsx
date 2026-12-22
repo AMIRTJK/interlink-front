@@ -3,7 +3,7 @@ import { Search, Users } from "lucide-react";
 import { If } from "@shared/ui";
 import { useGetQuery } from "@shared/lib";
 import { ApiRoutes } from "@shared/api";
-import { IAdminUser } from "@entities/hr/model";
+import { IAdminUser } from "@entities/hr";
 import { UserAvatar } from "./UserAvatar";
 import { resolveFilePhotoUrl } from "./lib";
 
@@ -35,8 +35,8 @@ const UserAccessRow = ({ user, isChecked, onToggle }: IUserAccessRowProps) => {
   const rawPhoto =
     user.photo_url ||
     user.photo_path ||
-    (user as any)?.avatar ||
-    (user as any)?.photo;
+    user.avatar ||
+    user.photo;
   const photo = resolveFilePhotoUrl(rawPhoto);
   const [isLoaded, setIsLoaded] = useState(!photo);
 

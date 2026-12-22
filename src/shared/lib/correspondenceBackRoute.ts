@@ -1,8 +1,15 @@
 import { AppRoutes } from "@shared/config";
 
+/** Поля письма, по которым выбирается реестр возврата. */
+interface IBackRouteLetter {
+  status?: string | null;
+  is_draft?: boolean;
+  folder?: unknown;
+}
+
 interface IDetermineBackRouteParams {
   type?: string;
-  data?: any;
+  data?: (IBackRouteLetter & { item?: IBackRouteLetter | null }) | null;
   fromState?: string;
 }
 
@@ -71,13 +78,13 @@ export const determineCorrespondenceBackRoute = ({
 /**
  * Сортирует массив писем по ID по убыванию (новые с бóльшим ID идут первыми).
  */
-export const sortCorrespondenceById = <T extends Record<string, any>>(
+export const sortCorrespondenceById = <T>(
   items: T[] | null | undefined
 ): T[] => {
   if (!Array.isArray(items)) return [];
   return [...items].sort((a, b) => {
-    const idA = Number(a?.id) || 0;
-    const idB = Number(b?.id) || 0;
+    const idA = Number((a as { id?: unknown } | null)?.id) || 0;
+    const idB = Number((b as { id?: unknown } | null)?.id) || 0;
     return idB - idA;
   });
 };

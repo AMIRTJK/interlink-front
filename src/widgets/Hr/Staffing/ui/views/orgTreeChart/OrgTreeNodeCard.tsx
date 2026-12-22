@@ -19,7 +19,6 @@ interface IProps {
   onToggleOrg: (id: number) => void;
   onToggleDept: (id: number) => void;
   onSelectNode: (node: { type: 'org' | 'dept'; id: number } | null) => void;
-  onEditOrg: (org: ISubOrganization) => void;
   onAddDept: (orgId: number) => void;
   getOrgAvatar: (org: ISubOrganization) => {
     photo?: string;
@@ -48,7 +47,6 @@ export function OrgTreeNodeCard({
   onToggleOrg,
   onToggleDept,
   onSelectNode,
-  onEditOrg,
   onAddDept,
   getOrgAvatar,
   getDeptAvatar,
@@ -67,10 +65,7 @@ export function OrgTreeNodeCard({
         initial={{ opacity: 0, y: -12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-        onClick={() => {
-          onEditOrg(org);
-          onSelectNode({ type: 'org', id: org.id });
-        }}
+        onClick={() => onSelectNode({ type: 'org', id: org.id })}
         className={`relative cursor-pointer rounded-2xl border-2 shadow-lg transition-all select-none ${cardBg} ${
           isSelOrg ? 'ring-2 ring-th-accent-500 ring-offset-2' : ''
         }`}

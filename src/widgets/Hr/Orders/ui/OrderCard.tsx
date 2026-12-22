@@ -2,7 +2,8 @@ import React from 'react';
 import { ShieldCheck, Shield, ChevronRight } from 'lucide-react';
 import { Avatar } from '@shared/ui';
 import { IOrderRecord, ORDER_STATUS_LABELS } from '../model';
-import { getStatusConfig, getExecutorInitials } from '../lib';
+import { getInitials } from '@shared/lib';
+import { getStatusConfig } from '../lib';
 
 export interface IOrderCardProps {
   order: IOrderRecord;
@@ -12,7 +13,7 @@ export interface IOrderCardProps {
 
 export const OrderCard = ({ order, index, onClick }: IOrderCardProps) => {
   const scfg = getStatusConfig(order.status);
-  const execInitials = getExecutorInitials(order.executorName);
+  const execInitials = getInitials(order.executorName);
   const pointsCount = order.points.filter((p) => p.trim()).length;
   const attachmentsCount = order.attachments.length;
 

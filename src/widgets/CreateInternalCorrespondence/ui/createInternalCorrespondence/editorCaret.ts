@@ -1,8 +1,5 @@
-import {
-  AUTOSPLIT_ATTR,
-  SPACER_ATTR,
-  STAMP_ATTR,
-} from "../../lib/constants";
+import { STAMP_ATTR } from "@entities/correspondence";
+import { AUTOSPLIT_ATTR, SPACER_ATTR } from "../../lib/constants";
 import { EDITOR_BLOCK_TAGS } from "./editorTags";
 
 // Снимок позиции курсора: абсолютное смещение в символах + признак того,
@@ -106,7 +103,8 @@ export const wrapBareTopLevelNodes = (root: HTMLElement): boolean => {
     );
     if (!meaningful) return;
     const div = document.createElement("p");
-    nodes[0].parentNode?.insertBefore(div, nodes[0]);
+    const [firstNode] = nodes;
+    firstNode?.parentNode?.insertBefore(div, firstNode);
     nodes.forEach((n) => div.appendChild(n));
     mutated = true;
   };
@@ -160,16 +158,16 @@ export const cleanEditorArtifacts = (html: string): string => {
   });
 
   groups.forEach((pieces) => {
-    const first = pieces[0];
+    const [first, ...rest] = pieces;
     if (!first) return;
     first.removeAttribute(AUTOSPLIT_ATTR);
-    for (let k = 1; k < pieces.length; k++) {
-      let child = pieces[k].firstChild;
+    for (const piece of rest) {
+      let child = piece.firstChild;
       while (child) {
         first.appendChild(child);
-        child = pieces[k].firstChild;
+        child = piece.firstChild;
       }
-      pieces[k].remove();
+      piece.remove();
     }
     first.normalize();
   });

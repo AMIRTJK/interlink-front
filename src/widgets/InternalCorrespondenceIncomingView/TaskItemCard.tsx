@@ -1,7 +1,8 @@
 import React from "react";
 import { Clock } from "lucide-react";
-import { cn } from "@shared/lib";
+import { cn, getInitials } from "@shared/lib";
 import { If } from "@shared/ui";
+import { INITIALS_OPTIONS } from "./model";
 
 export interface IAssignmentUser {
   id?: number;
@@ -22,26 +23,28 @@ export interface IAssignmentData {
   user?: IAssignmentUser;
 }
 
-const PRIORITY_MAP: Record<string, { label: string; bg: string; text: string; border: string }> = {
+interface IBadgeStyle {
+  label: string;
+  bg: string;
+  text: string;
+}
+
+interface IPriorityStyle extends IBadgeStyle {
+  border: string;
+}
+
+const PRIORITY_MAP: Record<string, IPriorityStyle> & { medium: IPriorityStyle } = {
   low: { label: "Низкий", bg: "bg-emerald-50 dark:bg-emerald-900/35", text: "text-emerald-700", border: "border-emerald-200" },
   medium: { label: "Средний", bg: "bg-blue-50 dark:bg-blue-900/35", text: "text-blue-700", border: "border-blue-200" },
   high: { label: "Высокий", bg: "bg-amber-50 dark:bg-amber-900/35", text: "text-amber-700", border: "border-amber-200" },
   urgent: { label: "Срочный", bg: "bg-rose-50 dark:bg-rose-900/35", text: "text-rose-700", border: "border-rose-200" },
 };
 
-const STATUS_MAP: Record<string, { label: string; bg: string; text: string }> = {
+const STATUS_MAP: Record<string, IBadgeStyle> & { pending: IBadgeStyle } = {
   pending: { label: "В работе", bg: "bg-blue-50 dark:bg-blue-900/35", text: "text-blue-600" },
   submitted: { label: "На проверке", bg: "bg-amber-50 dark:bg-amber-900/35", text: "text-amber-600" },
   done: { label: "Исполнено", bg: "bg-emerald-50 dark:bg-emerald-900/35", text: "text-emerald-600" },
   returned: { label: "Доработка", bg: "bg-rose-50 dark:bg-rose-900/35", text: "text-rose-600" },
-};
-
-const getInitials = (name?: string) => {
-  if (!name) return "??";
-  const parts = name.trim().split(/\s+/);
-  return parts.length >= 2
-    ? `${parts[0][0]}${parts[1][0]}`.toUpperCase()
-    : parts[0].slice(0, 2).toUpperCase();
 };
 
 export const TaskItemCard = ({ item }: { item: IAssignmentData }) => {
@@ -56,7 +59,7 @@ export const TaskItemCard = ({ item }: { item: IAssignmentData }) => {
       <div className="flex items-center justify-between gap-2 border-b border-slate-200/60 pb-2 dark:border-th-high/60">
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="w-8 h-8 rounded-full bg-th-accent-500 text-white font-bold flex items-center justify-center text-[11px] flex-shrink-0 shadow-sm">
-            {getInitials(user.full_name)}
+            {getInitials(user.full_name, INITIALS_OPTIONS)}
           </div>
           <div className="min-w-0 flex-1">
             <p className="font-bold text-slate-800 truncate text-xs dark:text-slate-100">

@@ -24,14 +24,12 @@ import { Translations } from "../../lib/translations";
 
 interface IProps {
   conversationId: number | null;
-  isDark: boolean;
   labels: IChatLabels;
   t: Translations;
 }
 
 export const ConversationMediaTab = ({
   conversationId,
-  isDark,
   labels,
   t,
 }: IProps) => {

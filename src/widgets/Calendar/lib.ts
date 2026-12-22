@@ -1,6 +1,6 @@
 import type { Dayjs } from "dayjs";
 import "dayjs/locale/ru";
-import type { Task } from "@features/tasks";
+import type { Task } from "@entities/task";
 import type { IDayWeatherInfo } from "./lib/useWeather";
 import { DAYS_IN_WEEK } from "./model";
 

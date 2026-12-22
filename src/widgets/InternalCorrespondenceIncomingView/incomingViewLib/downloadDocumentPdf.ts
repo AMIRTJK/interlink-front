@@ -8,8 +8,8 @@ import {
   PAGE_HEIGHT,
   PAGE_PAD_H,
   PAGE_PAD_V,
-} from "./incomingViewGeometry";
-import { paginateHtml } from "./paginateHtml";
+  paginateHtml,
+} from "@entities/correspondence";
 
 const printPageCss = (fontSize: number) => `
   ${documentBodyCss}

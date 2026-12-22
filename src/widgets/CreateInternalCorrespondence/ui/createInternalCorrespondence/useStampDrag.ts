@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, type Dispatch, type RefObject, type SetStateAction } from "react";
 
-import { dsStampHeightForWidth } from "../../lib/utils";
+import { dsStampHeightForWidth } from "@entities/correspondence";
 import { GRID_SNAP_STEP, snapToGrid } from "./pageGridModel";
 import {
   DS_STAMP_DEFAULT_HEIGHT,

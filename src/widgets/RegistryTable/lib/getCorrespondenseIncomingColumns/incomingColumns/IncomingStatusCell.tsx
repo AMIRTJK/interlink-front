@@ -1,7 +1,8 @@
 import { Tag, Typography } from "antd";
+import type { IRegistryRow } from "../../registryRow";
 import { getCorrespondenseIncomingStatusLabel } from "../getCorrespondenseIncomingStatusLabel";
 
-export const IncomingStatusCell = ({ record }: { record: any }) => {
+export const IncomingStatusCell = ({ record }: { record: IRegistryRow }) => {
   const assignments = Array.isArray(record?.assignments)
     ? record.assignments
     : Array.isArray(record?.assignment_list)

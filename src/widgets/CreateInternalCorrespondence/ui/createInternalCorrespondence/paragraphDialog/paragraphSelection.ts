@@ -14,9 +14,10 @@ const anchorOf = (
   offset: number,
 ): [number, number] => {
   const index = targets.findIndex((t) => t === node || t.contains(node));
-  if (index === -1) return [0, 0];
+  const target = targets[index];
+  if (!target) return [0, 0];
   const measure = document.createRange();
-  measure.selectNodeContents(targets[index]);
+  measure.selectNodeContents(target);
   try {
     measure.setEnd(node, offset);
   } catch {
@@ -44,11 +45,14 @@ export const restoreParagraphSelection = (
   // Постраничная разбивка могла разрезать абзац и заменить узлы — тогда своё
   // выделение не навязываем, каретку уже восстановил пагинатор.
   if (blocks.some((block) => !block.isConnected)) return;
-  const at = ([index, offset]: [number, number]) =>
-    charPosAt(blocks[Math.min(index, blocks.length - 1)], offset);
+  const at = ([index, offset]: [number, number]) => {
+    const block = blocks[Math.min(index, blocks.length - 1)];
+    return block ? charPosAt(block, offset) : null;
+  };
   try {
     const start = at(saved.start);
     const end = at(saved.end);
+    if (!start || !end) return;
     const range = document.createRange();
     range.setStart(start.node, start.offset);
     range.setEnd(end.node, end.offset);

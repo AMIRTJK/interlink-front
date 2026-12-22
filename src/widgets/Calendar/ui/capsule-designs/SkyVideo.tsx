@@ -74,7 +74,7 @@ const SkyVideoPlayer = ({ src }: { src: string }) => {
       else video.pause();
     };
     const observer = new IntersectionObserver((entries) => {
-      isInView = entries[entries.length - 1].isIntersecting;
+      isInView = entries[entries.length - 1]?.isIntersecting ?? isInView;
       syncPlayback();
     });
 

@@ -1,5 +1,6 @@
 import "./style.css";
 import { TableColumnsType } from "antd";
+import type { IAcknowledgedUser, IRegistryRow } from "../registryRow";
 import { useIncomingRowMutations } from "./incomingColumns/useIncomingRowMutations";
 import { AcknowledgedUsersCell } from "./incomingColumns/AcknowledgedUsersCell";
 import { IncomingStatusCell } from "./incomingColumns/IncomingStatusCell";
@@ -8,7 +9,7 @@ import { IncomingRowActionsCell } from "./incomingColumns/IncomingRowActionsCell
 export const useCorrespondenseIncomingColumns = (
   type?: string,
   onOpenFolderModal?: (id: number) => void,
-): TableColumnsType => {
+): TableColumnsType<IRegistryRow> => {
   const isInternal = type?.includes("internal");
 
   const {
@@ -22,7 +23,7 @@ export const useCorrespondenseIncomingColumns = (
     {
       title: isInternal ? "Рег. номер" : "Вх. номер",
       dataIndex: "reg_number",
-      render: (val: string, record: any) => {
+      render: (val: string | null, record) => {
         const num = val || record?.reg_number;
         if (!num) return "—";
         const prefix = record?.my_prefix || "IN";
@@ -51,7 +52,7 @@ export const useCorrespondenseIncomingColumns = (
       dataIndex: isInternal
         ? ["recipients", 0, "user", 0, "full_name"]
         : "recipient_name",
-      render: (value, record: any) => {
+      render: (value, record) => {
         if (isInternal) {
           // Безопасное получение данных для внутренней
           const internalRecipient = record.recipients?.[0]?.user?.full_name;
@@ -64,12 +65,12 @@ export const useCorrespondenseIncomingColumns = (
     {
       title: "Ознакомились",
       dataIndex: "acknowledged_users",
-      render: (users: any[]) => <AcknowledgedUsersCell users={users} />,
+      render: (users: IAcknowledgedUser[] | undefined) => <AcknowledgedUsersCell users={users} />,
     },
     {
       title: "Статус",
       dataIndex: "status",
-      render: (_, record: any) => <IncomingStatusCell record={record} />,
+      render: (_, record) => <IncomingStatusCell record={record} />,
     },
 
     {

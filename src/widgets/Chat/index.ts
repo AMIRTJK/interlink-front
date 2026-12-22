@@ -1,4 +1,5 @@
-export { ChatProvider, useChat } from "./lib/ChatContext";
+export { ChatProvider } from "./lib/ChatProvider";
+export { useChat } from "./lib/ChatContext";
 export { ChatModal } from "./ui/ChatModal";
 export { ChatPage } from "./ui/ChatPage";
 export { useChatCounters } from "./api";

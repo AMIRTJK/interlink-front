@@ -3,11 +3,7 @@ import { motion, LayoutGroup, AnimatePresence } from "framer-motion";
 import { Button } from "antd";
 import { PlusOutlined } from "@ant-design/icons";
 import { SidebarItem } from "./SidebarItem";
-import {
-  containerVariants,
-  itemWrapperVariants,
-  layoutVerticalIcon,
-} from "../lib/constants";
+import { layoutVerticalIcon } from "../lib/constants";
 import { MenuItem } from "../model";
 import { Tooltip } from "@shared/ui";
 

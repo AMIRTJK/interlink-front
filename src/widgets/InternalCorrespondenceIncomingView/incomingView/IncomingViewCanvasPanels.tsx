@@ -4,14 +4,20 @@ import { Loader2 } from "lucide-react";
 import { cn } from "@shared/lib";
 import { If } from "@shared/ui";
 import { DocumentCanvas } from "../DocumentCanvas";
-import { PAGE_WIDTH } from "../lib";
+import {
+  PAGE_WIDTH,
+  type AttachedFile,
+  type ICorrespondenceApproval,
+  type ICorrespondenceSignature,
+  type TDocumentVersion,
+} from "@entities/correspondence";
+import type { IVisorUser } from "../model";
 import { ApproversPanel } from "../ApproversPanel";
 import { SignersPanel } from "../SignersPanel";
 import { VersionsPanel } from "../VersionsPanel";
 import { TaskPanel } from "../TaskPanel";
 import { VisorsPanel } from "../VisorsPanel";
 import { AttachmentsPanel } from "../AttachmentsPanel";
-import { AttachedFile } from "@widgets/CreateInternalCorrespondence";
 
 interface IProps {
   isResolvingBody: boolean;
@@ -22,18 +28,18 @@ interface IProps {
   signersOpen: boolean;
   openSigners: () => void;
   setSignersOpen: (val: boolean) => void;
-  signatures: any[];
+  signatures: ICorrespondenceSignature[];
   approversOpen: boolean;
   openApprovers: () => void;
   setApproversOpen: (val: boolean) => void;
-  approvals: any[];
+  approvals: ICorrespondenceApproval[];
   showTaskPanel: boolean;
   setShowTaskPanel: (val: boolean) => void;
   openTask: () => void;
   assignmentsCount: number;
   visorsOpen: boolean;
   setVisorsOpen: (val: boolean) => void;
-  visors: any[];
+  visors: IVisorUser[];
   attachmentsOpen: boolean;
   openAttachments: () => void;
   setAttachmentsOpen: (val: boolean) => void;
@@ -43,7 +49,7 @@ interface IProps {
   versionsOpen: boolean;
   openVersions: () => void;
   setVersionsOpen: (val: boolean) => void;
-  docVersions: any[];
+  docVersions: TDocumentVersion[];
   activeVersionId: number | string | null;
   onSelectVersion: (id: number | string) => void;
   correspondenceId: number | string;
@@ -146,7 +152,7 @@ export const IncomingViewCanvasPanels: React.FC<IProps> = ({
                       }}
                       className={cn(
                         "bg-white border border-slate-200 border-r-0 rounded-l-xl shadow-md px-2 py-3 h-[160px] flex flex-col items-center gap-1.5 select-none transition-all duration-200 cursor-pointer dark:bg-th-raised dark:border-th-high",
-                        showTaskPanel ? "bg-slate-50 dark:bg-th-base" : "hover:bg-slate-50 dark:hover:bg-th-high"
+                        !showTaskPanel && "hover:bg-slate-50 dark:hover:bg-th-high"
                       )}
                       aria-label="Поручение"
                     >

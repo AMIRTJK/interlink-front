@@ -24,8 +24,8 @@ export const parsePptx = async (
 		const slides: IPptxSlide[] = [];
 		const parser = new DOMParser();
 
-		for (let i = 0; i < slideFiles.length; i++) {
-			const xmlStr = await zip.file(slideFiles[i])?.async("string");
+		for (const [i, fileName] of slideFiles.entries()) {
+			const xmlStr = await zip.file(fileName)?.async("string");
 			if (xmlStr) {
 				const xmlDoc = parser.parseFromString(xmlStr, "application/xml");
 				const textNodes = Array.from(xmlDoc.getElementsByTagName("a:t"));

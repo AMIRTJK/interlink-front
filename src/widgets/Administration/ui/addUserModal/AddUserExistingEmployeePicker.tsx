@@ -113,7 +113,7 @@ export function AddUserExistingEmployeePicker({
             </div>
           ) : (
             searchResults.map((u) => {
-              const cfg = getRoleColor(u.roles[0]);
+              const cfg = getRoleColor(u.roles[0] ?? "");
               const isSelected =
                 selectedEmployee?.source === "existing" &&
                 selectedEmployee.user.id === u.id;

@@ -5,6 +5,17 @@ import { useGetQuery } from "@shared/lib";
 
 import type { RecipientOption } from "../../../types";
 
+interface IRecipientsResponse {
+  data?: {
+    data?: {
+      id: number | string;
+      full_name?: string | null;
+      position?: string | null;
+      department?: string | null;
+    }[];
+  };
+}
+
 /** Получатели «Кому»/«Копия», поиск сотрудников и модалка выбора из реестра. */
 export const useRecipients = () => {
   const [to, setTo] = useState<RecipientOption[]>([]);
@@ -22,7 +33,10 @@ export const useRecipients = () => {
     setShowRecipientModal(true);
   };
 
-  const { data: usersData, isLoading: loadingUsers } = useGetQuery({
+  const { data: usersData, isLoading: loadingUsers } = useGetQuery<
+    { query: string },
+    IRecipientsResponse
+  >({
     url: ApiRoutes.GET_INTERNAL_RECIPIENTS_USERS,
     useToken: true,
     params: searchParams,
@@ -30,7 +44,7 @@ export const useRecipients = () => {
   });
 
   const availableUsers: RecipientOption[] =
-    usersData?.data?.data?.map((u: any) => {
+    usersData?.data?.data?.map((u) => {
       const fullName = u.full_name || "";
       return {
         id: String(u.id),

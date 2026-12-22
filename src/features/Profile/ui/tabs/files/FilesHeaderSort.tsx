@@ -9,7 +9,6 @@ interface IProps {
 	onSortChange: (val: TFilesSort) => void;
 	sortDir: TFilesSortDir;
 	onSortDirToggle: () => void;
-	accent: string;
 }
 
 export const FilesHeaderSort = ({
@@ -17,7 +16,6 @@ export const FilesHeaderSort = ({
 	onSortChange,
 	sortDir,
 	onSortDirToggle,
-	accent,
 }: IProps) => {
 	const [sortOpen, setSortOpen] = useState(false);
 	const sortRef = useRef<HTMLDivElement>(null);

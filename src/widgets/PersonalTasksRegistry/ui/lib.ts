@@ -1,12 +1,6 @@
 import type { IPersonalTask, TFilterTab, ISortConfig } from "../model/types";
 import { getDueTimestamp, isTaskOverdue } from "../lib/helpers";
 
-export const getUserName = (rawUser: any): string => {
-  if (!rawUser) return "Сотрудник";
-  const nameParts = [rawUser.last_name, rawUser.first_name, rawUser.middle_name].filter(Boolean);
-  return nameParts.length > 0 ? nameParts.join(" ") : rawUser.full_name || "Сотрудник";
-};
-
 export const calculateStats = (tasks: IPersonalTask[]) => {
   const overdue = tasks.filter(isTaskOverdue).length;
   const completed = tasks.filter((t) => t.status === "completed").length;
