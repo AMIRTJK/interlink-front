@@ -47,6 +47,7 @@ export const PendingFilesBar: React.FC<PendingFilesBarProps> = ({
               <img
                 src={f.preview}
                 alt={f.name}
+                decoding="async"
                 className="w-full h-full object-cover"
               />
             </div>

@@ -1,17 +1,8 @@
-export { QRCodeSVG } from "./QRCodeSVG";
-export { TajikFlag } from "./TajikFlag";
-export { DSStamp } from "./DSStamp";
+// Окна редактора отсюда не экспортируем: страница грузит модуль целиком через
+// import(), и статический экспорт вернул бы ленивые окна в основной чанк.
+export { FilePreviewModal } from "./lazyModals";
+export { MountOnOpen } from "./MountOnOpen";
 export { DSStampPreview } from "./DSStampPreview";
-export { CollapsibleBlock } from "./CollapsibleBlock";
-export { TBtn } from "./TBtn";
-export { OrgStructureNodeItem } from "./OrgStructureNodeItem";
-export { OrgStructureModal } from "./OrgStructureModal";
-export { DSStampAppendix } from "./DSStampAppendix";
-export { PreviewModal } from "./PreviewModal";
-export { DocumentDrawer } from "./DocumentDrawer";
-export { DeclineReasonModal } from "./DeclineReasonModal";
-export { CancelSignatureModal } from "./CancelSignatureModal";
-export { IncomingLetterSelectModal } from "./IncomingLetterSelectModal";
 export { RelatedDocsBlock, RelatedDocsAccordion } from "./RelatedDocsBlock";
 export { CreateInternalCorrespondence } from "./CreateInternalCorrespondence";
 

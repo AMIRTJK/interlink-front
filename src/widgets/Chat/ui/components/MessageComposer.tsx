@@ -10,6 +10,7 @@ import { VoiceRecorder } from "./VoiceRecorder";
 import { useAutoResizeTextarea } from "../../lib/useAutoResizeTextarea";
 import { useComposerDropzone } from "../../lib/useComposerDropzone";
 import { useComposerFileUpload } from "../../lib/useComposerFileUpload";
+import { useStoreValue, type IValueStore } from "../../lib/valueStore";
 
 const INPUT_MAX_ROWS = 5;
 
@@ -17,7 +18,7 @@ const INPUT_MAX_ROWS = 5;
 // Без права chat.send поле не показывается — отправлять всё равно нечем.
 
 interface IProps {
-  input: string;
+  draftStore: IValueStore<string>;
   onInputChange: (value: string) => void;
   onSend: () => void;
   canSend: boolean;
@@ -45,7 +46,7 @@ interface IProps {
 }
 
 export const MessageComposer = ({
-  input,
+  draftStore,
   onInputChange,
   onSend,
   canSend,
@@ -70,6 +71,7 @@ export const MessageComposer = ({
   onSendVoice,
   onAttachFiles,
 }: IProps) => {
+  const input = useStoreValue(draftStore);
   const textareaRef = useAutoResizeTextarea(input, INPUT_MAX_ROWS);
   const { handleAttachFiles, handleFileInputChange } = useComposerFileUpload({
     onFileChange,

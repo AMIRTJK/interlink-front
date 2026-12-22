@@ -10,7 +10,7 @@ type TParams = Pick<
   "editorRef" | "paginateEditorRef" | "lastPaginatedHeightRef"
 > &
   Pick<TEditorCore, "paginateEditor"> &
-  Pick<TEditorDocState, "editorContent" | "fontSize" | "pageCount" | "setPageCount"> &
+  Pick<TEditorDocState, "editorContent" | "pageCount" | "setPageCount"> &
   Pick<TPageLayout, "orientation" | "marginLeft" | "marginRight">;
 
 /** Перепагинация холста на изменения содержимого, раскладки и высоты. */
@@ -20,7 +20,6 @@ export const useEditorPagination = ({
   lastPaginatedHeightRef,
   paginateEditor,
   editorContent,
-  fontSize,
   pageCount,
   setPageCount,
   orientation,
@@ -46,7 +45,6 @@ export const useEditorPagination = ({
   }, [
     editorContent,
     orientation,
-    fontSize,
     pageCount,
     paginateEditor,
     marginLeft,

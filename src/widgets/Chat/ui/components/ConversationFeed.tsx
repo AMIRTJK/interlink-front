@@ -1,3 +1,4 @@
+import { useCallback } from "react";
 import { AnimatePresence } from "framer-motion";
 import { toast } from "@shared/lib";
 import type { Contact, ReplyPreview } from "../../model";
@@ -35,16 +36,14 @@ export const ConversationFeed = ({ state, activeContact }: IProps) => {
     isLoadingOlder,
     loadOlder,
     typingNames,
-    input,
+    draftStore,
     setInput,
     pendingFiles,
     removePendingFile,
     scrollRef,
     setMessageRef,
-    hoveredMessageId,
-    setHoveredMessageId,
-    activeActionMsgId,
-    setActiveActionMsgId,
+    hoveredMessageStore,
+    activeActionStore,
     setShowContactDrawer,
     showMsgSearch,
     setShowMsgSearch,
@@ -86,10 +85,13 @@ export const ConversationFeed = ({ state, activeContact }: IProps) => {
 
   const { activeTopic, isActiveClosed } = topics;
 
-  const handleReplyingTo = (reply: ReplyPreview | null) => {
-    if (reply && isActiveClosed) toast.error(TOPIC_TEXTS.replyClosed);
-    else setReplyingTo(reply);
-  };
+  const handleReplyingTo = useCallback(
+    (reply: ReplyPreview | null) => {
+      if (reply && isActiveClosed) toast.error(TOPIC_TEXTS.replyClosed);
+      else setReplyingTo(reply);
+    },
+    [isActiveClosed, setReplyingTo],
+  );
 
   const topicEmptyState =
     topics.isEnabled && activeTopic && !activeTopic.is_default ? (
@@ -143,15 +145,13 @@ export const ConversationFeed = ({ state, activeContact }: IProps) => {
         scrollRef={scrollRef}
         typingNames={typingNames}
         switchDirection={1}
-        hoveredMessageId={hoveredMessageId}
-        activeActionMsgId={activeActionMsgId}
+        hoveredMessageStore={hoveredMessageStore}
+        activeActionStore={activeActionStore}
         isDark={isDark}
         lang={lang}
         t={t}
         isHighlighted={isHighlighted}
         isCurrentMatch={isCurrentMatch}
-        setHoveredMessageId={setHoveredMessageId}
-        setActiveActionMsgId={setActiveActionMsgId}
         handleReaction={handleReaction}
         handlePinMessage={handlePinMessage}
         setReplyingTo={handleReplyingTo}
@@ -196,7 +196,7 @@ export const ConversationFeed = ({ state, activeContact }: IProps) => {
         )}
       </AnimatePresence>
 
-      {!isActiveClosed && <LinkPreviewBar text={input} isDark={isDark} t={t} />}
+      {!isActiveClosed && <LinkPreviewBar draftStore={draftStore} isDark={isDark} t={t} />}
 
       <AnimatePresence>
         {pendingFiles.length > 0 && !isActiveClosed && (

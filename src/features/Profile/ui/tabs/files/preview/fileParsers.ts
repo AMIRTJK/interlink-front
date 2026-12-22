@@ -1,4 +1,3 @@
-import mammoth from "mammoth";
 import { sanitizeHtml, readSpreadsheet } from "@shared/lib";
 import { _axios } from "@shared/api";
 import { toast } from "@shared/lib/toast";
@@ -7,7 +6,10 @@ import { IExcelSheet } from "./types";
 import { IApiFile } from "../lib";
 
 export const parseDocx = async (url: string): Promise<string> => {
-	const response = await fetchFileBuffer(url, "blob");
+	const [response, { default: mammoth }] = await Promise.all([
+		fetchFileBuffer(url, "blob"),
+		import("mammoth"),
+	]);
 	const arrayBuffer = await response.data.arrayBuffer();
 	const result = await mammoth.convertToHtml({ arrayBuffer });
 	return sanitizeHtml(result.value) || "<p>Пустой документ</p>";

@@ -7,7 +7,8 @@ import {
   useAttachmentPreviewFile,
   CORRESPONDENCE_ATTACHMENT_PREVIEW_NOTICE,
 } from "../lib/utils";
-import { FilePreviewModal } from "@features/Profile";
+import { MountOnOpen } from "./MountOnOpen";
+import { FilePreviewModal } from "./lazyModals";
 import {
   CONTENT_CLASS,
   PAGE_PAD_H,
@@ -228,11 +229,13 @@ export const PreviewModal = ({
           }}
         />
         <If is={!!previewAttachment}>
-          <FilePreviewModal
-            file={previewFile}
-            onClose={() => setPreviewAttachment(null)}
-            unavailableNotice={CORRESPONDENCE_ATTACHMENT_PREVIEW_NOTICE}
-          />
+          <MountOnOpen open>
+            <FilePreviewModal
+              file={previewFile}
+              onClose={() => setPreviewAttachment(null)}
+              unavailableNotice={CORRESPONDENCE_ATTACHMENT_PREVIEW_NOTICE}
+            />
+          </MountOnOpen>
         </If>
       </motion.div>
     </AnimatePresence>

@@ -26,6 +26,7 @@ export const useRecipients = () => {
     url: ApiRoutes.GET_INTERNAL_RECIPIENTS_USERS,
     useToken: true,
     params: searchParams,
+    options: { keepPreviousData: true },
   });
 
   const availableUsers: RecipientOption[] =

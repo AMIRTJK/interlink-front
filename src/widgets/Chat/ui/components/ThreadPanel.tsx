@@ -133,6 +133,8 @@ export const ThreadPanel: React.FC<ThreadPanelProps> = ({
                   <img
                     src={tm.senderAvatar || activeContact.avatar || buildInitialsAvatar(tm.senderName || activeContact.name)}
                     alt={tm.senderName || activeContact.name}
+                    loading="lazy"
+                    decoding="async"
                     onError={(e) => {
                       (e.currentTarget as HTMLImageElement).src =
                         buildInitialsAvatar(tm.senderName || activeContact.name);
@@ -174,6 +176,8 @@ export const ThreadPanel: React.FC<ThreadPanelProps> = ({
                   <img
                     src={tm.senderAvatar || buildInitialsAvatar(tm.senderName || "Вы")}
                     alt={tm.senderName || "Вы"}
+                    loading="lazy"
+                    decoding="async"
                     onError={(e) => {
                       (e.currentTarget as HTMLImageElement).src =
                         buildInitialsAvatar(tm.senderName || "Вы");

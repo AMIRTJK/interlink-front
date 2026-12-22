@@ -1,13 +1,22 @@
-import { useEffect, useLayoutEffect, type ComponentType } from "react";
+import {
+  lazy,
+  Suspense,
+  useDeferredValue,
+  useEffect,
+  useLayoutEffect,
+  type ComponentType,
+} from "react";
 import { type TChatVariant } from "../model";
 import type { TChatThemeId } from "../model/chatThemes";
 import { useChatAppState } from "../lib/useChatAppState";
-import { applyChatThemeAttribute, useChatThemeId } from "../lib/chatThemeStore";
+import {
+  applyChatThemeAttribute,
+  getChatThemeId,
+  useChatThemeId,
+} from "../lib/chatThemeStore";
 import { ChatOverlays } from "./ChatOverlays";
 import type { IChatShellProps } from "./themes/types";
 import { ClassicShell } from "./themes/classic/ClassicShell";
-import { ModernShell } from "./themes/modern/ModernShell";
-import { ReliefShell } from "./themes/relief/ReliefShell";
 import "./themes/modern/modern.css";
 import "./themes/relief/relief.css";
 
@@ -17,12 +26,24 @@ import "./themes/relief/relief.css";
 // состояние раскладывает: API, кэш, сокеты и логика у всех оформлений общие.
 // Новое оформление = запись в CHAT_THEMES, набор токенов в CSS и оболочка в
 // SHELLS — ни данные, ни обработчики при этом не трогаются.
+// Оболочки, кроме оформления по умолчанию, грузятся по выбору пользователя.
+// Стили остаются статическими: токены нужны с первого кадра.
+
+const loadModernShell = () =>
+  import("./themes/modern/ModernShell").then((m) => ({ default: m.ModernShell }));
+const loadReliefShell = () =>
+  import("./themes/relief/ReliefShell").then((m) => ({ default: m.ReliefShell }));
 
 const SHELLS: Record<TChatThemeId, ComponentType<IChatShellProps>> = {
   classic: ClassicShell,
-  modern: ModernShell,
-  relief: ReliefShell,
+  modern: lazy(loadModernShell),
+  relief: lazy(loadReliefShell),
 };
+
+// Оформление известно заранее — оболочку запрашиваем вместе с кодом чата, не
+// дожидаясь первой отрисовки. Ошибку загрузки обработает сам lazy.
+if (getChatThemeId() === "modern") loadModernShell().catch(() => undefined);
+if (getChatThemeId() === "relief") loadReliefShell().catch(() => undefined);
 
 interface IProps {
   onComposeStateChange?: (isOpen: boolean) => void;
@@ -43,7 +64,8 @@ export const ChatApp = ({
   onToggleExpand,
 }: IProps) => {
   const state = useChatAppState(onComposeStateChange);
-  const themeId = useChatThemeId();
+  // Отложенное значение: пока грузится новая оболочка, на экране прежняя.
+  const themeId = useDeferredValue(useChatThemeId());
   const Shell = SHELLS[themeId];
 
   // Токены оформления живут на <html>: только так они достают до порталов —
@@ -67,13 +89,15 @@ export const ChatApp = ({
 
   return (
     <>
-      <Shell
-        state={state}
-        variant={variant}
-        isExpanded={isExpanded}
-        onToggleExpand={onToggleExpand}
-        onRequestClose={onRequestClose}
-      />
+      <Suspense fallback={null}>
+        <Shell
+          state={state}
+          variant={variant}
+          isExpanded={isExpanded}
+          onToggleExpand={onToggleExpand}
+          onRequestClose={onRequestClose}
+        />
+      </Suspense>
       <ChatOverlays state={state} />
     </>
   );

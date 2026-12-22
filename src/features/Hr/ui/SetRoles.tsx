@@ -24,7 +24,10 @@ export const SetUserRole = () => {
   const { mutate, isPending, isAllowed } = useMutationQuery<SetRoleDTO>({
     url: ApiRoutes.SET_USER_ROLES,
     method: "POST",
-    messages: { success: "Роли обновлены" },
+    messages: {
+      success: "Роли обновлены",
+      invalidate: [ApiRoutes.GET_USERS],
+    },
     preload: true,
     preloadConditional: ["roles.update"],
   });

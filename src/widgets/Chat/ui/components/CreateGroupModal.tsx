@@ -197,7 +197,9 @@ export const CreateGroupModal = ({
               >
                 <img
                   src={contact.avatar}
-                  alt={contact.name}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
                   className="w-9 h-9 rounded-full object-cover flex-shrink-0"
                 />
                 <div className="flex-1 min-w-0">

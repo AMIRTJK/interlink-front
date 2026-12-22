@@ -23,7 +23,7 @@ const COLUMNS: TaskStatus[] = [
   "overdue",
 ];
 
-const BoardCard = ({
+const BoardCard = React.memo(({
   task,
   onOpen,
 }: {
@@ -147,19 +147,23 @@ const BoardCard = ({
       </div>
     </div>
   );
-};
+});
+BoardCard.displayName = "BoardCard";
 
-export const TaskBoardView = ({
-  board,
-  isLoading,
-  onOpenTask,
-  onStatusChange,
-}: TaskBoardViewProps) => {
-  const [dragOver, setDragOver] = React.useState<TaskStatus | null>(null);
+interface IBoardColumnProps extends Pick<TaskBoardViewProps, "isLoading" | "onOpenTask" | "onStatusChange"> {
+  status: TaskStatus;
+  items: Task[];
+}
 
-  const handleDrop = (e: React.DragEvent, status: TaskStatus) => {
+// Подсветка перетаскивания живёт в самой колонке: на доске до 200 карточек,
+// и общее состояние перерисовывало бы их все при каждом переходе между колонками.
+const BoardColumn = ({ status, items, isLoading, onOpenTask, onStatusChange }: IBoardColumnProps) => {
+  const [isDragOver, setIsDragOver] = React.useState(false);
+  const meta = STATUS_OPTIONS.find((o) => o.value === status)!;
+
+  const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
-    setDragOver(null);
+    setIsDragOver(false);
     const taskId = Number(e.dataTransfer.getData("taskId"));
     if (Number.isFinite(taskId) && taskId > 0) {
       onStatusChange(taskId, status);
@@ -167,54 +171,60 @@ export const TaskBoardView = ({
   };
 
   return (
-    <div className="flex gap-4 overflow-x-auto pb-4">
-      {COLUMNS.map((status) => {
-        const meta = STATUS_OPTIONS.find((o) => o.value === status)!;
-        const items = board[status] || [];
-        return (
-          <div
-            key={status}
-            onDragOver={(e) => {
-              e.preventDefault();
-              setDragOver(status);
-            }}
-            onDragLeave={() => setDragOver((prev) => (prev === status ? null : prev))}
-            onDrop={(e) => handleDrop(e, status)}
-            className={cn(
-              "flex flex-col w-[300px] shrink-0 rounded-3xl border transition-colors",
-              dragOver === status
-                ? "bg-emerald-50/60 dark:bg-emerald-900/20 border-emerald-300 dark:border-emerald-500/40"
-                : "ui-glass bg-white/40 dark:bg-th-base/40 border-white/30 dark:border-white/10",
-            )}
-          >
-            <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-white/30 dark:border-white/10">
-              <div className="flex items-center gap-2">
-                <div className={cn("w-2.5 h-2.5 rounded-full", meta.color)} />
-                <span className="text-xs font-black uppercase tracking-wide text-slate-700 dark:text-slate-200">
-                  {meta.label}
-                </span>
-              </div>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-200/60 dark:bg-white/10 text-slate-500 dark:text-slate-400">
-                {items.length}
-              </span>
-            </div>
+    <div
+      onDragOver={(e) => {
+        e.preventDefault();
+        setIsDragOver(true);
+      }}
+      onDragLeave={() => setIsDragOver(false)}
+      onDrop={handleDrop}
+      className={cn(
+        "flex flex-col w-[300px] shrink-0 rounded-3xl border transition-colors",
+        isDragOver
+          ? "bg-emerald-50/60 dark:bg-emerald-900/20 border-emerald-300 dark:border-emerald-500/40"
+          : "ui-glass bg-white/40 dark:bg-th-base/40 border-white/30 dark:border-white/10",
+      )}
+    >
+      <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-white/30 dark:border-white/10">
+        <div className="flex items-center gap-2">
+          <div className={cn("w-2.5 h-2.5 rounded-full", meta.color)} />
+          <span className="text-xs font-black uppercase tracking-wide text-slate-700 dark:text-slate-200">
+            {meta.label}
+          </span>
+        </div>
+        <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-200/60 dark:bg-white/10 text-slate-500 dark:text-slate-400">
+          {items.length}
+        </span>
+      </div>
 
-            <div className="flex flex-col gap-3 p-3 min-h-[120px] max-h-[calc(100vh-360px)] overflow-y-auto">
-              {items.length > 0 ? (
-                items.map((task) => (
-                  <BoardCard key={task.id} task={task} onOpen={onOpenTask} />
-                ))
-              ) : (
-                <div className="flex-1 flex items-center justify-center py-10 text-center">
-                  <p className="text-xs font-medium text-slate-400">
-                    {isLoading ? "Загрузка..." : "Нет задач"}
-                  </p>
-                </div>
-              )}
-            </div>
+      <div className="flex flex-col gap-3 p-3 min-h-[120px] max-h-[calc(100vh-360px)] overflow-y-auto">
+        {items.length > 0 ? (
+          items.map((task) => (
+            <BoardCard key={task.id} task={task} onOpen={onOpenTask} />
+          ))
+        ) : (
+          <div className="flex-1 flex items-center justify-center py-10 text-center">
+            <p className="text-xs font-medium text-slate-400">
+              {isLoading ? "Загрузка..." : "Нет задач"}
+            </p>
           </div>
-        );
-      })}
+        )}
+      </div>
     </div>
   );
 };
+
+export const TaskBoardView = ({ board, isLoading, onOpenTask, onStatusChange }: TaskBoardViewProps) => (
+  <div className="flex gap-4 overflow-x-auto pb-4">
+    {COLUMNS.map((status) => (
+      <BoardColumn
+        key={status}
+        status={status}
+        items={board[status] || []}
+        isLoading={isLoading}
+        onOpenTask={onOpenTask}
+        onStatusChange={onStatusChange}
+      />
+    ))}
+  </div>
+);

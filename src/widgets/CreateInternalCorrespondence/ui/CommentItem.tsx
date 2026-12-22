@@ -45,6 +45,7 @@ export const CommentItem = React.memo(({ comment, isOwn }: IProps) => {
           width={28}
           height={28}
           loading="lazy"
+          decoding="async"
           onError={() => setIsPhotoFailed(true)}
           className="w-7 h-7 rounded-full object-cover flex-shrink-0 shadow-2xs mt-0.5"
         />

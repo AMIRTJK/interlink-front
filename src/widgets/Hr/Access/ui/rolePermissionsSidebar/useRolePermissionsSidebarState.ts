@@ -86,7 +86,7 @@ export function useRolePermissionsSidebarState({
     method: "DELETE",
     messages: {
       success: "Роль успешно удалена",
-      invalidate: [ApiRoutes.GET_ROLES],
+      invalidate: [ApiRoutes.GET_ROLES, ApiRoutes.GET_USERS],
     },
   });
 

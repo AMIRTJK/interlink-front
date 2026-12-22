@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import type { Message } from "../model";
 import type { useChatUiState } from "./useChatUiState";
 
@@ -85,12 +85,22 @@ export const useMessageNavigation = (
     handleJumpToMessage(pinnedMessage.id);
   };
 
-  const isHighlighted = (msgId: string) =>
-    Boolean(ui.msgSearchQuery.trim()) &&
-    searchMatches.some((message) => message.id === msgId);
+  // Проверка идёт по каждому сообщению ленты, поэтому набор, а не перебор списка.
+  const matchedIds = useMemo(
+    () => new Set(searchMatches.map((message) => message.id)),
+    [searchMatches],
+  );
+  const currentMatchId = searchMatches[searchMatchIndex]?.id;
 
-  const isCurrentMatch = (msgId: string) =>
-    searchMatches.length > 0 && searchMatches[searchMatchIndex]?.id === msgId;
+  const isHighlighted = useCallback(
+    (msgId: string) => matchedIds.has(msgId),
+    [matchedIds],
+  );
+
+  const isCurrentMatch = useCallback(
+    (msgId: string) => currentMatchId === msgId,
+    [currentMatchId],
+  );
 
   return {
     handleJumpToMessage,

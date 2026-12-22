@@ -95,6 +95,8 @@ export function OrgTreeNodeCard({
             >
               {av ? (
                 <img
+                  loading="lazy"
+                  decoding="async"
                   src={av.photo}
                   alt={av.name}
                   className="w-full h-full object-cover"

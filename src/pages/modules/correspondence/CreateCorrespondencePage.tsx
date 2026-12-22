@@ -1,12 +1,21 @@
+import { lazy, Suspense } from "react";
+import { Spin } from "antd";
 import { ApiRoutes } from "@shared/api";
 import { useMutationQuery, determineCorrespondenceBackRoute } from "@shared/lib";
 import { ErrorBoundary, renderBlockErrorFallback } from "@shared/ui";
-import {
-  CorrespondenceForm,
-  CorrespondenceFormData,
-} from "@widgets/CorrespondenceForm";
-import { CreateInternalCorrespondence } from "@widgets/CreateInternalCorrespondence";
+import type { CorrespondenceFormData } from "@widgets/CorrespondenceForm";
 import { useNavigate, useLocation } from "react-router-dom";
+
+const CorrespondenceForm = lazy(() =>
+  import("@widgets/CorrespondenceForm").then((m) => ({
+    default: m.CorrespondenceForm,
+  })),
+);
+const CreateInternalCorrespondence = lazy(() =>
+  import("@widgets/CreateInternalCorrespondence").then((m) => ({
+    default: m.CreateInternalCorrespondence,
+  })),
+);
 
 export const CreateCorrespondencePage = ({ type }: { type: string }) => {
   const navigate = useNavigate();
@@ -60,7 +69,9 @@ export const CreateCorrespondencePage = ({ type }: { type: string }) => {
         name="correspondence-editor"
         fallback={renderBlockErrorFallback}
       >
-        <CreateInternalCorrespondence onBack={handleBack} />
+        <Suspense fallback={<Spin />}>
+          <CreateInternalCorrespondence onBack={handleBack} />
+        </Suspense>
       </ErrorBoundary>
     );
   }
@@ -72,16 +83,18 @@ export const CreateCorrespondencePage = ({ type }: { type: string }) => {
           name="correspondence-editor"
           fallback={renderBlockErrorFallback}
         >
-          <CorrespondenceForm
-            type={type}
-            title={title}
-            onFinish={handleFinish}
-            onBack={handleBack}
-            isLoading={createLetterIsPending}
-            isReadOnly={false}
-            isAllowed={isAllowed}
-            variant="create"
-          />
+          <Suspense fallback={<Spin />}>
+            <CorrespondenceForm
+              type={type}
+              title={title}
+              onFinish={handleFinish}
+              onBack={handleBack}
+              isLoading={createLetterIsPending}
+              isReadOnly={false}
+              isAllowed={isAllowed}
+              variant="create"
+            />
+          </Suspense>
         </ErrorBoundary>
       </div>
     </div>

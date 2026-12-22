@@ -45,6 +45,7 @@ export const ProfileAvatarCard = ({ userData, onEdit, gradient }: IProps) => {
 								  userAvatar
 						}
 						alt="Аватар"
+						fetchPriority="high"
 						className="w-64! h-64! rounded-[2.5rem]! border-2! border-white/60! dark:border-th-base/60! object-cover! shadow-lg!"
 						onError={handleAvatarError}
 					/>

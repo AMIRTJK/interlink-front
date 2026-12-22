@@ -19,6 +19,7 @@ export const MediaPreview = ({ previewType, blobUrl, fileName }: IProps) => {
 					<img
 						src={blobUrl || ""}
 						alt={fileName}
+						decoding="async"
 						className="max-w-full max-h-[70vh] object-contain rounded-2xl"
 					/>
 				</div>

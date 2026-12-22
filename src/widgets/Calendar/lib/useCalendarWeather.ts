@@ -4,6 +4,7 @@ import dayjs, { type Dayjs } from "dayjs";
 import {
   WEATHER_FORECAST_DAYS,
   WEATHER_PAST_DAYS,
+  WEATHER_REQUEST_TIMEOUT_MS,
   loadLocationStorage,
   mapWeatherCode,
   useWeather,
@@ -46,7 +47,9 @@ const fetchArchive = async (lat: number, lon: number, range: IRange): Promise<TD
     daily: "weather_code,temperature_2m_max,temperature_2m_min",
     timezone: "auto",
   });
-  const res = await fetch(`${ARCHIVE_URL}?${params.toString()}`);
+  const res = await fetch(`${ARCHIVE_URL}?${params.toString()}`, {
+    signal: AbortSignal.timeout(WEATHER_REQUEST_TIMEOUT_MS),
+  });
   if (!res.ok) throw new Error("Weather archive request failed");
   const json: IArchiveResponse = await res.json();
 
@@ -91,7 +94,7 @@ export const useCalendarWeather = (days: Dayjs[]) => {
     };
   }, [days]);
 
-  const archiveOptions = { staleTime: Infinity, cacheTime: ARCHIVE_CACHE_MS, retry: 1 };
+  const archiveOptions = { staleTime: Infinity, cacheTime: ARCHIVE_CACHE_MS, retry: false };
 
   const { data: pastMap } = useQuery({
     queryKey: ["calendar-weather-archive", location.lat, location.lon, pastRange],

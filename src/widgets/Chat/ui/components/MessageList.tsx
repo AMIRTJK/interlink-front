@@ -6,6 +6,8 @@ import type { Contact, Message, ReplyPreview } from "../../model";
 import { Lang, Translations } from "../../lib/translations";
 import { formatChatDateDivider, getMessageDateKey } from "../../lib/chatFormat";
 import { useFloatingChatDate } from "../../lib/useFloatingChatDate";
+import type { IValueStore } from "../../lib/valueStore";
+import type { TFeedContact } from "./chatMessage/model";
 import { DateGroupSection, type IDateGroup } from "./DateGroupSection";
 import { TypingIndicator } from "./messageFeed/TypingIndicator";
 import { FeedJumpButton } from "./messageFeed/FeedJumpButton";
@@ -26,8 +28,8 @@ interface IProps {
   scrollRef: React.RefObject<HTMLDivElement | null>;
   typingNames: string[];
   switchDirection: number;
-  hoveredMessageId: string | null;
-  activeActionMsgId: string | null;
+  hoveredMessageStore: IValueStore<string | null>;
+  activeActionStore: IValueStore<string | null>;
   isDark: boolean;
   lang: Lang;
   t: Translations;
@@ -39,8 +41,6 @@ interface IProps {
   onReturnToMessage?: () => void;
   isHighlighted: (msgId: string) => boolean;
   isCurrentMatch: (msgId: string) => boolean;
-  setHoveredMessageId: (id: string | null) => void;
-  setActiveActionMsgId: React.Dispatch<React.SetStateAction<string | null>>;
   handleReaction: (msgId: string, emoji: string) => void;
   handlePinMessage: (msgId: string) => void;
   setReplyingTo: (reply: ReplyPreview | null) => void;
@@ -88,6 +88,12 @@ export const MessageList = ({
   emptyState,
   ...itemProps
 }: IProps) => {
+  const { name, avatar, isGroup } = activeContact;
+  const feedContact = useMemo<TFeedContact>(
+    () => ({ name, avatar, isGroup }),
+    [name, avatar, isGroup],
+  );
+
   const isEmpty = !isLoading && !isError && messages.length === 0;
 
   const { isScrolling, handleScroll: handleFloatingDateScroll } =
@@ -207,7 +213,7 @@ export const MessageList = ({
                 isScrolling={isScrolling}
                 scrollRef={scrollRef}
                 currentUserId={currentUserId}
-                activeContact={activeContact}
+                activeContact={feedContact}
                 isDark={isDark}
                 lang={lang}
                 t={t}

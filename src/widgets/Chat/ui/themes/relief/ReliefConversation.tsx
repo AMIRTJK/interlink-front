@@ -31,7 +31,7 @@ export const ReliefConversation = ({
     topics,
     messages,
     isLoadingChats,
-    input,
+    draftStore,
     setInput,
     showEmojiPicker,
     setShowEmojiPicker,
@@ -133,7 +133,7 @@ export const ReliefConversation = ({
           <TopicClosedNotice className="chat-relief-panel px-6 py-4" />
         ) : (
           <ReliefComposer
-            input={input}
+            draftStore={draftStore}
             onInputChange={setInput}
             onSend={handleSend}
             canSend={!!activeConversationId}

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { IEmployee, IStaffingDepartment, ISubOrganization } from '../../../model';
 
 export function useOrgTreeChartState(organizations: ISubOrganization[], employees: IEmployee[]) {
@@ -27,35 +27,24 @@ export function useOrgTreeChartState(organizations: ISubOrganization[], employee
       return next;
     });
 
-  const getOrgAvatar = (org: ISubOrganization) => {
-    if (org.curatorId) {
-      const emp = employees.find((e) => e.id === org.curatorId);
-      if (emp) {
-        return {
-          photo: emp.avatarPhoto,
-          initials: emp.avatarInitials,
-          color: emp.avatarColor,
-          name: `${emp.lastName} ${emp.firstName}`,
-        };
-      }
-    }
-    return null;
+  const employeesById = useMemo(
+    () => new Map(employees.map((e) => [e.id, e])),
+    [employees]
+  );
+
+  const getEmployeeAvatar = (id?: number | null) => {
+    const emp = id ? employeesById.get(id) : undefined;
+    if (!emp) return null;
+    return {
+      photo: emp.avatarPhoto,
+      initials: emp.avatarInitials,
+      color: emp.avatarColor,
+      name: `${emp.lastName} ${emp.firstName}`,
+    };
   };
 
-  const getDeptAvatar = (dept: IStaffingDepartment) => {
-    if (dept.managerId) {
-      const emp = employees.find((e) => e.id === dept.managerId);
-      if (emp) {
-        return {
-          photo: emp.avatarPhoto,
-          initials: emp.avatarInitials,
-          color: emp.avatarColor,
-          name: `${emp.lastName} ${emp.firstName}`,
-        };
-      }
-    }
-    return null;
-  };
+  const getOrgAvatar = (org: ISubOrganization) => getEmployeeAvatar(org.curatorId);
+  const getDeptAvatar = (dept: IStaffingDepartment) => getEmployeeAvatar(dept.managerId);
 
   return {
     expandedOrgs,

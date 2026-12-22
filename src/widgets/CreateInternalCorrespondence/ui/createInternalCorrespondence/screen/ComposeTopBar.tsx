@@ -1,4 +1,5 @@
-import { OriginalLetterModal } from "../../OriginalLetterModal";
+import { MountOnOpen } from "../../MountOnOpen";
+import { OriginalLetterModal } from "../../lazyModals";
 import { RelatedDocsAccordion } from "../../RelatedDocsBlock";
 import { ScreenActionsBar } from "../ScreenActionsBar";
 import { padPagesForStamp } from "../compose/padPagesForStamp";
@@ -112,20 +113,22 @@ export const ComposeTopBar = ({
     />
 
     {panelMode && panelSource && (
-      <OriginalLetterModal
-        open={showOriginalLetter}
-        onClose={() => setShowOriginalLetter(false)}
-        mode={panelMode}
-        sender={
-          panelSource.senderName || panelSource.creator?.full_name || "—"
-        }
-        date={panelSource.date || "—"}
-        priority={panelSource.priority}
-        inboundNumber={panelSource.inboundNumber || "—"}
-        subject={panelSource.subject || ""}
-        body={panelSourceBody}
-        sourceId={panelSource.id}
-      />
+      <MountOnOpen open={showOriginalLetter}>
+        <OriginalLetterModal
+          open={showOriginalLetter}
+          onClose={() => setShowOriginalLetter(false)}
+          mode={panelMode}
+          sender={
+            panelSource.senderName || panelSource.creator?.full_name || "—"
+          }
+          date={panelSource.date || "—"}
+          priority={panelSource.priority}
+          inboundNumber={panelSource.inboundNumber || "—"}
+          subject={panelSource.subject || ""}
+          body={panelSourceBody}
+          sourceId={panelSource.id}
+        />
+      </MountOnOpen>
     )}
 
     <RelatedDocsAccordion

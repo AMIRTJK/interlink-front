@@ -124,7 +124,9 @@ export const GroupMembersPanel = ({
               >
                 <img
                   src={avatarOf(user)}
-                  alt={nameOf(user)}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
                   className="w-6 h-6 rounded-full object-cover flex-shrink-0"
                 />
                 <span
@@ -146,7 +148,9 @@ export const GroupMembersPanel = ({
           >
             <img
               src={avatarOf(member)}
-              alt={nameOf(member)}
+              alt=""
+              loading="lazy"
+              decoding="async"
               className="w-7 h-7 rounded-full object-cover flex-shrink-0 overflow-hidden"
               style={{ boxShadow: "inset 0 0 0 1.5px var(--th-accent-border)" }}
             />

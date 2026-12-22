@@ -1,8 +1,9 @@
+import { lazy, Suspense, useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { LogOut } from "lucide-react";
-import { useIsDarkMode, useLogout } from "@shared/lib";
+import { preloadOnIdle, tokenControl, useIsDarkMode, useLogout } from "@shared/lib";
 import { Tooltip } from "@shared/ui";
-import { DesktopMode } from "../ui";
+import { Loader } from "@shared/ui/Loader";
 import { LOCK_TEXTS } from "../lockModel";
 import { CONTROLS_FADE_TRANSITION, LOCK_TOOLTIP_Z_INDEX } from "../model";
 import { useSessionLock } from "../api/useSessionLock";
@@ -11,6 +12,13 @@ import { useUnlockThrottle } from "../lib/useUnlockThrottle";
 import { useInertBackground } from "../lib/useInertBackground";
 import { useLockPageScroll } from "../lib/useLockPageScroll";
 import { UnlockForm } from "./UnlockForm";
+
+// Сцены рабочего стола — самый тяжёлый модуль приложения, а SessionGuard стоит в
+// корне: статический импорт тянул бы их даже на страницу входа.
+const loadDesktopMode = () => import("../ui");
+const DesktopMode = lazy(() =>
+  loadDesktopMode().then((m) => ({ default: m.DesktopMode })),
+);
 
 /**
  * Экран блокировки. Единственная точка монтирования — SessionGuard в корне
@@ -27,9 +35,16 @@ export const SessionLockGate = () => {
   useInertBackground(isLocked);
   useLockPageScroll(isLocked);
 
+  // Заранее: блокировка должна открыться сразу и при пропавшей сети.
+  useEffect(() => {
+    if (!tokenControl.get()) return;
+    return preloadOnIdle(loadDesktopMode);
+  }, []);
+
   return (
     <AnimatePresence>
       {isLocked && (
+        <Suspense key="session-lock" fallback={<Loader fullScreen />}>
         <DesktopMode
           userData={userData}
           isDark={isDark}
@@ -62,6 +77,7 @@ export const SessionLockGate = () => {
             />
           )}
         </DesktopMode>
+        </Suspense>
       )}
     </AnimatePresence>
   );

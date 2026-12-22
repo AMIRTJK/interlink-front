@@ -5,7 +5,7 @@ import { ApiRoutes } from "@shared/api";
 import type { IAdminUser } from "@entities/hr";
 import { normalizeAccessUsers } from "../../lib";
 import type { IAccessUser } from "../../model";
-import { useRoleUserCounts } from "./useRoleUserCounts";
+import { useRoleUserCounts } from "@entities/hr";
 
 interface IRoleListItem {
   id: number;
@@ -85,7 +85,7 @@ export function useRolesTabState() {
     setCurrentPage(1);
   }
 
-  const roleUserCounts = useRoleUserCounts(rolesList);
+  const roleUserCounts = useRoleUserCounts(rolesList.map((r) => r.name));
 
   const paginatedRoles = useMemo(() => {
     const start = (rolesPage - 1) * 6;
@@ -156,7 +156,7 @@ export function useRolesTabState() {
     method: "DELETE",
     messages: {
       success: "Роль успешно удалена",
-      invalidate: [ApiRoutes.GET_ROLES],
+      invalidate: [ApiRoutes.GET_ROLES, ApiRoutes.GET_USERS],
     },
   });
 

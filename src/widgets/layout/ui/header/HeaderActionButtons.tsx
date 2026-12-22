@@ -1,8 +1,8 @@
+import { lazy, Suspense } from "react";
 import { Popover } from "antd";
-import { Bell } from "lucide-react";
+import { Bell, Loader2 } from "lucide-react";
 import { cn } from "@shared/lib";
 import { Tooltip } from "@shared/ui";
-import { NotificationsPopover } from "@features/notifications";
 import type { LayoutMode } from "../designSettings";
 import { HeaderAppearanceMenu } from "./HeaderAppearanceMenu";
 import { HeaderPageMenu } from "./HeaderPageMenu";
@@ -12,6 +12,30 @@ import {
   HEADER_POPOVER_INNER_STYLE,
   type TPopupPlacement,
 } from "./headerModel";
+
+// Глубокий путь намеренный: публичный индекс фичи статически нужен шапке ради
+// счётчика, и список уведомлений через него не отделился бы в свой файл.
+const NotificationsPopover = lazy(() =>
+  import("@features/notifications/ui/NotificationsPopover").then((m) => ({
+    default: m.NotificationsPopover,
+  })),
+);
+
+// Повторяет размеры самого списка в состоянии загрузки, чтобы окно не прыгало.
+const NOTIFICATIONS_FALLBACK = (
+  <div className="w-80 bg-white dark:bg-th-raised rounded-[2.5rem] overflow-hidden">
+    <div className="px-5 pt-5 pb-3 border-b border-gray-100 dark:border-th-high/60">
+      <span className="font-semibold text-gray-800 dark:text-zinc-100">
+        Уведомления
+      </span>
+    </div>
+    <div className="p-3">
+      <div className="flex justify-center items-center py-10 text-gray-400 dark:text-zinc-500">
+        <Loader2 size={22} className="animate-spin" />
+      </div>
+    </div>
+  </div>
+);
 
 interface IHeaderActionButtonsProps {
   notifOpen: boolean;
@@ -81,7 +105,11 @@ export const HeaderActionButtons = ({
     />
 
     <Popover
-      content={<NotificationsPopover open={notifOpen} />}
+      content={
+        <Suspense fallback={NOTIFICATIONS_FALLBACK}>
+          <NotificationsPopover open={notifOpen} />
+        </Suspense>
+      }
       open={notifOpen}
       onOpenChange={setNotifOpen}
       trigger="click"

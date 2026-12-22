@@ -4,7 +4,8 @@ import {
   buildFallbackCertValidity,
   formatDSStampDate,
 } from "../../../lib/utils";
-import { PreviewModal } from "../../PreviewModal";
+import { MountOnOpen } from "../../MountOnOpen";
+import { PreviewModal } from "../../lazyModals";
 import { StampZoomOverlay } from "../StampZoomOverlay";
 import type { TComposeVm } from "../compose/useCreateInternalCorrespondence";
 
@@ -43,28 +44,30 @@ export const ComposeOverlays = ({
 }: TProps) => (
   <>
     {showPreview && (
-      <PreviewModal
-        editorHtml={editorContent}
-        pages={previewPages}
-        stamp={previewStamp}
-        orientation={orientation}
-        fontSize={EDITOR_BASE_FONT_SIZE}
-        onClose={() => setShowPreview(false)}
-        stampVisible={stampVisible && !!finalSigner?.dsApplied}
-        stampPos={stampPos}
-        stampSize={stampSize}
-        stampSignerName={finalSigner?.name || "Неизвестно"}
-        stampCertSerial={
-          finalSigner?.certSerial ||
-          buildFallbackCertSerial(finalSigner?.initials, finalSigner?.id)
-        }
-        stampSignedAt={formatDSStampDate(finalSigner?.signedAt)}
-        stampValidUntil={
-          finalSigner?.validUntil ||
-          buildFallbackCertValidity(finalSigner?.signedAt)
-        }
-        attachments={attachments}
-      />
+      <MountOnOpen open>
+        <PreviewModal
+          editorHtml={editorContent}
+          pages={previewPages}
+          stamp={previewStamp}
+          orientation={orientation}
+          fontSize={EDITOR_BASE_FONT_SIZE}
+          onClose={() => setShowPreview(false)}
+          stampVisible={stampVisible && !!finalSigner?.dsApplied}
+          stampPos={stampPos}
+          stampSize={stampSize}
+          stampSignerName={finalSigner?.name || "Неизвестно"}
+          stampCertSerial={
+            finalSigner?.certSerial ||
+            buildFallbackCertSerial(finalSigner?.initials, finalSigner?.id)
+          }
+          stampSignedAt={formatDSStampDate(finalSigner?.signedAt)}
+          stampValidUntil={
+            finalSigner?.validUntil ||
+            buildFallbackCertValidity(finalSigner?.signedAt)
+          }
+          attachments={attachments}
+        />
+      </MountOnOpen>
     )}
 
     {/* Просмотр вшитого штампа ЭЦП в полном размере (после подписания). Портал

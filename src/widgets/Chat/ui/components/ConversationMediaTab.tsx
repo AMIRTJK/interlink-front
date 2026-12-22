@@ -113,6 +113,7 @@ export const ConversationMediaTab = ({
                   src={item.preview}
                   alt={item.name}
                   loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200 ease-in-out"
                 />
               </If>
@@ -241,6 +242,7 @@ export const ConversationMediaTab = ({
                 transition={{ duration: 0.2 }}
                 src={selectedImage.preview}
                 alt={selectedImage.name}
+                decoding="async"
                 className="max-w-[92vw] max-h-[82vh] object-contain rounded-2xl shadow-2xl mt-12 select-none"
                 onClick={(e) => e.stopPropagation()}
               />

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { isMessageInTopic } from "../api/topics";
 import type { IChatMessage, Message } from "../model";
-import { mapMessage, type IMapContext } from "./chatMappers";
+import type { IMapContext } from "./chatMappers";
+import { mapMessageCached } from "./messageMapCache";
 import { isOptimisticMatch } from "./optimisticMatch";
 
 interface IOptimisticMessagesOptions {
@@ -54,7 +55,7 @@ export const useOptimisticMessages = ({
           (message) =>
             !message.is_deleted_for_everyone && !message.is_deleted_for_me,
         )
-        .map((message) => mapMessage(message, mapContext)),
+        .map((message) => mapMessageCached(message, mapContext)),
     [rawMessages, mapContext],
   );
 

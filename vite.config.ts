@@ -1,7 +1,8 @@
 import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react-swc";
+import babel from "@rolldown/plugin-babel";
+import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
-import { cspPlugin } from "./vite/cspPlugin";
+import { cspPlugin } from "./vite/cspPlugin.ts";
 
 import path from "path";
 
@@ -13,6 +14,7 @@ process.env.BROWSER ??= process.platform === "darwin" ? "google chrome" : "chrom
 export default defineConfig({
   plugins: [
     react(),
+    babel({ presets: [reactCompilerPreset()] }),
     cspPlugin(),
     tailwindcss(),
   ],
@@ -23,31 +25,49 @@ export default defineConfig({
 
   resolve: {
     alias: {
-      "@app": path.resolve(__dirname, "src/app"),
-      "@pages": path.resolve(__dirname, "src/pages"),
-      "@widgets": path.resolve(__dirname, "src/widgets"),
-      "@features": path.resolve(__dirname, "src/features"),
-      "@entities": path.resolve(__dirname, "src/entities"),
-      "@shared": path.resolve(__dirname, "src/shared"),
+      "@app": path.resolve(import.meta.dirname, "src/app"),
+      "@pages": path.resolve(import.meta.dirname, "src/pages"),
+      "@widgets": path.resolve(import.meta.dirname, "src/widgets"),
+      "@features": path.resolve(import.meta.dirname, "src/features"),
+      "@entities": path.resolve(import.meta.dirname, "src/entities"),
+      "@shared": path.resolve(import.meta.dirname, "src/shared"),
     },
   },
 
   build: {
-    minify: "esbuild", // Переходим на esbuild для скорости
     target: "esnext",
-    rollupOptions: {
+    // Минимум Tailwind 4. Без явного списка минификатор CSS выбрасывает
+    // -webkit-backdrop-filter, и «стекло» пропадает в Safari до 18-й версии.
+    cssTarget: ["chrome111", "safari16.4", "firefox128"],
+    rolldownOptions: {
       output: {
-        manualChunks(id) {
-          if (id.includes("node_modules")) {
-            if (id.includes("antd") || id.includes("@ant-design")) return "antd-vendor";
-            if (id.includes("react-pdf") || id.includes("pdfjs-dist")) return "pdf-vendor";
-            if (id.includes("recharts")) return "charts-vendor";
-            if (id.includes("framer-motion")) return "motion-vendor";
-            return "vendor"; // Все остальное в один вендор-чанк
-          }
+        // Общего vendor нет намеренно: он загружал бы mammoth, графики и
+        // вебсокеты вместе со страницей входа. Группами собран только стартовый
+        // код; остальное Rolldown делит по экранам сам — склейка мелких чанков
+        // проверена и отклонена: страница входа вырастала с 60 до 225–656 КБ.
+        codeSplitting: {
+          groups: [
+            {
+              name: "react-vendor",
+              test: /node_modules[\\/](react|react-dom|scheduler|react-router|react-router-dom|@tanstack)[\\/]/,
+              priority: 40,
+            },
+            {
+              name: "motion-vendor",
+              test: /node_modules[\\/](framer-motion|motion-dom|motion-utils)[\\/]/,
+              priority: 30,
+            },
+            {
+              name: "start-vendor",
+              test: /node_modules[\\/]/,
+              tags: ["$initial"],
+              priority: 20,
+            },
+            { name: "start", tags: ["$initial"], priority: 10 },
+          ],
         },
       },
     },
-    chunkSizeWarningLimit: 2000,
+    chunkSizeWarningLimit: 600,
   },
 });

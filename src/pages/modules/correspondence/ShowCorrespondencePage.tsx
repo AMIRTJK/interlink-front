@@ -1,9 +1,6 @@
-import React from "react";
+import React, { lazy, Suspense, useEffect } from "react";
 import { useParams, useLocation, useNavigate } from "react-router-dom";
-import {
-  CorrespondenceForm,
-  CorrespondenceFormData,
-} from "@widgets/CorrespondenceForm";
+import type { CorrespondenceFormData } from "@widgets/CorrespondenceForm";
 import { Spin } from "antd";
 import { ApiRoutes } from "@shared/api";
 import { ErrorBoundary, renderBlockErrorFallback } from "@shared/ui";
@@ -12,8 +9,23 @@ import {
   useGetQuery,
   determineCorrespondenceBackRoute,
 } from "@shared/lib";
-import { CreateInternalCorrespondence } from "@widgets/CreateInternalCorrespondence";
-import { InternalCorrespondenceIncomingView } from "@widgets/InternalCorrespondenceIncomingView";
+
+const importForm = () => import("@widgets/CorrespondenceForm");
+const importEditor = () => import("@widgets/CreateInternalCorrespondence");
+const importIncomingView = () =>
+  import("@widgets/InternalCorrespondenceIncomingView");
+
+const CorrespondenceForm = lazy(() =>
+  importForm().then((m) => ({ default: m.CorrespondenceForm })),
+);
+const CreateInternalCorrespondence = lazy(() =>
+  importEditor().then((m) => ({ default: m.CreateInternalCorrespondence })),
+);
+const InternalCorrespondenceIncomingView = lazy(() =>
+  importIncomingView().then((m) => ({
+    default: m.InternalCorrespondenceIncomingView,
+  })),
+);
 
 interface ShowCorrespondencePageProps {
   type?: string;
@@ -30,6 +42,15 @@ export const ShowCorrespondencePage: React.FC<ShowCorrespondencePageProps> = ({
   const { shouldHideUI } = useCorrespondenceRoute();
 
   const isInternalView = type === "internal-incoming" || shouldHideUI;
+
+  // Экран грузим вместе с письмом, а не после него: иначе к ожиданию ответа
+  // добавилось бы ещё и ожидание чанка. Ошибку сети покажет сам lazy.
+  useEffect(() => {
+    let load: () => Promise<unknown> = importForm;
+    if (type === "internal-incoming") load = importIncomingView;
+    else if (isInternalView) load = importEditor;
+    load().catch(() => undefined);
+  }, [type, isInternalView]);
 
   const currentApi = shouldHideUI
     ? ApiRoutes.GET_INTERNAL_BY_ID
@@ -120,10 +141,12 @@ export const ShowCorrespondencePage: React.FC<ShowCorrespondencePageProps> = ({
           resetKey={id}
           fallback={renderBlockErrorFallback}
         >
-          <InternalCorrespondenceIncomingView
-            item={incomingItem}
-            onBack={handleBack}
-          />
+          <Suspense fallback={<Spin />}>
+            <InternalCorrespondenceIncomingView
+              item={incomingItem}
+              onBack={handleBack}
+            />
+          </Suspense>
         </ErrorBoundary>
       );
     }
@@ -135,11 +158,13 @@ export const ShowCorrespondencePage: React.FC<ShowCorrespondencePageProps> = ({
         resetKey={id}
         fallback={renderBlockErrorFallback}
       >
-        <CreateInternalCorrespondence
-          id={id}
-          initialData={data}
-          onBack={handleBack}
-        />
+        <Suspense fallback={<Spin />}>
+          <CreateInternalCorrespondence
+            id={id}
+            initialData={data}
+            onBack={handleBack}
+          />
+        </Suspense>
       </ErrorBoundary>
     );
   }
@@ -152,18 +177,20 @@ export const ShowCorrespondencePage: React.FC<ShowCorrespondencePageProps> = ({
           resetKey={id}
           fallback={renderBlockErrorFallback}
         >
-          <CorrespondenceForm
-            type={type}
-            title={title}
-            initialValues={data}
-            onFinish={handleFinish}
-            onBack={handleBack}
-            isReadOnly={false}
-            isLoading={isLoading}
-            isAllowed={true}
-            initialExecutionOpen={shouldOpenExecution}
-            variant="view"
-          />
+          <Suspense fallback={<Spin />}>
+            <CorrespondenceForm
+              type={type}
+              title={title}
+              initialValues={data}
+              onFinish={handleFinish}
+              onBack={handleBack}
+              isReadOnly={false}
+              isLoading={isLoading}
+              isAllowed={true}
+              initialExecutionOpen={shouldOpenExecution}
+              variant="view"
+            />
+          </Suspense>
         </ErrorBoundary>
       </div>
     </div>

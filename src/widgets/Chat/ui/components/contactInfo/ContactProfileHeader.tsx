@@ -47,7 +47,8 @@ export const ContactProfileHeader = ({
       <div className="relative mb-3">
         <img
           src={contact.avatar}
-          alt={contact.name}
+          alt=""
+          decoding="async"
           onError={(e) => {
             (e.currentTarget as HTMLImageElement).src =
               buildInitialsAvatar(contact.name);

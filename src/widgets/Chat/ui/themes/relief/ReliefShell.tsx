@@ -1,7 +1,9 @@
 import { AnimatePresence } from "framer-motion";
 import type { IChatShellProps } from "../types";
-import { ContactInfoDrawer } from "../../components/ContactInfoDrawer";
-import { ThreadPanel } from "../../components/ThreadPanel";
+import {
+  ContactInfoDrawer,
+  ThreadPanel,
+} from "../../components/lazySidePanels";
 import { ReliefConversation } from "./ReliefConversation";
 import { ReliefPanelControls } from "./ReliefPanelControls";
 import { ReliefChatList } from "./ReliefChatList";

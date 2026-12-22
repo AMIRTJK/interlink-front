@@ -34,6 +34,13 @@ export const useFilesTabActions = ({
 		bulkDeleteFiles,
 	} = data;
 
+	// Объект мутации новый на каждый рендер, а mutate стабилен: иначе прогресс
+	// загрузки файла перерисовывал бы все карточки списка.
+	const { mutate: mutateFile } = updateFile;
+	const { mutate: mutateDeleteFile } = deleteFile;
+	const { mutate: mutateDeleteFolder } = deleteFolder;
+	const { mutate: mutateOrder } = reorderFiles;
+
 	const [previewFile, setPreviewFile] = useState<IApiFile | null>(null);
 	const [movingFile, setMovingFile] = useState<IApiFile | null>(null);
 	const [folderModalOpen, setFolderModalOpen] = useState(false);
@@ -91,25 +98,25 @@ export const useFilesTabActions = ({
 	const handleDeleteFolderConfirm = useCallback(
 		(id: number) => {
 			confirmDeleteFolder(() => {
-				deleteFolder.mutate({ id });
+				mutateDeleteFolder({ id });
 				setActiveFolderId("all");
 			});
 		},
-		[deleteFolder, setActiveFolderId],
+		[mutateDeleteFolder, setActiveFolderId],
 	);
 
 	const handleTogglePin = useCallback(
 		(file: IApiFile) => {
-			updateFile.mutate({ id: file.id, is_starred: !file.is_starred });
+			mutateFile({ id: file.id, is_starred: !file.is_starred });
 		},
-		[updateFile],
+		[mutateFile],
 	);
 
 	const handleDeleteFileConfirm = useCallback(
 		(id: number) => {
-			confirmDeleteFile(() => deleteFile.mutate({ id }));
+			confirmDeleteFile(() => mutateDeleteFile({ id }));
 		},
-		[deleteFile],
+		[mutateDeleteFile],
 	);
 
 	const handleBulkDeleteConfirm = useCallback(() => {
@@ -136,21 +143,26 @@ export const useFilesTabActions = ({
 	const handleMoveFileConfirm = useCallback(
 		(targetFolderId: number | null) => {
 			if (movingFile) {
-				updateFile.mutate({ id: movingFile.id, folder_id: targetFolderId });
+				mutateFile({ id: movingFile.id, folder_id: targetFolderId });
 				setMovingFile(null);
 			}
 		},
-		[movingFile, updateFile],
+		[movingFile, mutateFile],
 	);
 
 	const handleReorderFiles = useCallback(
 		(fileIds: number[]) => {
-			reorderFiles.mutate({
+			mutateOrder({
 				folder_id: typeof activeFolderId === "number" ? activeFolderId : null,
 				file_ids: fileIds,
 			});
 		},
-		[activeFolderId, reorderFiles],
+		[activeFolderId, mutateOrder],
+	);
+
+	const handleShareFile = useCallback(
+		(file: IApiFile) => setShareItem({ item: file, type: "file" }),
+		[],
 	);
 
 	return {
@@ -178,6 +190,7 @@ export const useFilesTabActions = ({
 		handleBulkDeleteConfirm,
 		handleMoveFileConfirm,
 		handleReorderFiles,
+		handleShareFile,
 	};
 };
 

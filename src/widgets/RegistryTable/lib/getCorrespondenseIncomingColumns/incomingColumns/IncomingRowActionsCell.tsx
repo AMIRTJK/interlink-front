@@ -34,7 +34,7 @@ export const IncomingRowActionsCell = ({
       : {
           key: "archive",
           label: "В архив",
-          icon: <img src={archiveIcon} className="w-5 h-5" />,
+          icon: <img src={archiveIcon} alt="" className="w-5 h-5" />,
           onClick: () => {
             onArchive({ id: record.id, is_archived: true });
           },
@@ -44,7 +44,7 @@ export const IncomingRowActionsCell = ({
       : {
           key: "pin",
           label: "Закрепить",
-          icon: <img src={pinnedIcon} className="w-5 h-5" />,
+          icon: <img src={pinnedIcon} alt="" className="w-5 h-5" />,
           onClick: () => {
             onPin({ id: record.id, is_pinned: true });
           },
@@ -52,7 +52,7 @@ export const IncomingRowActionsCell = ({
     {
       key: "folder",
       label: "В папку",
-      icon: <img src={folderIcon} className="w-5 h-5" />,
+      icon: <img src={folderIcon} alt="" className="w-5 h-5" />,
       onClick: () => {
         if (onOpenFolderModal) {
           onOpenFolderModal(record.id);
@@ -73,7 +73,7 @@ export const IncomingRowActionsCell = ({
           key: "delete",
           label: "Удалить",
           danger: true,
-          icon: <img src={trashIcon} className="w-5 h-5" />,
+          icon: <img src={trashIcon} alt="" className="w-5 h-5" />,
           onClick: () => onDelete({ id: record.id }),
         },
   ];

@@ -158,22 +158,29 @@ export const useMessageActions = (conversationId: number | null) => {
     },
   });
 
+  // Объект мутации новый на каждый рендер, а сам `mutate` стабилен: от него
+  // зависит, перерисуется ли вся лента.
+  const { mutate: addReaction } = addReactionMutation;
+  const { mutate: removeReaction } = removeReactionMutation;
+  const { mutate: pinMessage } = pinMutation;
+  const { mutate: unpinMessage } = unpinMutation;
+
   const toggleReaction = useCallback(
     (messageId: number, emoji: string, isReactedByMe: boolean) => {
       const payload = { messageId, emoji };
-      if (isReactedByMe) removeReactionMutation.mutate(payload);
-      else addReactionMutation.mutate(payload);
+      if (isReactedByMe) removeReaction(payload);
+      else addReaction(payload);
     },
-    [addReactionMutation, removeReactionMutation],
+    [addReaction, removeReaction],
   );
 
   const togglePin = useCallback(
     (messageId: number, isPinned: boolean) => {
       const payload = { messageId, isPinned };
-      if (isPinned) unpinMutation.mutate(payload);
-      else pinMutation.mutate(payload);
+      if (isPinned) unpinMessage(payload);
+      else pinMessage(payload);
     },
-    [pinMutation, unpinMutation],
+    [pinMessage, unpinMessage],
   );
 
   return {

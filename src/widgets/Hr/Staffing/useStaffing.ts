@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback } from "react";
+import { useDeferredValue, useState, useMemo, useCallback } from "react";
 import { ApiRoutes } from "@shared/api";
 import { useGetQuery, useMutationQuery } from "@shared/lib";
 import {
@@ -120,9 +120,11 @@ export const useStaffing = () => {
   // Totals calculations
   const allTotals = useMemo(() => calcStaffingTotals(organizations), [organizations]);
 
+  // Поиск перестраивает всю структуру — ввод не должен ждать её перерисовки.
+  const deferredSearch = useDeferredValue(search);
   const filteredOrgs = useMemo(
-    () => filterStaffingOrgs(organizations, search),
-    [organizations, search],
+    () => filterStaffingOrgs(organizations, deferredSearch),
+    [organizations, deferredSearch],
   );
 
   const currentAssignedIds = useMemo(() => {

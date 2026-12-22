@@ -65,6 +65,7 @@ export const AttachmentImageViewer = ({
           transition={{ duration: 0.2 }}
           src={selectedImage.preview}
           alt={selectedImage.name}
+          decoding="async"
           className="max-w-[92vw] max-h-[82vh] object-contain rounded-2xl shadow-2xl mt-12 select-none"
           onClick={(e) => e.stopPropagation()}
         />

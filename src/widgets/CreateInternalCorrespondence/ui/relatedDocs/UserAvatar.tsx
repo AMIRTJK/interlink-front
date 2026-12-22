@@ -18,6 +18,8 @@ export const UserAvatar: React.FC<IProps> = ({
       <img
         src={photoUrl}
         alt={name || ""}
+        loading="lazy"
+        decoding="async"
         className={cn(
           "w-9 h-9 rounded-full object-cover shrink-0 border border-slate-200 shadow-2xs dark:border-th-high",
           className,

@@ -1,8 +1,8 @@
 import * as React from "react";
 import type { TableRowSelection } from "antd/es/table/interface";
-import { useGetQuery } from "@shared/lib";
+import { useDebouncedCallback, useGetQuery } from "@shared/lib";
 import { ApiRoutes } from "@shared/api";
-import type { IAdminUser } from "@entities/hr";
+import { useRoleUserCounts, type IAdminUser } from "@entities/hr";
 import { useToasts } from "../../lib/useToasts";
 import type { RoleCard, ExtUser, TableUser } from "../../model";
 import {
@@ -17,7 +17,8 @@ import {
   ROLES_VIEW_MODE_STORAGE_KEY,
   type RolesViewMode,
 } from "./rolesViewModel";
-import { useRoleUserCounts } from "./useRoleUserCounts";
+
+const SEARCH_DEBOUNCE_MS = 300;
 
 export function useRolesViewState() {
   const { toasts, addToast, removeToast } = useToasts();
@@ -36,7 +37,15 @@ export function useRolesViewState() {
   });
   const [viewTransitioning, setViewTransitioning] = React.useState(false);
   const [checkedUsers, setCheckedUsers] = React.useState<Set<string>>(() => new Set());
+  const [searchInput, setSearchInput] = React.useState("");
   const [searchQuery, setSearchQuery] = React.useState("");
+  const applySearch = useDebouncedCallback((value: unknown) => {
+    setSearchQuery(String(value ?? ""));
+  }, SEARCH_DEBOUNCE_MS);
+  const handleSearchChange = (value: string) => {
+    setSearchInput(value);
+    applySearch(value);
+  };
   const [currentPage, setCurrentPage] = React.useState(1);
   const [showCreateRole, setShowCreateRole] = React.useState(false);
   const [showCreateUiPerm, setShowCreateUiPerm] = React.useState(false);
@@ -215,8 +224,8 @@ export function useRolesViewState() {
     pulsingCardId,
     viewMode,
     viewTransitioning,
-    searchQuery,
-    setSearchQuery,
+    searchInput,
+    handleSearchChange,
     currentPage,
     setCurrentPage,
     showCreateRole,

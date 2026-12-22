@@ -15,14 +15,11 @@ import "../capsule-designs/sky-time-grid.css";
 
 interface IProps {
   day: Dayjs;
-  dateStr: string;
   tasks: Task[];
   weather: IDayWeatherInfo | null;
   isToday: boolean;
   /** Режим «День»: капсула одна и широкая, подробности погоды помещаются. */
   isWide: boolean;
-  isHovered: boolean;
-  onHover: (dateStr: string | null) => void;
   onHeaderClick?: (date: Dayjs) => void;
   onEventClick: (task: Task) => void;
 }
@@ -35,14 +32,12 @@ const getWeatherDetails = (weather: IDayWeatherInfo, isWide: boolean): string =>
 
 /** Капсула неба на всю высоту сетки с шапкой дня — та же карточка, что в «Месяце». */
 export const SkyColumn = memo(
-  ({ day, dateStr, tasks, weather, isToday, isWide, onHover, onHeaderClick, onEventClick }: IProps) => {
+  ({ day, tasks, weather, isToday, isWide, onHeaderClick, onEventClick }: IProps) => {
     const skyKind = weather?.weatherType ?? "none";
     const weekdayTone = isWeekendDay(day) ? "text-[var(--cap-weekend,#fcd34d)]!" : "opacity-80!";
 
     return (
       <div
-        onMouseEnter={() => onHover(dateStr)}
-        onMouseLeave={() => onHover(null)}
         className={`sky-card sky-card--${skyKind} ${isWide ? "sky-card--day" : "sky-card--week"} rounded-[1.6rem]! transition-shadow! duration-200! ${
           isToday ? "ring-2! ring-[rgb(var(--th-accent-rgb))]!" : ""
         }`}

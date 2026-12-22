@@ -37,6 +37,7 @@ export const ReliefAvatar = ({
         width={size}
         height={size}
         loading="lazy"
+        decoding="async"
         onError={(e) => {
           (e.currentTarget as HTMLImageElement).src = buildInitialsAvatar(
             contact.name,

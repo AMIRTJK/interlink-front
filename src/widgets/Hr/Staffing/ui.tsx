@@ -1,5 +1,5 @@
-import React, { useRef, useState } from 'react';
-import { ListView, BubbleView, OrgTreeChart } from './ui/views';
+import React, { lazy, Suspense, useRef, useState } from 'react';
+import { ListView } from './ui/views/ListView';
 import { EmptyStateIllustration } from './ui/EmptyStateIllustration';
 import { If } from '@shared/ui/If';
 import { toast, useIsDarkMode, validateFile } from '@shared/lib';
@@ -8,7 +8,20 @@ import { StaffingHeaderCard } from './ui/staffingWidget/StaffingHeaderCard';
 import { StaffingTopControls } from './ui/staffingWidget/StaffingTopControls';
 import { StaffingGridView } from './ui/staffingWidget/StaffingGridView';
 import { StaffingPdfViewerModal } from './ui/staffingWidget/StaffingPdfViewerModal';
-import { StaffingModals } from './ui/staffingWidget/StaffingModals';
+
+const OrgTreeChart = lazy(() =>
+  import('./ui/views/OrgTreeChart').then((m) => ({ default: m.OrgTreeChart })),
+);
+const BubbleView = lazy(() =>
+  import('./ui/views/BubbleView').then((m) => ({ default: m.BubbleView })),
+);
+const StaffingModals = lazy(() =>
+  import('./ui/staffingWidget/StaffingModals').then((m) => ({ default: m.StaffingModals })),
+);
+
+const STRUCTURE_LOADING = (
+  <div className="py-20 text-center text-slate-400">Загрузка структуры...</div>
+);
 
 const MAX_STAFFING_PDF_MB = 20;
 
@@ -57,6 +70,17 @@ export const StaffingWidget = ({ dark: darkProp }: IStaffingWidgetProps) => {
     ? state.organizations.find((o) => o.id === state.addPositionTarget?.orgId)?.departments.find((d) => d.id === state.addPositionTarget?.deptId) ?? null
     : null;
 
+  const isAnyModalOpen =
+    state.addOrgOpen ||
+    !!addDeptOrg ||
+    !!addPosDept ||
+    !!state.assignTarget ||
+    !!state.editOrgTarget ||
+    !!state.editDeptTarget;
+  // После первого открытия не размонтируем: окна доигрывают анимацию закрытия.
+  const [wereModalsOpened, setWereModalsOpened] = useState(false);
+  if (isAnyModalOpen && !wereModalsOpened) setWereModalsOpened(true);
+
   const headerCardBg = dark ? 'ui-glass bg-th-raised/80 border-th-high/60' : 'ui-glass bg-white border-gray-100';
   const titleText = dark ? 'text-gray-100' : 'text-gray-900';
   const subText = dark ? 'text-gray-400' : 'text-gray-500';
@@ -95,9 +119,7 @@ export const StaffingWidget = ({ dark: darkProp }: IStaffingWidgetProps) => {
         onAddOrg={() => state.setAddOrgOpen(true)}
       />
 
-      <If is={state.isLoading}>
-        <div className="py-20 text-center text-slate-400">Загрузка структуры...</div>
-      </If>
+      <If is={state.isLoading}>{STRUCTURE_LOADING}</If>
 
       <If is={!state.isLoading && state.filteredOrgs.length === 0}>
         <EmptyStateIllustration
@@ -138,22 +160,26 @@ export const StaffingWidget = ({ dark: darkProp }: IStaffingWidgetProps) => {
           </If>
 
           <If is={state.viewMode === 'tree'}>
-            <OrgTreeChart
-              organizations={state.filteredOrgs}
-              employees={state.employees}
-              dark={dark}
-              onAddOrg={() => state.setAddOrgOpen(true)}
-              onEditOrg={state.setEditOrgTarget}
-              onAddDept={state.setAddDeptOrgId}
-            />
+            <Suspense fallback={STRUCTURE_LOADING}>
+              <OrgTreeChart
+                organizations={state.filteredOrgs}
+                employees={state.employees}
+                dark={dark}
+                onAddOrg={() => state.setAddOrgOpen(true)}
+                onEditOrg={state.setEditOrgTarget}
+                onAddDept={state.setAddDeptOrgId}
+              />
+            </Suspense>
           </If>
           <If is={state.viewMode === 'bubble'}>
-            <BubbleView
-              organizations={state.filteredOrgs}
-              employees={state.employees}
-              dark={dark}
-              onAddOrg={() => state.setAddOrgOpen(true)}
-            />
+            <Suspense fallback={STRUCTURE_LOADING}>
+              <BubbleView
+                organizations={state.filteredOrgs}
+                employees={state.employees}
+                dark={dark}
+                onAddOrg={() => state.setAddOrgOpen(true)}
+              />
+            </Suspense>
           </If>
         </div>
       </If>
@@ -165,13 +191,17 @@ export const StaffingWidget = ({ dark: darkProp }: IStaffingWidgetProps) => {
         dark={dark}
       />
 
-      <StaffingModals
-        state={state}
-        methods={methods}
-        addDeptOrg={addDeptOrg}
-        addPosDept={addPosDept}
-        dark={dark}
-      />
+      <If is={wereModalsOpened}>
+        <Suspense fallback={null}>
+          <StaffingModals
+            state={state}
+            methods={methods}
+            addDeptOrg={addDeptOrg}
+            addPosDept={addPosDept}
+            dark={dark}
+          />
+        </Suspense>
+      </If>
     </div>
   );
 };

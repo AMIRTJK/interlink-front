@@ -1,16 +1,9 @@
 import { useState, useEffect, useRef } from "react";
-import * as pdfjsLib from "pdfjs-dist";
-import type { PDFDocumentProxy } from "pdfjs-dist";
+import type { PDFDocumentLoadingTask, PDFDocumentProxy } from "pdfjs-dist";
 import { FileItem, FILES } from "./bookModalModel";
 import { renderDOCXBuffer, renderXLSBuffer } from "./documentRenderers";
 import { useBookDragAndZoom } from "./useBookDragAndZoom";
 import { useBookPageRender } from "./useBookPageRender";
-
-// Подключение воркера
-pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
-  "pdfjs-dist/build/pdf.worker.min.mjs",
-  import.meta.url,
-).toString();
 
 export const useBookDocumentViewer = (isOpen: boolean) => {
   const [activeClass, setActiveClass] = useState(isOpen);
@@ -77,6 +70,7 @@ export const useBookDocumentViewer = (isOpen: boolean) => {
     if (!isOpen) return;
 
     let isCancelled = false;
+    let pdfTask: PDFDocumentLoadingTask | null = null;
     const existingCanvas = wrapperRef.current?.querySelector("canvas");
     if (existingCanvas) {
       existingCanvas.remove();
@@ -91,7 +85,12 @@ export const useBookDocumentViewer = (isOpen: boolean) => {
 
         if (currentFile.type === "pdf") {
           try {
-            const doc = await pdfjsLib.getDocument(buffer).promise;
+            const { openPdfDocument } = await import(
+              "@shared/ui/PdfPreview/pdfWorker"
+            );
+            if (isCancelled) return;
+            pdfTask = openPdfDocument(buffer);
+            const doc = await pdfTask.promise;
             if (isCancelled) return;
             setPdfDoc(doc);
             setTotalPages(doc.numPages);
@@ -106,8 +105,9 @@ export const useBookDocumentViewer = (isOpen: boolean) => {
               setScale(Math.floor(fitScale * 100) / 100);
             }
           } catch (e: unknown) {
+            if (isCancelled) return;
             console.error(e);
-            if (!isCancelled && e instanceof Error) {
+            if (e instanceof Error) {
               setError(`Ошибка PDF: ${e.message}`);
             }
           }
@@ -134,6 +134,8 @@ export const useBookDocumentViewer = (isOpen: boolean) => {
 
     return () => {
       isCancelled = true;
+      // Иначе воркер pdf.js и разобранный документ остаются в памяти.
+      void pdfTask?.destroy();
     };
   }, [isOpen, currentFile, setScale, viewportRef]);
 

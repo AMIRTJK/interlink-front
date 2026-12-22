@@ -1,7 +1,8 @@
 import React, { useRef } from "react";
 import { If } from "@shared/ui";
-import { FilePreviewModal } from "@features/Profile";
 import {
+  FilePreviewModal,
+  MountOnOpen,
   StampZoomOverlay,
   useAttachmentPreviewFile,
   CORRESPONDENCE_ATTACHMENT_PREVIEW_NOTICE,
@@ -217,11 +218,13 @@ export const IncomingPreviewModal: React.FC<IncomingPreviewModalProps> = (props)
       </div>
 
       <If is={!!state.previewAttachment}>
-        <FilePreviewModal
-          file={previewFile}
-          onClose={() => state.setPreviewAttachment(null)}
-          unavailableNotice={CORRESPONDENCE_ATTACHMENT_PREVIEW_NOTICE}
-        />
+        <MountOnOpen open>
+          <FilePreviewModal
+            file={previewFile}
+            onClose={() => state.setPreviewAttachment(null)}
+            unavailableNotice={CORRESPONDENCE_ATTACHMENT_PREVIEW_NOTICE}
+          />
+        </MountOnOpen>
       </If>
 
       <StampZoomOverlay

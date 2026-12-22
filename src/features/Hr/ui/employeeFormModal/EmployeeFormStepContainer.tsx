@@ -51,6 +51,7 @@ export function EmployeeFormStepContainer({
           </span>
           <If is={!!passport.front}>
             <img
+              decoding="async"
               src={passport.front?.previewUrl}
               alt="Лицевая"
               className="h-12 w-16 rounded-lg object-cover ring-1 ring-gray-200 dark:ring-th-high"
@@ -58,6 +59,7 @@ export function EmployeeFormStepContainer({
           </If>
           <If is={!!passport.back}>
             <img
+              decoding="async"
               src={passport.back?.previewUrl}
               alt="Обратная"
               className="h-12 w-16 rounded-lg object-cover ring-1 ring-gray-200 dark:ring-th-high"

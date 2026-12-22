@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useLayoutEffect, useMemo, useRef, type CSSProperties } from "react";
 import type { Dayjs } from "dayjs";
 import type { Task } from "@features/tasks";
 import {
@@ -44,7 +44,6 @@ const getInitialHour = (days: Dayjs[], tasksByDate: Record<string, Task[]>, now:
 export const TimeGrid = ({ days, tasks, maxLanes, onDayClick, onHeaderClick, onEventClick }: IProps) => {
   const { ref: gridRef, offset } = useViewportFillOffset<HTMLDivElement>(CALENDAR_GRID_BOTTOM_RESERVE_PX);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const [hoveredDate, setHoveredDate] = useState<string | null>(null);
   const now = useNow();
   const getDayWeather = useCalendarWeather(days);
   const tasksByDate = useMemo(() => groupTasksByDate(tasks), [tasks]);
@@ -81,13 +80,10 @@ export const TimeGrid = ({ days, tasks, maxLanes, onDayClick, onHeaderClick, onE
             <SkyColumn
               key={dateStr}
               day={day}
-              dateStr={dateStr}
               tasks={tasksByDate[dateStr] ?? EMPTY_TASKS}
               weather={getDayWeather(day)}
               isToday={day.isSame(now, "day")}
               isWide={days.length === 1}
-              isHovered={hoveredDate === dateStr}
-              onHover={setHoveredDate}
               onHeaderClick={onHeaderClick}
               onEventClick={onEventClick}
             />
@@ -104,11 +100,9 @@ export const TimeGrid = ({ days, tasks, maxLanes, onDayClick, onHeaderClick, onE
               <DayColumn
                 key={dateStr}
                 day={day}
-                dateStr={dateStr}
                 tasks={tasksByDate[dateStr] ?? EMPTY_TASKS}
                 maxLanes={maxLanes}
                 now={day.isSame(now, "day") ? now : null}
-                onHover={setHoveredDate}
                 onDayClick={onDayClick}
                 onEventClick={onEventClick}
               />

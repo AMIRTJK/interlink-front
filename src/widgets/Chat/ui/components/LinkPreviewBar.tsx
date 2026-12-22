@@ -4,6 +4,7 @@ import { Link2, X } from "lucide-react";
 import { useComposerLinkPreview } from "../../api";
 import { getUrlHost } from "../../lib/chatLinks";
 import { Translations } from "../../lib/translations";
+import { useStoreValue, type IValueStore } from "../../lib/valueStore";
 
 // Превью ссылки над полем ввода, как в Telegram: заголовок, описание и картинка
 // страницы, если она их отдаёт.
@@ -13,13 +14,13 @@ import { Translations } from "../../lib/translations";
 // заглушка мешала бы печатать. Отправку оно ни в каком состоянии не блокирует.
 
 interface IProps {
-  text: string;
+  draftStore: IValueStore<string>;
   isDark: boolean;
   t: Translations;
 }
 
-export const LinkPreviewBar = ({ text, t }: IProps) => {
-  const { url, preview } = useComposerLinkPreview(text);
+export const LinkPreviewBar = ({ draftStore, t }: IProps) => {
+  const { url, preview } = useComposerLinkPreview(useStoreValue(draftStore));
   const [dismissedUrl, setDismissedUrl] = useState<string | null>(null);
 
   if (!url || !preview || dismissedUrl === url) return null;
@@ -39,6 +40,7 @@ export const LinkPreviewBar = ({ text, t }: IProps) => {
           width={48}
           height={48}
           loading="lazy"
+          decoding="async"
           className="w-12 h-12 rounded-lg object-cover flex-shrink-0 self-center"
         />
       )}

@@ -27,6 +27,7 @@ export function UniversalTable<RecordType = any, ResponseType = any>(
     page,
     perPage,
     isPending,
+    isRefreshing,
     columnsWithNumbers,
     handleSearch,
     handleReset,
@@ -62,7 +63,7 @@ export function UniversalTable<RecordType = any, ResponseType = any>(
       <Table
         scroll={"scroll" in props ? props.scroll : { y: "calc(100vh - 450px)" }}
         className={props.className}
-        loading={isPending}
+        loading={isRefreshing}
         dataSource={tableData}
         locale={{
           emptyText: <EmptyState />,

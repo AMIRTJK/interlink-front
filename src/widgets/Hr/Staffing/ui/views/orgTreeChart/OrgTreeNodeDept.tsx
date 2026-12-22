@@ -90,6 +90,8 @@ export function OrgTreeNodeDept({
             >
               {dAv ? (
                 <img
+                  loading="lazy"
+                  decoding="async"
                   src={dAv.photo}
                   alt={dAv.name}
                   className="w-full h-full object-cover"

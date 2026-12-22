@@ -23,7 +23,7 @@ export const ClassicConversation = ({ state }: IProps) => {
     topics,
     isLoadingChats,
     isSending,
-    input,
+    draftStore,
     setInput,
     setCallState,
     setIncomingCall,
@@ -96,7 +96,7 @@ export const ClassicConversation = ({ state }: IProps) => {
               <TopicClosedNotice className="px-6 py-4 border-t border-[var(--th-divider)]" />
             ) : (
               <MessageComposer
-                input={input}
+                draftStore={draftStore}
                 onInputChange={setInput}
                 onSend={handleSend}
                 canSend={!!activeConversationId}

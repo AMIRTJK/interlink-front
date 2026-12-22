@@ -92,8 +92,9 @@ export const useFilesMutations = (
     },
   });
 
+  const { mutate: mutateOrder } = reorderFilesMutation;
+
   const reorderFiles = useMemo(() => ({
-    ...reorderFilesMutation,
     mutate: (variables: { folder_id: number | null; file_ids: number[] }) => {
       if (variables?.file_ids) {
         setManualOrderMap((prev) => {
@@ -104,21 +105,9 @@ export const useFilesMutations = (
           return next;
         });
       }
-      return reorderFilesMutation.mutate(variables);
+      return mutateOrder(variables);
     },
-    mutateAsync: async (variables: { folder_id: number | null; file_ids: number[] }) => {
-      if (variables?.file_ids) {
-        setManualOrderMap((prev) => {
-          const next = { ...prev };
-          variables.file_ids.forEach((id, idx) => {
-            next[id] = idx;
-          });
-          return next;
-        });
-      }
-      return reorderFilesMutation.mutateAsync(variables);
-    },
-  }), [reorderFilesMutation, setManualOrderMap]);
+  }), [mutateOrder, setManualOrderMap]);
 
   const inviteToFile = useMutationQuery<{ id: number; user_id: number }, any>({
     url: (data) => ApiRoutes.MY_FILES_INVITE.replace(":id", String(data.id)),

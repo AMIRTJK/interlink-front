@@ -1,7 +1,9 @@
 import { AnimatePresence } from "framer-motion";
 import type { IChatShellProps } from "../types";
-import { ContactInfoDrawer } from "../../components/ContactInfoDrawer";
-import { ThreadPanel } from "../../components/ThreadPanel";
+import {
+  ContactInfoDrawer,
+  ThreadPanel,
+} from "../../components/lazySidePanels";
 import { ModernConversation } from "./ModernConversation";
 import { ModernPanelControls } from "./ModernPanelControls";
 import { ModernChatList } from "./ModernChatList";

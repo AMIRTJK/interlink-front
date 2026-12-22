@@ -21,7 +21,7 @@ export const UserItem: React.FC<UserItemProps> = ({ user, isSelected, isMain, on
                 <div className="user__avatar-wrapper">
                     <div className="user__avatar flex items-center justify-center bg-gray-200 rounded-full h-10 w-10 text-gray-500 font-bold overflow-hidden">
                         {user.photo_path ? (
-                            <img src={user.photo_path} alt={user.full_name} className="h-full w-full object-cover" />
+                            <img src={user.photo_path} alt={user.full_name} loading="lazy" decoding="async" className="h-full w-full object-cover" />
                         ) : (
                             (user.full_name && user.full_name.charAt(0).toUpperCase()) || "U"
                         )}

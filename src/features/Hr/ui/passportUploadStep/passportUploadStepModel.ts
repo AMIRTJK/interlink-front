@@ -14,7 +14,7 @@ export type TSide = "front" | "back";
 // Лежит в public/, поэтому ссылаемся строкой-URL, а не import — так отсутствие
 // файла не ломает сборку. Чтобы заменить картинку, достаточно перезаписать файл
 // по этому пути (см. public/images/passport-guide/README.md).
-export const GUIDE_IMAGE_SRC = "/images/passport-guide/passport-upload-guide.png";
+export const GUIDE_IMAGE_SRC = "/images/passport-guide/passport-upload-guide.webp";
 
 export const ACCEPT = "image/png,image/jpeg,image/jpg,image/webp";
 

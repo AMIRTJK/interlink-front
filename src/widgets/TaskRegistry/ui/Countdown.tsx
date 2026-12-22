@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { cn } from "@shared/lib";
 import { If } from "@shared/ui";
 import { getCountdown, getFullCountdown } from "../lib/helpers";
+import { subscribeSecondTick } from "../lib/secondTicker";
 
 /** Компактный обратный отсчёт (обновление раз в минуту). */
 export const CountdownTimer = ({ dueDate }: { dueDate: string }) => {
@@ -32,12 +33,7 @@ export const CountdownTimer = ({ dueDate }: { dueDate: string }) => {
 export const LiveCountdown = ({ dueDate }: { dueDate: string }) => {
   const [t, setT] = useState(() => getFullCountdown(dueDate));
 
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setT(getFullCountdown(dueDate));
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [dueDate]);
+  useEffect(() => subscribeSecondTick(() => setT(getFullCountdown(dueDate))), [dueDate]);
 
   const isOverdue = t.type === "overdue";
 

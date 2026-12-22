@@ -9,11 +9,8 @@ import {
 	Building2,
 	Check,
 } from "lucide-react";
-import {
-	DEV_TEST_ACCOUNTS,
-	extractTestPhoneLocal,
-	type ITestAccount,
-} from "./testAccountsData";
+import { extractTestPhoneLocal } from "./extractTestPhoneLocal";
+import { DEV_TEST_ACCOUNTS, type ITestAccount } from "./testAccountsData";
 
 interface IProps {
 	isOpen: boolean;

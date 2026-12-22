@@ -12,10 +12,6 @@ const HeroSection = lazy(() =>
   import("./ui/HeroSection").then((m) => ({ default: m.HeroSection }))
 );
 
-const ActivityChart = lazy(() =>
-  import("./ui/ActivityChart").then((m) => ({ default: m.ActivityChart }))
-);
-
 export const Analytics = () => {
   const userId = tokenControl.getUserId();
   const { mutate, data, isError, isPending } = useAnalytics();
@@ -61,7 +57,6 @@ export const Analytics = () => {
             <Suspense fallback={<Loader />}>
               <div className="space-y-6">
                 <HeroSection data={hero} />
-                <ActivityChart data={activity} />
               </div>
             </Suspense>
           </ErrorBoundary>

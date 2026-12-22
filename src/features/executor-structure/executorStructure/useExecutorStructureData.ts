@@ -46,7 +46,7 @@ export const useExecutorStructureData = () => {
       id: u.id,
       name: u.full_name,
       role: u.position || "Сотрудник",
-      avatar: u.photo_path || `https://i.pravatar.cc/150?u=${u.id}`,
+      avatar: u.photo_path || "",
       group: getGroupByPosition(u.position),
     }));
   }, [usersData]);

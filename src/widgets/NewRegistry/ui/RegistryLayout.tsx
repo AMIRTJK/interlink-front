@@ -14,10 +14,8 @@ import type {
   RegistryLayoutProps,
   ViewMode,
 } from "./registryLayout/registryLayoutModel";
-import { getEffectiveStatusData } from "./registryLayout/letterStatus";
 import { RegistryHeaderBar } from "./registryLayout/RegistryHeaderBar";
-import { DocumentCard } from "./registryLayout/DocumentCard";
-import { DocumentListItem } from "./registryLayout/DocumentListItem";
+import { DocumentRows } from "./registryLayout/DocumentRows";
 import { FilterDrawer } from "./registryLayout/FilterDrawer";
 import { Pagination } from "./registryLayout/Pagination";
 
@@ -187,33 +185,15 @@ export const RegistryLayout = ({
                     highlightedId={highlightedId}
                   />
                 ) : documents && documents.length > 0 ? (
-                  documents?.map((doc: any, idx: number) => {
-                    const statusData = getEffectiveStatusData(
-                      doc,
-                      statusConfig,
-                      fieldConfig?.isIncoming,
-                    );
-
-                    const isHighlighted =
-                      !!highlightedId &&
-                      String(doc.id) === String(highlightedId);
-
-                    const props = {
-                      key: doc.id,
-                      data: doc,
-                      statusData,
-                      index: idx,
-                      onClick: () => onCardClick(doc.id),
-                      activeStatusData: activeTab,
-                      fieldConfig,
-                      isHighlighted,
-                    };
-                    return viewMode === "block" ? (
-                      <DocumentCard {...props} />
-                    ) : (
-                      <DocumentListItem {...props} />
-                    );
-                  })
+                  <DocumentRows
+                    documents={documents}
+                    highlightedId={highlightedId}
+                    isBlockView={viewMode === "block"}
+                    activeTab={activeTab}
+                    statusConfig={statusConfig}
+                    fieldConfig={fieldConfig}
+                    onCardClick={onCardClick}
+                  />
                 ) : (
                   <EmptyState className="col-span-full" />
                 )}

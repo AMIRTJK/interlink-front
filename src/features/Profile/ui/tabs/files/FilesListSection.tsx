@@ -58,10 +58,7 @@ export const FilesListSection = ({
 						viewContext === "personal" ? actions.setMovingFile : undefined
 					}
 					onShare={
-						viewContext === "personal"
-							? (file) =>
-									actions.setShareItem({ item: file, type: "file" })
-							: undefined
+						viewContext === "personal" ? actions.handleShareFile : undefined
 					}
 					showSharedWith={viewContext === "personal"}
 					pagination={currentPagination}

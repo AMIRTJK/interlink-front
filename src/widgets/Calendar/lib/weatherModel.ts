@@ -42,6 +42,9 @@ export const mapWeatherCode = (
 };
 
 // Сетка месяца начинается до 41 дня раньше сегодняшнего: фактическую погоду берём с запасом.
+/** Погода — украшение: без интернета запрос не должен висеть до системного таймаута. */
+export const WEATHER_REQUEST_TIMEOUT_MS = 8000;
+
 export const WEATHER_PAST_DAYS = 45;
 // Максимум open-meteo: хватает на хвост сетки месяца после текущего дня.
 export const WEATHER_FORECAST_DAYS = 16;

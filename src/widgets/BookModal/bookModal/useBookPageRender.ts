@@ -39,6 +39,7 @@ export const useBookPageRender = ({
     const renderPage = async () => {
       try {
         const page: PDFPageProxy = await pdfDoc.getPage(pageNum);
+        if (isCancelled) return;
         const viewport = page.getViewport({ scale });
 
         const canvas = document.createElement("canvas");
@@ -63,7 +64,7 @@ export const useBookPageRender = ({
 
         if (!isCancelled) updateAlignment();
       } catch (err) {
-        console.error("Render error:", err);
+        if (!isCancelled) console.error("Render error:", err);
       }
     };
 

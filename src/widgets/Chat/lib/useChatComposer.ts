@@ -1,9 +1,10 @@
 import { useCallback } from "react";
 import { toast } from "@shared/lib";
 import { TOPIC_CLOSED_TEXT } from "../api/topics";
-import { ME, type Message, type MessageAttachment } from "../model";
-import { formatFileSize, formatMessageTime } from "./chatFormat";
+import type { MessageAttachment } from "../model";
+import { formatFileSize } from "./chatFormat";
 import { createClientUuid, toChatId } from "./chatIds";
+import { createOptimisticMessage } from "./optimisticMessage";
 import type { useChatData } from "./useChatData";
 import type { useChatUiState } from "./useChatUiState";
 
@@ -29,6 +30,15 @@ export const useChatComposer = (ui: TChatUi, data: TChatData) => {
     labels,
     topics: { activeTopicId, isActiveClosed },
   } = data;
+  const {
+    draftStore,
+    pendingFiles,
+    clearPendingFiles,
+    replyingTo,
+    setReplyingTo,
+    setShowSchedulePicker,
+    setIsRecording,
+  } = ui;
 
   /** Поле ввода закрытого топика скрыто, но отправка доступна и из других мест. */
   const isBlocked = useCallback(() => {
@@ -62,8 +72,8 @@ export const useChatComposer = (ui: TChatUi, data: TChatData) => {
 
   const handleSend = useCallback(() => {
     if (!activeConversationId) return;
-    const body = ui.input.trim();
-    const files = ui.pendingFiles.map((file) => file.raw);
+    const body = draftStore.get().trim();
+    const files = pendingFiles.map((file) => file.raw);
     if (!body && !files.length) return;
     if (isBlocked()) return;
 
@@ -73,7 +83,7 @@ export const useChatComposer = (ui: TChatUi, data: TChatData) => {
     // Превью берём своей ссылкой на тот же файл: очередь вложений очищается
     // сразу после отправки и освобождает свои blob-URL, поэтому переданная из
     // неё ссылка умерла бы до первой отрисовки картинки.
-    const optimisticAttachments: MessageAttachment[] = ui.pendingFiles.map((pf, idx) => ({
+    const optimisticAttachments: MessageAttachment[] = pendingFiles.map((pf, idx) => ({
       attachmentId: Date.now() + idx,
       name: pf.name,
       size: pf.size,
@@ -81,30 +91,24 @@ export const useChatComposer = (ui: TChatUi, data: TChatData) => {
       preview: pf.preview ? URL.createObjectURL(pf.raw) : undefined,
     }));
 
-      const nowIso = new Date().toISOString();
-    const optimisticMsg: Message = {
+    const optimisticMsg = createOptimisticMessage({
       id: tempId,
       clientUuid,
-      senderId: ME,
       senderName: labels?.you || "Вы",
       senderAvatar: currentUserAvatar,
       text: body,
-      time: formatMessageTime(nowIso),
-      createdAt: nowIso,
-      status: "pending",
-      attachment: optimisticAttachments[0],
-      attachments: optimisticAttachments.length ? optimisticAttachments : undefined,
-      replyTo: ui.replyingTo ?? undefined,
+      attachments: optimisticAttachments,
+      replyTo: replyingTo ?? undefined,
       topicId: activeTopicId,
-    };
+    });
 
     // 1. Мгновенная отрисовка на фронтенде (0 ms!)
     addOptimisticMessage(optimisticMsg);
 
     // 2. Мгновенная очистка полей ввода (0 ms!)
-    ui.setInput("");
-    ui.setReplyingTo(null);
-    ui.clearPendingFiles();
+    draftStore.set("");
+    setReplyingTo(null);
+    clearPendingFiles();
 
     // 3. Запрос к бэкенду отправляется параллельно в фоновом режиме
     send(
@@ -113,7 +117,7 @@ export const useChatComposer = (ui: TChatUi, data: TChatData) => {
         body: body || undefined,
         kind: files.length ? "attachment" : "text",
         files: files.length ? files : undefined,
-        replyToId: toChatId(ui.replyingTo?.id) ?? undefined,
+        replyToId: toChatId(replyingTo?.id) ?? undefined,
         clientUuid,
       },
       tempId,
@@ -122,7 +126,11 @@ export const useChatComposer = (ui: TChatUi, data: TChatData) => {
     activeConversationId,
     activeTopicId,
     isBlocked,
-    ui,
+    draftStore,
+    pendingFiles,
+    clearPendingFiles,
+    replyingTo,
+    setReplyingTo,
     send,
     addOptimisticMessage,
     currentUserAvatar,
@@ -131,21 +139,29 @@ export const useChatComposer = (ui: TChatUi, data: TChatData) => {
 
   const handleSchedule = useCallback(
     (_label: string, offsetMinutes: number) => {
-      const body = ui.input.trim();
+      const body = draftStore.get().trim();
       if (!activeConversationId || !body || isBlocked()) return;
 
       send({
         conversationId: activeConversationId,
         body,
         scheduledAt: new Date(Date.now() + offsetMinutes * 60_000).toISOString(),
-        replyToId: toChatId(ui.replyingTo?.id) ?? undefined,
+        replyToId: toChatId(replyingTo?.id) ?? undefined,
       });
 
-      ui.setInput("");
-      ui.setReplyingTo(null);
-      ui.setShowSchedulePicker(false);
+      draftStore.set("");
+      setReplyingTo(null);
+      setShowSchedulePicker(false);
     },
-    [activeConversationId, isBlocked, ui, send],
+    [
+      activeConversationId,
+      isBlocked,
+      draftStore,
+      replyingTo,
+      setReplyingTo,
+      setShowSchedulePicker,
+      send,
+    ],
   );
 
   const handleSendVoice = useCallback(
@@ -164,26 +180,18 @@ export const useChatComposer = (ui: TChatUi, data: TChatData) => {
         durationSeconds,
       };
 
-      const nowIso = new Date().toISOString();
-      const optimisticMsg: Message = {
+      const optimisticMsg = createOptimisticMessage({
         id: tempId,
         clientUuid,
-        senderId: ME,
         senderName: labels?.you || "Вы",
         senderAvatar: currentUserAvatar,
         text: "",
-        time: formatMessageTime(nowIso),
-        createdAt: nowIso,
-        // Запись ещё загружается — статус тот же, что у остальных вложений,
-        // иначе индикатор отправки на пузыре противоречил бы данным сообщения.
-        status: "pending",
-        attachment: voiceAttachment,
         attachments: [voiceAttachment],
         topicId: activeTopicId,
-      };
+      });
 
       addOptimisticMessage(optimisticMsg);
-      ui.setIsRecording(false);
+      setIsRecording(false);
 
       const file = new File([audio], `voice-${Date.now()}.webm`, {
         type: audio.type || "audio/webm",
@@ -208,7 +216,7 @@ export const useChatComposer = (ui: TChatUi, data: TChatData) => {
       addOptimisticMessage,
       currentUserAvatar,
       labels,
-      ui,
+      setIsRecording,
     ],
   );
 
@@ -230,11 +238,11 @@ export const useChatComposer = (ui: TChatUi, data: TChatData) => {
   // Индикатор «печатает…» у собеседника включает ввод и гасит пустое поле.
   const handleInputChange = useCallback(
     (value: string) => {
-      ui.setInput(value);
+      draftStore.set(value);
       if (value) notifyTyping();
       else stopTyping();
     },
-    [ui, notifyTyping, stopTyping],
+    [draftStore, notifyTyping, stopTyping],
   );
 
   return {

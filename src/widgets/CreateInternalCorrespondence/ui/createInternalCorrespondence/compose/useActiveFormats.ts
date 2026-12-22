@@ -67,9 +67,21 @@ export const useActiveFormats = ({ editorRef, setFontSize }: TParams) => {
   }, [editorRef, setFontSize]);
 
   useEffect(() => {
-    document.addEventListener("selectionchange", refreshActiveFmt);
-    return () =>
-      document.removeEventListener("selectionchange", refreshActiveFmt);
+    // При выделении мышью событие приходит чаще кадра, а каждый опрос — это
+    // дюжина queryCommandState: опрашиваем раз за кадр.
+    let raf = 0;
+    const scheduleRefresh = () => {
+      if (raf) return;
+      raf = window.requestAnimationFrame(() => {
+        raf = 0;
+        refreshActiveFmt();
+      });
+    };
+    document.addEventListener("selectionchange", scheduleRefresh);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      document.removeEventListener("selectionchange", scheduleRefresh);
+    };
   }, [refreshActiveFmt]);
 
   return { activeFmt, refreshActiveFmt };

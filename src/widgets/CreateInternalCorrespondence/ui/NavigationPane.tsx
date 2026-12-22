@@ -25,6 +25,15 @@ import { NavigationResultsTab } from "./navigationPane/NavigationResultsTab";
 // внутри contenteditable значило бы менять тело письма и попадать в сохранение
 // и в историю правок.
 
+const isSameHeadings = (a: HeadingItem[], b: HeadingItem[]) =>
+  a.length === b.length &&
+  a.every(
+    (item, i) =>
+      item.level === b[i].level &&
+      item.text === b[i].text &&
+      item.top === b[i].top,
+  );
+
 interface IProps {
   onClose: () => void;
   editorRef: RefObject<HTMLDivElement | null>;
@@ -67,14 +76,14 @@ export const NavigationPane = ({
   // момент коммита React раскладка ещё не финальная — offsetTop был бы старый.
   useEffect(() => {
     const raf = window.requestAnimationFrame(() => {
-      setHeadings(
-        collectHeadings(editorRef.current).map((h, index) => ({
-          index,
-          level: h.level,
-          text: h.text,
-          top: h.el.offsetTop,
-        })),
-      );
+      const next = collectHeadings(editorRef.current).map((h, index) => ({
+        index,
+        level: h.level,
+        text: h.text,
+        top: h.el.offsetTop,
+      }));
+      // Правка обычного текста заголовков не меняет — не перерисовываем панель.
+      setHeadings((prev) => (isSameHeadings(prev, next) ? prev : next));
     });
     return () => window.cancelAnimationFrame(raf);
   }, [editorContent, pageCount, editorRef]);

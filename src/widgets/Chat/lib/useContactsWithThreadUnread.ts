@@ -19,11 +19,16 @@ export const useContactsWithThreadUnread = (data: ReturnType<typeof useChatData>
       }
     });
 
+    const cachedThreadCounts = getCachedThreadCounts(
+      queryClient,
+      data.contacts.map((contact) => Number(contact.id)),
+    );
+
     return data.contacts.map((contact) => {
       const convId = Number(contact.id);
       const merged = new Map<string, number>();
 
-      getCachedThreadCounts(queryClient, convId).forEach((count, messageId) => {
+      cachedThreadCounts.get(convId)?.forEach((count, messageId) => {
         merged.set(String(messageId), count);
       });
 

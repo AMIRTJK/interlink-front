@@ -40,6 +40,7 @@ export const HeaderUserBadge = memo(({
     >
       <div className="relative shrink-0">
         <img
+          decoding="async"
           src={photoUrl}
           alt="Аватар пользователя"
           className="w-11 h-11 rounded-[2.5rem] border-2 border-white/60 dark:border-th-base/60 object-cover shadow-lg"

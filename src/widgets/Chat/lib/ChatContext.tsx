@@ -1,14 +1,23 @@
 import {
   createContext,
+  lazy,
+  Suspense,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
   type ReactNode,
 } from "react";
-import { tokenControl, useCurrentUser } from "@shared/lib";
-import { ChatModal } from "../ui/ChatModal";
+import { preloadOnIdle, tokenControl, useCurrentUser } from "@shared/lib";
 import { useGlobalChatRealtime, usePresenceHeartbeat } from "../api";
+
+// Провайдер смонтирован на любом экране, поэтому сам чат в стартовый бандл не
+// входит: подгружается в простое после входа или при первом открытии.
+const loadChatModal = () => import("../ui/ChatModal");
+const ChatModal = lazy(() =>
+  loadChatModal().then((m) => ({ default: m.ChatModal })),
+);
 
 // ─── Глобальный доступ к чату ─────────────────────────────────────────────────
 // Провайдер хранит состояние всплывающего чата («открыт/закрыт» и «компактное
@@ -31,6 +40,10 @@ const ChatContext = createContext<ChatContextValue | null>(null);
 
 export const ChatProvider = ({ children }: { children: ReactNode }) => {
   const [isOpen, setIsOpen] = useState(false);
+  // После первого открытия окно остаётся смонтированным: иначе не сыграет
+  // анимация закрытия.
+  const [wasOpened, setWasOpened] = useState(false);
+  if (isOpen && !wasOpened) setWasOpened(true);
   const [isExpanded, setIsExpanded] = useState(false);
 
   const { user } = useCurrentUser();
@@ -43,6 +56,11 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
   // Глобальная фоновая подписка Reverb (вебсокетов) на сообщения и счётчики:
   // благодаря ей плавающая кнопка обновляет счётчик непрочитанных в реальном времени.
   useGlobalChatRealtime(currentUserId);
+
+  useEffect(() => {
+    if (currentUserId === null) return;
+    return preloadOnIdle(loadChatModal);
+  }, [currentUserId]);
 
   const openChat = useCallback(() => setIsOpen(true), []);
   const closeChat = useCallback(() => setIsOpen(false), []);
@@ -64,12 +82,16 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
   return (
     <ChatContext.Provider value={value}>
       {children}
-      <ChatModal
-        open={isOpen}
-        onClose={closeChat}
-        isExpanded={isExpanded}
-        onToggleExpand={toggleExpand}
-      />
+      {wasOpened && (
+        <Suspense fallback={null}>
+          <ChatModal
+            open={isOpen}
+            onClose={closeChat}
+            isExpanded={isExpanded}
+            onToggleExpand={toggleExpand}
+          />
+        </Suspense>
+      )}
     </ChatContext.Provider>
   );
 };

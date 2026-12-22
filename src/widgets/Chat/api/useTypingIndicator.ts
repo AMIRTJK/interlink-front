@@ -40,16 +40,16 @@ export const useTypingIndicator = (currentUserId: number | null) => {
         setTimeout(() => dropTyping(event.user_id), TYPING_TTL_MS),
       );
 
-      setTyping((prev) =>
-        prev.conversationId === event.conversation_id
-          ? {
-              conversationId: prev.conversationId,
-              userIds: prev.userIds.includes(event.user_id)
-                ? prev.userIds
-                : [...prev.userIds, event.user_id],
-            }
-          : { conversationId: event.conversation_id, userIds: [event.user_id] },
-      );
+      // Собеседник печатает — событие приходит снова и снова. Уже известного не
+      // записываем повторно, иначе каждое событие перерисовывало бы экран чата.
+      setTyping((prev) => {
+        if (prev.conversationId !== event.conversation_id) {
+          return { conversationId: event.conversation_id, userIds: [event.user_id] };
+        }
+        return prev.userIds.includes(event.user_id)
+          ? prev
+          : { ...prev, userIds: [...prev.userIds, event.user_id] };
+      });
     },
     [currentUserId, dropTyping],
   );

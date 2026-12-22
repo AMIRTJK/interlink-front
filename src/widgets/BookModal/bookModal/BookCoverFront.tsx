@@ -22,7 +22,7 @@ export const BookCoverFront: React.FC<BookCoverFrontProps> = ({
       <div className="cover-subheader">{coverSubtitle}</div>
 
       {/* ДИНАМИЧЕСКИЙ ЛОГОТИП */}
-      <img src={coverLogoSrc} alt="Emblem" className="cover-emblem" />
+      <img src={coverLogoSrc} alt="" decoding="async" className="cover-emblem" />
 
       {/* ФУТЕР */}
       <div className="cover-footer">

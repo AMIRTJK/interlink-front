@@ -12,8 +12,13 @@ import { TaskStatsCards } from "./TaskStatsCards";
 import { TasksFilterBar } from "./TasksFilterBar";
 import { TaskListView } from "./TaskListView";
 import { TaskBoardView } from "./TaskBoardView";
-import { CreateTaskView } from "./CreateTaskView";
-import { TaskDetailModal } from "./TaskDetailModal";
+
+const CreateTaskView = React.lazy(() =>
+  import("./CreateTaskView").then((module) => ({ default: module.CreateTaskView })),
+);
+const TaskDetailModal = React.lazy(() =>
+  import("./TaskDetailModal").then((module) => ({ default: module.TaskDetailModal })),
+);
 
 export const TaskRegistry = () => {
   const [view, setView] = React.useState<ViewState>("list");
@@ -183,32 +188,35 @@ export const TaskRegistry = () => {
             )}
           </div>
         ) : (
-          <CreateTaskView
-            key="create"
-            colleagues={colleagues}
-            editTask={editingTask}
-            onBack={leaveCreate}
-            onCreate={handleCreate}
-            onUpdate={handleUpdate}
-            onDownloadAttachment={downloadAttachment}
-            onDeleteAttachment={handleDeleteAttachment}
-          />
+          <React.Suspense key="create" fallback={null}>
+            <CreateTaskView
+              colleagues={colleagues}
+              editTask={editingTask}
+              onBack={leaveCreate}
+              onCreate={handleCreate}
+              onUpdate={handleUpdate}
+              onDownloadAttachment={downloadAttachment}
+              onDeleteAttachment={handleDeleteAttachment}
+            />
+          </React.Suspense>
         )}
       </AnimatePresence>
 
       {/* Task Detail Modal (portal) */}
       <AnimatePresence>
         {detailTask && (
-          <TaskDetailModal
-            task={detailTask}
-            onClose={() => setDetailTask(null)}
-            onEdit={openEdit}
-            onDelete={handleDelete}
-            onStatusChange={handleStatus}
-            onUploadAttachments={handleUpload}
-            onDownloadAttachment={downloadAttachment}
-            onDeleteAttachment={handleDeleteAttachment}
-          />
+          <React.Suspense fallback={null}>
+            <TaskDetailModal
+              task={detailTask}
+              onClose={() => setDetailTask(null)}
+              onEdit={openEdit}
+              onDelete={handleDelete}
+              onStatusChange={handleStatus}
+              onUploadAttachments={handleUpload}
+              onDownloadAttachment={downloadAttachment}
+              onDeleteAttachment={handleDeleteAttachment}
+            />
+          </React.Suspense>
         )}
       </AnimatePresence>
     </div>

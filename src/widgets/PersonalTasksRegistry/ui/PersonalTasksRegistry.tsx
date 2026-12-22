@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback, memo } from "react";
+import { Suspense, lazy, useState, useEffect, useMemo, useCallback, memo } from "react";
 import { AnimatePresence } from "framer-motion";
 import { useGetQuery, useMutationQuery, tokenControl, useCurrentUser, useDebouncedCallback } from "@shared/lib";
 import { ApiRoutes } from "@shared/api/api-routes";
@@ -6,13 +6,18 @@ import { StatsCards } from "./StatsCards";
 import { RegistryHeader } from "./RegistryHeader";
 import { FilterTabs } from "./FilterTabs";
 import { TasksTable } from "./TasksTable";
-import { CreateTaskModal } from "./CreateTaskModal";
-import { TaskDetailsModal } from "./TaskDetailsModal";
 import type { IPersonalTask, TFilterTab, TSortField, ISortConfig } from "../model/types";
 import { getUserName, calculateStats, getFilteredTasks } from "./lib";
 import { THEMES, THEME_STORAGE_KEY, readThemeKey } from "@shared/config";
 import { SectionEnter } from "./SectionEnter";
 import "./style.css";
+
+const CreateTaskModal = lazy(() =>
+  import("./CreateTaskModal").then((module) => ({ default: module.CreateTaskModal })),
+);
+const TaskDetailsModal = lazy(() =>
+  import("./TaskDetailsModal").then((module) => ({ default: module.TaskDetailsModal })),
+);
 
 const cacheOptions = {
   staleTime: 5 * 60 * 1000,
@@ -180,26 +185,30 @@ export const PersonalTasksRegistry = memo(() => {
 
       <AnimatePresence>
         {isCreateOpen && (
-          <CreateTaskModal
-            onClose={handleCloseCreateModal}
-            task={activeTask}
-            userName={userName}
-            onSave={handleSaveTask}
-            isSaving={false}
-            activeTheme={activeTheme}
-          />
+          <Suspense fallback={null}>
+            <CreateTaskModal
+              onClose={handleCloseCreateModal}
+              task={activeTask}
+              userName={userName}
+              onSave={handleSaveTask}
+              isSaving={false}
+              activeTheme={activeTheme}
+            />
+          </Suspense>
         )}
       </AnimatePresence>
 
       <AnimatePresence>
         {isDetailsOpen && (
-          <TaskDetailsModal
-            onClose={handleCloseDetailsModal}
-            task={activeTask}
-            userName={userName}
-            onEditClick={handleEditFromDetails}
-            activeTheme={activeTheme}
-          />
+          <Suspense fallback={null}>
+            <TaskDetailsModal
+              onClose={handleCloseDetailsModal}
+              task={activeTask}
+              userName={userName}
+              onEditClick={handleEditFromDetails}
+              activeTheme={activeTheme}
+            />
+          </Suspense>
         )}
       </AnimatePresence>
     </div>

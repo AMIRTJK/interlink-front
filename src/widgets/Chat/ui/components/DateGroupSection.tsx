@@ -1,8 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
-import type { Contact, Message, ReplyPreview } from "../../model";
+import type { Message, ReplyPreview } from "../../model";
 import { Lang, Translations } from "../../lib/translations";
+import type { IValueStore } from "../../lib/valueStore";
 import { ChatDateDivider } from "./ChatDateDivider";
 import { ChatMessageItem } from "./ChatMessageItem";
+import type { TFeedContact } from "./chatMessage/model";
 
 export interface IDateGroup {
   dateKey: string;
@@ -15,9 +17,9 @@ interface IProps {
   isScrolling: boolean;
   scrollRef: React.RefObject<HTMLDivElement | null>;
   currentUserId?: number | string | null;
-  activeContact: Contact;
-  hoveredMessageId: string | null;
-  activeActionMsgId: string | null;
+  activeContact: TFeedContact;
+  hoveredMessageStore: IValueStore<string | null>;
+  activeActionStore: IValueStore<string | null>;
   isDark: boolean;
   lang: Lang;
   t: Translations;
@@ -25,8 +27,6 @@ interface IProps {
   onJumpToMessage?: (targetId: string, returnFromId?: string) => void;
   isHighlighted: (msgId: string) => boolean;
   isCurrentMatch: (msgId: string) => boolean;
-  setHoveredMessageId: (id: string | null) => void;
-  setActiveActionMsgId: React.Dispatch<React.SetStateAction<string | null>>;
   handleReaction: (msgId: string, emoji: string) => void;
   handlePinMessage: (msgId: string) => void;
   setReplyingTo: (reply: ReplyPreview | null) => void;
@@ -57,6 +57,9 @@ export const DateGroupSection: React.FC<IProps> = React.memo(
     t,
     targetHighlightedMessageId,
     onJumpToMessage,
+    isHighlighted,
+    isCurrentMatch,
+    getUnreadThreadCount,
     ...itemProps
   }) => {
     const [isStuck, setIsStuck] = useState(false);
@@ -117,9 +120,10 @@ export const DateGroupSection: React.FC<IProps> = React.memo(
             isDark={isDark}
             lang={lang}
             t={t}
-            highlighted={itemProps.isHighlighted(msg.id)}
-            currentMatchMsg={itemProps.isCurrentMatch(msg.id)}
-            targetHighlightedMessageId={targetHighlightedMessageId}
+            highlighted={isHighlighted(msg.id)}
+            currentMatchMsg={isCurrentMatch(msg.id)}
+            isTargetHighlighted={targetHighlightedMessageId === msg.id}
+            unreadReplies={getUnreadThreadCount(msg.id, msg.threadCount || 0)}
             onJumpToMessage={onJumpToMessage}
             {...itemProps}
           />

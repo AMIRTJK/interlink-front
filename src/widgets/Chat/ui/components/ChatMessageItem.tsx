@@ -10,6 +10,7 @@ import { MessageLinkPreview } from "./MessageLinkPreview";
 import { MessageMeta } from "./MessageMeta";
 import { useChatThemePresentation } from "../../lib/chatThemeStore";
 import { useBubbleWidth } from "../../lib/useBubbleWidth";
+import { useIsStoreValue } from "../../lib/valueStore";
 import { MessageBubbleAvatar } from "./chatMessage/MessageBubbleAvatar";
 import { MessageReplyQuote } from "./chatMessage/MessageReplyQuote";
 import { MessageHoverActions } from "./chatMessage/MessageHoverActions";
@@ -18,22 +19,21 @@ import { MessageChips } from "./chatMessage/MessageChips";
 import { getMessageAttachments } from "./chatMessage/messageActionsLib";
 import type { IChatMessageItemProps } from "./chatMessage/model";
 
-
-export const ChatMessageItem: React.FC<IChatMessageItemProps> = ({
+// memo — граница между сообщениями: без неё каждое новое сообщение, начало и
+// конец прокрутки перерисовывали бы все пузыри ленты.
+export const ChatMessageItem = React.memo(({
   msg,
   isMe,
   activeContact,
-  hoveredMessageId,
-  activeActionMsgId,
+  hoveredMessageStore,
+  activeActionStore,
   isDark,
   lang,
   t,
   highlighted,
   currentMatchMsg,
-  targetHighlightedMessageId,
+  isTargetHighlighted,
   onJumpToMessage,
-  setHoveredMessageId,
-  setActiveActionMsgId,
   handleReaction,
   handlePinMessage,
   setReplyingTo,
@@ -43,22 +43,20 @@ export const ChatMessageItem: React.FC<IChatMessageItemProps> = ({
   setOpenThreadMsgId,
   setShowContactDrawer,
   formatRepliesCount,
-  getUnreadThreadCount,
+  unreadReplies,
   setMessageRef,
-}) => {
+}: IChatMessageItemProps) => {
   const { messageMeta, bubbleAvatars, messageStatus } = useChatThemePresentation();
   const [showReactionPicker, setShowReactionPicker] = useState(false);
   const [actionMenuRect, setActionMenuRect] = useState<DOMRect | null>(null);
-  const { bubbleRef, bubbleWidth } = useBubbleWidth();
-
-  if (msg.deleted || msg.deletedForMe) return null;
+  const isPointerOver = useIsStoreValue(hoveredMessageStore, msg.id);
+  const isMenuOpen = useIsStoreValue(activeActionStore, msg.id);
 
   const repliesCount = msg.threadCount || 0;
-  const unreadReplies = getUnreadThreadCount(msg.id, repliesCount);
+  const hasChips = Boolean(msg.reactions?.length) || repliesCount > 0;
+  const { bubbleRef, bubbleWidth } = useBubbleWidth(hasChips);
 
-  const isTargetHighlighted =
-    Boolean(targetHighlightedMessageId) &&
-    String(targetHighlightedMessageId) === String(msg.id);
+  if (msg.deleted || msg.deletedForMe) return null;
 
   const isPending = msg.status === "pending" || msg.id.startsWith("temp-");
 
@@ -73,8 +71,7 @@ export const ChatMessageItem: React.FC<IChatMessageItemProps> = ({
   // Наведение считаем один раз на сообщение: подсветку получают и текст, и
   // вложения, и голосовое — иначе у одного сообщения разные части светятся
   // по-разному.
-  const isHovered =
-    hoveredMessageId === msg.id || activeActionMsgId === msg.id;
+  const isHovered = isPointerOver || isMenuOpen;
 
   const bubbleStyle = getMessageBubbleStyle({
     isMe,
@@ -86,7 +83,6 @@ export const ChatMessageItem: React.FC<IChatMessageItemProps> = ({
     highlighted,
     hasThread: repliesCount > 0,
   });
-
 
   return (
     <motion.div
@@ -105,8 +101,8 @@ export const ChatMessageItem: React.FC<IChatMessageItemProps> = ({
         )}
         <div
           className={`chat-bubble-column flex flex-col max-w-[65vw] sm:max-w-[420px] ${isMe ? "items-end" : "items-start"} relative group`}
-          onMouseEnter={() => setHoveredMessageId(msg.id)}
-          onMouseLeave={() => setHoveredMessageId(null)}
+          onMouseEnter={() => hoveredMessageStore.set(msg.id)}
+          onMouseLeave={() => hoveredMessageStore.set(null)}
         >
           {msg.scheduled && (
             <div
@@ -158,7 +154,7 @@ export const ChatMessageItem: React.FC<IChatMessageItemProps> = ({
             className={`relative max-w-full ${isMe ? "self-end" : "self-start"}`}
           >
             <AnimatePresence>
-              {(hoveredMessageId === msg.id || activeActionMsgId === msg.id) && (
+              {isHovered && (
                 <MessageHoverActions
                   msg={msg}
                   isMe={isMe}
@@ -167,11 +163,11 @@ export const ChatMessageItem: React.FC<IChatMessageItemProps> = ({
                   lang={lang}
                   t={t}
                   activeContact={activeContact}
-                  activeActionMsgId={activeActionMsgId}
+                  isMenuOpen={isMenuOpen}
                   actionMenuRect={actionMenuRect}
                   setActionMenuRect={setActionMenuRect}
                   setShowReactionPicker={setShowReactionPicker}
-                  setActiveActionMsgId={setActiveActionMsgId}
+                  setActiveActionMsgId={activeActionStore.set}
                   handlePinMessage={handlePinMessage}
                   setReplyingTo={setReplyingTo}
                   setForwardingMsg={setForwardingMsg}
@@ -219,14 +215,7 @@ export const ChatMessageItem: React.FC<IChatMessageItemProps> = ({
               statusStyle={messageStatus}
             />
           </If>
-          <If
-            is={
-              !!(
-                (msg.reactions && msg.reactions.length > 0) ||
-                (msg.threadCount && msg.threadCount > 0)
-              )
-            }
-          >
+          <If is={hasChips}>
             <MessageChips
               msg={msg}
               isMe={isMe}
@@ -245,4 +234,6 @@ export const ChatMessageItem: React.FC<IChatMessageItemProps> = ({
       </div>
     </motion.div>
   );
-};
+});
+
+ChatMessageItem.displayName = "ChatMessageItem";

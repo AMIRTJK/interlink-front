@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Col, Form, Row } from "antd";
-import { Button, DateField, If, SelectField, TextField } from "@shared/ui";
+import { Avatar, Button, DateField, If, SelectField, TextField } from "@shared/ui";
 
 import dateIcon from "../../assets/icons/date-icon.svg";
 import arrowBottomIcon from "../../assets/icons/arrow-bottom-icon.svg";
@@ -56,10 +56,10 @@ export const VisaForm: React.FC<VisaFormProps> = ({
         <Row gutter={[20, 16]}>
           <Col span={24}>
             <div className="flex items-center gap-3 p-3 rounded-xl bg-white border border-gray-100 shadow-sm">
-              <img
-                src="https://i.pravatar.cc/150?img=11"
-                alt="Avatar"
-                className="w-10 h-10 rounded-full object-cover"
+              <Avatar
+                colleague={{ name: "Сайдазимов Сохиб", initials: "СС" }}
+                allowPreview={false}
+                className="w-10 h-10"
               />
               <div>
                 <p className="text-sm font-bold text-gray-900 leading-tight">
