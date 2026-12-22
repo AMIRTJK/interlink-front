@@ -44,4 +44,6 @@ export const LOCK_TEXTS = {
   logout: "Выйти из системы",
   hideForm: "Скрыть",
   revealHint: "Нажмите любую клавишу",
+  soundOn: "Включить звук",
+  soundOff: "Выключить звук",
 } as const;

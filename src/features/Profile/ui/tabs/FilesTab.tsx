@@ -18,7 +18,7 @@ import {
 	type TFilesSortDir,
 	type TFilesViewContext,
 } from "./files/filesTabModel";
-import { If } from "@shared/ui";
+import { If, Loader } from "@shared/ui";
 import "./FilesTab.css";
 
 interface IFilesTabProps {
@@ -131,7 +131,13 @@ export const FilesTab = ({
 			/>
 
 			<If is={viewContext === "analytics"}>
-				<Suspense fallback={null}>
+				<Suspense
+					fallback={
+						<div className="flex justify-center items-center min-h-[440px]">
+							<Loader />
+						</div>
+					}
+				>
 					<FilesAnalytics />
 				</Suspense>
 			</If>

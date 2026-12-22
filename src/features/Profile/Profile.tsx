@@ -1,11 +1,14 @@
 import { tokenControl } from "@shared/lib";
 import { ApiRoutes } from "@shared/api";
 import { IUser } from "@entities/login";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useGetQuery } from "@shared/lib/hooks";
-import { ProfileSettingsModal } from "./ui/ProfileSettingsModal";
 import { PersonalCabinet } from "./ui/PersonalCabinet";
 import "./style.css";
+
+const ProfileSettingsModal = lazy(() =>
+  import("./ui/ProfileSettingsModal").then((m) => ({ default: m.ProfileSettingsModal })),
+);
 
 interface IProps {
   currentTheme?: string;
@@ -27,6 +30,13 @@ export const Profile = ({
   onTasksViewed,
 }: IProps) => {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  // Окно остаётся в дереве после закрытия, чтобы доиграла анимация выхода.
+  const [isSettingsMounted, setIsSettingsMounted] = useState(false);
+
+  const handleOpenSettings = () => {
+    setIsSettingsMounted(true);
+    setIsSettingsOpen(true);
+  };
 
   const { data: rawUserData, isLoading, isFetching, refetch } = useGetQuery<any>({
     url: ApiRoutes.AUTH_ME,
@@ -59,18 +69,22 @@ export const Profile = ({
 
   return (
     <>
-      <ProfileSettingsModal
-        isOpen={isSettingsOpen}
-        onClose={() => setIsSettingsOpen(false)}
-        mfaEnabled={!!userData?.mfa_enabled}
-        isStatusLoading={isFetching}
-        onRefresh={refetch}
-      />
+      {isSettingsMounted && (
+        <Suspense fallback={null}>
+          <ProfileSettingsModal
+            isOpen={isSettingsOpen}
+            onClose={() => setIsSettingsOpen(false)}
+            mfaEnabled={!!userData?.mfa_enabled}
+            isStatusLoading={isFetching}
+            onRefresh={refetch}
+          />
+        </Suspense>
+      )}
 
       <PersonalCabinet
         userData={userData}
         isLoading={!!isLoading}
-        onOpenSettings={() => setIsSettingsOpen(true)}
+        onOpenSettings={handleOpenSettings}
         currentTheme={currentTheme}
         unreadFilesCount={unreadFilesCount}
         onSharedFilesViewed={onSharedFilesViewed}

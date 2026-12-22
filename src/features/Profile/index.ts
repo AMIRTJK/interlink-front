@@ -1,2 +1,2 @@
 export * from "./Profile";
-export { FilePreviewModal } from "./ui/tabs/files/FilePreviewModal";
+export { FilePreviewModal } from "./ui/tabs/files/FilePreview";

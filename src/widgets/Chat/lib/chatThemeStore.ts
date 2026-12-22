@@ -60,6 +60,9 @@ export const setChatTheme = (theme: TChatThemeId) => {
   listeners.forEach((listener) => listener());
 };
 
+/** Текущее оформление вне React: по нему заранее грузят код оболочки. */
+export const getChatThemeId = () => currentTheme;
+
 /** Текущее оформление. */
 export const useChatThemeId = (): TChatThemeId =>
   useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);

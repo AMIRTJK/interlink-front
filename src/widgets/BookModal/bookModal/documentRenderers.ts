@@ -1,7 +1,7 @@
-import mammoth from "mammoth";
 import { sanitizeHtml, readSpreadsheet } from "@shared/lib";
 
 export const renderDOCXBuffer = async (data: ArrayBuffer): Promise<string> => {
+  const { default: mammoth } = await import("mammoth");
   const result = await mammoth.convertToHtml({ arrayBuffer: data });
   return (
     sanitizeHtml(result.value) ||

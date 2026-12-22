@@ -1,10 +1,11 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { MoreHorizontal } from "lucide-react";
-import { Contact, Message, ReplyPreview } from "../../../model";
+import { Message, ReplyPreview } from "../../../model";
 import { Lang, Translations } from "../../../lib/translations";
 import { MessageActionMenu } from "../MessageActionMenu";
 import { buildReplyText, getPinLabel } from "./messageActionsLib";
+import type { TFeedContact } from "./model";
 
 interface IProps {
   msg: Message;
@@ -13,8 +14,8 @@ interface IProps {
   isPending: boolean;
   lang: Lang;
   t: Translations;
-  activeContact: Contact;
-  activeActionMsgId?: string | null;
+  activeContact: TFeedContact;
+  isMenuOpen: boolean;
   actionMenuRect: DOMRect | null;
   setActionMenuRect: (rect: DOMRect) => void;
   setShowReactionPicker: (show: boolean) => void;
@@ -36,7 +37,7 @@ export const MessageHoverActions = ({
   lang,
   t,
   activeContact,
-  activeActionMsgId,
+  isMenuOpen,
   actionMenuRect,
   setActionMenuRect,
   setShowReactionPicker,
@@ -71,7 +72,7 @@ export const MessageHoverActions = ({
     >
       <MoreHorizontal className="w-3.5 h-3.5" />
     </button>
-    {activeActionMsgId === msg.id && (
+    {isMenuOpen && (
       <MessageActionMenu
         buttonRect={actionMenuRect}
         isMe={isMe}

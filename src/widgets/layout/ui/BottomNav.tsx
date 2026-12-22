@@ -54,6 +54,7 @@ export const BottomNav = () => {
         <div className="hidden md:flex items-center gap-4 min-w-0 pl-6 border-l border-th-base/10 dark:border-th-high/40">
           <div className="relative shrink-0">
             <img
+              decoding="async"
               src={avatarError ? userAvatar : (userData?.photo_url || resolvePhotoUrl(userData?.photo_path) || userAvatar)}
               alt="Аватар"
               className="w-11 h-11 rounded-[2.5rem] border-2 border-white/60 dark:border-th-base/60 object-cover shadow-lg"

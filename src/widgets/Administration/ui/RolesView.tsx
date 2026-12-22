@@ -1,8 +1,6 @@
 import * as React from "react";
 import { ToastContainer } from "./components";
 import { RoleDrawer } from "./RoleDrawer";
-import { CreateRoleModal } from "./CreateRoleModal";
-import { CreateUiPermissionModal } from "./CreateUiPermissionModal";
 import { DeleteRoleModal } from "./DeleteRoleModal";
 import { UserDrawer } from "./UserDrawer";
 
@@ -11,6 +9,15 @@ import { RolesTopBar } from "./rolesView/RolesTopBar";
 import { RolesBlockCards } from "./rolesView/RolesBlockCards";
 import { RolesRegistryTable } from "./rolesView/RolesRegistryTable";
 import { RoleUsersTable } from "./rolesView/RoleUsersTable";
+
+const CreateRoleModal = React.lazy(() =>
+  import("./CreateRoleModal").then((m) => ({ default: m.CreateRoleModal })),
+);
+const CreateUiPermissionModal = React.lazy(() =>
+  import("./CreateUiPermissionModal").then((m) => ({
+    default: m.CreateUiPermissionModal,
+  })),
+);
 
 export function RolesView() {
   const {
@@ -25,8 +32,8 @@ export function RolesView() {
     pulsingCardId,
     viewMode,
     viewTransitioning,
-    searchQuery,
-    setSearchQuery,
+    searchInput,
+    handleSearchChange,
     currentPage,
     setCurrentPage,
     showCreateRole,
@@ -122,8 +129,8 @@ export function RolesView() {
           isRoleFiltered={isRoleFiltered}
           selectedRoleName={selectedRoleName}
           totalUsers={totalUsers}
-          searchQuery={searchQuery}
-          onSearchChange={setSearchQuery}
+          searchQuery={searchInput}
+          onSearchChange={handleSearchChange}
           displayedUsers={displayedUsers}
           rowSelection={rowSelection}
           currentPage={currentPage}
@@ -183,20 +190,24 @@ export function RolesView() {
       )}
 
       {showCreateRole && (
-        <CreateRoleModal
-          allPermNames={allPermNames}
-          roleCards={roleCards}
-          onClose={() => setShowCreateRole(false)}
-          onCreated={() => {}}
-          addToast={addToast}
-        />
+        <React.Suspense fallback={null}>
+          <CreateRoleModal
+            allPermNames={allPermNames}
+            roleCards={roleCards}
+            onClose={() => setShowCreateRole(false)}
+            onCreated={() => {}}
+            addToast={addToast}
+          />
+        </React.Suspense>
       )}
       {showCreateUiPerm && (
-        <CreateUiPermissionModal
-          onClose={() => setShowCreateUiPerm(false)}
-          onCreated={() => {}}
-          addToast={addToast}
-        />
+        <React.Suspense fallback={null}>
+          <CreateUiPermissionModal
+            onClose={() => setShowCreateUiPerm(false)}
+            onCreated={() => {}}
+            addToast={addToast}
+          />
+        </React.Suspense>
       )}
       {showDeleteRole && selectedCard && (
         <DeleteRoleModal

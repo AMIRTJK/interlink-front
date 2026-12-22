@@ -170,7 +170,9 @@ export const ComposeModal: React.FC<ComposeModalProps> = ({
               <div className="relative flex-shrink-0">
                 <img
                   src={contact.avatar}
-                  alt={contact.name}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
                   className="w-10 h-10 rounded-full object-cover transition-transform duration-200 group-hover:scale-105"
                 />
                 <If is={contact.online}>

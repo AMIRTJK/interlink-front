@@ -3,6 +3,7 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { _axios } from "@shared/api";
 import { useGetQuery } from "@shared/lib";
 import type { IChatCursorPage, IChatMessage, IChatThread } from "../model";
+import { shareFeedMessages } from "./chatMessageCache";
 import { chatUrls } from "./chatUrls";
 import { buildFeedParams, type TTopicId } from "./topics";
 
@@ -52,6 +53,7 @@ export const useChatMessages = (conversationId: number | null, topicId: TTopicId
     enabled: !!conversationId,
     staleTime: 30 * 1000,
     refetchOnWindowFocus: false,
+    structuralSharing: shareFeedMessages,
   });
 
   // Страницы приходят от новых к старым; лента рисуется по возрастанию id.
@@ -74,6 +76,9 @@ export const useChatMessages = (conversationId: number | null, topicId: TTopicId
   };
 };
 
+/** Общая ссылка: новый пустой массив на рендер заставлял пересобирать ленту. */
+const EMPTY_THREAD: IChatMessage[] = [];
+
 /**
  * Ответы в треде конкретного сообщения — грузим только при открытой панели.
  * Ручка отдаёт `{ parent, messages: { data, next_cursor } }`, то есть ответы
@@ -90,7 +95,7 @@ export const useChatThread = (messageId: number | null) => {
   });
 
   const replies = data?.data?.messages;
-  const messages = Array.isArray(replies) ? replies : (replies?.data ?? []);
+  const messages = Array.isArray(replies) ? replies : (replies?.data ?? EMPTY_THREAD);
 
   return {
     threadMessages: messages,

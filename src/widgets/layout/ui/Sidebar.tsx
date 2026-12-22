@@ -115,6 +115,7 @@ export const Sidebar = ({ side, themeGradient }: IProps) => {
           >
             <div className="relative shrink-0">
               <img
+                decoding="async"
                 src={avatarError ? userAvatar : (userData?.photo_url || resolvePhotoUrl(userData?.photo_path) || userAvatar)}
                 alt="Аватар пользователя"
                 className="w-10 h-10 rounded-[2.5rem] border-2 border-white/60 dark:border-th-base/60 object-cover shadow-lg"

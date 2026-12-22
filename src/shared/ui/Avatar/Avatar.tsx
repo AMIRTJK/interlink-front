@@ -124,6 +124,8 @@ export const Avatar = ({
           </div>
         )}
         <img
+          loading="lazy"
+          decoding="async"
           src={photo}
           alt={colleague.name || "Пользователь"}
           onLoad={() => setLoaded(true)}
@@ -157,6 +159,7 @@ export const Avatar = ({
               onClick={(e) => e.stopPropagation()}
             >
               <img
+                decoding="async"
                 src={photo}
                 alt={colleague.name || "Пользователь"}
                 className="w-full h-full rounded-full object-cover shadow-2xl"

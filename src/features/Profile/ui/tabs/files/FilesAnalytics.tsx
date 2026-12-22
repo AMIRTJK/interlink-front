@@ -1,16 +1,29 @@
-import React, { useState, useMemo } from "react";
+import { lazy, Suspense, useState, useMemo } from "react";
 import { motion } from "framer-motion";
 import { Loader, EmptyState, ErrorBoundary, renderBlockErrorFallback } from "@shared/ui";
 import { useFilesAnalytics } from "./useFilesAnalytics";
 import { FilesKpiCards } from "./FilesKpiCards";
-import { FilesTypeChart } from "./FilesTypeChart";
-import { FilesVolumeChart } from "./FilesVolumeChart";
 import { FilesFolderBreakdown } from "./FilesFolderBreakdown";
 import { FilesRecentList } from "./FilesRecentList";
 import { FilesLargestList } from "./FilesLargestList";
 import { IFilesAnalyticsStorage } from "./analyticsModel";
 import { formatBytes } from "./lib";
 import { AnalyticsSegment, type ISegmentOption } from "./AnalyticsSegment";
+
+// Графики отдельно от вкладки: recharts тяжёлый, а запрос данных и показатели
+// не должны его ждать.
+const FilesTypeChart = lazy(() =>
+	import("./FilesTypeChart").then((m) => ({ default: m.FilesTypeChart })),
+);
+const FilesVolumeChart = lazy(() =>
+	import("./FilesVolumeChart").then((m) => ({ default: m.FilesVolumeChart })),
+);
+
+const CHART_FALLBACK = (
+	<div className="rounded-3xl bg-white/70 dark:bg-th-raised/90 ui-glass border border-zinc-200 dark:border-th-high/50 p-5 min-h-[352px] flex items-center justify-center">
+		<Loader />
+	</div>
+);
 
 const PERIOD_OPTIONS: ISegmentOption[] = [
 	{ value: 3, label: "3 мес" },
@@ -129,8 +142,12 @@ export const FilesAnalytics = () => {
 
 				<ErrorBoundary name="files-charts" fallback={renderBlockErrorFallback}>
 					<div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-						<FilesTypeChart typeBreakdown={data.type_breakdown} />
-						<FilesVolumeChart uploadActivity={data.upload_activity} />
+						<Suspense fallback={CHART_FALLBACK}>
+							<FilesTypeChart typeBreakdown={data.type_breakdown} />
+						</Suspense>
+						<Suspense fallback={CHART_FALLBACK}>
+							<FilesVolumeChart uploadActivity={data.upload_activity} />
+						</Suspense>
 					</div>
 				</ErrorBoundary>
 

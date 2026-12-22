@@ -109,6 +109,7 @@ export const MessageAttachments = ({
                   src={attachment.preview}
                   alt={attachment.name}
                   loading="lazy"
+                  decoding="async"
                   onClick={() => setSelectedImage(attachment)}
                   className={`block max-w-[260px] max-h-56 object-cover transition-all duration-300 group-hover:scale-105 ${cornerRadiusClass}`}
                 />

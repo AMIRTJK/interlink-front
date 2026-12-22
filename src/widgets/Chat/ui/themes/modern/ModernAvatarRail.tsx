@@ -82,6 +82,7 @@ export const ModernAvatarRail = ({
                     width={44}
                     height={44}
                     loading="lazy"
+                    decoding="async"
                     onError={(e) => {
                       (e.currentTarget as HTMLImageElement).src =
                         buildInitialsAvatar(contact.name);

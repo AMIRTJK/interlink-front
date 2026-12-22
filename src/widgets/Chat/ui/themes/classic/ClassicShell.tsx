@@ -6,8 +6,10 @@ import {
 import type { IChatShellProps } from "../types";
 import { ChatHeader } from "../../components/ChatHeader";
 import { ChatListPanel } from "../../components/ChatListPanel";
-import { ContactInfoDrawer } from "../../components/ContactInfoDrawer";
-import { ThreadPanel } from "../../components/ThreadPanel";
+import {
+  ContactInfoDrawer,
+  ThreadPanel,
+} from "../../components/lazySidePanels";
 import { ClassicConversation } from "./ClassicConversation";
 
 // ─── Классическое оформление чата ─────────────────────────────────────────────

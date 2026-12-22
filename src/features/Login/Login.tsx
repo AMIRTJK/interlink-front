@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { Suspense, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { ConfigProvider } from "antd";
 
@@ -29,6 +29,12 @@ export const Login = () => {
 	const [phoneNumber, setPhoneNumber] = useState("");
 	const [password, setPassword] = useState("");
 	const [isTestAccountsModalOpen, setIsTestAccountsModalOpen] = useState(false);
+	// После первого открытия окно остаётся смонтированным: иначе не сыграет
+	// анимация закрытия.
+	const [wasTestAccountsOpened, setWasTestAccountsOpened] = useState(false);
+	if (isTestAccountsModalOpen && !wasTestAccountsOpened) {
+		setWasTestAccountsOpened(true);
+	}
 
 	const handlePrefixChange = (value: string) => {
 		setPrefix(value);
@@ -196,11 +202,15 @@ export const Login = () => {
 				</div>
 			</div>
 
-			<DevTestAccountsModal
-				isOpen={isTestAccountsModalOpen}
-				onClose={() => setIsTestAccountsModalOpen(false)}
-				onSelectAccount={handleSelectTestAccount}
-			/>
+			{wasTestAccountsOpened && (
+				<Suspense fallback={null}>
+					<DevTestAccountsModal
+						isOpen={isTestAccountsModalOpen}
+						onClose={() => setIsTestAccountsModalOpen(false)}
+						onSelectAccount={handleSelectTestAccount}
+					/>
+				</Suspense>
+			)}
 		</ConfigProvider>
 	);
 };

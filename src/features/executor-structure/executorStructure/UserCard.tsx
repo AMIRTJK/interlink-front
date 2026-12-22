@@ -32,9 +32,18 @@ export const UserCard: React.FC<UserCardProps> = ({
     >
       <div className="mb-3 transition-transform duration-300">
         <Avatar
-          src={user.avatar}
+          src={
+            user.avatar ? (
+              <img
+                src={user.avatar}
+                alt={user.name}
+                loading="lazy"
+                decoding="async"
+              />
+            ) : undefined
+          }
           size={80}
-          className={`shadow-sm bg-gray-200 transition-all duration-300 ${isSelected ? "ring-4 ring-white" : ""}`}
+          className={`shadow-sm bg-gray-200 text-gray-500! font-bold transition-all duration-300 ${isSelected ? "ring-4 ring-white" : ""}`}
         >
           {!user.avatar && user.name?.[0]}
         </Avatar>

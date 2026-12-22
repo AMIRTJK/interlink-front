@@ -5,13 +5,15 @@ import { Tooltip } from "@shared/ui";
 import { Contact } from "../../model";
 import { Translations } from "../../lib/translations";
 import { formatDuration } from "../../lib/chatHelpers";
+import { useCallDuration } from "../../lib/useCallDuration";
+
+const CallDuration = () => <span> · {formatDuration(useCallDuration())}</span>;
 
 interface CallOverlayModalProps {
   callState: "audio" | "video";
   activeContact: Contact;
   isVideoOff: boolean;
   isMuted: boolean;
-  callDuration: number;
   t: Translations;
   onEndCall: () => void;
   onToggleMute: () => void;
@@ -24,7 +26,6 @@ export const CallOverlayModal: React.FC<CallOverlayModalProps> = ({
   activeContact,
   isVideoOff,
   isMuted,
-  callDuration,
   t,
   onEndCall,
   onToggleMute,
@@ -119,7 +120,7 @@ export const CallOverlayModal: React.FC<CallOverlayModalProps> = ({
                   ? t.videoCallLabel
                   : t.voiceCallLabel}
               </span>
-              <span> · {formatDuration(callDuration)}</span>
+              <CallDuration />
             </p>
           </div>
           <Tooltip title="Закрыть">

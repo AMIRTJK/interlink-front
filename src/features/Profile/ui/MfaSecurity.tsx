@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { Loader2, ShieldCheck, ShieldAlert } from "lucide-react";
-import QRCode from "qrcode";
 import { toast } from "@shared/lib/toast";
 import { ApiRoutes } from "@shared/api";
 import { useMutationQuery } from "@shared/lib/hooks";
 import { IMfaCodeRequest, IMfaSetupResponse, IMfaStatusResponse } from "@entities/login";
 import { MfaModal } from "./MfaModal";
 import { PlainButton, PrimaryButton, useSettingsTheme } from "./settings/settingsUi";
+
+const loadQrCode = () => import("qrcode").then((m) => m.default);
 
 type MfaMode = "idle" | "enable" | "disable";
 
@@ -84,7 +85,8 @@ export const MfaSecurity = ({
     if (!otpauthUrl) return;
 
     let active = true;
-    QRCode.toDataURL(otpauthUrl, { width: 200, margin: 1 })
+    loadQrCode()
+      .then((QRCode) => QRCode.toDataURL(otpauthUrl, { width: 200, margin: 1 }))
       .then((url) => {
         if (active) setQrDataUrl(url);
       })
@@ -102,6 +104,8 @@ export const MfaSecurity = ({
     setCode("");
     setSetupData(null);
     setQrDataUrl("");
+    // Грузим вместе с запросом ключа, чтобы QR-код не появлялся с задержкой.
+    loadQrCode().catch(() => undefined);
     runSetup();
   };
 

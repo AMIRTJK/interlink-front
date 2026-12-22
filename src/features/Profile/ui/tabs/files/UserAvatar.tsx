@@ -2,7 +2,7 @@ import { useState, type MouseEvent, type WheelEvent } from "react";
 import { createPortal } from "react-dom";
 import { Search } from "lucide-react";
 import { AvatarPreviewControls } from "@shared/ui";
-import { IFileUser, resolveFilePhotoUrl, getUserInitials } from "./lib";
+import { IFileUser, resolveFilePhotoUrl, getUserFullName, getUserInitials } from "./lib";
 
 const AVATAR_COLORS = [
   "bg-th-accent-500!",
@@ -105,7 +105,9 @@ export const UserAvatar = ({
         )}
         <img
           src={photo}
-          alt={initials}
+          alt={getUserFullName(user)}
+          loading="lazy"
+          decoding="async"
           onLoad={() => setLoaded(true)}
           onError={() => setFailed(true)}
           className={`w-full h-full rounded-full object-cover transition-opacity duration-200 ${
@@ -141,7 +143,8 @@ export const UserAvatar = ({
             >
               <img
                 src={photo}
-                alt={initials}
+                alt={getUserFullName(user)}
+                decoding="async"
                 className="w-full h-full rounded-full object-cover shadow-2xl"
               />
             </div>

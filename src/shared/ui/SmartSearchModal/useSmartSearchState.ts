@@ -1,6 +1,8 @@
 import { useMemo, useState } from "react";
-import { useGetQuery } from "@shared/lib/hooks";
+import { useDebouncedCallback, useGetQuery } from "@shared/lib/hooks";
 import { ISmartSearchModalProps, ISelectionState, ISearchItem } from "./model";
+
+const SEARCH_DELAY_MS = 300;
 
 export const useSmartSearchState = (props: ISmartSearchModalProps) => {
   const {
@@ -21,13 +23,23 @@ export const useSmartSearchState = (props: ISmartSearchModalProps) => {
     Record<string, ISearchItem>
   >({});
   const [searchText, setSearchText] = useState("");
+  const [queryText, setQueryText] = useState("");
   const [isSearchFocused, setIsSearchFocused] = useState(false);
+
+  const applyQueryText = useDebouncedCallback((text: unknown) => {
+    setQueryText(String(text ?? ""));
+  }, SEARCH_DELAY_MS);
+
+  const handleSearchChange = (text: string) => {
+    setSearchText(text);
+    applyQueryText(text);
+  };
 
   const { data: fetchedData, isLoading } = useGetQuery<any, any>({
     url: querySettings?.url,
     params: {
       ...querySettings?.params,
-      ...(mode === "attach" ? { q: searchText } : { search: searchText }),
+      ...(mode === "attach" ? { q: queryText } : { search: queryText }),
       page: 1,
       per_page: 50,
     },
@@ -101,7 +113,7 @@ export const useSmartSearchState = (props: ISmartSearchModalProps) => {
       activePreviewItem: null,
     });
     setSelectedItemsMap({});
-    setSearchText("");
+    handleSearchChange("");
   };
 
   const handleClosePreview = () => {
@@ -116,7 +128,7 @@ export const useSmartSearchState = (props: ISmartSearchModalProps) => {
     state,
     selectedItemsMap,
     searchText,
-    setSearchText,
+    setSearchText: handleSearchChange,
     isSearchFocused,
     setIsSearchFocused,
     isLoading,

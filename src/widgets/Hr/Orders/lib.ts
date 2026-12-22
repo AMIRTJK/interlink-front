@@ -1,9 +1,9 @@
-import { useState, useMemo } from "react";
+import { useDeferredValue, useState, useMemo } from "react";
 import { useGetQuery, useMutationQuery } from "@shared/lib";
 import { ApiRoutes } from "@shared/api";
 import type { IHrOrder } from "@entities/hr";
 import { TOrderStatus, IOrderRecord, normalizeOrders } from "./model";
-import { TMinisterFilter } from "./ui/OrderFilters";
+import type { TMinisterFilter } from "./ui/OrderFilters";
 
 export const ORDER_STATUS_CONFIG: Record<
   TOrderStatus,
@@ -138,9 +138,13 @@ export const useOrdersLogic = () => {
     return "";
   };
 
+  // Список не разбит на страницы: ввод не должен ждать его перерисовки.
+  const deferredSearch = useDeferredValue(searchQuery);
+  const deferredExecutor = useDeferredValue(executorQuery);
+
   const filteredOrders = useMemo(() => {
     return orders.filter((o) => {
-      const q = searchQuery.toLowerCase();
+      const q = deferredSearch.toLowerCase();
       const matchSearch =
         !q ||
         o.type.toLowerCase().includes(q) ||
@@ -155,8 +159,8 @@ export const useOrdersLogic = () => {
       const matchTo = !dateTo || (!!iso && iso <= dateTo);
 
       const matchExecutor =
-        !executorQuery ||
-        o.executorName.toLowerCase().includes(executorQuery.toLowerCase());
+        !deferredExecutor ||
+        o.executorName.toLowerCase().includes(deferredExecutor.toLowerCase());
 
       const matchMinister =
         ministerFilter === "all" ||
@@ -174,12 +178,12 @@ export const useOrdersLogic = () => {
     });
   }, [
     orders,
-    searchQuery,
+    deferredSearch,
     statusFilter,
     selectedTypes,
     dateFrom,
     dateTo,
-    executorQuery,
+    deferredExecutor,
     ministerFilter,
   ]);
 

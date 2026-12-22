@@ -45,7 +45,7 @@ export const BookRightPanel: React.FC<BookRightPanelProps> = ({
           <a onClick={onDownload} className="action-link">
             <img
               src={downLoadLetterIcon}
-              alt="Download Letter"
+              alt=""
               width="18"
               height="18"
             />
@@ -54,7 +54,7 @@ export const BookRightPanel: React.FC<BookRightPanelProps> = ({
           <a onClick={onDownload} className="action-link">
             <img
               src={downloadAllFilesIcon}
-              alt="Download All"
+              alt=""
               width="18"
               height="18"
             />
@@ -75,7 +75,7 @@ export const BookRightPanel: React.FC<BookRightPanelProps> = ({
               >
                 <img
                   src={file.iconSrc}
-                  alt={file.type}
+                  alt=""
                   style={{ width: "36px", height: "36px" }}
                 />
               </div>

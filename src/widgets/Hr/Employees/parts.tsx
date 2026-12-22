@@ -15,6 +15,8 @@ export const Avatar = ({
 
   return e.photo && !hasError ? (
     <img
+      loading="lazy"
+      decoding="async"
       src={e.photo}
       alt={e.fullName}
       className={`${rounded} object-cover flex-shrink-0`}

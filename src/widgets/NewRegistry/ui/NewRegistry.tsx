@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { useGetQuery, useDynamicSearchParams, sortCorrespondenceById } from "@shared/lib";
+import { useGetQuery, useDynamicSearchParams } from "@shared/lib";
 import { ApiRoutes } from "@shared/api";
 import { ConfigProvider, theme } from "antd";
 import { RegistryLayout } from "./RegistryLayout";
@@ -16,6 +16,7 @@ import {
 import { useRegistryBreadcrumbs } from "./newRegistry/useRegistryBreadcrumbs";
 import { useRegistryStatusTabs } from "./newRegistry/useRegistryStatusTabs";
 import { buildRegistryQueryParams } from "./newRegistry/registryQueryParams";
+import { useRegistryDocuments } from "./newRegistry/useRegistryDocuments";
 import { useRegistryNavigation } from "./newRegistry/useRegistryNavigation";
 import { REJECTED_TAB_KEY, REJECTION_TYPE_PARAM } from "../model";
 import { useUnreadCounts } from "@entities/correspondence";
@@ -103,9 +104,10 @@ export const NewRegistry = ({
 		extraParams,
 	});
 
-	const { data: responseData } = useGetQuery({
+	const { documents, meta } = useRegistryDocuments({
 		url: fetchUrl,
 		params: tableQueryParams,
+		scope: [type, currentTab, searchParams.folder_id ?? ""].join("|"),
 	});
 
 	const breadcrumbs = useRegistryBreadcrumbs({
@@ -115,15 +117,6 @@ export const NewRegistry = ({
 		setParams,
 	});
 
-	const documents = useMemo(() => {
-		const rawDocuments = responseData?.data?.data || responseData?.data || [];
-		return sortCorrespondenceById(rawDocuments);
-	}, [responseData]);
-	// Laravel часто вкладывает мета-данные в объект meta
-	const meta = useMemo(
-		() => (responseData as any)?.data?.meta || (responseData as any)?.data || {},
-		[responseData],
-	);
 	const counts = useMemo(
 		() => (countersData as any)?.data || {},
 		[countersData],

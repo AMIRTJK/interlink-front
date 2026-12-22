@@ -25,7 +25,7 @@ export const VisaAttachmentsList = ({ files }: { files: IAttachment[] }) => {
             className="flex items-center gap-3 overflow-hidden flex-1 cursor-pointer"
             onClick={() => window.open(file.url, "_blank", "noopener,noreferrer")}
           >
-            <img src={fileListIcon} className="h-8 w-8" />
+            <img src={fileListIcon} alt="" className="h-8 w-8" />
             <span className="text-[#0037AF] text-sm font-medium truncate">
               {file.original_name}
             </span>

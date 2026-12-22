@@ -2,9 +2,11 @@ import React, { useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { X, Search, Mail, Plus } from "lucide-react";
-import { useGetQuery } from "@shared/lib";
+import { useDebouncedCallback, useGetQuery } from "@shared/lib";
 import { ApiRoutes } from "@shared/api";
 import { If } from "@shared/ui";
+
+const SEARCH_DELAY_MS = 300;
 
 interface IProps {
   open: boolean;
@@ -22,12 +24,17 @@ export const IncomingLetterSelectModal = ({
   docId,
 }: IProps) => {
   const [search, setSearch] = useState("");
+  const [query, setQuery] = useState("");
 
-  const { data: incomingLettersData, isLoading } = useGetQuery({
+  const applyQuery = useDebouncedCallback((value: unknown) => {
+    setQuery(String(value ?? ""));
+  }, SEARCH_DELAY_MS);
+
+  const { data: incomingLettersData, isLoading, mainQuery } = useGetQuery({
     url: docId ? ApiRoutes.GET_INTERNAL_INCOMING_PICKER : "",
     useToken: true,
-    options: { enabled: !!docId && open },
-    params: { query: search },
+    options: { enabled: !!docId && open, keepPreviousData: true },
+    params: { query },
   });
 
   const availableIncomingLetters =
@@ -52,6 +59,12 @@ export const IncomingLetterSelectModal = ({
             letter.regNumber.toLowerCase().includes(search.toLowerCase())) &&
           !attachedLetters.some((l) => String(l.id) === String(letter.id)),
       ) || [];
+
+  // Пока ответ на новый запрос не пришёл, прежний список лишь отфильтрован на
+  // месте: пустой результат ещё не значит, что писем нет.
+  const isSearching =
+    isLoading || search !== query || mainQuery.isPreviousData;
+  const isEmpty = availableIncomingLetters.length === 0;
 
   return createPortal(
     <AnimatePresence>
@@ -106,7 +119,10 @@ export const IncomingLetterSelectModal = ({
                   type="text"
                   placeholder="Поиск по теме, отправителю или номеру письма..."
                   value={search}
-                  onChange={(e) => setSearch(e.target.value)}
+                  onChange={(e) => {
+                    setSearch(e.target.value);
+                    applyQuery(e.target.value);
+                  }}
                   className="w-full pl-10 pr-4 py-2 text-sm bg-slate-50 dark:bg-th-raised/50 border border-slate-200 dark:border-th-high/80 rounded-xl outline-none focus:ring-2 focus:ring-th-accent-100 dark:focus:ring-th-accent-900/30 focus:border-th-accent-400 dark:text-white"
                 />
               </div>
@@ -124,21 +140,21 @@ export const IncomingLetterSelectModal = ({
                   </tr>
                 </thead>
                 <tbody>
-                  <If is={isLoading}>
+                  <If is={isSearching && isEmpty}>
                     <tr>
                       <td colSpan={5} className="text-center py-12 text-sm text-slate-400">
                         Загрузка входящих писем...
                       </td>
                     </tr>
                   </If>
-                  <If is={!isLoading && availableIncomingLetters.length === 0}>
+                  <If is={!isSearching && isEmpty}>
                     <tr>
                       <td colSpan={5} className="text-center py-12 text-sm text-slate-400">
                         Входящие письма не найдены
                       </td>
                     </tr>
                   </If>
-                  <If is={!isLoading && availableIncomingLetters.length > 0}>
+                  <If is={!isEmpty}>
                     {availableIncomingLetters.map((letter: any) => (
                       <tr
                         key={letter.id}

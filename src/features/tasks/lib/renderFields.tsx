@@ -52,7 +52,7 @@ export const RenderFields = ({
 								variant="borderless"
 								style={{ width: "100%" }}
 								dropdownStyle={{ minWidth: 200 }}
-								suffixIcon={<img src={ArrowBottomSuffix} />}
+								suffixIcon={<img src={ArrowBottomSuffix} alt="" />}
 								labelRender={(props) => (
 									<div className="flex items-center h-full">
 										<div
@@ -89,7 +89,7 @@ export const RenderFields = ({
 			</div>
 			<div className="flex items-center w-full px-6 gap-2 mb-6">
 				<TextField
-					prefix={<img src={DescriptionIcon} style={{ marginRight: "15px" }} />}
+					prefix={<img src={DescriptionIcon} alt="" style={{ marginRight: "15px" }} />}
 					name="description"
 					placeholder="Описание"
 					rules={[requiredRule]}

@@ -88,6 +88,8 @@ export const MiniAvatar = ({
           </div>
         )}
         <img
+          loading="lazy"
+          decoding="async"
           src={resolvedPhoto}
           alt={initials}
           onLoad={() => setLoaded(true)}
@@ -124,6 +126,7 @@ export const MiniAvatar = ({
               onClick={(e) => e.stopPropagation()}
             >
               <img
+                decoding="async"
                 src={photo}
                 alt={initials}
                 className="w-full h-full rounded-full object-cover shadow-2xl"

@@ -34,8 +34,6 @@ export const useAuthorizedMedia = (sources: (string | null | undefined)[]) => {
   const targetsKey = targets.join("|");
 
   useEffect(() => {
-    let isCancelled = false;
-
     // Разбираем ключ обратно в список: так зависимость эффекта честная и он не
     // перезапускается из-за пересоздания массива на каждый рендер родителя.
     const pending = (targetsKey ? targetsKey.split("|") : []).filter(
@@ -55,19 +53,16 @@ export const useAuthorizedMedia = (sources: (string | null | undefined)[]) => {
         return [source, objectUrl] as const;
       }),
     ).then((entries) => {
-      if (isCancelled) return;
       const loaded: Record<string, string> = {};
       entries.forEach(([source, objectUrl]) => {
         if (objectUrl) loaded[source] = objectUrl;
       });
       if (Object.keys(loaded).length) {
+        // Результат принимаем, даже если набор путей успел смениться: повторно
+        // эти файлы не запрашиваются, и картинки остались бы заглушками.
         setResolved((prev) => ({ ...prev, ...loaded }));
       }
     });
-
-    return () => {
-      isCancelled = true;
-    };
   }, [targetsKey]);
 
   // Кэш общий на приложение: тот же аватар мог загрузить другой экран чата.

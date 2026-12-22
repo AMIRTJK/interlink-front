@@ -7,6 +7,7 @@ import type { Translations } from "../../../lib/translations";
 import { useAutoResizeTextarea } from "../../../lib/useAutoResizeTextarea";
 import { useComposerDropzone } from "../../../lib/useComposerDropzone";
 import { useComposerFileUpload } from "../../../lib/useComposerFileUpload";
+import { useStoreValue, type IValueStore } from "../../../lib/valueStore";
 import { EmojiPicker } from "../../components/EmojiPicker";
 import { VoiceRecorder } from "../../components/VoiceRecorder";
 import { ReliefActionButton } from "./ReliefActionButton";
@@ -19,7 +20,7 @@ import { SEND_BOUNCE_MS } from "./model";
 const INPUT_MAX_ROWS = 5;
 
 interface IProps {
-  input: string;
+  draftStore: IValueStore<string>;
   onInputChange: (value: string) => void;
   onSend: () => void;
   canSend: boolean;
@@ -39,7 +40,7 @@ interface IProps {
 }
 
 export const ReliefComposer = ({
-  input,
+  draftStore,
   onInputChange,
   onSend,
   canSend,
@@ -57,6 +58,7 @@ export const ReliefComposer = ({
   onSendVoice,
   onAttachFiles,
 }: IProps) => {
+  const input = useStoreValue(draftStore);
   const textareaRef = useAutoResizeTextarea(input, INPUT_MAX_ROWS);
   const { handleAttachFiles, handleFileInputChange } = useComposerFileUpload({
     onFileChange,

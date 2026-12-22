@@ -7,6 +7,7 @@ export type TDesktopScene =
   | "ocean"
   | "rain"
   | "campfire"
+  | "train"
   | "newyear"
   | "particles"
   | "clock";
@@ -29,9 +30,12 @@ export interface ISceneOption {
   isAlwaysNight?: boolean;
   // Форма пароля скрыта, пока её не позовут кликом или клавишей: в покое — только сцена.
   isFormOnDemand?: boolean;
+  // У сцены есть звук: в шапке появляется кнопка, которая его включает.
+  hasSound?: boolean;
 }
 
 export const SCENES: ISceneOption[] = [
+  { key: "train", labelRu: "Поезд", labelEn: "Train", layout: "stage", isAlwaysNight: true, isFormOnDemand: true, hasSound: true },
   { key: "campfire", labelRu: "Костёр", labelEn: "Campfire", layout: "stage", isAlwaysNight: true, isFormOnDemand: true },
   { key: "newyear", labelRu: "Новый год", labelEn: "New Year", layout: "stage", isAlwaysNight: true, isFormOnDemand: true },
   { key: "space", labelRu: "Космос", labelEn: "Space", layout: "centered", isAlwaysNight: true, isFormOnDemand: true },

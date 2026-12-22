@@ -1,4 +1,8 @@
-import type { InfiniteData, QueryClient } from "@tanstack/react-query";
+import {
+  replaceEqualDeep,
+  type InfiniteData,
+  type QueryClient,
+} from "@tanstack/react-query";
 import type {
   IChatCursorPage,
   IChatMessage,
@@ -10,19 +14,68 @@ import { chatUrls } from "./chatUrls";
 type TMessagesFeed = InfiniteData<IChatCursorPage<IChatMessage>>;
 
 /**
- * Число ответов в тредах сообщений беседы по всем загруженным лентам: у каждого
- * топика лента своя, а сообщение могло побывать в двух.
+ * Сохраняет ссылки на неизменившиеся сообщения при перечитывании ленты.
+ *
+ * Стандартное сравнение TanStack идёт по позиции в массиве, а новое сообщение
+ * встаёт первым и сдвигает все остальные — каждое выглядело изменившимся, и
+ * лента перерисовывалась целиком. Здесь сообщения сопоставляются по id.
+ */
+export const shareFeedMessages = (
+  prev: TMessagesFeed | undefined,
+  next: TMessagesFeed,
+): TMessagesFeed => {
+  if (!prev?.pages) return next;
+
+  const known = new Map<number, IChatMessage>();
+  prev.pages.forEach((page) =>
+    page.data.forEach((message) => known.set(message.id, message)),
+  );
+
+  const pages = next.pages.map((page, pageIndex) => {
+    const data = page.data.map((message) =>
+      replaceEqualDeep(known.get(message.id), message),
+    );
+    const prevPage = prev.pages[pageIndex];
+    const isSamePage =
+      prevPage?.next_cursor === page.next_cursor &&
+      prevPage?.data.length === data.length &&
+      data.every((message, index) => message === prevPage.data[index]);
+    return isSamePage ? prevPage : { ...page, data };
+  });
+
+  const isSameFeed =
+    pages.length === prev.pages.length &&
+    pages.every((page, index) => page === prev.pages[index]) &&
+    next.pageParams.length === prev.pageParams.length &&
+    next.pageParams.every((param, index) => param === prev.pageParams[index]);
+  return isSameFeed ? prev : { ...next, pages };
+};
+
+/**
+ * Число ответов в тредах по всем загруженным лентам указанных бесед: у каждого
+ * топика лента своя, а сообщение могло побывать в двух. Кэш обходим один раз на
+ * весь список бесед, а не заново для каждой.
  */
 export const getCachedThreadCounts = (
   queryClient: QueryClient,
-  conversationId: number,
+  conversationIds: number[],
 ) => {
-  const counts = new Map<number, number>();
+  const idByUrl = new Map<unknown, number>(
+    conversationIds.map((id) => [chatUrls.messages(id), id]),
+  );
+  const countsByConversation = new Map<number, Map<number, number>>();
+
   queryClient
     .getQueriesData<TMessagesFeed>({
-      queryKey: [chatUrls.messages(conversationId)],
+      predicate: (query) => idByUrl.has(query.queryKey[0]),
     })
-    .forEach(([, feed]) =>
+    .forEach(([queryKey, feed]) => {
+      const conversationId = idByUrl.get(queryKey[0]);
+      if (conversationId === undefined) return;
+      const counts =
+        countsByConversation.get(conversationId) ?? new Map<number, number>();
+      countsByConversation.set(conversationId, counts);
+
       feed?.pages?.forEach((page) =>
         page.data.forEach((message) => {
           if (message.is_deleted_for_everyone || message.is_deleted_for_me) return;
@@ -31,9 +84,9 @@ export const getCachedThreadCounts = (
             Math.max(counts.get(message.id) ?? 0, message.thread_count ?? 0),
           );
         }),
-      ),
-    );
-  return counts;
+      );
+    });
+  return countsByConversation;
 };
 
 interface IDeletedTarget {

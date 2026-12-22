@@ -29,6 +29,10 @@ export const useNavigationSearch = ({
       const ranges = collectMatches(editorRef.current, query);
       matchesRef.current = ranges;
       setActiveHit(0);
+      if (!ranges.length) {
+        setHits((prev) => (prev.length ? [] : prev));
+        return;
+      }
       setHits(
         ranges.map((range) => {
           const text = range.startContainer.textContent || "";

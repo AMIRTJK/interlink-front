@@ -1,13 +1,20 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { Plus, Search, SlidersHorizontal } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { If } from "@shared/ui/If";
 import { ORDER_STATUS_LABELS, IOrderRecord, TOrderStatus } from "./model";
-import { OrderFilters } from "./ui/OrderFilters";
 import { OrderList } from "./ui/OrderList";
-import { OrderDetailModal } from "./ui/OrderDetailModal";
-import { OrderForm } from "./ui/OrderForm";
 import { useOrdersLogic } from "./lib";
+
+const OrderFilters = lazy(() =>
+  import("./ui/OrderFilters").then((m) => ({ default: m.OrderFilters })),
+);
+const OrderDetailModal = lazy(() =>
+  import("./ui/OrderDetailModal").then((m) => ({ default: m.OrderDetailModal })),
+);
+const OrderForm = lazy(() =>
+  import("./ui/OrderForm").then((m) => ({ default: m.OrderForm })),
+);
 
 export const OrdersWidget = () => {
   const {
@@ -132,27 +139,29 @@ export const OrdersWidget = () => {
 
           <AnimatePresence>
             <If is={filtersOpen}>
-              <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: "auto" }}
-                exit={{ opacity: 0, height: 0 }}
-                transition={{ duration: 0.2 }}
-                className="overflow-hidden"
-              >
-                <OrderFilters
-                  selectedTypes={selectedTypes}
-                  onTypesChange={setSelectedTypes}
-                  dateFrom={dateFrom}
-                  dateTo={dateTo}
-                  onDateFrom={setDateFrom}
-                  onDateTo={setDateTo}
-                  executorQuery={executorQuery}
-                  onExecutorQuery={setExecutorQuery}
-                  ministerFilter={ministerFilter}
-                  onMinisterFilter={setMinisterFilter}
-                  onReset={handleResetFilters}
-                />
-              </motion.div>
+              <Suspense fallback={null}>
+                <motion.div
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: "auto" }}
+                  exit={{ opacity: 0, height: 0 }}
+                  transition={{ duration: 0.2 }}
+                  className="overflow-hidden"
+                >
+                  <OrderFilters
+                    selectedTypes={selectedTypes}
+                    onTypesChange={setSelectedTypes}
+                    dateFrom={dateFrom}
+                    dateTo={dateTo}
+                    onDateFrom={setDateFrom}
+                    onDateTo={setDateTo}
+                    executorQuery={executorQuery}
+                    onExecutorQuery={setExecutorQuery}
+                    ministerFilter={ministerFilter}
+                    onMinisterFilter={setMinisterFilter}
+                    onReset={handleResetFilters}
+                  />
+                </motion.div>
+              </Suspense>
             </If>
           </AnimatePresence>
         </div>
@@ -169,46 +178,48 @@ export const OrdersWidget = () => {
 
       <AnimatePresence>
         <If is={!!selectedExtOrder}>
-          <motion.div
-            key="ext-order-detail-modal"
-            initial={{ opacity: 0, scale: 0.97 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.97 }}
-            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed inset-0 z-50"
-          >
-            <OrderDetailModal
-              record={selectedExtOrder!}
-              onClose={() => setSelectedExtOrder(null)}
-              onEdit={() => {
-                setEditingOrder(selectedExtOrder);
-                setSelectedExtOrder(null);
-                setNewOrderOpen(true);
-              }}
-            />
-          </motion.div>
+          <Suspense key="ext-order-detail-modal" fallback={null}>
+            <motion.div
+              initial={{ opacity: 0, scale: 0.97 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.97 }}
+              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+              className="fixed inset-0 z-50"
+            >
+              <OrderDetailModal
+                record={selectedExtOrder!}
+                onClose={() => setSelectedExtOrder(null)}
+                onEdit={() => {
+                  setEditingOrder(selectedExtOrder);
+                  setSelectedExtOrder(null);
+                  setNewOrderOpen(true);
+                }}
+              />
+            </motion.div>
+          </Suspense>
         </If>
 
         <If is={newOrderOpen}>
-          <motion.div
-            key="new-order-form"
-            initial={{ opacity: 0, x: 40 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: 40 }}
-            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed inset-0 z-[200]"
-          >
-            <OrderForm
-              initialRecord={editingOrder}
-              orderCounter={orders.length + 1}
-              title={editingOrder ? `Приказ №${editingOrder.number}` : "Новый приказ"}
-              onClose={() => {
-                setNewOrderOpen(false);
-                setEditingOrder(null);
-              }}
-              onSave={onSave}
-            />
-          </motion.div>
+          <Suspense key="new-order-form" fallback={null}>
+            <motion.div
+              initial={{ opacity: 0, x: 40 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 40 }}
+              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+              className="fixed inset-0 z-[200]"
+            >
+              <OrderForm
+                initialRecord={editingOrder}
+                orderCounter={orders.length + 1}
+                title={editingOrder ? `Приказ №${editingOrder.number}` : "Новый приказ"}
+                onClose={() => {
+                  setNewOrderOpen(false);
+                  setEditingOrder(null);
+                }}
+                onSave={onSave}
+              />
+            </motion.div>
+          </Suspense>
         </If>
       </AnimatePresence>
     </div>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useIsDarkMode } from "@shared/lib";
 import type { WeatherType } from "../../model";
 import skyCloudVideo from "../../assets/capsules/sky-cloud.webm";
@@ -17,6 +17,9 @@ import skyUnknownDarkVideo from "../../assets/capsules/sky-unknown-dark.webm";
 type TSkyKind = WeatherType | "none";
 
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+
+// Курсор, пролетающий над сеткой, не должен запускать загрузку ролика каждой капсулы.
+const START_DELAY_MS = 120;
 
 // Зацикленные ролики фонов капсул (первый кадр = последнему = статичной картинке из sky.css).
 const SKY_VIDEOS: Record<TSkyKind, string> = {
@@ -57,12 +60,37 @@ interface IProps {
 }
 
 const SkyVideoPlayer = ({ src }: { src: string }) => {
+  const videoRef = useRef<HTMLVideoElement>(null);
   const [isReady, setIsReady] = useState(false);
+
+  // Без autoPlay: ролик грузится и декодируется, только пока капсулу действительно видно.
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    let isInView = false;
+
+    const syncPlayback = () => {
+      if (isInView && !document.hidden) video.play().catch(() => undefined);
+      else video.pause();
+    };
+    const observer = new IntersectionObserver((entries) => {
+      isInView = entries[entries.length - 1].isIntersecting;
+      syncPlayback();
+    });
+
+    observer.observe(video);
+    document.addEventListener("visibilitychange", syncPlayback);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", syncPlayback);
+    };
+  }, []);
 
   return (
     <video
+      ref={videoRef}
       src={src}
-      autoPlay
+      preload="none"
       muted
       loop
       playsInline
@@ -73,14 +101,22 @@ const SkyVideoPlayer = ({ src }: { src: string }) => {
   );
 };
 
-/** Живой фон капсулы: монтируется только у активной капсулы (сегодня или под курсором). */
-export const SkyVideo = ({ kind, isActive }: IProps) => {
+const ActiveSkyVideo = ({ kind }: Pick<IProps, "kind">) => {
+  const [isSettled, setIsSettled] = useState(false);
   const isReducedMotion = usePrefersReducedMotion();
   const isDark = useIsDarkMode();
   const src = (isDark ? SKY_VIDEOS_DARK : SKY_VIDEOS)[kind];
 
-  if (!isActive || !src || isReducedMotion) return null;
+  useEffect(() => {
+    const timer = window.setTimeout(() => setIsSettled(true), START_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  if (!isSettled || !src || isReducedMotion) return null;
 
   // Пока ролик грузится, видна статичная картинка фона — проявляем видео только с первым кадром.
   return <SkyVideoPlayer key={src} src={src} />;
 };
+
+/** Живой фон капсулы: монтируется только у активной капсулы (сегодня или под курсором). */
+export const SkyVideo = ({ kind, isActive }: IProps) => (isActive ? <ActiveSkyVideo kind={kind} /> : null);

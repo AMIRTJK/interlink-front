@@ -30,7 +30,7 @@ export const SearchPreviewPanel: React.FC<IProps> = ({
   return (
     <div className="flex flex-col h-full overflow-hidden">
       <div
-        className={`flex-1 rounded-3xl border overflow-hidden relative ${
+        className={`flex-1 rounded-3xl border overflow-auto relative ${
           isDarkMode
             ? "bg-th-raised border-th-high"
             : "bg-white border-gray-100"

@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
 import { motion } from "framer-motion";
-import { Sparkles, Wind, Mountain, Waves, CloudRain, Flame, Atom, Clock, TreePine } from "lucide-react";
+import { Sparkles, Wind, Mountain, Waves, CloudRain, Flame, Atom, Clock, TreePine, TrainFront } from "lucide-react";
 import { CONTROLS_FADE_TRANSITION, SCENES, type TDesktopScene } from "../model";
 
 interface IProps {
@@ -18,6 +18,7 @@ const ICONS: Record<TDesktopScene, ComponentType<{ className?: string }>> = {
   ocean: Waves,
   rain: CloudRain,
   campfire: Flame,
+  train: TrainFront,
   newyear: TreePine,
   particles: Atom,
   clock: Clock,

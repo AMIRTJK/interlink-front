@@ -2,22 +2,25 @@ import React, { useRef, useState } from "react";
 import { If, PageScrollRail, VisorInviteNoticeModal } from "@shared/ui";
 import { downloadDocumentPdf } from "./lib";
 import { EditorToolbar } from "./EditorToolbar";
-import { IncomingPreviewModal } from "./IncomingPreviewModal";
-import { FilePreviewModal } from "@features/Profile";
 import {
   useAttachmentPreviewFile,
   downloadAttachment,
   CORRESPONDENCE_ATTACHMENT_PREVIEW_NOTICE,
   RelatedDocsBlock,
+  FilePreviewModal,
+  MountOnOpen,
 } from "@widgets/CreateInternalCorrespondence";
 
 import { RegistryItem } from "./incomingView/incomingViewModel";
 import { useIncomingViewData } from "./incomingView/useIncomingViewData";
 import { useIncomingViewState } from "./incomingView/useIncomingViewState";
 import { IncomingViewHeader } from "./incomingView/IncomingViewHeader";
-import { LetterDetailsModal } from "./incomingView/LetterDetailsModal";
-import { CreateAssignmentModal } from "./CreateAssignmentModal";
-import { InviteVisorModal } from "./InviteVisorModal";
+import {
+  CreateAssignmentModal,
+  IncomingPreviewModal,
+  InviteVisorModal,
+  LetterDetailsModal,
+} from "./lazyModals";
 import { IncomingViewCanvasPanels } from "./incomingView/IncomingViewCanvasPanels";
 
 export const InternalCorrespondenceIncomingView = ({
@@ -73,25 +76,27 @@ export const InternalCorrespondenceIncomingView = ({
       <PageScrollRail scrollerRef={rootScrollRef} />
       {/* Просмотр: полноэкранное модальное окно */}
       <If is={state.showPreview}>
-        <IncomingPreviewModal
-          subject={item.subject || ""}
-          inboundNumber={data.inboundNumber}
-          lastModified={data.formattedSentDate}
-          html={data.documentBody}
-          fontSize={14}
-          onClose={() => state.setShowPreview(false)}
-          signatures={data.signatures}
-          approvals={data.approvals}
-          versions={data.docVersions}
-          activeVersionId={state.activeVersionId}
-          onSelectVersion={(versionId) => {
-            state.setActiveVersionId(versionId);
-          }}
-          panelsInToolbar={state.panelsInToolbar}
-          onTogglePanelsInToolbar={state.setPanelsInToolbar}
-          attachments={item.attachments || []}
-          correspondenceId={item.id}
-        />
+        <MountOnOpen open>
+          <IncomingPreviewModal
+            subject={item.subject || ""}
+            inboundNumber={data.inboundNumber}
+            lastModified={data.formattedSentDate}
+            html={data.documentBody}
+            fontSize={14}
+            onClose={() => state.setShowPreview(false)}
+            signatures={data.signatures}
+            approvals={data.approvals}
+            versions={data.docVersions}
+            activeVersionId={state.activeVersionId}
+            onSelectVersion={(versionId) => {
+              state.setActiveVersionId(versionId);
+            }}
+            panelsInToolbar={state.panelsInToolbar}
+            onTogglePanelsInToolbar={state.setPanelsInToolbar}
+            attachments={item.attachments || []}
+            correspondenceId={item.id}
+          />
+        </MountOnOpen>
       </If>
 
       {/* Верхняя шапка страницы */}
@@ -113,16 +118,18 @@ export const InternalCorrespondenceIncomingView = ({
         }
       />
 
-      <LetterDetailsModal
-        open={state.detailsOpen}
-        onClose={() => state.setDetailsOpen(false)}
-        item={item}
-        senderName={data.senderName}
-        senderInitials={data.senderInitials}
-        inboundNumber={data.inboundNumber}
-        formattedSentDate={data.formattedSentDate}
-        ccRecipientsList={data.ccRecipientsList}
-      />
+      <MountOnOpen open={state.detailsOpen}>
+        <LetterDetailsModal
+          open={state.detailsOpen}
+          onClose={() => state.setDetailsOpen(false)}
+          item={item}
+          senderName={data.senderName}
+          senderInitials={data.senderInitials}
+          inboundNumber={data.inboundNumber}
+          formattedSentDate={data.formattedSentDate}
+          ccRecipientsList={data.ccRecipientsList}
+        />
+      </MountOnOpen>
 
       {/* Связанные документы */}
       <If is={data.relatedDocs.length > 0}>
@@ -189,25 +196,31 @@ export const InternalCorrespondenceIncomingView = ({
 
       {/* Модальное окно предпросмотра вложения */}
       <If is={!!state.previewAttachment}>
-        <FilePreviewModal
-          file={previewFile}
-          onClose={() => state.setPreviewAttachment(null)}
-          unavailableNotice={CORRESPONDENCE_ATTACHMENT_PREVIEW_NOTICE}
-        />
+        <MountOnOpen open>
+          <FilePreviewModal
+            file={previewFile}
+            onClose={() => state.setPreviewAttachment(null)}
+            unavailableNotice={CORRESPONDENCE_ATTACHMENT_PREVIEW_NOTICE}
+          />
+        </MountOnOpen>
       </If>
 
-      <CreateAssignmentModal
-        open={state.showCreateAssignment}
-        onClose={() => state.setShowCreateAssignment(false)}
-        correspondenceId={item.id}
-      />
+      <MountOnOpen open={state.showCreateAssignment}>
+        <CreateAssignmentModal
+          open={state.showCreateAssignment}
+          onClose={() => state.setShowCreateAssignment(false)}
+          correspondenceId={item.id}
+        />
+      </MountOnOpen>
 
-      <InviteVisorModal
-        open={state.showInviteVisor}
-        onClose={() => state.setShowInviteVisor(false)}
-        correspondenceId={item.id}
-        visors={data.visors}
-      />
+      <MountOnOpen open={state.showInviteVisor}>
+        <InviteVisorModal
+          open={state.showInviteVisor}
+          onClose={() => state.setShowInviteVisor(false)}
+          correspondenceId={item.id}
+          visors={data.visors}
+        />
+      </MountOnOpen>
 
       {/* Модалка уведомления о необходимости визирования */}
       <VisorInviteNoticeModal

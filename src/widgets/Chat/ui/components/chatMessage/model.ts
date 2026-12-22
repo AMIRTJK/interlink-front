@@ -1,20 +1,25 @@
-import React from "react";
 import { Contact, Message, ReplyPreview } from "../../../model";
 import { Lang, Translations } from "../../../lib/translations";
+import type { IValueStore } from "../../../lib/valueStore";
+
+/**
+ * То, что пузырю нужно знать о беседе. Карточка беседы целиком меняется с каждым
+ * новым сообщением и счётчиком и перерисовывала бы всю ленту.
+ */
+export type TFeedContact = Pick<Contact, "name" | "avatar" | "isGroup">;
 
 export interface IChatMessageItemProps {
   msg: Message;
   isMe: boolean;
-  activeContact: Contact;
-  hoveredMessageId?: string | null;
-  activeActionMsgId?: string | null;
+  activeContact: TFeedContact;
+  /** Сообщение под курсором и сообщение с открытым меню: подписка, а не проп. */
+  hoveredMessageStore: IValueStore<string | null>;
+  activeActionStore: IValueStore<string | null>;
   isDark: boolean;
   lang: Lang;
   t: Translations;
   highlighted: boolean;
   currentMatchMsg: boolean;
-  setHoveredMessageId: (id: string | null) => void;
-  setActiveActionMsgId: React.Dispatch<React.SetStateAction<string | null>>;
   handleReaction: (msgId: string, emoji: string) => void;
   handlePinMessage: (msgId: string) => void;
   setReplyingTo: (reply: ReplyPreview | null) => void;
@@ -25,8 +30,8 @@ export interface IChatMessageItemProps {
   setShowContactDrawer: (show: boolean) => void;
   formatRepliesCount: (count: number, lang: Lang) => string;
   /** Сколько ответов треда человек ещё не видел. */
-  getUnreadThreadCount: (msgId: string, repliesCount: number) => number;
+  unreadReplies: number;
   setMessageRef: (id: string, el: HTMLDivElement | null) => void;
-  targetHighlightedMessageId?: string | null;
+  isTargetHighlighted: boolean;
   onJumpToMessage?: (targetId: string, returnFromId?: string) => void;
 }

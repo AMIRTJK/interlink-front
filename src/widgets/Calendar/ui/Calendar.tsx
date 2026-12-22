@@ -1,4 +1,4 @@
-import { useState, useCallback, memo } from "react";
+import { Suspense, lazy, useState, useCallback, memo } from "react";
 import dayjs, { Dayjs } from "dayjs";
 import { CalendarHeader } from "./CalendarHeader";
 import { CalendarSidebar } from "./CalendarSidebar";
@@ -6,12 +6,15 @@ import { MonthView } from "./MonthView";
 import { WeekView } from "./WeekView";
 import { DayView } from "./DayView";
 import { CreateTaskModal } from "@features/Calendar";
-import { EventDetailsModal } from "./EventDetailsModal";
 import type { ICalendarEvent } from "../lib/useCalendarEvents";
 import { useCalendarEvents } from "../lib/useCalendarEvents";
 import { useCalendarView } from "../lib/useCalendarView";
 import { useMutationQuery } from "@shared/lib";
 import { ApiRoutes } from "@shared/api";
+
+const EventDetailsModal = lazy(() =>
+  import("./EventDetailsModal").then((module) => ({ default: module.EventDetailsModal })),
+);
 
 export const Calendar = memo(() => {
   const { tasks: serverTasks, currentDate, setCurrentDate, fetchEvents } = useCalendarEvents();
@@ -28,6 +31,13 @@ export const Calendar = memo(() => {
     date: Dayjs;
     time: Dayjs;
   } | null>(null);
+
+  // Окна подгружаются при первом открытии и дальше остаются смонтированными:
+  // их состояние и незавершённые запросы переживают закрытие.
+  const [isCreateMounted, setIsCreateMounted] = useState(false);
+  const [isDetailsMounted, setIsDetailsMounted] = useState(false);
+  if (isModalOpen && !isCreateMounted) setIsCreateMounted(true);
+  if (selectedEvent && !isDetailsMounted) setIsDetailsMounted(true);
 
   // Use only real tasks from the server (no mock data)
   const allTasks: ICalendarEvent[] = serverTasks || [];
@@ -147,19 +157,27 @@ export const Calendar = memo(() => {
         </div>
       </div>
 
-      <CreateTaskModal
-        isOpen={isModalOpen}
-        onClose={handleCancelCreate}
-        selectedDateTime={selectedDateTime}
-        onSuccess={handleTaskCreated}
-        mode="create"
-      />
+      {isCreateMounted && (
+        <Suspense fallback={null}>
+          <CreateTaskModal
+            isOpen={isModalOpen}
+            onClose={handleCancelCreate}
+            selectedDateTime={selectedDateTime}
+            onSuccess={handleTaskCreated}
+            mode="create"
+          />
+        </Suspense>
+      )}
 
-      <EventDetailsModal
-        event={selectedEvent}
-        onClose={handleCloseEventDetails}
-        onDelete={handleDeleteEvent}
-      />
+      {isDetailsMounted && (
+        <Suspense fallback={null}>
+          <EventDetailsModal
+            event={selectedEvent}
+            onClose={handleCloseEventDetails}
+            onDelete={handleDeleteEvent}
+          />
+        </Suspense>
+      )}
     </div>
   );
 });

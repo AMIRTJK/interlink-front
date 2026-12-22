@@ -47,6 +47,9 @@ interface IRealtimeOptions {
   onIncomingMessage: (event: IChatMessageEvent) => void;
 }
 
+/** Общая ссылка на «никто не печатает»: новый массив перерисовывал бы ленту. */
+const NOBODY_TYPING: number[] = [];
+
 export const useChatRealtime = ({
   currentUserId,
   organizationId,
@@ -215,6 +218,6 @@ export const useChatRealtime = ({
 
   return {
     typingUserIds:
-      typing.conversationId === conversationId ? typing.userIds : [],
+      typing.conversationId === conversationId ? typing.userIds : NOBODY_TYPING,
   };
 };

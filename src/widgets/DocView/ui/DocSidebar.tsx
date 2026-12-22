@@ -47,7 +47,9 @@ export const DocSidebar: React.FC<IProps> = ({
             {/* Иконка через img */}
             <img
               src={ICON_MAP[file.type] || pdfIcon}
-              alt={file.type}
+              alt=""
+              width={34}
+              height={34}
               className="file-card-icon"
             />
             <span className="file-name">{file.name}</span>
@@ -59,14 +61,14 @@ export const DocSidebar: React.FC<IProps> = ({
         <Button
           type="link"
           className="btn-link-style"
-          icon={<img src={downLoadLetter} alt="" />}
+          icon={<img src={downLoadLetter} alt="" width={18} height={22} />}
         >
           Скачать письмо
         </Button>
         <Button
           type="link"
           className="btn-link-style"
-          icon={<img src={downLoadAll} alt="" />}
+          icon={<img src={downLoadAll} alt="" width={24} height={24} />}
         >
           Скачать все файлы
         </Button>

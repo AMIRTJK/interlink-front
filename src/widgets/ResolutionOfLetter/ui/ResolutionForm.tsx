@@ -84,7 +84,7 @@ export const ResolutionForm: React.FC<IProps> = ({
               <img
                 src={calendarIcon}
                 className="resolution__icon"
-                alt="calendar"
+                alt=""
               />
             }
           />

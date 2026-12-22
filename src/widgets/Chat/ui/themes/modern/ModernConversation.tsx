@@ -31,7 +31,7 @@ export const ModernConversation = ({
     topics,
     messages,
     isLoadingChats,
-    input,
+    draftStore,
     setInput,
     showEmojiPicker,
     setShowEmojiPicker,
@@ -133,7 +133,7 @@ export const ModernConversation = ({
           <TopicClosedNotice className="chat-modern-card px-6 py-4" />
         ) : (
           <ModernComposer
-            input={input}
+            draftStore={draftStore}
             onInputChange={setInput}
             onSend={handleSend}
             canSend={!!activeConversationId}

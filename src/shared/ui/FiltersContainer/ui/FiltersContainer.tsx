@@ -5,8 +5,11 @@ import { FilterSelect } from "./FilterSelect";
 import { FilterDate } from "./FilterDate";
 import { Form, FormInstance, ConfigProvider, Button as ButtonAntd } from "antd";
 import { Button } from "@shared/ui";
+import { useDebouncedCallback } from "@shared/lib";
 import { FilterOutlined, SyncOutlined } from "@ant-design/icons";
 import FilterSettingsIcon from "../../../../assets/icons/filter-settings-icon.svg";
+
+const TEXT_FILTER_DELAY_MS = 400;
 
 interface IProps {
   filters: IFilterItem[];
@@ -32,6 +35,23 @@ export const FiltersContainer: FC<IProps> = ({
   const handleReset = () => {
     form.resetFields();
     onReset();
+  };
+
+  // Значения берём из формы в момент срабатывания: за время задержки могли
+  // измениться соседние фильтры.
+  const searchByText = useDebouncedCallback(() => {
+    onSearch(form.getFieldsValue(filters.map(({ name }) => name)));
+  }, TEXT_FILTER_DELAY_MS);
+
+  const handleValuesChange = (
+    changed: Record<string, unknown>,
+    allValues: Record<string, unknown>,
+  ) => {
+    const isTextChange = filters.some(
+      ({ name, type }) => type === FilterType.INPUT && name in changed,
+    );
+    if (isTextChange) searchByText();
+    else onSearch(allValues);
   };
 
   const renderFilter = (filter: IFilterItem) => {
@@ -81,7 +101,7 @@ export const FiltersContainer: FC<IProps> = ({
           <Form
             form={form}
             className="flex items-center gap-2"
-            onValuesChange={(_, allValues) => onSearch(allValues)}
+            onValuesChange={handleValuesChange}
           >
             <div
               className="grid gap-2 flex-grow"

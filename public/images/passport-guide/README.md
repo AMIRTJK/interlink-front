@@ -5,13 +5,13 @@
 
 ## Как заменить картинку
 
-Просто перезапишите файл **`passport-upload-guide.png`** своим реальным
+Просто перезапишите файл **`passport-upload-guide.webp`** своим реальным
 изображением инструкции (с примерами правильной и неправильной загрузки).
 
 - Имя файла менять не нужно — компонент ссылается на него по константе
-  `GUIDE_IMAGE_SRC` в `PassportUploadStep.tsx`.
+  `GUIDE_IMAGE_SRC` в `passportUploadStep/passportUploadStepModel.ts`.
 - Если хотите другое имя/формат (`.png`, `.webp`) — поменяйте одну строку
-  `GUIDE_IMAGE_SRC` в `PassportUploadStep.tsx`.
+  `GUIDE_IMAGE_SRC` в `passportUploadStep/passportUploadStepModel.ts`.
 - Рекомендуется вертикальное изображение хорошего качества: пользователь сможет
   открыть его на весь экран, приблизить (zoom) и перемещать (pan).
 

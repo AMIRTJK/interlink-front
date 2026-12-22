@@ -97,11 +97,20 @@ export function useUniversalTableState<RecordType = any, ResponseType = any>(
     filters,
   ]);
 
-  const { data, isPending, refetch } = useGetQuery({
+  const { data, isPending, refetch, mainQuery } = useGetQuery({
     url,
     params,
-    options: { enabled: Boolean(url) },
+    options: { enabled: Boolean(url), keepPreviousData: true },
   });
+
+  // При листании и поиске прежние строки остаются на экране до ответа, а поля
+  // фильтров не теряют фокус. Другая вкладка или другой реестр — другой набор
+  // данных: его чужими строками не подменяем, показываем скелетон.
+  const { isPreviousData } = mainQuery;
+  const scope = JSON.stringify([url, queryParams]);
+  const [loadedScope, setLoadedScope] = useState<string | null>(null);
+  if (data && !isPreviousData && loadedScope !== scope) setLoadedScope(scope);
+  const isForeignData = isPreviousData && loadedScope !== scope;
 
   useEffect(() => {
     const handleMove = () => refetch();
@@ -185,7 +194,8 @@ export function useUniversalTableState<RecordType = any, ResponseType = any>(
     form,
     page: Number(page) || 1,
     perPage: Number(perPage) || DEFAULT_PAGE_SIZE,
-    isPending,
+    isPending: isPending || isForeignData,
+    isRefreshing: isPreviousData,
     columnsWithNumbers,
     handleSearch,
     handleReset,

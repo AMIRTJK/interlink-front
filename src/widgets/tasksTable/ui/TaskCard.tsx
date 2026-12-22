@@ -74,7 +74,7 @@ export const TaskCard = ({
                       task.assignees.map((assignee) => (
                         <Tooltip title={String(assignee.full_name || assignee.name || "")} key={assignee.id}>
                           <Avatar
-                            src={String(assignee.photo_path || assignee.avatar || <UserOutlined />)}
+                            src={assignee.photo_path || assignee.avatar || undefined}
                             size={24}
                             className="border-white!"
                           >

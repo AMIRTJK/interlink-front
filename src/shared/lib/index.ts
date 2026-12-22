@@ -6,6 +6,7 @@ export * from "./sessionLock";
 export * from "./realtime";
 
 export * from "./queryClient";
+export * from "./preloadOnIdle";
 export * from "./toast";
 export * from "./correspondenceBackRoute";
 

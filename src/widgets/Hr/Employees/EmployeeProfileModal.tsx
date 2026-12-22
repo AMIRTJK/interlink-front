@@ -201,6 +201,7 @@ export const EmployeeProfileModal = ({
               <X size={24} />
             </button>
             <img
+              decoding="async"
               src={e.photo || undefined}
               alt={e.fullName}
               onClick={(e) => e.stopPropagation()}

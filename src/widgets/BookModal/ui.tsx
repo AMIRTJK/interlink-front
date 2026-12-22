@@ -3,6 +3,7 @@ import React from "react";
 import { sanitizeHtml } from "@shared/lib";
 import { ErrorBoundary, renderBlockErrorFallback } from "@shared/ui";
 import { BookModalProps } from "./bookModal/bookModalModel";
+import { useOpenAfterMount } from "./bookModal/useOpenAfterMount";
 import { useBookDocumentViewer } from "./bookModal/useBookDocumentViewer";
 import { BookCoverFront } from "./bookModal/BookCoverFront";
 import { BookControls } from "./bookModal/BookControls";
@@ -29,7 +30,7 @@ export const BookModal: React.FC<BookModalProps> = ({
       ИТТИЛООТИИ МОЛИЯВӢ»
     </>
   ),
-  coverLogoSrc = "https://upload.wikimedia.org/wikipedia/commons/9/9f/Emblem_of_Tajikistan.svg",
+  coverLogoSrc = "/icons/gerbTJ.webp",
 }) => {
   const {
     activeClass,
@@ -54,7 +55,7 @@ export const BookModal: React.FC<BookModalProps> = ({
     handleMouseDown,
     stopDrag,
     handleMouseMove,
-  } = useBookDocumentViewer(isOpen);
+  } = useBookDocumentViewer(useOpenAfterMount(isOpen));
 
   const isPdf = currentFile.type === "pdf";
 

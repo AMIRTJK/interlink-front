@@ -45,13 +45,46 @@ export const BLOCK_TAGS = new Set([
   "TBODY",
 ]);
 
+interface IPagination {
+  pages: string[];
+  stamp: StampInfo;
+  hasImages: boolean;
+}
+
+const CACHE_LIMIT = 4;
+const cache = new Map<string, IPagination>();
+
+// Одно и то же письмо режут холст, предпросмотр, экспорт в PDF и возврат к
+// прежней версии, а каждый прогон — это десятки замеров раскладки. Письма с
+// картинками в тексте не запоминаем: их высота зависит от того, успели ли
+// загрузиться файлы. Результат общий — вызывающий код копирует страницы перед
+// изменением.
 export const paginateHtml = (
   html: string | null | undefined,
   fontSize = 14
-): { pages: string[]; stamp: StampInfo } => {
-  if (typeof document === "undefined") return { pages: [], stamp: null };
+): IPagination => {
+  const key = `${fontSize}|${html}`;
+  const cached = cache.get(key);
+  if (cached) return cached;
+
+  const result = computePagination(html, fontSize);
+  if (result.hasImages) return result;
+  cache.set(key, result);
+  if (cache.size > CACHE_LIMIT) {
+    cache.delete(cache.keys().next().value as string);
+  }
+  return result;
+};
+
+const computePagination = (
+  html: string | null | undefined,
+  fontSize: number
+): IPagination => {
+  if (typeof document === "undefined") {
+    return { pages: [], stamp: null, hasImages: false };
+  }
   if (!html || !html.replace(/<[^>]*>/g, "").trim()) {
-    return { pages: [], stamp: null };
+    return { pages: [], stamp: null, hasImages: false };
   }
 
   const source = document.createElement("div");
@@ -75,6 +108,7 @@ export const paginateHtml = (
     };
     stampNode.remove();
   }
+  const hasImages = source.querySelector("img") !== null;
 
   const measurer = document.createElement("div");
   measurer.className = CONTENT_CLASS;
@@ -219,5 +253,5 @@ export const paginateHtml = (
     measurer.remove();
   }
 
-  return { pages: pages.length ? pages : [source.innerHTML], stamp };
+  return { pages: pages.length ? pages : [source.innerHTML], stamp, hasImages };
 };

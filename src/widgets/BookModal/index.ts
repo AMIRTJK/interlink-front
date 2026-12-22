@@ -1,1 +1,1 @@
-export * from "./ui"
+export { BookModal } from "./BookModal";

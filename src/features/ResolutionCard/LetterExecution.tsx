@@ -53,6 +53,7 @@ export const LetterExecution: React.FC<ILetterExecutionProps> = ({
                 <Image
                     width={50}
                     src={emblemUrl}
+                    alt="Герб Республики Таджикистан"
                     preview={false}
                     className="letter-execution__emblem"
                 />

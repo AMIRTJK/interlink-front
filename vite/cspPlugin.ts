@@ -2,18 +2,22 @@ import type { Plugin } from "vite";
 
 // В dev Vite вставляет inline-скрипт React Refresh, а script-src 'self' его
 // запретил бы, поэтому политику добавляем только в прод-сборку.
-// unpkg нужен воркеру pdf.js в DocView.
-// connect-src открыт по схемам: адреса API и Reverb приходят из env и на этапе
-// сборки неизвестны.
+// Внешних источников кода, стилей, шрифтов и видео нет намеренно: система
+// работает на серверах без интернета, всё нужное лежит в сборке.
+// blob: во frame-src нужен просмотру PDF: вложение открывается в iframe.
+// connect-src и img-src открыты по схемам: адреса API и Reverb приходят из env и
+// на этапе сборки неизвестны. http — для серверов клиентов без https: иначе
+// браузер блокирует фото пользователей.
 const POLICY = [
   "default-src 'self'",
-  "script-src 'self' https://unpkg.com",
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "img-src 'self' data: blob: https:",
-  "font-src 'self' data: https://fonts.gstatic.com",
-  "media-src 'self' blob: https://videos.pexels.com",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: http: https:",
+  "font-src 'self' data:",
+  "media-src 'self' blob:",
   "connect-src 'self' http: https: ws: wss:",
-  "worker-src 'self' blob: https://unpkg.com",
+  "worker-src 'self' blob:",
+  "frame-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

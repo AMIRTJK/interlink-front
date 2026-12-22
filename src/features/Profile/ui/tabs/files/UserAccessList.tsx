@@ -44,20 +44,24 @@ const UserAccessRow = ({ user, isChecked, onToggle }: IUserAccessRowProps) => {
     return (
       <div className="flex items-center justify-between p-3 rounded-2xl animate-pulse">
         <div className="flex items-center gap-3 min-w-0 flex-1">
-          <div className="w-10 h-10 rounded-full bg-slate-200 dark:bg-th-raised shrink-0" />
+          <div className="relative w-10 h-10 rounded-full bg-slate-200 dark:bg-th-raised shrink-0">
+            {/* Прозрачная, а не hidden: скрытую картинку loading="lazy" не загрузит. */}
+            <img
+              src={photo}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="absolute inset-0 w-10 h-10 opacity-0"
+              onLoad={() => setIsLoaded(true)}
+              onError={() => setIsLoaded(true)}
+            />
+          </div>
           <div className="space-y-2 flex-1 min-w-0">
             <div className="h-3.5 bg-slate-200 dark:bg-th-raised rounded-md w-3/5" />
             <div className="h-2.5 bg-slate-200/70 dark:bg-th-raised/70 rounded-md w-2/5" />
           </div>
         </div>
         <div className="w-5 h-5 rounded-full bg-slate-200/70 dark:bg-th-raised/70 shrink-0 ml-3" />
-        <img
-          src={photo}
-          alt=""
-          className="hidden"
-          onLoad={() => setIsLoaded(true)}
-          onError={() => setIsLoaded(true)}
-        />
       </div>
     );
   }

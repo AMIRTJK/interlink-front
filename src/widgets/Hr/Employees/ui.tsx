@@ -1,16 +1,29 @@
-import React from "react";
+import React, { lazy, Suspense, useState } from "react";
 import { ChevronLeft, ChevronRight, Trash2 } from "lucide-react";
 import { AnimatePresence } from "framer-motion";
 import { If } from "@shared/ui";
-import { EmployeeFormModal } from "@features/Hr";
 import { PAGE_SIZE_OPTIONS } from "./model";
 import { EmployeesToolbar } from "./EmployeesToolbar";
 import { EmployeesTable } from "./EmployeesTable";
 import { EmployeesCards } from "./EmployeesCards";
-import { EmployeesAnalyticsModal } from "./EmployeesAnalyticsModal";
-import { EmployeeProfileModal } from "./EmployeeProfileModal";
 import { PageSizeSelect } from "./PageSizeSelect";
 import { useEmployeesLogic } from "./lib";
+
+const EmployeeFormModal = lazy(() =>
+  import("@features/Hr/ui/EmployeeFormModal").then((m) => ({
+    default: m.EmployeeFormModal,
+  })),
+);
+const EmployeesAnalyticsModal = lazy(() =>
+  import("./EmployeesAnalyticsModal").then((m) => ({
+    default: m.EmployeesAnalyticsModal,
+  })),
+);
+const EmployeeProfileModal = lazy(() =>
+  import("./EmployeeProfileModal").then((m) => ({
+    default: m.EmployeeProfileModal,
+  })),
+);
 
 export const EmployeesWidget: React.FC = () => {
   const {
@@ -36,6 +49,11 @@ export const EmployeesWidget: React.FC = () => {
     handleExportExcel,
     handleDelete,
   } = useEmployeesLogic();
+
+  // Форму монтируем при первом открытии и дальше держим: обработчики её мутации
+  // (очистка черновика, закрытие) не сработали бы, размонтируй мы её до ответа.
+  const [isFormRequested, setIsFormRequested] = useState(false);
+  if (modalOpen && !isFormRequested) setIsFormRequested(true);
 
   return (
     <div className="space-y-4">
@@ -141,31 +159,35 @@ export const EmployeesWidget: React.FC = () => {
       )}
 
       {showAnalytics && (
-        <EmployeesAnalyticsModal
-          employees={employees}
-          onClose={() => setShowAnalytics(false)}
-          onExport={handleExportExcel}
-        />
+        <Suspense fallback={null}>
+          <EmployeesAnalyticsModal
+            employees={employees}
+            onClose={() => setShowAnalytics(false)}
+            onExport={handleExportExcel}
+          />
+        </Suspense>
       )}
 
       <AnimatePresence>
         {viewing && (
-          <EmployeeProfileModal
-            employee={viewing}
-            onClose={() => setViewing(null)}
-            onEdit={(e) => {
-              setViewing(null);
-              openEdit(e);
-            }}
-            onDelete={(id) => {
-              setViewing(null);
-              setDeletingId(id);
-            }}
-            onDuplicate={(e) => {
-              setViewing(null);
-              openDuplicate(e);
-            }}
-          />
+          <Suspense key="employee-profile" fallback={null}>
+            <EmployeeProfileModal
+              employee={viewing}
+              onClose={() => setViewing(null)}
+              onEdit={(e) => {
+                setViewing(null);
+                openEdit(e);
+              }}
+              onDelete={(id) => {
+                setViewing(null);
+                setDeletingId(id);
+              }}
+              onDuplicate={(e) => {
+                setViewing(null);
+                openDuplicate(e);
+              }}
+            />
+          </Suspense>
         )}
       </AnimatePresence>
 
@@ -201,11 +223,15 @@ export const EmployeesWidget: React.FC = () => {
         </If>
       </AnimatePresence>
 
-      <EmployeeFormModal
-        open={modalOpen}
-        onClose={() => setModalOpen(false)}
-        employee={editing}
-      />
+      {isFormRequested && (
+        <Suspense fallback={null}>
+          <EmployeeFormModal
+            open={modalOpen}
+            onClose={() => setModalOpen(false)}
+            employee={editing}
+          />
+        </Suspense>
+      )}
     </div>
   );
 };

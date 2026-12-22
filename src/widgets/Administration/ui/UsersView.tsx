@@ -3,13 +3,18 @@ import { Table } from "antd";
 import { T } from "../theme/tokens";
 import { ToastContainer } from "./components";
 import { getUsersColumns } from "../lib/usersColumns";
-import { UserProfileModal } from "./UserProfileModal";
-import { AddUserModal } from "./AddUserModal";
 
 import { useUsersViewState } from "./usersView/useUsersViewState";
 import { UsersViewTopBar } from "./usersView/UsersViewTopBar";
 import { UsersViewStatChips } from "./usersView/UsersViewStatChips";
 import { UsersViewFilterBar } from "./usersView/UsersViewFilterBar";
+
+const UserProfileModal = React.lazy(() =>
+  import("./UserProfileModal").then((m) => ({ default: m.UserProfileModal })),
+);
+const AddUserModal = React.lazy(() =>
+  import("./AddUserModal").then((m) => ({ default: m.AddUserModal })),
+);
 
 export function UsersView() {
   const {
@@ -154,21 +159,25 @@ export function UsersView() {
       </div>
 
       {profileUser && (
-        <UserProfileModal
-          user={profileUser}
-          onClose={() => setProfileUser(null)}
-          allRoleNames={allRoleNames}
-          roleCards={roleCards}
-          addToast={addToast}
-        />
+        <React.Suspense fallback={null}>
+          <UserProfileModal
+            user={profileUser}
+            onClose={() => setProfileUser(null)}
+            allRoleNames={allRoleNames}
+            roleCards={roleCards}
+            addToast={addToast}
+          />
+        </React.Suspense>
       )}
       {isAddOpen && (
-        <AddUserModal
-          onClose={() => setIsAddOpen(false)}
-          allRoleNames={allRoleNames}
-          existingUsers={users}
-          addToast={addToast}
-        />
+        <React.Suspense fallback={null}>
+          <AddUserModal
+            onClose={() => setIsAddOpen(false)}
+            allRoleNames={allRoleNames}
+            existingUsers={users}
+            addToast={addToast}
+          />
+        </React.Suspense>
       )}
       <ToastContainer toasts={toasts} onRemove={removeToast} />
     </div>

@@ -3,7 +3,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Mail, Plus, X, Check } from "lucide-react";
 import { cn } from "@shared/lib";
 import { If } from "@shared/ui";
-import { IncomingLetterSelectModal } from "./IncomingLetterSelectModal";
+import { MountOnOpen } from "./MountOnOpen";
+import { IncomingLetterSelectModal } from "./lazyModals";
 import { useAutoPositionDrawer } from "../lib/useAutoPositionDrawer";
 import { PANEL_TAB_TOP, PANEL_DRAWER_TOP_IN_TOOLBAR } from "../lib/constants";
 
@@ -184,13 +185,15 @@ export const IncomingLettersPanel = ({
       )}
     </AnimatePresence>
 
-      <IncomingLetterSelectModal
-        open={showSelectModal}
-        onClose={() => setShowSelectModal(false)}
-        attachedLetters={attachedLetters}
-        onAddLetter={onAddLetter}
-        docId={docId}
-      />
+      <MountOnOpen open={showSelectModal}>
+        <IncomingLetterSelectModal
+          open={showSelectModal}
+          onClose={() => setShowSelectModal(false)}
+          attachedLetters={attachedLetters}
+          onAddLetter={onAddLetter}
+          docId={docId}
+        />
+      </MountOnOpen>
     </>
   );
 };

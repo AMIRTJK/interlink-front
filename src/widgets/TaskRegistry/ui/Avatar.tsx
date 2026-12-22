@@ -113,6 +113,8 @@ export const Avatar = ({
         <img
           src={photo}
           alt={colleague.name}
+          loading="lazy"
+          decoding="async"
           onLoad={() => setLoaded(true)}
           onError={() => setErr(true)}
           className={`w-full h-full rounded-full object-cover transition-opacity duration-200 ${

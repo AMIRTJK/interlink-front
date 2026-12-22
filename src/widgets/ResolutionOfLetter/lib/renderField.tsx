@@ -98,7 +98,7 @@ export const RenderField: React.FC<IRenderFieldProps> = ({
                     {/* Если никто не выбран - показываем призыв к действию */}
                     <If is={!hasSelection}>
                         <div className="resolution__right-content-action">
-                            <img className="resolution__right-content-action-icon" src={usersIcon} alt="users"/>
+                            <img className="resolution__right-content-action-icon" src={usersIcon} alt=""/>
                             <h3 className="resolution__right-title">Исполнители не назначены</h3>
                             <p className="resolution__right-text">Выберите исполнителей слева</p>
                             <Button 

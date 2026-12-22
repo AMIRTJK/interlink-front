@@ -1,18 +1,21 @@
 import { Send } from "lucide-react";
 
-import { FilePreviewModal } from "@features/Profile";
 import { If } from "@shared/ui";
 
 import {
   CORRESPONDENCE_ATTACHMENT_PREVIEW_NOTICE,
   useAttachmentPreviewFile,
 } from "../../../lib/utils";
-import { ApprovalConfirmModal } from "../../ApprovalConfirmModal";
-import { CancelSignatureModal } from "../../CancelSignatureModal";
 import { ConfirmationModal } from "../../ConfirmationModal";
-import { DeclineReasonModal } from "../../DeclineReasonModal";
-import { RecipientSelectModal } from "../../RecipientSelectModal";
-import { ParagraphSettingsModal } from "../paragraphDialog";
+import { MountOnOpen } from "../../MountOnOpen";
+import {
+  ApprovalConfirmModal,
+  CancelSignatureModal,
+  DeclineReasonModal,
+  FilePreviewModal,
+  ParagraphSettingsModal,
+  RecipientSelectModal,
+} from "../../lazyModals";
 import type { TComposeVm } from "../compose/useCreateInternalCorrespondence";
 
 type TProps = Pick<
@@ -92,12 +95,14 @@ export const ComposeModals = ({
 
   return (
     <>
-      <CancelSignatureModal
-        isOpen={showCancelSignConfirm}
-        onClose={() => setShowCancelSignConfirm(false)}
-        onConfirm={handleConfirmCancelSignature}
-        isLoading={isCancellingSign}
-      />
+      <MountOnOpen open={showCancelSignConfirm}>
+        <CancelSignatureModal
+          isOpen={showCancelSignConfirm}
+          onClose={() => setShowCancelSignConfirm(false)}
+          onConfirm={handleConfirmCancelSignature}
+          isLoading={isCancellingSign}
+        />
+      </MountOnOpen>
 
       <ConfirmationModal
         open={showSendConfirm}
@@ -114,52 +119,68 @@ export const ComposeModals = ({
         onCancel={() => setShowSendConfirm(false)}
       />
 
-      <ParagraphSettingsModal
-        open={paragraphDialogOpen}
-        initial={paragraphInitialFormat}
-        levelDisabled={paragraphLevelDisabled}
-        onApply={applyParagraphFormat}
-        onClose={closeParagraphDialog}
-      />
-
-      <RecipientSelectModal
-        open={showRecipientModal}
-        onClose={() => setShowRecipientModal(false)}
-        availableUsers={availableUsers}
-        initialTo={to}
-        initialCc={cc}
-        isLoading={loadingUsers}
-        onSearchChange={(val) => setSearchParams({ query: val })}
-        onSave={(nextTo, nextCc) => {
-          setTo(nextTo);
-          setCc(nextCc);
-          if (nextCc.length > 0) {
-            setShowCcField(true);
-          }
-          setShowRecipientModal(false);
-        }}
-      />
-      <If is={!!previewAttachment}>
-        <FilePreviewModal
-          file={previewFile}
-          onClose={() => setPreviewAttachment(null)}
-          unavailableNotice={CORRESPONDENCE_ATTACHMENT_PREVIEW_NOTICE}
+      <MountOnOpen open={paragraphDialogOpen}>
+        <ParagraphSettingsModal
+          open={paragraphDialogOpen}
+          initial={paragraphInitialFormat}
+          levelDisabled={paragraphLevelDisabled}
+          onApply={applyParagraphFormat}
+          onClose={closeParagraphDialog}
         />
+      </MountOnOpen>
+
+      <MountOnOpen open={showRecipientModal}>
+        <RecipientSelectModal
+          open={showRecipientModal}
+          onClose={() => setShowRecipientModal(false)}
+          availableUsers={availableUsers}
+          initialTo={to}
+          initialCc={cc}
+          isLoading={loadingUsers}
+          // Прежний объект при том же запросе: новый перерисовал бы редактор,
+          // а он — таймер поиска в окне, и так по кругу каждые 300 мс.
+          onSearchChange={(val) =>
+            setSearchParams((prev) =>
+              prev.query === val ? prev : { query: val },
+            )
+          }
+          onSave={(nextTo, nextCc) => {
+            setTo(nextTo);
+            setCc(nextCc);
+            if (nextCc.length > 0) {
+              setShowCcField(true);
+            }
+            setShowRecipientModal(false);
+          }}
+        />
+      </MountOnOpen>
+      <If is={!!previewAttachment}>
+        <MountOnOpen open>
+          <FilePreviewModal
+            file={previewFile}
+            onClose={() => setPreviewAttachment(null)}
+            unavailableNotice={CORRESPONDENCE_ATTACHMENT_PREVIEW_NOTICE}
+          />
+        </MountOnOpen>
       </If>
-      <DeclineReasonModal
-        isOpen={showDeclineModal}
-        onClose={() => setShowDeclineModal(false)}
-        onConfirm={handleConfirmDecline}
-        isLoading={isDeclining}
-      />
-      <ApprovalConfirmModal
-        isOpen={Boolean(pendingApprovalVersion)}
-        onClose={() => setPendingApprovalVersion(null)}
-        onConfirm={handleConfirmApproval}
-        isLoading={approvingVersionId !== null}
-        versionNumber={pendingApprovalVersion?.versionNumber}
-        approvalVersionWarning={pendingApprovalVersionWarning}
-      />
+      <MountOnOpen open={showDeclineModal}>
+        <DeclineReasonModal
+          isOpen={showDeclineModal}
+          onClose={() => setShowDeclineModal(false)}
+          onConfirm={handleConfirmDecline}
+          isLoading={isDeclining}
+        />
+      </MountOnOpen>
+      <MountOnOpen open={Boolean(pendingApprovalVersion)}>
+        <ApprovalConfirmModal
+          isOpen={Boolean(pendingApprovalVersion)}
+          onClose={() => setPendingApprovalVersion(null)}
+          onConfirm={handleConfirmApproval}
+          isLoading={approvingVersionId !== null}
+          versionNumber={pendingApprovalVersion?.versionNumber}
+          approvalVersionWarning={pendingApprovalVersionWarning}
+        />
+      </MountOnOpen>
     </>
   );
 };

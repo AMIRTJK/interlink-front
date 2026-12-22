@@ -4,6 +4,7 @@ import {
 	mapWeatherCode,
 	WEATHER_PAST_DAYS,
 	WEATHER_FORECAST_DAYS,
+	WEATHER_REQUEST_TIMEOUT_MS,
 	type IDayWeatherInfo,
 	type IWeatherState,
 } from "./weatherModel";
@@ -18,6 +19,7 @@ export {
 	mapWeatherCode,
 	WEATHER_PAST_DAYS,
 	WEATHER_FORECAST_DAYS,
+	WEATHER_REQUEST_TIMEOUT_MS,
 	type IDayWeatherInfo,
 	type IWeatherState,
 } from "./weatherModel";
@@ -54,7 +56,7 @@ const executeWeatherFetch = async (
 ): Promise<IWeatherState> => {
 	try {
 		const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&past_days=${WEATHER_PAST_DAYS}&forecast_days=${WEATHER_FORECAST_DAYS}`;
-		const res = await fetch(url);
+		const res = await fetch(url, { signal: AbortSignal.timeout(WEATHER_REQUEST_TIMEOUT_MS) });
 		if (!res.ok) throw new Error("Weather request failed");
 		const json = await res.json();
 

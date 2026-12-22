@@ -9,12 +9,10 @@ import { EventBlock } from "./EventBlock";
 
 interface IProps {
   day: Dayjs;
-  dateStr: string;
   tasks: Task[];
   maxLanes: number;
   /** Текущее время, если это сегодняшняя колонка. */
   now: Dayjs | null;
-  onHover: (dateStr: string | null) => void;
   onDayClick: (date: Dayjs, selectedHour?: number) => void;
   onEventClick: (task: Task) => void;
 }
@@ -32,7 +30,7 @@ const getItemStyle = ({ start, end, lane, lanes }: ILayoutItem<Task>): CSSProper
 });
 
 export const DayColumn = memo(
-  ({ day, dateStr, tasks, maxLanes, now, onHover, onDayClick, onEventClick }: IProps) => {
+  ({ day, tasks, maxLanes, now, onDayClick, onEventClick }: IProps) => {
     const items = useMemo(
       () => layoutDay(tasks, { maxLanes, minDuration: MIN_EVENT_DURATION_MIN }),
       [tasks, maxLanes],
@@ -44,12 +42,7 @@ export const DayColumn = memo(
     };
 
     return (
-      <div
-        className="time-grid__column"
-        onClick={handleClick}
-        onMouseEnter={() => onHover(dateStr)}
-        onMouseLeave={() => onHover(null)}
-      >
+      <div className="time-grid__column" onClick={handleClick}>
         {items.map((item) => (
           <div
             key={`${item.kind}-${item.events[0].id}`}

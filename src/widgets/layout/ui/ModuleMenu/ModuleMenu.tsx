@@ -1,12 +1,16 @@
-import { Menu } from "antd";
+import { lazy, Suspense } from "react";
 import { AppRoutes } from "@shared/config/AppRoutes";
-import { IosVariant } from "./IosVariant";
 import { IProps } from "./moduleMenuModel";
 import { ModuleMenuHeader } from "./ModuleMenuHeader";
 import { ModuleSubMenuBar } from "./ModuleSubMenuBar";
-import { ModuleCustomMenu } from "./ModuleCustomMenu";
 import { useModuleMenuState } from "./useModuleMenuState";
 import "./style.css";
+
+const ModuleTopLevelMenu = lazy(() =>
+  import("./ModuleTopLevelMenu").then((m) => ({
+    default: m.ModuleTopLevelMenu,
+  })),
+);
 
 export const ModuleMenu = ({
   variant,
@@ -45,31 +49,17 @@ export const ModuleMenu = ({
 
   return (
     <div className={`menu-container ${variant}-mode ui-glass ui-glass--forced`}>
-      {hideTopLevel ? null : variant === "horizontal" || variant === "full" ? (
-        <Menu
-          onClick={(e) => handleNavigate(e.key)}
-          selectedKeys={[activeKey]}
-          mode="horizontal"
-          items={menuItems}
-          theme="light"
-          disabledOverflow
-          className="flex-wrap p-2 border-b-0! full-style"
-        />
-      ) : variant === "ios" ? (
-        <IosVariant
-          items={menuItems}
-          activeKey={activeKey}
-          handleNavigate={handleNavigate}
-          subItems={subItems}
-          pathname={pathname}
-        />
-      ) : (
-        <ModuleCustomMenu
-          variant={variant}
-          menuItems={menuItems}
-          activeKey={activeKey}
-          onNavigate={handleNavigate}
-        />
+      {hideTopLevel ? null : (
+        <Suspense fallback={null}>
+          <ModuleTopLevelMenu
+            variant={variant}
+            menuItems={menuItems}
+            activeKey={activeKey}
+            subItems={subItems}
+            pathname={pathname}
+            onNavigate={handleNavigate}
+          />
+        </Suspense>
       )}
 
       <ModuleSubMenuBar

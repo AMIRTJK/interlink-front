@@ -63,7 +63,9 @@ export const ChatListRow = ({
       <div className="relative flex-shrink-0">
         <img
           src={contact.avatar}
-          alt={contact.name}
+          alt=""
+          loading="lazy"
+          decoding="async"
           onError={(e) => {
             (e.currentTarget as HTMLImageElement).src =
               buildInitialsAvatar(contact.name);

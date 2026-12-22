@@ -1,5 +1,9 @@
 import * as React from "react";
-import { useGetQuery, useMutationQuery } from "@shared/lib";
+import {
+  useDebouncedCallback,
+  useGetQuery,
+  useMutationQuery,
+} from "@shared/lib";
 import { ApiRoutes, _axios } from "@shared/api";
 import type { IAdminUser } from "@entities/hr";
 import type { ExtUser } from "../../model";
@@ -14,6 +18,8 @@ import {
   emptyFormData,
   buildFormDataFromExtUser,
 } from "./addUserModalModel";
+
+const SEARCH_DEBOUNCE_MS = 300;
 
 interface IUseAddUserModalStateProps {
   onClose: () => void;
@@ -38,7 +44,15 @@ export function useAddUserModalState({
   );
   const [isAutofilled, setIsAutofilled] = React.useState(false);
   const [showFields, setShowFields] = React.useState(false);
-  const [existingSearch, setExistingSearch] = React.useState("");
+  const [existingSearch, setExistingSearchInput] = React.useState("");
+  const [existingSearchParam, setExistingSearchParam] = React.useState("");
+  const applyExistingSearch = useDebouncedCallback((value: unknown) => {
+    setExistingSearchParam(String(value ?? ""));
+  }, SEARCH_DEBOUNCE_MS);
+  const setExistingSearch = (value: string) => {
+    setExistingSearchInput(value);
+    applyExistingSearch(value);
+  };
   const [existingDropdownOpen, setExistingDropdownOpen] = React.useState(false);
   const existingDropRef = React.useRef<HTMLDivElement>(null);
   const [newFio, setNewFio] = React.useState("");
@@ -54,7 +68,7 @@ export function useAddUserModalState({
   const { data: searchData } = useGetQuery({
     url: ApiRoutes.GET_USERS,
     useToken: true,
-    params: { search: existingSearch, per_page: "8" },
+    params: { search: existingSearchParam, per_page: "8" },
     options: {
       enabled: employeeTab === "existing" && existingDropdownOpen,
       keepPreviousData: true,

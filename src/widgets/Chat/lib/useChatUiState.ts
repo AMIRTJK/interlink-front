@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useIsDarkMode } from "@shared/lib";
 import type {
   EmojiCategory,
@@ -12,6 +12,7 @@ import type {
 import { EMOJI_CATEGORIES_KEYS, EMOJI_CATEGORY_EMOJIS } from "../model";
 import { Lang, TRANSLATIONS } from "./translations";
 import { formatFileSize } from "./chatFormat";
+import { createValueStore } from "./valueStore";
 
 // Состояние интерфейса чата: язык, раскладка, открытые панели, выбор файлов.
 // Ничего не знает о бэкенде — данные живут в api/ и приходят в компонент рядом.
@@ -49,7 +50,9 @@ export const useChatUiState = (
     [t],
   );
 
-  const [input, setInput] = useState("");
+  const [draftStore] = useState(() => createValueStore<string>(""));
+  const [hoveredMessageStore] = useState(() => createValueStore<string | null>(null));
+  const [activeActionStore] = useState(() => createValueStore<string | null>(null));
   const [searchQuery, setSearchQuery] = useState("");
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [showSchedulePicker, setShowSchedulePicker] = useState(false);
@@ -64,12 +67,10 @@ export const useChatUiState = (
   const [isRecording, setIsRecording] = useState(false);
   const [replyingTo, setReplyingTo] = useState<ReplyPreview | null>(null);
   const [forwardingMsg, setForwardingMsg] = useState<Message | null>(null);
-  const [activeActionMsgId, setActiveActionMsgId] = useState<string | null>(null);
   const [openThreadMsgId, setOpenThreadMsgId] = useState<string | null>(null);
   const [viewingStory, setViewingStory] = useState<Contact | null>(null);
   const [deletingMsgId, setDeletingMsgId] = useState<string | null>(null);
   const [showDeleteConversation, setShowDeleteConversation] = useState(false);
-  const [hoveredMessageId, setHoveredMessageId] = useState<string | null>(null);
   const [pendingFiles, setPendingFiles] = useState<PendingFile[]>([]);
   const [targetHighlightedMessageId, setTargetHighlightedMessageId] = useState<string | null>(null);
   const [returnToMessageId, setReturnToMessageId] = useState<string | null>(null);
@@ -136,12 +137,14 @@ export const useChatUiState = (
     });
   };
 
-  const handleEmojiSelect = (emoji: string) => setInput((prev) => prev + emoji);
+  const handleEmojiSelect = (emoji: string) =>
+    draftStore.set((prev) => prev + emoji);
 
   /** Ссылки на узлы сообщений: нужны для перехода к закреплённому и к совпадению поиска. */
-  const setMessageRef = (id: string, el: HTMLDivElement | null) => {
-    messageRefs.current[id] = el;
-  };
+  const setMessageRef = useCallback((id: string, el: HTMLDivElement | null) => {
+    if (el) messageRefs.current[id] = el;
+    else delete messageRefs.current[id];
+  }, []);
 
   const handleMsgSearchChange = (value: string) => {
     setMsgSearchQuery(value);
@@ -159,8 +162,8 @@ export const useChatUiState = (
     t,
     EMOJI_CATEGORIES_LOCALIZED,
     SCHEDULE_OPTIONS_LOCALIZED,
-    input,
-    setInput,
+    draftStore,
+    setInput: draftStore.set,
     searchQuery,
     setSearchQuery,
     showEmojiPicker,
@@ -189,8 +192,7 @@ export const useChatUiState = (
     setReplyingTo,
     forwardingMsg,
     setForwardingMsg,
-    activeActionMsgId,
-    setActiveActionMsgId,
+    activeActionStore,
     openThreadMsgId,
     setOpenThreadMsgId,
     viewingStory,
@@ -199,8 +201,7 @@ export const useChatUiState = (
     setDeletingMsgId,
     showDeleteConversation,
     setShowDeleteConversation,
-    hoveredMessageId,
-    setHoveredMessageId,
+    hoveredMessageStore,
     pendingFiles,
     addFiles,
     handleFileChange,

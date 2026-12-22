@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useRef } from "react";
 import {
   useMarkNotificationRead,
   useNotificationCounters,
@@ -34,7 +34,22 @@ const PERSONAL_TASK_TYPES = new Set<string>([
 export const useFileShareNotifications = () => {
   const { counters } = useNotificationCounters();
   const { notifications } = useNotifications(counters.unread > 0);
-  const { mutate: markOneRead } = useMarkNotificationRead();
+  const { mutateAsync: markOneRead } = useMarkNotificationRead();
+  // Каждый ответ обновляет список, и вкладка зовёт отметку снова с ещё не
+  // подтверждёнными id. Без учёта отправленных N уведомлений дают ~N² запросов.
+  const requestedIdsRef = useRef(new Set<number>());
+
+  const markManyRead = useCallback(
+    (ids: number[]) => {
+      for (const id of ids) {
+        if (requestedIdsRef.current.has(id)) continue;
+        requestedIdsRef.current.add(id);
+        // Неудачную отметку можно повторить; об ошибке сообщает useMutationQuery.
+        markOneRead({ id }).catch(() => requestedIdsRef.current.delete(id));
+      }
+    },
+    [markOneRead],
+  );
 
   const unreadFileIds = useMemo(
     () =>
@@ -67,16 +82,16 @@ export const useFileShareNotifications = () => {
   );
 
   const markAsRead = useCallback(() => {
-    unreadFileIds.forEach((id) => markOneRead({ id }));
-  }, [unreadFileIds, markOneRead]);
+    markManyRead(unreadFileIds);
+  }, [unreadFileIds, markManyRead]);
 
   const markCalendarAsRead = useCallback(() => {
-    unreadCalendarIds.forEach((id) => markOneRead({ id }));
-  }, [unreadCalendarIds, markOneRead]);
+    markManyRead(unreadCalendarIds);
+  }, [unreadCalendarIds, markManyRead]);
 
   const markTasksAsRead = useCallback(() => {
-    unreadTaskIds.forEach((id) => markOneRead({ id }));
-  }, [unreadTaskIds, markOneRead]);
+    markManyRead(unreadTaskIds);
+  }, [unreadTaskIds, markManyRead]);
 
   return {
     unreadCount: unreadFileIds.length,

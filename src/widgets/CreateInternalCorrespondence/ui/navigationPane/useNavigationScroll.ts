@@ -86,9 +86,22 @@ export const useNavigationScroll = ({
       });
       setActiveHeading(active);
     };
-    update();
-    scroller.addEventListener("scroll", update, { passive: true });
-    return () => scroller.removeEventListener("scroll", update);
+    // Замеры — раз за кадр: и прокрутка, и набор текста вызывают их чаще, а
+    // чтение раскладки сразу после правки заставляет браузер считать её заново.
+    let raf = 0;
+    const scheduleUpdate = () => {
+      if (raf) return;
+      raf = window.requestAnimationFrame(() => {
+        raf = 0;
+        update();
+      });
+    };
+    scheduleUpdate();
+    scroller.addEventListener("scroll", scheduleUpdate, { passive: true });
+    return () => {
+      window.cancelAnimationFrame(raf);
+      scroller.removeEventListener("scroll", scheduleUpdate);
+    };
   }, [scrollerRef, canvasRef, headerRef, editorRef, pageCount, pageStride, editorContent]);
 
   return { activeHeading, currentPage, scrollToViewportTop, goToHeading, goToPage };

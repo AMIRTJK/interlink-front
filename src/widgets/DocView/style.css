@@ -48,7 +48,7 @@
 }
 
 .face.front {
-  background-image: url("../../assets/images/cover.png");
+  background-image: url("../../assets/images/cover.webp");
   background-size: cover;
   background-color: #0037af;
   z-index: 2;
@@ -88,7 +88,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background-image: url("../../assets/images/cover.png");
+  background-image: url("../../assets/images/cover.webp");
   background-size: cover;
 
   backface-visibility: hidden;

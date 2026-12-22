@@ -26,7 +26,7 @@ export function DeleteRoleModal({
     method: "DELETE",
     messages: {
       suppressSuccessToast: true,
-      invalidate: [ApiRoutes.GET_ROLES],
+      invalidate: [ApiRoutes.GET_ROLES, ApiRoutes.GET_USERS],
     },
   });
 

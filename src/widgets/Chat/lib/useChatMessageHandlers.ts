@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import type { Contact, Message } from "../model";
 import { toChatId } from "./useChatComposer";
 import type { useChatData } from "./useChatData";
@@ -28,20 +28,37 @@ export const useChatMessageHandlers = (
     deleteConversation,
     updateSettings,
   } = data;
+  const {
+    hoveredMessageStore,
+    setShowPinnedBanner,
+    deletingMsgId,
+    setDeletingMsgId,
+    forwardingMsg,
+    setForwardingMsg,
+    setShowDeleteConversation,
+    setShowContactDrawer,
+  } = ui;
+
+  // Лента нужна обработчикам только в момент клика. Через ref они не меняются с
+  // каждым новым сообщением, и мемоизированные пузыри не перерисовываются.
+  const messagesRef = useRef(messages);
+  useEffect(() => {
+    messagesRef.current = messages;
+  }, [messages]);
 
   const handleReaction = useCallback(
     (msgId: string, emoji: string) => {
       const messageId = toChatId(msgId);
       if (!messageId) return;
 
-      const reaction = messages
+      const reaction = messagesRef.current
         .find((message) => message.id === msgId)
         ?.reactions?.find((item) => item.emoji === emoji);
 
       toggleReaction(messageId, emoji, Boolean(reaction?.reactedByMe));
-      ui.setHoveredMessageId(null);
+      hoveredMessageStore.set(null);
     },
-    [messages, toggleReaction, ui],
+    [toggleReaction, hoveredMessageStore],
   );
 
   const handlePinMessage = useCallback(
@@ -50,41 +67,46 @@ export const useChatMessageHandlers = (
       if (!messageId) return;
 
       const isPinned = Boolean(
-        messages.find((message) => message.id === msgId)?.pinned,
+        messagesRef.current.find((message) => message.id === msgId)?.pinned,
       );
       togglePin(messageId, isPinned);
-      ui.setShowPinnedBanner(true);
+      setShowPinnedBanner(true);
     },
-    [messages, togglePin, ui],
+    [togglePin, setShowPinnedBanner],
   );
 
   const handleDelete = useCallback(
     (scope: "me" | "everyone") => {
-      const messageId = toChatId(ui.deletingMsgId);
-      ui.setDeletingMsgId(null);
+      const messageId = toChatId(deletingMsgId);
+      setDeletingMsgId(null);
       if (!messageId) return;
       deleteMessage({ messageId, scope });
     },
-    [ui, deleteMessage],
+    [deletingMsgId, setDeletingMsgId, deleteMessage],
   );
 
   const handleForwardSend = useCallback(
     (targetContactId: string) => {
-      const messageId = toChatId(ui.forwardingMsg?.id);
+      const messageId = toChatId(forwardingMsg?.id);
       const conversationId = toChatId(targetContactId);
-      ui.setForwardingMsg(null);
+      setForwardingMsg(null);
       if (!messageId || !conversationId) return;
       forwardMessage({ messageId, conversationIds: [conversationId] });
     },
-    [ui, forwardMessage],
+    [forwardingMsg, setForwardingMsg, forwardMessage],
   );
 
   const handleDeleteConversation = useCallback(() => {
-    ui.setShowDeleteConversation(false);
-    ui.setShowContactDrawer(false);
+    setShowDeleteConversation(false);
+    setShowContactDrawer(false);
     if (!activeConversationId) return;
     deleteConversation({ conversationId: activeConversationId });
-  }, [ui, activeConversationId, deleteConversation]);
+  }, [
+    setShowDeleteConversation,
+    setShowContactDrawer,
+    activeConversationId,
+    deleteConversation,
+  ]);
 
   const handleToggleStar = useCallback(() => {
     if (!activeConversationId) return;
