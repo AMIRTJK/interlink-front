@@ -53,8 +53,7 @@ export const startSnowfall = (canvas: HTMLCanvasElement, getColor: () => string)
     ctx.clearRect(0, 0, width, height);
     ctx.fillStyle = getColor();
 
-    for (let i = 0; i < flakes.length; i++) {
-      const flake = flakes[i];
+    flakes.forEach((flake, i) => {
       flake.phase += 0.01;
       flake.y += flake.speed;
       flake.x += Math.sin(flake.phase) * flake.drift;
@@ -67,7 +66,7 @@ export const startSnowfall = (canvas: HTMLCanvasElement, getColor: () => string)
       ctx.beginPath();
       ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
       ctx.fill();
-    }
+    });
 
     ctx.globalAlpha = 1;
     frameId = requestAnimationFrame(draw);

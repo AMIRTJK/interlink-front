@@ -48,8 +48,10 @@ export const VersionsPanel = ({
             whileHover={{ scale: 1.02 }}
             transition={{ type: "spring", stiffness: 300, damping: 24 }}
             className={cn(
-              "bg-white border border-slate-200 border-r-0 rounded-l-xl shadow-md px-2 py-3 h-[160px] cursor-pointer flex flex-col items-center gap-1.5 select-none transition-all duration-200 dark:bg-th-raised dark:border-th-high",
-              !isOpen && "hover:bg-slate-50 dark:hover:bg-th-high",
+              "border border-slate-200 border-r-0 rounded-l-xl shadow-md px-2 py-3 h-[160px] cursor-pointer flex flex-col items-center gap-1.5 select-none transition-all duration-200 dark:border-th-high",
+              isOpen
+                ? "bg-slate-50 dark:bg-th-base"
+                : "bg-white hover:bg-slate-50 dark:bg-th-raised dark:hover:bg-th-high",
             )}
             aria-label="История версий"
           >

@@ -1,9 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, Check } from 'lucide-react';
 import { ApiRoutes } from '@shared/api';
-import { useDebouncedCallback, useGetQuery } from '@shared/lib';
-import type { IAdminUser, IOrganizationShort, TListResponse } from '@entities/hr';
-import { IOrderFormPayload, IOrderRecord } from '../model';
+import { toast, useDebouncedCallback, useGetQuery } from '@shared/lib';
+import type { IAdminUser, ICreateOrderDTO, IOrganizationShort, TListResponse } from '@entities/hr';
+import { IOrderRecord } from '../model';
+import { buildOrderPayload } from '../orderPayload';
 import { useOrderForm } from './useOrderForm';
 import { renderOrderFields } from './renderOrderFields';
 import { mapOrderUsers } from './renderOrderFields/orderFieldsModel';
@@ -13,7 +14,7 @@ export interface IOrderFormProps {
   orderCounter: number;
   title?: string;
   onClose: () => void;
-  onSave: (payload: IOrderFormPayload) => void;
+  onSave: (payload: ICreateOrderDTO, files: File[]) => void;
 }
 
 export const OrderForm = ({
@@ -111,27 +112,27 @@ export const OrderForm = ({
   }, [orgsData]);
 
   const handleSave = () => {
-    const finalNum = state.orderNum.trim() || state.orderNumber;
-    
-    let newStatus = state.orderStatus;
-    if (state.ministerSigned && state.orderStatus === 'draft') {
-      newStatus = 'signed';
+    const { payload, error } = buildOrderPayload({
+      organizationId: state.organizationId,
+      employeeId: state.employeeId,
+      executorId: state.executorId,
+      type: state.orderType,
+      number: state.orderNum.trim() || state.orderNumber,
+      date: state.orderDate,
+      basis: state.additionalBasis,
+      points: state.orderPoints.map((p) => p.value),
+      ministerName: state.ministerName,
+      ministerSigned: state.ministerSigned,
+      executorSigned: initialRecord?.executorSigned ?? false,
+      status: state.orderStatus,
+    });
+
+    if (error !== null) {
+      toast.error(`Проверьте форму: ${error}`);
+      return;
     }
 
-    onSave({
-      organization_id: state.organizationId,
-      employee_id: state.employeeId,
-      executor_id: state.executorId,
-      type: state.orderType,
-      number: finalNum,
-      order_date: state.orderDate,
-      basis: state.additionalBasis,
-      points: state.orderPoints.map((p) => p.value).filter((v) => v.trim() !== ''),
-      minister_name: state.ministerName,
-      minister_signed: state.ministerSigned,
-      executor_signed: initialRecord?.executorSigned ?? false,
-      status: newStatus,
-    });
+    onSave(payload, state.attachments.map((a) => a.file));
   };
 
   return (

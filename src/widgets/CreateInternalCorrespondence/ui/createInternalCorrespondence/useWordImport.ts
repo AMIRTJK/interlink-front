@@ -136,7 +136,8 @@ export const useWordImport = ({
   const handleEditorDrop = useCallback(
     (e: React.DragEvent<HTMLDivElement>) => {
       const files = Array.from(e.dataTransfer?.files || []);
-      if (!files.length) return; // перетаскивание текста — не мешаем
+      const [firstFile] = files;
+      if (!firstFile) return; // перетаскивание текста — не мешаем
       // Любой файл перехватываем, чтобы браузер не открыл/не вставил его сам.
       e.preventDefault();
       e.stopPropagation();
@@ -147,7 +148,7 @@ export const useWordImport = ({
       if (validFile) {
         importWordFile(validFile);
       } else {
-        const firstCheck = validateFile(files[0], WORD_IMPORT_VALIDATION);
+        const firstCheck = validateFile(firstFile, WORD_IMPORT_VALIDATION);
         toast.error(
           firstCheck.ok
             ? "Поддерживаются только файлы Word (.docx)."

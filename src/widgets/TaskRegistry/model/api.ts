@@ -42,7 +42,7 @@ const AVATAR_COLORS = [
   "bg-cyan-500",
   "bg-orange-500",
   "bg-pink-500",
-];
+] as const;
 
 /** Детерминированный цвет аватара по id — чтобы не «прыгал» между рендерами. */
 export const colorFromId = (id: string | number): string => {
@@ -51,7 +51,7 @@ export const colorFromId = (id: string | number): string => {
   for (let i = 0; i < str.length; i += 1) {
     hash = (hash * 31 + str.charCodeAt(i)) >>> 0;
   }
-  return AVATAR_COLORS[hash % AVATAR_COLORS.length];
+  return AVATAR_COLORS[hash % AVATAR_COLORS.length] ?? AVATAR_COLORS[0];
 };
 
 /** Форматирование размера файла: принимает байты (number) или готовую строку. */

@@ -2,17 +2,14 @@ import React from 'react';
 import { X, Search } from 'lucide-react';
 import { Select, DatePicker } from 'antd';
 import dayjs from 'dayjs';
-import { ORDER_TYPES } from '../model';
-
-export type TMinisterFilter = 'all' | 'signed' | 'unsigned';
+import { ORDER_TYPES, type TMinisterFilter } from '../model';
 
 export interface IOrderFiltersProps {
   selectedTypes: string[];
   onTypesChange: (types: string[]) => void;
   dateFrom: string;
   dateTo: string;
-  onDateFrom: (v: string) => void;
-  onDateTo: (v: string) => void;
+  onPeriodChange: (dateFrom: string, dateTo: string) => void;
   executorQuery: string;
   onExecutorQuery: (v: string) => void;
   ministerFilter: TMinisterFilter;
@@ -35,8 +32,7 @@ export const OrderFilters = ({
   onTypesChange,
   dateFrom,
   dateTo,
-  onDateFrom,
-  onDateTo,
+  onPeriodChange,
   executorQuery,
   onExecutorQuery,
   ministerFilter,
@@ -65,10 +61,9 @@ export const OrderFilters = ({
           <p className={labelCls}>Период</p>
           <DatePicker.RangePicker
             value={[dateFrom ? dayjs(dateFrom) : null, dateTo ? dayjs(dateTo) : null]}
-            onChange={(_dates, dateStrings) => {
-              onDateFrom(dateStrings[0] || '');
-              onDateTo(dateStrings[1] || '');
-            }}
+            onChange={(_dates, dateStrings) =>
+              onPeriodChange(dateStrings?.[0] || '', dateStrings?.[1] || '')
+            }
             style={{ width: '100%', height: 34 }}
           />
         </div>

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Modal, Avatar } from "antd";
 import { XCircle } from "lucide-react";
+import { getInitials } from "@shared/lib";
 import { If, Tooltip } from "@shared/ui";
 import {
   REJECTION_TYPE_LABELS,
@@ -8,13 +9,8 @@ import {
   type TRejectionType,
 } from "../model";
 
-const initialsOf = (name?: string) => {
-  if (!name) return "?";
-  const parts = name.trim().split(/\s+/);
-  return (
-    parts.length >= 2 ? parts[0][0] + parts[1][0] : parts[0].slice(0, 2)
-  ).toUpperCase();
-};
+const initialsOf = (name?: string) =>
+  getInitials(name, { fallback: "?", singleWordLetters: 2 });
 
 const typeLabelOf = (type?: TRejectionType) =>
   type ? REJECTION_TYPE_LABELS[type] : "Отклонение";

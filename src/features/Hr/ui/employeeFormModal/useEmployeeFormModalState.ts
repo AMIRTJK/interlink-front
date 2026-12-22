@@ -179,9 +179,9 @@ export function useEmployeeFormModalState({
     e.preventDefault();
     const errs = validateEmployee(values, isEdit);
     setErrors(errs);
-    const errKeys = Object.keys(errs);
-    if (errKeys.length > 0) {
-      toast.error(`Проверьте форму: ${errs[errKeys[0]]}`);
+    const [firstErrorField] = Object.keys(errs);
+    if (firstErrorField !== undefined) {
+      toast.error(`Проверьте форму: ${errs[firstErrorField]}`);
       if (scrollTimerRef.current) clearTimeout(scrollTimerRef.current);
       scrollTimerRef.current = setTimeout(() => {
         const errorEl = document.querySelector(".hr-create-form .text-red-500");

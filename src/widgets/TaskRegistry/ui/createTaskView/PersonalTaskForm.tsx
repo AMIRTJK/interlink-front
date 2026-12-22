@@ -119,7 +119,7 @@ export function PersonalTaskForm({
               className={cn(
                 "w-full px-5 py-3.5 bg-gradient-to-br from-white/95 to-[#d9e0f2]/40 dark:bg-none dark:bg-th-raised/60 dark:border-th-high/60 border border-white/90 rounded-2xl outline-none transition-colors text-xs font-semibold text-[#1e2548] dark:text-slate-100 placeholder:text-[#9aa2c8] focus:bg-white dark:focus:bg-th-raised focus:border-th-accent-600/40 focus:ring-2 focus:ring-th-accent-600/15 shadow-[0_4px_16px_rgb(var(--th-accent-rgb)/0.06)]",
                 titleError
-                  ? "ring-1 ring-red-200"
+                  ? "border-red-400 dark:border-red-500/70 ring-1 ring-red-400 dark:ring-red-500/70 focus:border-red-400 focus:ring-red-400/30"
                   : "",
               )}
               placeholder="Напр: Оптимизация процесса деплоя"

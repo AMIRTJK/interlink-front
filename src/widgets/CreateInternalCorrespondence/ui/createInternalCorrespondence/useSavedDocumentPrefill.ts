@@ -114,9 +114,11 @@ export const useSavedDocumentPrefill = ({
 
       if (item.signatures && hasSignatures(item.signatures)) {
         const s = pickActiveSignature(item.signatures);
-        setFinalSigner(finalSignerFromSignature(s, s.user));
-        if (s.status === "signed") {
-          setStampVisible(false);
+        if (s.user) {
+          setFinalSigner(finalSignerFromSignature(s, s.user));
+          if (s.status === "signed") {
+            setStampVisible(false);
+          }
         }
       } else if (item.creator) {
         setFinalSigner(finalSignerFromCreator(item.creator));

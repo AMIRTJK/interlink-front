@@ -75,7 +75,8 @@ export const useChatData = ({
   // Восстанавливаем последний открытый чат, либо открываем первый из списка.
   // Если сохранённый чат больше не существует, переключаемся на первую доступную беседу.
   useEffect(() => {
-    if (!conversations.length) return;
+    const [firstConversation] = conversations;
+    if (!firstConversation) return;
     if (activeConversationId) {
       const exists = conversations.some((c) => c.id === activeConversationId);
       if (exists) return;
@@ -84,7 +85,7 @@ export const useChatData = ({
     const savedExists = savedId
       ? conversations.some((c) => c.id === savedId)
       : false;
-    setActiveConversationId(savedExists ? savedId : conversations[0].id);
+    setActiveConversationId(savedExists ? savedId : firstConversation.id);
   }, [activeConversationId, conversations, setActiveConversationId]);
 
   const counters = useChatCounters(isEnabled);

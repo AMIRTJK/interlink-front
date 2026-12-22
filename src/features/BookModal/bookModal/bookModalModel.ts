@@ -12,7 +12,7 @@ export interface FileItem {
   iconSrc: string;
 }
 
-export const FILES: FileItem[] = [
+export const FILES: [FileItem, ...FileItem[]] = [
   {
     type: "pdf",
     name: "Документ.pdf",

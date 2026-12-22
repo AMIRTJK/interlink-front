@@ -14,17 +14,19 @@ export type TaskDisplayMode = "table" | "board";
 
 export const TASKS_DISPLAY_MODE_STORAGE_KEY = "tasks_display_mode";
 
-export type TaskProgressFilter =
-  | ""
-  | "all"
-  | "0"
-  | "25"
-  | "50"
-  | "75"
-  | "100"
-  | "in_progress"
-  | "done"
-  | "not_started";
+export const TASK_PROGRESS_FILTERS = [
+  "",
+  "all",
+  "0",
+  "25",
+  "50",
+  "75",
+  "100",
+  "in_progress",
+  "done",
+  "not_started",
+] as const;
+export type TaskProgressFilter = (typeof TASK_PROGRESS_FILTERS)[number];
 
 export interface TaskFilters {
   search: string;

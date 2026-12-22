@@ -1,4 +1,5 @@
 import { SCENE_BASE } from "../model";
+import type { TLevelPath } from "./mix";
 
 export const SOUND_BASE = `${SCENE_BASE}sound/`;
 
@@ -14,7 +15,7 @@ interface ILayer {
   file: string;
   length: number;
   /** Громкость по ходу цикла: [секунда, уровень], между точками прямая. */
-  path: [number, number][];
+  path: TLevelPath;
 }
 
 /**

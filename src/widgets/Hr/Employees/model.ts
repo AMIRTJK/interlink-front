@@ -119,6 +119,13 @@ export interface IEmployeesFilters {
   salaryMax: string;
 }
 
+export const EMPTY_EMPLOYEES_FILTERS: IEmployeesFilters = {
+  status: "all",
+  department: "all",
+  salaryMin: "",
+  salaryMax: "",
+};
+
 export const formatLoginForCopy = (login?: string | null): string => {
   if (!login) return "";
   return login.replace(/^\+?992\s*-?\s*/, "").trim();

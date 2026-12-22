@@ -144,9 +144,9 @@ const readLineSpacing = (
 ): Pick<IParagraphFormat, "lineMode" | "lineValue"> => {
   const raw = (block.style.lineHeight || "").trim();
   const atLeast = /^max\(\s*[\d.]+em\s*,\s*([\d.]+)pt\s*\)$/i.exec(raw);
-  if (atLeast) return { lineMode: "atLeast", lineValue: round(+atLeast[1], 2) };
+  if (atLeast?.[1]) return { lineMode: "atLeast", lineValue: round(+atLeast[1], 2) };
   const exactly = /^([\d.]+)pt$/i.exec(raw);
-  if (exactly) return { lineMode: "exactly", lineValue: round(+exactly[1], 2) };
+  if (exactly?.[1]) return { lineMode: "exactly", lineValue: round(+exactly[1], 2) };
 
   const fontSize = pxOf(cs.fontSize) || 14;
   const lineHeight =

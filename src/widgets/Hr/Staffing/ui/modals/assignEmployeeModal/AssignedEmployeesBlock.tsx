@@ -8,6 +8,7 @@ import { IAssignModalTheme } from './assignEmployeeModalModel';
 interface IProps {
   assignedEmps: IEmployee[];
   onUnassign: (empId: number) => void;
+  isBusy: boolean;
   dark: boolean;
   theme: IAssignModalTheme;
 }
@@ -15,6 +16,7 @@ interface IProps {
 export const AssignedEmployeesBlock = ({
   assignedEmps,
   onUnassign,
+  isBusy,
   dark,
   theme,
 }: IProps) => (
@@ -60,8 +62,11 @@ export const AssignedEmployeesBlock = ({
                   </p>
                 </div>
                 <button
+                  type="button"
+                  disabled={isBusy}
                   onClick={() => onUnassign(emp.id)}
-                  className={`p-1 rounded-lg transition-colors ${
+                  aria-label="Снять с должности"
+                  className={`p-1 rounded-lg transition-colors disabled:cursor-wait ${
                     dark
                       ? 'text-gray-500 hover:text-red-400'
                       : 'text-gray-400 hover:text-red-500'

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import { X } from "lucide-react";
-import { getWelcomeAnimationOption, TWelcomeAnimation, THEMES } from "@shared/config";
+import { getWelcomeAnimationOption, getThemeInfo, TWelcomeAnimation } from "@shared/config";
 import { useDesignSettings } from "@shared/lib";
 import { resolveUserName } from "../lib";
 import { WelcomeStage } from "./WelcomeStage";
@@ -19,7 +19,7 @@ export const WelcomePreview = ({ animation, onClose }: IProps) => {
   const { currentTheme } = useDesignSettings();
   const [progress, setProgress] = useState(0);
   const option = getWelcomeAnimationOption(animation);
-  const theme = THEMES[currentTheme] || THEMES.emerald;
+  const theme = getThemeInfo(currentTheme);
 
   useEffect(() => {
     const startedAt = Date.now();

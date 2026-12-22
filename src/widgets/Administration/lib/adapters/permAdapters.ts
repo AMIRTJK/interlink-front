@@ -39,7 +39,7 @@ export function buildPermModules(
     }
   });
 
-  const moduleNames = Object.keys(groups).sort((a, b) => {
+  const sortedGroups = Object.entries(groups).sort(([a], [b]) => {
     const ia = MODULE_ORDER.indexOf(a);
     const ib = MODULE_ORDER.indexOf(b);
     if (ia === -1 && ib === -1) return a.localeCompare(b);
@@ -48,13 +48,13 @@ export function buildPermModules(
     return ia - ib;
   });
 
-  return moduleNames.map((moduleName) => ({
+  return sortedGroups.map(([moduleName, actions]) => ({
     module: MODULE_TRANSLATIONS[moduleName] || moduleName,
     perms: [
       {
         label: "",
-        value: groups[moduleName].some((a) => a.value),
-        subperms: groups[moduleName].map((a) => ({
+        value: actions.some((a) => a.value),
+        subperms: actions.map((a) => ({
           label: a.label,
           value: a.value,
           name: a.name,

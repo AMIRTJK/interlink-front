@@ -4,6 +4,7 @@ import { X, LayoutGrid } from 'lucide-react';
 import { IStaffingDepartment, IEmployee } from '../../model';
 import { EmployeePickerModal } from './EmployeePickerModal';
 import { If } from '@shared/ui/If';
+import { Unavailable } from '../components/Unavailable';
 import { useBodyScrollLockWithGutter } from './lib/useBodyScrollLockWithGutter';
 import { AddDeptManagerSlot } from './addDeptModal/AddDeptManagerSlot';
 import { AddDeptCuratorSlot } from './addDeptModal/AddDeptCuratorSlot';
@@ -13,13 +14,8 @@ export interface IAddDeptModalProps {
   existingDepts: IStaffingDepartment[];
   employees: IEmployee[];
   onClose: () => void;
-  onSave: (
-    name: string,
-    curatorName: string,
-    managerId: number | null,
-    managerName: string,
-    parentDeptId: number | null
-  ) => void;
+  onSave: (name: string, code: string) => void;
+  isSaving?: boolean;
   dark?: boolean;
 }
 
@@ -29,17 +25,18 @@ export const AddDeptModal = ({
   employees,
   onClose,
   onSave,
+  isSaving = false,
   dark = false,
 }: IAddDeptModalProps) => {
   const [name, setName] = useState('');
   const [parentDeptId, setParentDeptId] = useState<number | null>(null);
   const [curatorId, setCuratorId] = useState<number | null>(null);
-  const [curatorName, setCuratorName] = useState('');
   const [managerId, setManagerId] = useState<number | null>(null);
-  const [managerName, setManagerName] = useState('');
   const [curatorPickerOpen, setCuratorPickerOpen] = useState(false);
   const [managerPickerOpen, setManagerPickerOpen] = useState(false);
   const [error, setError] = useState('');
+  const [code, setCode] = useState('');
+  const [codeError, setCodeError] = useState('');
 
   useBodyScrollLockWithGutter();
 
@@ -130,50 +127,73 @@ export const AddDeptModal = ({
               <p className="text-xs text-red-500 mt-1">{error}</p>
             </If>
           </div>
-          <If is={existingDepts.length > 0}>
-            <div>
-              <label
-                className={`block text-xs font-semibold uppercase tracking-wider mb-2 ${labelCls}`}
-              >
-                Подчинён отделу
-              </label>
-              <select
-                value={parentDeptId ?? ''}
-                onChange={(e) =>
-                  setParentDeptId(e.target.value ? Number(e.target.value) : null)
-                }
-                className={`w-full px-4 py-3 rounded-2xl border text-sm focus:outline-none focus:ring-2 focus:ring-th-accent-500/20 transition-all ${selectBg}`}
-              >
-                <option value="">— Корневой отдел —</option>
-                {existingDepts.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.name}
-                  </option>
-                ))}
-              </select>
+          <div>
+            <label
+              className={`block text-xs font-semibold uppercase tracking-wider mb-2 ${labelCls}`}
+            >
+              Код *
+            </label>
+            <input
+              type="text"
+              value={code}
+              onChange={(e) => {
+                setCode(e.target.value);
+                setCodeError('');
+              }}
+              placeholder="finance"
+              className={`w-full px-4 py-3 rounded-2xl border text-sm focus:outline-none focus:ring-2 focus:ring-th-accent-500/20 transition-all ${inputBg} ${
+                codeError ? 'border-red-400' : ''
+              }`}
+            />
+            <If is={!!codeError}>
+              <p className="text-xs text-red-500 mt-1">{codeError}</p>
+            </If>
+            <p className={`text-xs mt-2 ${labelCls}`}>
+              Отдел появится в организации после добавления первой должности
+            </p>
+          </div>
+          <Unavailable>
+            <div className="space-y-4">
+              <If is={existingDepts.length > 0}>
+                <div>
+                  <label
+                    className={`block text-xs font-semibold uppercase tracking-wider mb-2 ${labelCls}`}
+                  >
+                    Подчинён отделу
+                  </label>
+                  <select
+                    value={parentDeptId ?? ''}
+                    onChange={(e) =>
+                      setParentDeptId(e.target.value ? Number(e.target.value) : null)
+                    }
+                    className={`w-full px-4 py-3 rounded-2xl border text-sm focus:outline-none focus:ring-2 focus:ring-th-accent-500/20 transition-all ${selectBg}`}
+                  >
+                    <option value="">— Корневой отдел —</option>
+                    {existingDepts.map((d) => (
+                      <option key={d.id} value={d.id}>
+                        {d.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </If>
+              <div className={`border-t ${sectionDivider}`} />
+
+              <AddDeptManagerSlot
+                dark={dark}
+                selectedManagerEmp={selectedManagerEmp}
+                onClear={() => setManagerId(null)}
+                onOpenPicker={() => setManagerPickerOpen(true)}
+              />
+
+              <AddDeptCuratorSlot
+                dark={dark}
+                selectedCuratorEmp={selectedCuratorEmp}
+                onClear={() => setCuratorId(null)}
+                onOpenPicker={() => setCuratorPickerOpen(true)}
+              />
             </div>
-          </If>
-          <div className={`border-t ${sectionDivider}`} />
-
-          <AddDeptManagerSlot
-            dark={dark}
-            selectedManagerEmp={selectedManagerEmp}
-            onClear={() => {
-              setManagerId(null);
-              setManagerName('');
-            }}
-            onOpenPicker={() => setManagerPickerOpen(true)}
-          />
-
-          <AddDeptCuratorSlot
-            dark={dark}
-            selectedCuratorEmp={selectedCuratorEmp}
-            onClear={() => {
-              setCuratorId(null);
-              setCuratorName('');
-            }}
-            onOpenPicker={() => setCuratorPickerOpen(true)}
-          />
+          </Unavailable>
 
           <div className="flex gap-3 pt-1">
             <button
@@ -184,15 +204,17 @@ export const AddDeptModal = ({
             </button>
             <motion.button
               whileTap={{ scale: 0.97 }}
+              disabled={isSaving}
               onClick={() => {
-                if (!name.trim()) {
-                  setError('Введите название');
+                if (!name.trim() || !code.trim()) {
+                  setError(name.trim() ? '' : 'Введите название');
+                  setCodeError(code.trim() ? '' : 'Введите код');
                   return;
                 }
-                onSave(name.trim(), curatorName, managerId, managerName, parentDeptId);
+                onSave(name.trim(), code.trim());
               }}
               className={`flex-1 py-3 rounded-2xl text-sm font-semibold transition-all shadow-lg ${
-                name.trim()
+                name.trim() && code.trim() && !isSaving
                   ? 'bg-th-accent-600 text-white hover:bg-th-accent-700'
                   : dark
                   ? 'bg-th-high text-gray-500 cursor-not-allowed'
@@ -209,10 +231,7 @@ export const AddDeptModal = ({
           <EmployeePickerModal
             employees={employees}
             selectedId={managerId}
-            onSelect={(emp) => {
-              setManagerId(emp.id);
-              setManagerName(`${emp.lastName} ${emp.firstName}`);
-            }}
+            onSelect={(emp) => setManagerId(emp.id)}
             onClose={() => setManagerPickerOpen(false)}
             title="Выбор руководителя"
             dark={dark}
@@ -222,10 +241,7 @@ export const AddDeptModal = ({
           <EmployeePickerModal
             employees={employees}
             selectedId={curatorId}
-            onSelect={(emp) => {
-              setCuratorId(emp.id);
-              setCuratorName(`${emp.lastName} ${emp.firstName}`);
-            }}
+            onSelect={(emp) => setCuratorId(emp.id)}
             onClose={() => setCuratorPickerOpen(false)}
             title="Выбор куратора"
             dark={dark}

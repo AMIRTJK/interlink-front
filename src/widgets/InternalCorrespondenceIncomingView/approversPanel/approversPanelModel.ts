@@ -42,4 +42,4 @@ export const GRADIENTS = [
   { from: "#ec4899", to: "#be185d" },
   { from: "#f59e0b", to: "#d97706" },
   { from: "#3b82f6", to: "#1d4ed8" },
-];
+] as const;

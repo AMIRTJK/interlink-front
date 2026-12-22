@@ -87,11 +87,11 @@ export const useCorrespondenseOutgoingColumns = (
 
     {
       title: "Исх. номер",
-      dataIndex: "2",
+      dataIndex: "reg_number",
     },
     {
       title: "Отправитель",
-      dataIndex: "3",
+      dataIndex: "sender_name",
     },
     {
       title: "Дата",
@@ -128,8 +128,7 @@ export const useCorrespondenseOutgoingColumns = (
     },
     {
       title: isInternal ? "Получатель" : "Исполнитель",
-      // Условный dataIndex: для внутренней берем из вложенного массива, для внешней - обычное поле
-      dataIndex: isInternal ? "recipient_name" : "6",
+      dataIndex: "recipient_name",
       render: (value, record) => {
         if (isInternal) {
           // Безопасное получение данных для внутренней
@@ -137,7 +136,7 @@ export const useCorrespondenseOutgoingColumns = (
           return internalRecipient;
         }
         // Для внешней
-        return value || record.recipient_name;
+        return value;
       },
     },
     {

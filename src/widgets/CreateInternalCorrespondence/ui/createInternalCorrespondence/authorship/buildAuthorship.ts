@@ -54,17 +54,17 @@ const buildHistory = (replaced: IWordAuthorship[]): IAuthorshipEntry[] => {
 export const buildWordAuthorship = (
   versions: IAuthorshipVersion[],
 ): IWordAuthorship[] => {
-  if (!versions.length) return [];
+  const [firstVersion, ...laterVersions] = versions;
+  if (!firstVersion) return [];
 
-  const firstEntry = entryOf(versions[0]);
-  let tokens = extractWordTokens(versions[0].content);
+  const firstEntry = entryOf(firstVersion);
+  let tokens = extractWordTokens(firstVersion.content);
   let attribution: IWordAuthorship[] = tokens.map(() => ({
     current: firstEntry,
     history: [],
   }));
 
-  for (let index = 1; index < versions.length; index += 1) {
-    const version = versions[index];
+  for (const version of laterVersions) {
     const nextTokens = extractWordTokens(version.content);
     const entry = entryOf(version);
     const ops = diffWords(tokens, nextTokens);

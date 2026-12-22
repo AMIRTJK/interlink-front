@@ -15,23 +15,31 @@ interface IProps {
   activeTheme: ThemeInfo;
 }
 
-const PRIORITY_OPTIONS: { value: TPriority; label: string; color: string }[] = [
+interface IOption<T extends string> {
+  value: T;
+  label: string;
+  color: string;
+}
+
+const PRIORITY_OPTIONS = [
   { value: "low", label: "Низкий", color: "bg-green-500" }, { value: "medium", label: "Средний", color: "bg-amber-500" },
   { value: "high", label: "Высокий", color: "bg-orange-500" }, { value: "critical", label: "Критичный", color: "bg-red-500" }
-];
+] as const satisfies readonly IOption<TPriority>[];
 
-const STATUS_OPTIONS: { value: TTaskStatus; label: string; color: string }[] = [
+const STATUS_OPTIONS = [
   { value: "new", label: "Новая", color: "bg-th-accent-500" }, { value: "in_progress", label: "В работе", color: "bg-th-accent-500" },
   { value: "review", label: "На ревью", color: "bg-purple-500" }, { value: "completed", label: "Завершена", color: "bg-emerald-500" },
   { value: "overdue", label: "Просрочена", color: "bg-rose-500" }
-];
+] as const satisfies readonly IOption<TTaskStatus>[];
+
+const toDateInput = (value?: string | null) => value?.split("T")[0] ?? "";
 
 export const CreateTaskModal = ({ onClose, task, onSave, isSaving, activeTheme }: IProps) => {
   const [title, setTitle] = React.useState(() => task?.title || "");
   const [description, setDescription] = React.useState(() => task?.description || "");
   const [priority, setPriority] = React.useState<TPriority>(() => task?.priority || "medium");
   const [status, setStatus] = React.useState<TTaskStatus>(() => (task && getTaskBaseStatus(task)) || "new");
-  const [dueDate, setDueDate] = React.useState(() => (task?.due_date ? task.due_date.split("T")[0] : ""));
+  const [dueDate, setDueDate] = React.useState(() => toDateInput(task?.due_date));
   const [tagsInput, setTagsInput] = React.useState(() => (task?.tags ? task.tags.join(", ") : ""));
   const [prevTask, setPrevTask] = React.useState(task);
   const [priorityOpen, setPriorityOpen] = React.useState(false);
@@ -62,7 +70,7 @@ export const CreateTaskModal = ({ onClose, task, onSave, isSaving, activeTheme }
     setDescription(task?.description || "");
     setPriority(task?.priority || "medium");
     setStatus((task && getTaskBaseStatus(task)) || "new");
-    setDueDate(task?.due_date ? task.due_date.split("T")[0] : "");
+    setDueDate(toDateInput(task?.due_date));
     setTagsInput(task?.tags ? task.tags.join(", ") : "");
   }
 

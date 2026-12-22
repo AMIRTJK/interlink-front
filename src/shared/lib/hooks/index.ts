@@ -15,3 +15,5 @@ export * from "./useDesignSettings";
 export * from "./useNavbar";
 export * from "./useMenuLogic";
 export * from "./model";
+export * from "./useUrlState";
+export * from "./useUrlSearchText";

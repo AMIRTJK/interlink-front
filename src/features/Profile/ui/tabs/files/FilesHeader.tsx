@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { Upload, LayoutGrid, List, FolderPlus, Loader2 } from "lucide-react";
 import { If } from "@shared/ui";
-import { THEMES } from "@shared/config";
+import { getThemeInfo } from "@shared/config";
 import { useDesignSettings } from "@shared/lib";
 import type {
 	TFilesSort,
@@ -53,7 +53,7 @@ export const FilesHeader = ({
 	const fileInputRef = useRef<HTMLInputElement>(null);
 
 	const { currentTheme } = useDesignSettings();
-	const theme = THEMES[currentTheme] || THEMES.emerald;
+	const theme = getThemeInfo(currentTheme);
 
 	return (
 		<div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">

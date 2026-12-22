@@ -69,4 +69,4 @@ export const AUTHORSHIP_COLORS = [
 ] as const;
 
 export const authorshipColorOf = (index: number) =>
-  AUTHORSHIP_COLORS[index % AUTHORSHIP_COLORS.length];
+  AUTHORSHIP_COLORS[index % AUTHORSHIP_COLORS.length] ?? AUTHORSHIP_COLORS[0];

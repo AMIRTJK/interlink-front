@@ -2,10 +2,10 @@ import { useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { MessageSquare } from "lucide-react";
 import { Tooltip } from "@shared/ui";
-import { AppRoutes } from "@shared/config";
+import { AppRoutes, getThemeInfo } from "@shared/config";
 import { useDesignSettings } from "@shared/lib";
 import type { IChatLauncherState } from "./chatConnector";
-import { LayoutMode, THEMES } from "./designSettings";
+import { LayoutMode } from "./designSettings";
 import {
   useSidebarCollapsed,
   SIDEBAR_WIDTH,
@@ -46,7 +46,7 @@ export const ChatFloatingButton = ({
   // В самом разделе «Чат» и при уже открытом окне кнопка не нужна.
   if (isChatModule || isChatOpen) return null;
 
-  const gradient = THEMES[currentTheme]?.gradient || THEMES.emerald.gradient;
+  const gradient = getThemeInfo(currentTheme).gradient;
   const sidebarWidth = collapsed ? SIDEBAR_WIDTH_COLLAPSED : SIDEBAR_WIDTH;
   const right =
     layoutMode === "right"

@@ -21,7 +21,8 @@ const contentNodeFrom = (
 ): Node | null => {
   const kids = editor.childNodes;
   for (let k = from; k >= 0 && k < kids.length; k += step) {
-    if (!isSkippableSibling(kids[k])) return kids[k];
+    const kid = kids[k];
+    if (kid && !isSkippableSibling(kid)) return kid;
   }
   return null;
 };

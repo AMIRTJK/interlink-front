@@ -1,6 +1,6 @@
 import { CABIN, type TVec3 } from "../model";
 import { applyImpulse, applyInvInertia, velocityAt, wake, type IBody } from "./body";
-import { add, cross, dot, rotate, scale, sub, unrotate } from "./math";
+import { add, AXES, cross, dot, rotate, scale, sub, unrotate } from "./math";
 import { OBSTACLES, obstacleDistance, ROOM, type ITouch, type TSurface } from "./obstacles";
 
 export interface IContact {
@@ -57,7 +57,7 @@ const push = (out: IContact[], a: IBody, b: IBody | null, x: TVec3, n: TVec3, de
 };
 
 const roomContacts = (out: IContact[], a: IBody, x: TVec3, r: number) => {
-  for (let i = 0; i < 3; i++) {
+  for (const i of AXES) {
     const lo = x[i] - ROOM.lo[i] - r, hi = ROOM.hi[i] - x[i] - r, n: TVec3 = [0, 0, 0];
     if (lo < 0) { n[i] = 1; push(out, a, null, x, n, -lo, WALL); }
     if (hi < 0) { n[i] = -1; push(out, a, null, x, n, -hi, WALL); }
@@ -117,7 +117,7 @@ export const collectContacts = (bodies: IBody[]) => {
     if (!a.isAsleep) obstacleContacts(out, a);
     for (let j = i + 1; j < bodies.length; j++) {
       const b = bodies[j];
-      if (b.isGhost || (a.isAsleep && b.isAsleep)) continue;
+      if (!b || b.isGhost || (a.isAsleep && b.isAsleep)) continue;
       const r = a.collider.bound + b.collider.bound;
       if (Math.hypot(a.p[0] - b.p[0], a.p[1] - b.p[1], a.p[2] - b.p[2]) > r) continue;
       pairContacts(out, a, b);

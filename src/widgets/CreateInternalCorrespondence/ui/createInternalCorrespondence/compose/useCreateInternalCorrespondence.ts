@@ -168,6 +168,7 @@ export const useCreateInternalCorrespondence = ({ id, initialData }: IParams) =>
 
   useForwardQuoteSync({ ...source, ...access, ...refs, ...modes, ...doc, ...core });
   useVersionAutoload({
+    locationState: location.state,
     ...data,
     ...active,
     ...layout,

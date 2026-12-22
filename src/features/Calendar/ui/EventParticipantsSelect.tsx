@@ -140,9 +140,8 @@ export const EventParticipantsSelect = ({
           }}
           onFocus={() => setIsOpen(true)}
           onKeyDown={(e) => {
-            if (e.key === "Backspace" && !query && selectedUsers.length > 0) {
-              removeUser(selectedUsers[selectedUsers.length - 1].id);
-            }
+            const lastUser = selectedUsers[selectedUsers.length - 1];
+            if (e.key === "Backspace" && !query && lastUser) removeUser(lastUser.id);
           }}
           className={cn(
             "bg-transparent outline-none text-xs font-semibold text-zinc-800 dark:text-slate-100 placeholder:text-zinc-400 dark:placeholder:text-slate-500",

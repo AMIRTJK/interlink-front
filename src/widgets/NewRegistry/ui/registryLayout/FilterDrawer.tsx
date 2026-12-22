@@ -30,6 +30,14 @@ export const FilterDrawer = ({
 }: IProps) => {
   const [localFilters, setLocalFilters] = useState(filters);
 
+  // Адрес сменился снаружи (ссылка, другая папка) — черновик начинаем с него.
+  const appliedKey = JSON.stringify(filters);
+  const [prevAppliedKey, setPrevAppliedKey] = useState(appliedKey);
+  if (prevAppliedKey !== appliedKey) {
+    setPrevAppliedKey(appliedKey);
+    setLocalFilters(filters);
+  }
+
   const glassTheme = {
     algorithm: theme.darkAlgorithm,
     token: {
@@ -63,32 +71,17 @@ export const FilterDrawer = ({
   };
 
   const handleApply = () => {
-    onApply(localFilters);
+    // Очищенных полей в черновике нет — называем их явно, чтобы убрать из адреса.
+    const cleared = Object.fromEntries(
+      Object.keys(filters).map((key) => [key, null]),
+    );
+    onApply({ ...cleared, ...localFilters });
     onClose();
   };
 
   const handleResetClick = () => {
     setLocalFilters({});
-
-    // Create a complete clear object with ALL possible keys set to null
-    const clearedFilters: TRegistryFilters = {};
-
-    // 1. Add current local keys to be cleared
-    Object.keys(localFilters).forEach((key) => {
-      clearedFilters[key] = null;
-    });
-
-    // 2. Add keys from config to be absolutely sure
-    configItems.forEach((item) => {
-      clearedFilters[item.name] = null;
-      if (item.rangeNames) {
-        clearedFilters[item.rangeNames[0]] = null;
-        clearedFilters[item.rangeNames[1]] = null;
-      }
-    });
-
-    onApply(clearedFilters); // Send 'null' values to clear params
-    onReset(); // Trigger standard reset (optional but good for side effects)
+    onReset();
     onClose();
   };
 

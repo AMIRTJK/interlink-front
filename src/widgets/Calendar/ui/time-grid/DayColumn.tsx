@@ -43,36 +43,40 @@ export const DayColumn = memo(
 
     return (
       <div className="time-grid__column" onClick={handleClick}>
-        {items.map((item) => (
-          <div
-            key={`${item.kind}-${item.events[0].id}`}
-            className="absolute! z-10! p-[1.5px]!"
-            style={getItemStyle(item)}
-          >
-            {item.kind === "event" ? (
-              <EventBlock
-                task={item.events[0]}
-                height={toPx(item.end - item.start)}
-                isWide={maxLanes > 2}
-                onEventClick={onEventClick}
-              />
-            ) : (
-              <EventsPopover
-                title={day.locale("ru").format("D MMMM, dddd")}
-                tasks={item.events}
-                onEventClick={onEventClick}
-              >
-                <button
-                  type="button"
-                  aria-label={`Показать ещё событий: ${item.events.length}`}
-                  className="w-full! h-full! p-0! rounded-lg! border! border-zinc-200! dark:border-th-high/50! bg-white/80! dark:bg-th-base/80! text-slate-800! dark:text-slate-100! text-xs! font-bold! cursor-pointer!"
+        {items.map((item) => {
+          const [firstEvent] = item.events;
+          if (!firstEvent) return null;
+          return (
+            <div
+              key={`${item.kind}-${firstEvent.id}`}
+              className="absolute! z-10! p-[1.5px]!"
+              style={getItemStyle(item)}
+            >
+              {item.kind === "event" ? (
+                <EventBlock
+                  task={firstEvent}
+                  height={toPx(item.end - item.start)}
+                  isWide={maxLanes > 2}
+                  onEventClick={onEventClick}
+                />
+              ) : (
+                <EventsPopover
+                  title={day.locale("ru").format("D MMMM, dddd")}
+                  tasks={item.events}
+                  onEventClick={onEventClick}
                 >
-                  +{item.events.length}
-                </button>
-              </EventsPopover>
-            )}
-          </div>
-        ))}
+                  <button
+                    type="button"
+                    aria-label={`Показать ещё событий: ${item.events.length}`}
+                    className="w-full! h-full! p-0! rounded-lg! border! border-zinc-200! dark:border-th-high/50! bg-white/80! dark:bg-th-base/80! text-slate-800! dark:text-slate-100! text-xs! font-bold! cursor-pointer!"
+                  >
+                    +{item.events.length}
+                  </button>
+                </EventsPopover>
+              )}
+            </div>
+          );
+        })}
 
         {now && (
           <div

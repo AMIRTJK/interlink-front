@@ -49,15 +49,16 @@ export const paginateEditorDom = (
     groups.set(gid, arr);
   });
   groups.forEach((pieces) => {
-    const first = pieces[0];
+    const [first, ...rest] = pieces;
+    if (!first) return;
     first.removeAttribute(AUTOSPLIT_ATTR);
-    for (let k = 1; k < pieces.length; k++) {
-      let child = pieces[k].firstChild;
+    for (const piece of rest) {
+      let child = piece.firstChild;
       while (child) {
         first.appendChild(child);
-        child = pieces[k].firstChild;
+        child = piece.firstChild;
       }
-      pieces[k].remove();
+      piece.remove();
     }
     first.normalize();
     textMutated = true;
@@ -75,9 +76,10 @@ export const paginateEditorDom = (
   // 2. «Голый» текст и инлайн-узлы заворачиваем в блок <p>
   let buf: Node[] = [];
   const flushBuf = () => {
-    if (!buf.length) return;
+    const [firstNode] = buf;
+    if (!firstNode) return;
     const div = document.createElement("p");
-    buf[0].parentNode?.insertBefore(div, buf[0]);
+    firstNode.parentNode?.insertBefore(div, firstNode);
     buf.forEach((n) => div.appendChild(n));
     buf = [];
     textMutated = true;

@@ -62,8 +62,9 @@ const splitIntoClusters = <T>(prepared: IPrepared<T>[]): IPrepared<T>[][] => {
   const clusters: IPrepared<T>[][] = [];
   let clusterEnd = -1;
   prepared.forEach((item) => {
-    if (item.start >= clusterEnd) clusters.push([item]);
-    else clusters[clusters.length - 1].push(item);
+    const current = clusters[clusters.length - 1];
+    if (!current || item.start >= clusterEnd) clusters.push([item]);
+    else current.push(item);
     clusterEnd = Math.max(clusterEnd, item.end);
   });
   return clusters;
@@ -103,11 +104,12 @@ export const layoutDay = <T extends ITimedEvent>(
     const hidden = cluster.filter((item) => item.lane >= lastLane);
 
     const groups = splitIntoClusters(hidden).map((group): ILayoutItem<T> => {
-      if (group.length === 1) return { ...toEventItem(group[0], maxLanes), lane: lastLane };
+      const [first] = group;
+      if (first && group.length === 1) return { ...toEventItem(first, maxLanes), lane: lastLane };
       return {
         kind: "more",
         events: group.map((item) => item.event),
-        start: group[0].start,
+        start: Math.min(...group.map((item) => item.start)),
         end: Math.max(...group.map((item) => item.end)),
         lane: lastLane,
         lanes: maxLanes,

@@ -58,7 +58,7 @@ export const createTableRowSplitter = (
     );
     const tbody = document.createElement("tbody");
     tail.appendChild(tbody);
-    for (let k = splitIdx; k < rows.length; k++) tbody.appendChild(rows[k]);
+    for (const row of rows.slice(splitIdx)) tbody.appendChild(row);
 
     // Убираем опустевшие группы строк, чтобы они не копились при повторных
     // слияниях/разрезаниях на каждой пагинации.
@@ -128,7 +128,7 @@ export const createListItemSplitter = (
       const startBase = parseInt(list.getAttribute("start") || "1", 10);
       tail.setAttribute("start", String(startBase + splitIdx));
     }
-    for (let k = splitIdx; k < items.length; k++) tail.appendChild(items[k]);
+    for (const item of items.slice(splitIdx)) tail.appendChild(item);
 
     editor.insertBefore(tail, list.nextSibling);
     const blockBottom = list.offsetTop + list.offsetHeight;

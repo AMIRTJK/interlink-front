@@ -4,7 +4,8 @@ import { Sidebar } from "./Sidebar";
 import { BottomNav } from "./BottomNav";
 import { ChatFloatingButton } from "./ChatFloatingButton";
 import type { TChatConnector } from "./chatConnector";
-import { THEMES, resolveBackground } from "./designSettings";
+import { getThemeInfo } from "@shared/config";
+import { resolveBackground } from "./designSettings";
 import { useLayoutMode } from "./useLayoutMode";
 import { useDesignSettings } from "@shared/lib";
 import { If } from "@shared/ui";
@@ -21,7 +22,7 @@ export const ProfileLayout = ({ ChatConnector }: IProps) => {
   const [layoutMode, setLayoutMode] = useLayoutMode();
   const hideHeader = layoutMode !== "top";
 
-  const activeTheme = THEMES[currentTheme] || THEMES.emerald;
+  const activeTheme = getThemeInfo(currentTheme);
   const activeBg = resolveBackground(currentBg, isDarkMode);
   const themeGradient = activeTheme.gradient;
   const { isEffectActive } = useNewYearMode();

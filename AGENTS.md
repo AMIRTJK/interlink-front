@@ -185,7 +185,7 @@ const { mutate } = useMutationQuery({
 
 1. **Серверные данные — TanStack Query.** Не копируем ответ в `useState`: кэш и есть источник правды.
 2. **Локальное состояние — `useState`/`useReducer`** в ближайшем общем владельце.
-3. **Состояние экрана в URL** — фильтры, вкладки, страница пагинации через `useDynamicSearchParams` (`@shared/lib`): так состояние переживает F5 и делится ссылкой.
+3. **Состояние экрана в URL** — фильтры, вкладки, страница пагинации через `useUrlState` (реестры писем — `useDynamicSearchParams`), поле поиска — `useUrlSearchText`, вкладки личного кабинета — `useProfileUrlState`. Значения по умолчанию в адрес не пишем, значения из адреса проверяем (`pickUrlOption`, `parseUrlPage`): так состояние переживает F5 и делится ссылкой.
 4. **React Context** — только для по-настоящему сквозного (пример: `ChatProvider`). Контекст со всем подряд — источник лишних ререндеров.
 
 `localStorage` используем точечно и через именованные константы ключей.
@@ -328,11 +328,10 @@ const { mutate } = useMutationQuery({
 
 Ориентируйся на правила выше, а не на эти места:
 
-- **`any`:** 7 замечаний `no-explicit-any` — публичные дефолты `useGetQuery` / `useMutationQuery`. Из-за них вызов без параметров типа молча возвращает `any`, поэтому типы запроса и ответа указываем явно. `noUncheckedIndexedAccess` не включён.
-- **Файлы чуть выше порога (253–265 строк):** `useStaffing.ts`, `paginateHtml.ts`, `useChatData.ts`, `useChatComposer.ts`, `ModernTopBar.tsx`, `ConversationMediaTab.tsx`, `useRolesViewState.ts`. Остальное свыше 250 — файлы-данные (§5).
+- **`any`:** 7 замечаний `no-explicit-any` — публичные дефолты `useGetQuery` / `useMutationQuery`. Из-за них вызов без параметров типа молча возвращает `any`, поэтому типы запроса и ответа указываем явно. `noUncheckedIndexedAccess` включён: элемент массива может быть `undefined`, проверяем его, а не глушим через `!`.
+- **Файлы чуть выше порога (251–259 строк):** `SignerPanel.tsx`, `AddDeptModal.tsx`, `EditDeptModal.tsx`, `paginateHtml.ts`, `useChatData.ts`, `useChatComposer.ts`, `ModernTopBar.tsx`, `ConversationMediaTab.tsx`, `useRolesViewState.ts`. Остальное свыше 250 — файлы-данные (§5).
 - **Дублирование реестров:** сосуществуют `widgets/RegistryTable` (старый) и `widgets/NewRegistry` (новый), оба подключены к маршрутам.
 - **Глубокие импорты в обход публичного API:** около 8 обращений внутрь `@features/*` из `app` и `widgets`, большей частью ради ленивой загрузки и `Profile/ui/DesktopMode`. Ленивые `import()` страниц в `app/routes/lazyPages.ts` — норма.
 - **Не подключено, но оставлено намеренно:** `app/routes/ProtectedRoute.tsx` (проверка прав на маршруте) и `InternalCorrespondenceIncomingView/CreateTaskToggle.tsx` (задача вместе с поручением).
 - **Пустые файлы:** `README.md` в папках `src/*` — плейсхолдеры нулевой длины.
-- **Инструменты:** `prettier` и `stylelint` установлены, но ни к командам, ни к CI не подключены.
 - **Версии:** TanStack Query v4 при актуальной v5, `react-router-dom` 7 (в v8 пакета нет). Миграции — отдельные согласованные задачи.

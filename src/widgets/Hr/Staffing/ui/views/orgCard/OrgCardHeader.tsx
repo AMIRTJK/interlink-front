@@ -3,7 +3,8 @@ import { Star, ChevronDown, Plus, Pencil, Trash2, UserCircle2 } from 'lucide-rea
 import { calcOrgTotals, getOccupancyColor } from '../../../lib';
 import { ProgressBar } from '../../components/ProgressBar';
 import { ISubOrganization } from '../../../model';
-import { If, Tooltip } from '@shared/ui';
+import { If } from '@shared/ui';
+import { Unavailable } from '../../components/Unavailable';
 import { IOrgCardTheme } from './orgCardTheme';
 
 interface IProps {
@@ -116,7 +117,7 @@ export const OrgCardHeader = ({
           <Plus size={12} />
           <span>Отдел</span>
         </button>
-        <Tooltip title="Редактировать организацию">
+        <Unavailable>
           <button
             type="button"
             onClick={() => onEditOrg(org)}
@@ -125,8 +126,8 @@ export const OrgCardHeader = ({
           >
             <Pencil size={14} />
           </button>
-        </Tooltip>
-        <Tooltip title="Удалить организацию">
+        </Unavailable>
+        <Unavailable>
           <button
             type="button"
             onClick={() => onDeleteOrg(org.id)}
@@ -135,7 +136,7 @@ export const OrgCardHeader = ({
           >
             <Trash2 size={14} />
           </button>
-        </Tooltip>
+        </Unavailable>
         <button
           type="button"
           onClick={onToggleExpanded}

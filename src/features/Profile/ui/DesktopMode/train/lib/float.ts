@@ -32,10 +32,9 @@ export const floatPose = (b: IBody, t: number): { p: TVec3; q: TQuat; e: number 
     b.homeP[1] + e * (f.drift[1] + 0.01 * Math.sin(w * t * 0.7 + 2.1 * s)),
     b.homeP[2] + e * (f.lift + 0.014 * Math.sin(w * t * 1.1 + 3.3 * s)),
   ];
-  const r = [0, 1, 2].map(
-    (i) => f.tilt[i] * DEG * e * (1 + 0.25 * Math.sin(w * t * 0.8 + s + i)) + 2 * Math.PI * f.spin[i] * turn,
-  );
-  return { p, q: quatMul(quatFromEuler(r[0], r[1], r[2]), b.homeQ), e };
+  const angle = (i: 0 | 1 | 2) =>
+    f.tilt[i] * DEG * e * (1 + 0.25 * Math.sin(w * t * 0.8 + s + i)) + 2 * Math.PI * f.spin[i] * turn;
+  return { p, q: quatMul(quatFromEuler(angle(0), angle(1), angle(2)), b.homeQ), e };
 };
 
 /** Жёсткость, с которой предмет тянет к своему месту: брошенный летит по инерции, к посадке возвращаются все. */

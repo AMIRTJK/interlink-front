@@ -67,15 +67,15 @@ const packByLimit = (heights: number[], cardsCount: number, limit: number): numb
   let current: number[] = [];
   let currentHeight = 0;
 
-  for (let index = 0; index < heights.length; index += 1) {
-    if (current.length && currentHeight + heights[index] > limit) {
+  for (const [index, height] of heights.entries()) {
+    if (current.length && currentHeight + height > limit) {
       groups.push(current);
       if (groups.length === cardsCount) return null;
       current = [];
       currentHeight = 0;
     }
     current.push(index);
-    currentHeight += heights[index];
+    currentHeight += height;
   }
   if (current.length) groups.push(current);
 
@@ -83,33 +83,38 @@ const packByLimit = (heights: number[], cardsCount: number, limit: number): numb
 };
 
 const groupHeight = (group: number[], heights: number[]): number =>
-  group.reduce((sum, index) => sum + heights[index], 0);
+  group.reduce((sum, index) => sum + (heights[index] ?? 0), 0);
 
 /** Делит самую высокую карточку пополам, пока не наберётся нужное число карточек. */
 const spreadToAllCards = (groups: number[][], heights: number[], cardsCount: number): number[][] => {
   const result = [...groups];
 
   while (result.length < cardsCount) {
-    let targetIndex = -1;
+    let target: number[] | null = null;
     let targetHeight = -1;
-    result.forEach((group, index) => {
+    for (const group of result) {
       const height = groupHeight(group, heights);
       if (group.length > 1 && height > targetHeight) {
-        targetIndex = index;
+        target = group;
         targetHeight = height;
       }
-    });
-    if (targetIndex === -1) break;
+    }
+    if (!target) break;
 
-    const target = result[targetIndex];
     const half = targetHeight / 2;
     let splitAt = 1;
-    let accumulated = heights[target[0]];
-    while (splitAt < target.length - 1 && accumulated + heights[target[splitAt]] <= half) {
-      accumulated += heights[target[splitAt]];
+    while (
+      splitAt < target.length - 1 &&
+      groupHeight(target.slice(0, splitAt + 1), heights) <= half
+    ) {
       splitAt += 1;
     }
-    result.splice(targetIndex, 1, target.slice(0, splitAt), target.slice(splitAt));
+    result.splice(
+      result.indexOf(target),
+      1,
+      target.slice(0, splitAt),
+      target.slice(splitAt),
+    );
   }
 
   return result;
@@ -182,9 +187,10 @@ export const splitEventsIntoCards = (
   );
 
   const cards: ICompactTimelineCard[] = balanceCardsByHeight(pageHeights, cardsCount).map(
-    (group) => ({
-      startIndex: offset + group[0] + 1,
-      items: group.map((index) => pageEvents[index]),
+    // Строки в карточке идут подряд, поэтому хватает первой и их числа.
+    ([first = 0, ...rest]) => ({
+      startIndex: offset + first + 1,
+      items: pageEvents.slice(first, first + rest.length + 1),
     }),
   );
 

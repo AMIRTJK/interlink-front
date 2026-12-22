@@ -59,8 +59,10 @@ export const CommentsPanel: React.FC<ICommentsPanelProps> = ({
           <motion.button
             onClick={isOpen ? onClose : onOpen}
             className={cn(
-              "bg-white border border-slate-200 border-l-0 rounded-r-xl shadow-md px-2 py-3 h-[160px] cursor-pointer flex flex-col items-center gap-1.5 select-none transition-all duration-200 dark:bg-th-raised dark:border-th-high",
-              !isOpen && "hover:bg-slate-50 dark:hover:bg-th-high",
+              "border border-slate-200 border-l-0 rounded-r-xl shadow-md px-2 py-3 h-[160px] cursor-pointer flex flex-col items-center gap-1.5 select-none transition-all duration-200 dark:border-th-high",
+              isOpen
+                ? "bg-slate-50 dark:bg-th-base"
+                : "bg-white hover:bg-slate-50 dark:bg-th-raised dark:hover:bg-th-high",
             )}
             aria-label="Комментарии"
           >
@@ -202,10 +204,10 @@ export const CommentsPanel: React.FC<ICommentsPanelProps> = ({
                     type="submit"
                     disabled={isSendDisabled}
                     className={cn(
-                      "absolute right-2 bottom-2.5 p-1.5 rounded-lg transition-all cursor-pointer",
+                      "absolute right-2 bottom-2.5 p-1.5 rounded-lg transition-all",
                       !isSendDisabled
-                        ? "bg-th-accent-600 text-white shadow-sm hover:bg-th-accent-700"
-                        : "bg-slate-100 text-slate-300 dark:bg-th-high",
+                        ? "bg-th-accent-600 text-white shadow-sm cursor-pointer hover:bg-th-accent-700"
+                        : "bg-slate-100 text-slate-300 cursor-not-allowed dark:bg-th-high",
                     )}
                     aria-label="Отправить комментарий"
                   >

@@ -9,7 +9,7 @@ import {
   FolderOpen,
 } from "lucide-react";
 import { IUser } from "@entities/login";
-import { AppRoutes, THEMES, readThemeKey } from "@shared/config";
+import { AppRoutes, getThemeInfo, readThemeKey } from "@shared/config";
 import { Loader, Tooltip } from "@shared/ui";
 
 import type { IProfileSlots } from "../model";
@@ -82,7 +82,7 @@ export const PersonalCabinet = ({
   const location = useLocation();
   const navigate = useNavigate();
   const themeKey = currentTheme || readThemeKey();
-  const activeTheme = THEMES[themeKey] || THEMES.emerald;
+  const activeTheme = getThemeInfo(themeKey);
 
   const getTabFromPath = (pathname: string): TabKey => {
     if (pathname.includes(AppRoutes.PROFILE_TASKS)) return "tasks";
@@ -118,6 +118,8 @@ export const PersonalCabinet = ({
 
   const handleTabChange = (key: TabKey) => {
     preloadTab(key);
+    // Повторный клик по открытой вкладке не должен стирать её фильтры из адреса.
+    if (key === activeTab) return;
     const tabRoutes: Record<TabKey, string> = {
       profile: AppRoutes.PROFILE,
       tasks: AppRoutes.PROFILE_TASKS,

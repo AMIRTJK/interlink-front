@@ -53,9 +53,10 @@ export const useWorkflowPrefill = ({
                   a.id === String(user.id) &&
                   (versionId == null || a.versionId == null || String(a.versionId) === String(versionId))),
             );
-            if (existingIdx !== -1) {
+            const existing = merged[existingIdx];
+            if (existing) {
               merged[existingIdx] = {
-                ...merged[existingIdx],
+                ...existing,
                 approvalRecordId: String(wfA.id),
                 isInvited: true,
                 approved: wfA.status === "approved",

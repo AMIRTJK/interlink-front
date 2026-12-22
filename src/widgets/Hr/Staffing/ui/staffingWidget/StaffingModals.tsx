@@ -59,7 +59,8 @@ export function StaffingModals({
           existingDepts={addDeptOrg?.departments || []}
           employees={state.employees}
           onClose={() => state.setAddDeptOrgId(null)}
-          onSave={() => {}}
+          onSave={methods.handleAddDept}
+          isSaving={state.isAddingDept}
           dark={dark}
         />
       </If>
@@ -95,6 +96,7 @@ export function StaffingModals({
           assignedIds={state.currentAssignedIds}
           positionName={state.assignTarget?.posName ?? ""}
           slots={state.currentAssignSlots}
+          isBusy={state.isAssignBusy}
           onClose={() => state.setAssignTarget(null)}
           onAssign={(emp) =>
             methods.handleAssignEmployee(
@@ -138,7 +140,6 @@ export function StaffingModals({
           <EditDeptModal
             key="edit-dept"
             dept={state.editDeptTarget.dept}
-            orgId={state.editDeptTarget.orgId}
             existingDepts={
               state.organizations.find(
                 (o) => o.id === state.editDeptTarget?.orgId,
@@ -146,7 +147,8 @@ export function StaffingModals({
             }
             employees={state.employees}
             onClose={() => state.setEditDeptTarget(null)}
-            onSave={() => {}}
+            onSave={methods.handleUpdateDept}
+            isSaving={state.isUpdatingDept}
             dark={dark}
           />
         )}

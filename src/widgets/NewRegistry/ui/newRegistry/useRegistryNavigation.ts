@@ -30,7 +30,9 @@ export const useRegistryNavigation = (type: string) => {
 	};
 
 	const handleCreate = () => {
-		navigate(`${location.pathname}/create`);
+		navigate(`${location.pathname}/create`, {
+			state: { fromRegistry: `${location.pathname}${location.search}` },
+		});
 	};
 
 	return { handleCardClick, handleVersionClick, handleCreate };

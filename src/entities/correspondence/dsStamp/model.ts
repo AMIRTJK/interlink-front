@@ -25,7 +25,7 @@ export const dsStampHeightForWidth = (width: number): number =>
 export const formatDSStampDate = (raw?: string | null): string => {
   if (raw) {
     const trimmed = raw.trim();
-    const datePart = trimmed.split(" ")[0];
+    const [datePart = ""] = trimmed.split(" ");
     if (/^\d{2}\.\d{2}\.\d{4}$/.test(datePart)) return datePart;
     const parsed = new Date(trimmed);
     if (!Number.isNaN(parsed.getTime())) {

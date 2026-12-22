@@ -26,17 +26,9 @@ export const sortByManualOrder = <T extends { id?: number; sort_order?: number }
 	sort: IFilesParams["sort"],
 ): T[] => {
 	if (sort && sort !== "manual") return arr;
-	return [...arr].sort((a, b) => {
-		const orderA =
-			a.id != null && manualOrderMap[a.id] !== undefined
-				? manualOrderMap[a.id]
-				: (a.sort_order ?? 0);
-		const orderB =
-			b.id != null && manualOrderMap[b.id] !== undefined
-				? manualOrderMap[b.id]
-				: (b.sort_order ?? 0);
-		return orderA - orderB;
-	});
+	const getOrder = ({ id, sort_order }: T) =>
+		(id != null ? manualOrderMap[id] : undefined) ?? sort_order ?? 0;
+	return [...arr].sort((a, b) => getOrder(a) - getOrder(b));
 };
 
 export const getFolderIcon = (name: string): string => {

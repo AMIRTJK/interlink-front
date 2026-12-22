@@ -1,14 +1,14 @@
 export const getInitials = (fullName?: string | null): string => {
   if (!fullName) return "—";
-  const parts = fullName
+  const [first, second] = fullName
     .trim()
     .split(/\s+/)
     .filter((p) => p && p !== ".");
-  if (parts.length >= 2) {
-    return (parts[0][0] + parts[1][0]).toUpperCase();
-  }
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return "—";
+  if (!first) return "—";
+  const letters = second
+    ? first.charAt(0) + second.charAt(0)
+    : first.slice(0, 2);
+  return letters.toUpperCase();
 };
 
 export const formatDate = (iso?: string | null) =>

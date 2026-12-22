@@ -7,6 +7,7 @@ import { useStaffing } from './useStaffing';
 import { StaffingHeaderCard } from './ui/staffingWidget/StaffingHeaderCard';
 import { StaffingTopControls } from './ui/staffingWidget/StaffingTopControls';
 import { StaffingGridView } from './ui/staffingWidget/StaffingGridView';
+import { DepartmentsWithoutPositions } from './ui/staffingWidget/DepartmentsWithoutPositions';
 import { StaffingPdfViewerModal } from './ui/staffingWidget/StaffingPdfViewerModal';
 
 const OrgTreeChart = lazy(() =>
@@ -67,7 +68,9 @@ export const StaffingWidget = ({ dark: darkProp }: IStaffingWidgetProps) => {
 
   const addDeptOrg = state.organizations.find((o) => o.id === state.addDeptOrgId) ?? null;
   const addPosDept = state.addPositionTarget
-    ? state.organizations.find((o) => o.id === state.addPositionTarget?.orgId)?.departments.find((d) => d.id === state.addPositionTarget?.deptId) ?? null
+    ? state.organizations.find((o) => o.id === state.addPositionTarget?.orgId)?.departments.find((d) => d.id === state.addPositionTarget?.deptId) ??
+      state.emptyDepartments.find((d) => d.id === state.addPositionTarget?.deptId) ??
+      null
     : null;
 
   const isAnyModalOpen =
@@ -138,10 +141,11 @@ export const StaffingWidget = ({ dark: darkProp }: IStaffingWidgetProps) => {
               employees={state.employees}
               dark={dark}
               onAddDept={state.setAddDeptOrgId}
+              // Ручек для правки и удаления нет: кнопки отключены через Unavailable.
               onDeleteOrg={() => {}}
               onEditOrg={state.setEditOrgTarget}
               onAddPosition={(orgId, deptId) => state.setAddPositionTarget({orgId, deptId})}
-              onDeleteDept={() => {}}
+              onDeleteDept={methods.handleDeleteDept}
               onDeletePosition={() => {}}
               onUpdatePosition={() => {}}
               onOpenAssign={state.setAssignTarget}
@@ -166,7 +170,6 @@ export const StaffingWidget = ({ dark: darkProp }: IStaffingWidgetProps) => {
                 employees={state.employees}
                 dark={dark}
                 onAddOrg={() => state.setAddOrgOpen(true)}
-                onEditOrg={state.setEditOrgTarget}
                 onAddDept={state.setAddDeptOrgId}
               />
             </Suspense>
@@ -182,6 +185,16 @@ export const StaffingWidget = ({ dark: darkProp }: IStaffingWidgetProps) => {
             </Suspense>
           </If>
         </div>
+      </If>
+
+      <If is={!state.isLoading && state.emptyDepartments.length > 0}>
+        <DepartmentsWithoutPositions
+          departments={state.emptyDepartments}
+          organizations={state.organizations}
+          onAddPosition={(orgId, deptId) => state.setAddPositionTarget({ orgId, deptId })}
+          onEditDept={(dept) => state.setEditDeptTarget({ orgId: null, dept })}
+          onDeleteDept={methods.handleDeleteDept}
+        />
       </If>
 
       <StaffingPdfViewerModal

@@ -57,8 +57,7 @@ export function useIncomingVersions(
         typeof v.content === "string" &&
         v.content.includes(STAMP_ATTR),
     );
-    if (stamped.length) return stamped[stamped.length - 1].id;
-    return null;
+    return stamped[stamped.length - 1]?.id ?? null;
   }, [docVersions, hasSignedWorkflowSignature]);
 
   const latestVersion = useMemo(

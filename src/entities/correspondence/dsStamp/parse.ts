@@ -9,6 +9,9 @@ export function unescapeXml(str: string): string {
     .replace(/&#39;|&apos;/g, "'");
 }
 
+const groupText = (match: RegExpMatchArray | null): string =>
+  unescapeXml((match?.[1] ?? "").trim());
+
 export function parseDSStampFromDataUri(
   src: string | null,
 ): {
@@ -55,11 +58,11 @@ export function parseDSStampFromDataUri(
 
   if (!nameMatch || !serialMatch) return null;
 
-  const name = unescapeXml(nameMatch[1].trim());
-  const certSerial = unescapeXml(serialMatch[1].trim());
-  const signedAt = signedAtMatch ? unescapeXml(signedAtMatch[1].trim()) : "";
-  const fromDate = fromMatch ? unescapeXml(fromMatch[1].trim()) : "";
-  const toDate = toMatch ? unescapeXml(toMatch[1].trim()) : "";
+  const name = groupText(nameMatch);
+  const certSerial = groupText(serialMatch);
+  const signedAt = groupText(signedAtMatch);
+  const fromDate = groupText(fromMatch);
+  const toDate = groupText(toMatch);
   const validUntil =
     fromDate && toDate
       ? `аз ${fromDate} то ${toDate}`

@@ -1,1 +1,1 @@
-export * from './useFiltersValues';
+export * from "./filterParams";

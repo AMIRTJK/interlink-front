@@ -124,8 +124,8 @@ export const handleEnterKey: TEditorKeyHandler = (
   // новый id — клон next и все нижележащие куски прежней группы.
   const newGid = nextSplitGroupId();
   next.setAttribute(AUTOSPLIT_ATTR, newGid);
-  for (let j = k + 1; j < pieces.length; j++) {
-    pieces[j].setAttribute(AUTOSPLIT_ATTR, newGid);
+  for (const piece of pieces.slice(k + 1)) {
+    piece.setAttribute(AUTOSPLIT_ATTR, newGid);
   }
 
   const pos = charPosAt(next, 0);

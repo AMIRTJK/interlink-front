@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { Form } from "antd";
-import { FilterType, useFilterValues } from "../FiltersContainer";
+import { getFilterParamNames, pickFilterParams } from "../FiltersContainer";
 import { useDynamicSearchParams, useGetQuery, sortCorrespondenceById } from "@shared/lib";
 import { transformFilterValues } from "./lib";
 import { DEFAULT_PAGE_SIZE, NUMERIC_FIELDS, IProps } from "./model";
@@ -29,7 +29,6 @@ export function useUniversalTableState<RecordType, ResponseType>(
     dataSource,
     idColumnHidden,
     direction = 0,
-    autoFilter = true,
   } = props;
 
   const { params: searchParams, setParams } = useDynamicSearchParams();
@@ -38,28 +37,13 @@ export function useUniversalTableState<RecordType, ResponseType>(
   const getItemsFromResponse =
     props.getItemsFromResponse ?? defaultGetItemsFromResponse;
 
-  const [activeFilters, setActiveFilters] = useState<Record<string, unknown>>({});
-
   const page = searchParams.page;
   const perPage = searchParams.per_page;
-  const currentFilterSource = autoFilter ? searchParams : activeFilters;
-
-  const filterValues = useFilterValues(
-    currentFilterSource ?? {},
-    filters ?? []
-  );
-
-  const transformedFilters = useMemo(() => {
-    return transformFilterValues(filterValues, filters ?? []);
-  }, [filterValues, filters]);
 
   const params = useMemo(() => {
-    const baseParams = { ...queryParams };
-    const currentFilters = autoFilter ? searchParams : transformedFilters;
-
     const rawParams: Record<string, unknown> = {
-      ...baseParams,
-      ...currentFilters,
+      ...queryParams,
+      ...pickFilterParams(searchParams, filters ?? []),
       sort: queryParams?.sort || "id",
       dir: direction === 1 ? "desc" : "asc",
       page: Number(page) || 1,
@@ -69,16 +53,6 @@ export function useUniversalTableState<RecordType, ResponseType>(
     const cleanParams: Record<string, unknown> = {};
 
     Object.entries(rawParams).forEach(([key, value]) => {
-      const filterConfig = filters?.find((f) => f.name === key);
-      if (
-        filterConfig &&
-        filterConfig.type === FilterType.DATE &&
-        filterConfig.rangeNames
-      ) {
-        return;
-      }
-
-      if (key === "defaultFolder") return;
       if (value === undefined || value === null || value === "") return;
 
       if (NUMERIC_FIELDS.includes(key)) {
@@ -94,8 +68,6 @@ export function useUniversalTableState<RecordType, ResponseType>(
   }, [
     queryParams,
     searchParams,
-    transformedFilters,
-    autoFilter,
     page,
     perPage,
     direction,
@@ -139,52 +111,22 @@ export function useUniversalTableState<RecordType, ResponseType>(
   }, [columns, idColumnHidden]);
 
   const handleSearch = (values: Record<string, unknown>) => {
-    const transformed = transformFilterValues(values, filters ?? []);
-    if (autoFilter) {
-      Object.entries(transformed).forEach(([key, value]) =>
-        setParams(key, value)
-      );
-    } else {
-      setActiveFilters(transformed);
-    }
-    setParams("page", 1);
+    setParams({ ...transformFilterValues(values, filters ?? []), page: 1 });
   };
 
   const handleReset = () => {
     form.resetFields();
-    if (autoFilter) {
-      filters?.forEach((f) => {
-        if (f.type === FilterType.DATE && f.rangeNames) {
-          setParams(f.rangeNames[0], undefined);
-          setParams(f.rangeNames[1], undefined);
-        }
-        setParams(f.name, undefined);
-      });
-    } else {
-      setActiveFilters({});
-    }
-    setParams("page", 1);
+    const cleared = getFilterParamNames(filters ?? []).map((name) => [
+      name,
+      undefined,
+    ]);
+    setParams({ ...Object.fromEntries(cleared), page: 1 });
   };
 
   useEffect(() => {
-    if (!perPage) setParams("per_page", DEFAULT_PAGE_SIZE);
-    if (!page) setParams("page", 1);
+    if (page && perPage) return;
+    setParams({ page: page || 1, per_page: perPage || DEFAULT_PAGE_SIZE });
   }, [page, perPage, setParams]);
-
-  const filtersSnapshot = useMemo(
-    () => JSON.stringify(transformedFilters),
-    [transformedFilters]
-  );
-
-  const prevFiltersSnapshotRef = useRef(filtersSnapshot);
-
-  useEffect(() => {
-    if (prevFiltersSnapshotRef.current === filtersSnapshot) return;
-    prevFiltersSnapshotRef.current = filtersSnapshot;
-    if (autoFilter && page !== undefined && Number(page) !== 1) {
-      setParams("page", 1);
-    }
-  }, [filtersSnapshot, autoFilter, page, setParams]);
 
   const tableData = useMemo(() => {
     const rawTableData =

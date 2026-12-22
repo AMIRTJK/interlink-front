@@ -10,16 +10,12 @@ import {
   extractPermNames,
   unwrapList,
 } from "../../lib/adapters";
+import { usePageWithinRange } from "../../lib/usePageWithinRange";
 import { PER_PAGE } from "./usersViewModel";
+import { useUsersUrlFilters } from "./useUsersUrlFilters";
 
 export function useUsersViewState() {
   const { toasts, addToast, removeToast } = useToasts();
-  const [searchQuery, setSearchQuery] = React.useState("");
-  const [searchValue, setSearchValue] = React.useState("");
-  const [chipFilter, setChipFilter] = React.useState<string | null>(null);
-  const [departmentFilter, setDepartmentFilter] = React.useState<string | null>(null);
-  const [statusFilter, setStatusFilter] = React.useState<string | null>(null);
-  const [currentPage, setCurrentPage] = React.useState(1);
   const [checkedUsers, setCheckedUsers] = React.useState<Set<string>>(
     new Set(),
   );
@@ -34,45 +30,6 @@ export function useUsersViewState() {
     document.addEventListener("click", handleGlobalClick);
     return () => document.removeEventListener("click", handleGlobalClick);
   }, []);
-
-  const [prevFilters, setPrevFilters] = React.useState({
-    searchQuery,
-    chipFilter,
-    departmentFilter,
-    statusFilter,
-  });
-  if (
-    prevFilters.searchQuery !== searchQuery ||
-    prevFilters.chipFilter !== chipFilter ||
-    prevFilters.departmentFilter !== departmentFilter ||
-    prevFilters.statusFilter !== statusFilter
-  ) {
-    setPrevFilters({ searchQuery, chipFilter, departmentFilter, statusFilter });
-    if (currentPage !== 1) setCurrentPage(1);
-  }
-
-  const queryParams = React.useMemo(() => {
-    const p: Record<string, string> = {
-      page: String(currentPage),
-      per_page: String(PER_PAGE),
-    };
-    if (searchQuery) p.search = searchQuery;
-    if (chipFilter) p.role = chipFilter;
-    if (departmentFilter) p.department = departmentFilter;
-    if (statusFilter) p.status = statusFilter;
-    return p;
-  }, [currentPage, searchQuery, chipFilter, departmentFilter, statusFilter]);
-
-  const { data: usersData } = useGetQuery({
-    url: ApiRoutes.GET_USERS,
-    useToken: true,
-    params: queryParams,
-    options: {
-      keepPreviousData: true,
-      refetchOnWindowFocus: false,
-      staleTime: 5 * 60 * 1000,
-    },
-  });
 
   const { data: rolesData } = useGetQuery({
     url: ApiRoutes.GET_ROLES,
@@ -98,6 +55,53 @@ export function useUsersViewState() {
     () => unwrapList<{ id: number; name: string }>(deptsData),
     [deptsData],
   );
+
+  const rolesList = React.useMemo(
+    () =>
+      unwrapList<{ id: number; name: string; permissions?: unknown }>(
+        rolesData,
+      ),
+    [rolesData],
+  );
+  const allRoleNames = React.useMemo(
+    () => rolesList.map((r) => r.name),
+    [rolesList],
+  );
+
+  const departmentNames = React.useMemo(() => departments.map((d) => d.name), [departments]);
+
+  const urlFilters = useUsersUrlFilters(allRoleNames, departmentNames);
+  const {
+    searchQuery,
+    chipFilter,
+    departmentFilter,
+    statusFilter,
+    currentPage,
+    setCurrentPage,
+  } = urlFilters;
+
+  const queryParams = React.useMemo(() => {
+    const p: Record<string, string> = {
+      page: String(currentPage),
+      per_page: String(PER_PAGE),
+    };
+    if (searchQuery) p.search = searchQuery;
+    if (chipFilter) p.role = chipFilter;
+    if (departmentFilter) p.department = departmentFilter;
+    if (statusFilter) p.status = statusFilter;
+    return p;
+  }, [currentPage, searchQuery, chipFilter, departmentFilter, statusFilter]);
+
+  const { data: usersData } = useGetQuery({
+    url: ApiRoutes.GET_USERS,
+    useToken: true,
+    params: queryParams,
+    options: {
+      keepPreviousData: true,
+      refetchOnWindowFocus: false,
+      staleTime: 5 * 60 * 1000,
+    },
+  });
 
   const { data: allPermsData } = useGetQuery({
     url: ApiRoutes.FETCH_PERMISSIONS,
@@ -127,21 +131,11 @@ export function useUsersViewState() {
     return d?.data?.per_page ?? d?.per_page ?? PER_PAGE;
   }, [usersData]);
 
+  usePageWithinRange(currentPage, totalUsers, perPage, setCurrentPage);
+
   const users = React.useMemo(
     () => rawUsers.map(adaptExtUser),
     [rawUsers],
-  );
-
-  const rolesList = React.useMemo(
-    () =>
-      unwrapList<{ id: number; name: string; permissions?: unknown }>(
-        rolesData,
-      ),
-    [rolesData],
-  );
-  const allRoleNames = React.useMemo(
-    () => rolesList.map((r) => r.name),
-    [rolesList],
   );
 
   const allPermNames = React.useMemo(() => {
@@ -177,18 +171,7 @@ export function useUsersViewState() {
     toasts,
     addToast,
     removeToast,
-    searchQuery,
-    setSearchQuery,
-    searchValue,
-    setSearchValue,
-    chipFilter,
-    setChipFilter,
-    departmentFilter,
-    setDepartmentFilter,
-    statusFilter,
-    setStatusFilter,
-    currentPage,
-    setCurrentPage,
+    ...urlFilters,
     checkedUsers,
     setCheckedUsers,
     profileUser,

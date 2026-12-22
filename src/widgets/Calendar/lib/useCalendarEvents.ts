@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import dayjs from "dayjs";
+import type { Dayjs } from "dayjs";
 import { ApiRoutes } from "@shared/api";
 import { getInitials, useGetQuery } from "@shared/lib";
 import type { Task, EventResponse } from "@entities/task";
@@ -81,10 +81,10 @@ const mapPerson = (person: TRawPerson): ICalendarEventParticipant => {
 };
 
 const mapEventToTask = (event: TRawEvent): ICalendarEvent => {
-  const datePart = event.start_at.split("T")[0];
-  const timePart = event.start_at.split("T")[1].substring(0, 5);
+  const [datePart = "", startTime = ""] = event.start_at.split("T");
+  const timePart = startTime.substring(0, 5);
   const endTimePart = event.end_at
-    ? event.end_at.split("T")[1].substring(0, 5)
+    ? event.end_at.split("T")[1]?.substring(0, 5)
     : undefined;
 
   return {
@@ -108,8 +108,7 @@ const cacheOptions = {
   refetchOnWindowFocus: false,
 };
 
-export const useCalendarEvents = () => {
-  const [currentDate, setCurrentDate] = useState(dayjs());
+export const useCalendarEvents = (currentDate: Dayjs) => {
   const [search, setSearch] = useState("");
 
   const dateParams = useMemo(() => {
@@ -138,8 +137,6 @@ export const useCalendarEvents = () => {
 
   return {
     tasks,
-    currentDate,
-    setCurrentDate,
     fetchEvents: refetch,
     isLoading,
     search,

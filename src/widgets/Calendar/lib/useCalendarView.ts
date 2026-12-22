@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useMemo } from "react";
 import dayjs, { Dayjs } from "dayjs";
 import isoWeek from "dayjs/plugin/isoWeek";
 import type { ViewMode } from "../model";
@@ -6,13 +6,12 @@ import type { ViewMode } from "../model";
 dayjs.extend(isoWeek);
 
 interface UseCalendarViewProps {
+  viewMode: ViewMode;
   currentDate: Dayjs;
   onDateChange: (date: Dayjs) => void;
 }
 
-export const useCalendarView = ({ currentDate, onDateChange }: UseCalendarViewProps) => {
-  const [viewMode, setViewMode] = useState<ViewMode>('month');
-
+export const useCalendarView = ({ viewMode, currentDate, onDateChange }: UseCalendarViewProps) => {
   const startOfWeek = useMemo(() => {
     if (viewMode === 'month') {
       return currentDate.startOf('month').startOf('isoWeek');
@@ -68,8 +67,6 @@ export const useCalendarView = ({ currentDate, onDateChange }: UseCalendarViewPr
   const isToday = (day: Dayjs) => day.isSame(dayjs(), 'day');
 
   return {
-    viewMode,
-    setViewMode,
     daysToShow,
     goToPrev,
     goToNext,

@@ -54,10 +54,11 @@ function semanticRoleColor(role: string): { bg: string; text: string } | null {
 
 export function getRoleColor(role: string): { bg: string; text: string } {
   if (!role) return DEFAULT_ROLE_COLOR;
-  if (ROLE_COLORS[role]) return ROLE_COLORS[role];
+  const canonical = ROLE_COLORS[role];
+  if (canonical) return canonical;
   const semantic = semanticRoleColor(role);
   if (semantic) return semantic;
-  return FALLBACK_ROLE_PALETTE[hashString(role) % FALLBACK_ROLE_PALETTE.length];
+  return FALLBACK_ROLE_PALETTE[hashString(role) % FALLBACK_ROLE_PALETTE.length] ?? DEFAULT_ROLE_COLOR;
 }
 
 export function getRoleBorderColor(role: string): string {

@@ -113,7 +113,7 @@ export const LETTER_TYPE_DESC: Record<string, string> = {
   Мактуб: "Письмо",
 };
 
-export const IMPORTANCE_OPTIONS: {
+interface IImportanceStyle {
   value: ImportanceLevel;
   label: string;
   desc: string;
@@ -121,7 +121,13 @@ export const IMPORTANCE_OPTIONS: {
   badgeBg: string;
   badgeBorder: string;
   badgeText: string;
-}[] = [
+}
+
+export const IMPORTANCE_OPTIONS: [
+  IImportanceStyle,
+  IImportanceStyle,
+  IImportanceStyle,
+] = [
   {
     value: "high",
     label: "Высокая важность",

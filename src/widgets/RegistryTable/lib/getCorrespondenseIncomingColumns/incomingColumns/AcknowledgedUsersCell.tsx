@@ -1,13 +1,6 @@
 import { Avatar, Tooltip } from "antd";
+import { getInitials } from "@shared/lib";
 import type { IAcknowledgedUser } from "../../registryRow";
-
-const initials = (name: string) => {
-  if (!name) return "?";
-  const parts = name.trim().split(/\s+/);
-  return (
-    parts.length >= 2 ? parts[0][0] + parts[1][0] : parts[0].slice(0, 2)
-  ).toUpperCase();
-};
 
 interface IProps {
   users?: IAcknowledgedUser[];
@@ -28,7 +21,7 @@ export const AcknowledgedUsersCell = ({ users }: IProps) => {
               style={{ backgroundColor: "#229A2E" }}
               src={u?.photo_url || u?.photo_path || undefined}
             >
-              {initials(u?.full_name || "")}
+              {getInitials(u?.full_name, { fallback: "?", singleWordLetters: 2 })}
             </Avatar>
           </Tooltip>
         );

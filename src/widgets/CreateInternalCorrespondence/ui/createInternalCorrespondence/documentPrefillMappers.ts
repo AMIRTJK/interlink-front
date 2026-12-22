@@ -3,22 +3,17 @@ import {
   type ICorrespondenceApproval,
   type ICorrespondencePerson,
   type ICorrespondenceSignature,
+  initialsOf,
   resolveApprovalVersionId,
   resolveApprovalVersionLabel,
 } from "@entities/correspondence";
 import type { Approver, FinalSigner, RecipientOption } from "../../types";
 
-// Инициалы как их показывает интерфейс: первые буквы первых двух слов ФИО.
-export const initialsOf = (fullName: string): string =>
-  fullName
-    .split(" ")
-    .map((n) => n[0])
-    .slice(0, 2)
-    .join("");
+const UNKNOWN_NAME = "Неизвестно";
 
 export const recipientFromUser = (user: ICorrespondencePerson): RecipientOption => ({
   id: String(user.id),
-  name: user.full_name,
+  name: user.full_name || UNKNOWN_NAME,
   org: user.position || user.department || "Сотрудник",
   initials: initialsOf(user.full_name),
   color: "bg-blue-100 text-blue-700 dark:bg-blue-900/35 dark:text-blue-400",
@@ -55,9 +50,9 @@ export const approverFromApproval = (
     id: String(userData?.id),
     approvalRecordId: String(a.id),
     isInvited: true,
-    name: userData?.full_name || "Неизвестно",
+    name: userData?.full_name || UNKNOWN_NAME,
     role: userData?.position || "Сотрудник",
-    initials: userData?.full_name ? initialsOf(userData.full_name) : "",
+    initials: initialsOf(userData?.full_name),
     color: "bg-slate-100 text-slate-700",
     approved: a.status === "approved",
     approving: false,
@@ -84,7 +79,7 @@ export const approverFromWorkflow = (
   id: String(user.id),
   approvalRecordId: String(wfA.id),
   isInvited: true,
-  name: user.full_name,
+  name: user.full_name || UNKNOWN_NAME,
   role: user.position || "Сотрудник",
   initials: initialsOf(user.full_name),
   color: "bg-slate-100 text-slate-700",
@@ -109,7 +104,7 @@ export const finalSignerFromSignature = (
 ): FinalSigner => ({
   id: String(user.id),
   isInvited: true,
-  name: user.full_name,
+  name: user.full_name || UNKNOWN_NAME,
   role: user.position || "Сотрудник",
   initials: initialsOf(user.full_name),
   color: "bg-purple-100 text-purple-700 dark:bg-purple-900/35 dark:text-purple-400",
@@ -126,7 +121,7 @@ export const finalSignerFromSignature = (
 export const finalSignerFromCreator = (creator: ICorrespondencePerson): FinalSigner => ({
   id: String(creator.id),
   isInvited: false,
-  name: creator.full_name,
+  name: creator.full_name || UNKNOWN_NAME,
   role: creator.position || "Автор документа",
   initials: initialsOf(creator.full_name),
   color: "bg-purple-100 text-purple-700 dark:bg-purple-900/35 dark:text-purple-400",

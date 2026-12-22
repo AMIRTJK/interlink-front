@@ -5,8 +5,8 @@ import { glassAxis, offsetFromHolder, writeTeaMesh, type ITea } from "../lib/tea
 import { coverScale, createCameraMatrix, mirrorMatrix, sunMatrix } from "./camera";
 import { createLight } from "./light";
 import { MAX_OCCLUDERS, MIRROR_SCALE, SHADOW_SIZE, UNIT } from "./layout";
-import { FALLBACK_SURFACE, SURFACES, type ISurface } from "./materials";
-import { createMeshes, createSphere, createTeaMesh, type IMesh } from "./meshes";
+import { FALLBACK_SURFACE, SURFACES, TEA_SURFACE, type ISurface } from "./materials";
+import { createMeshReader, createSphere, createTeaMesh, type IMesh } from "./meshes";
 import { CLEAR_FS } from "./clearShader";
 import { createProgram, createTexture, type IProgram } from "./program";
 import { DEPTH_FS, DEPTH_VS, PROP_FS, PROP_VS, RECEIVER_FS, SCREEN_FS, SCREEN_VS } from "./shaders";
@@ -40,9 +40,9 @@ export const createRenderer = (gl: WebGL2RenderingContext, assets: IRendererAsse
   const receiver = createProgram(gl, PROP_VS, RECEIVER_FS), depth = createProgram(gl, DEPTH_VS, DEPTH_FS);
   const output = createProgram(gl, SCREEN_VS, SCREEN_FS);
   const shadow = createShadowTarget(gl), mirror = createMirrorTarget(gl), screen = createScreenTarget(gl);
-  const parts = manifest.bodies.flatMap((spec) => spec.parts.map((part) => ({ spec, part })));
-  const meshes = createMeshes(gl, assets.meshes, [...parts.map((p) => p.part), manifest.occluders]);
-  const cabinMesh = meshes[meshes.length - 1], teaMesh = createTeaMesh(gl), sphere = createSphere(gl);
+  const readMesh = createMeshReader(gl, assets.meshes);
+  const parts = manifest.bodies.flatMap((spec) => spec.parts.map((part) => ({ spec, part, mesh: readMesh(part) })));
+  const cabinMesh = readMesh(manifest.occluders), teaMesh = createTeaMesh(gl), sphere = createSphere(gl);
   // Без своего блока картинки заняли бы блок карты теней, и солнечные тени пропали бы.
   gl.activeTexture(gl.TEXTURE0 + UNIT.albedo);
   const textures = new Map([...assets.images].map(([name, image]) => [name, createTexture(gl, image, false)] as const));
@@ -53,10 +53,10 @@ export const createRenderer = (gl: WebGL2RenderingContext, assets: IRendererAsse
   const index = new Map(bodies.map((b, i) => [b.spec.name, i]));
   const item = (body: IBody, mesh: IMesh, surface: ISurface, part?: IPropPart): IItem =>
     ({ body, index: index.get(body.spec.name) ?? -1, mesh, surface, part, matrix: new Float32Array(16) });
-  const holder = bodies[index.get("holder") ?? 0];
-  const items = parts.map(({ spec, part }, i) => item(bodies[index.get(spec.name) ?? 0], meshes[i], SURFACES[part.mat] ?? FALLBACK_SURFACE, part));
+  const { holder } = tea, bodyByName = new Map(bodies.map((b) => [b.spec.name, b]));
+  const items = parts.map(({ spec, part, mesh }) => item(bodyByName.get(spec.name) ?? holder, mesh, SURFACES[part.mat] ?? FALLBACK_SURFACE, part));
   const solids = items.filter((i) => i.surface.kind === "solid"), glass = items.filter((i) => i.surface.kind === "glass");
-  const teaItem = item(holder, teaMesh.mesh, SURFACES.tea), drops = tea.drops.map((b) => item(b, sphere, SURFACES.tea));
+  const teaItem = item(holder, teaMesh.mesh, TEA_SURFACE), drops = tea.drops.map((b) => item(b, sphere, TEA_SURFACE));
 
   const camera = createCameraMatrix(manifest), mirrored = mirrorMatrix(camera, CABIN.tableTop);
   // Столешницу опускаем на миллиметр: билет и ложка лежат на ней вплотную и иначе мерцали бы.
@@ -135,11 +135,9 @@ export const createRenderer = (gl: WebGL2RenderingContext, assets: IRendererAsse
   };
 
   const placeItems = () => {
-    [...items, ...drops].forEach((i) => composeMatrix(i.body.p, i.body.q, i.matrix));
-    drops.forEach((i) => { const r = i.body.spec.half[0] * i.body.size; for (let k = 0; k < 12; k++) i.matrix[k] *= r; });
-    composeMatrix(holder.p, holder.q, teaItem.matrix);
-    const [ox, oy, oz] = offsetFromHolder(holder), m = teaItem.matrix;
-    for (let k = 0; k < 3; k++) m[12 + k] += m[k] * ox + m[4 + k] * oy + m[8 + k] * oz;
+    items.forEach((i) => composeMatrix(i.body.p, i.body.q, i.matrix));
+    drops.forEach((i) => composeMatrix(i.body.p, i.body.q, i.matrix, i.body.spec.half[0] * i.body.size));
+    composeMatrix(add(holder.p, rotate(holder.q, offsetFromHolder(holder))), holder.q, teaItem.matrix);
   };
 
   const drawShadowMap = () => {

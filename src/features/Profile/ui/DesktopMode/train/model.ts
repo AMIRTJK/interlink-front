@@ -1,5 +1,7 @@
 export type TVec3 = [number, number, number];
 export type TQuat = [number, number, number, number];
+/** Матрица 4×4 по столбцам. */
+export type TMat4 = [...TQuat, ...TQuat, ...TQuat, ...TQuat];
 export type TPropShape = "box" | "cyl" | "sphere" | "lemon" | "dish" | "pen" | "pillow" | "drop";
 
 export interface IMeshRange {
@@ -41,8 +43,8 @@ export interface IPropSpec {
 }
 
 export interface ICabinManifest {
-  view: number[];
-  proj: number[];
+  view: TMat4;
+  proj: TMat4;
   eye: TVec3;
   bodies: IPropSpec[];
   occluders: IMeshRange;
@@ -52,7 +54,8 @@ export interface ILightManifest {
   frames: number;
   step: number;
   rank: number;
-  levels: [number, number][];
+  /** Размеры уровней карты света; первый — основной, есть всегда. */
+  levels: [[number, number], ...[number, number][]];
   scale: number[];
   vib: number;
   duration: number;

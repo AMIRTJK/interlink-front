@@ -126,9 +126,9 @@ export const useFilesTabActions = ({
 					file_ids: selectedFileIds,
 				});
 				toast.success(
-					`Успешно удалено файлов: ${res.data.deleted_files_count}`,
+					`Успешно удалено файлов: ${res.deleted_files_count}`,
 				);
-				if (res.data.storage_cleanup_failed) {
+				if (res.storage_cleanup_failed) {
 					toast.warning(
 						"Часть файлов не удалось очистить из хранилища. Обратитесь к администратору.",
 					);

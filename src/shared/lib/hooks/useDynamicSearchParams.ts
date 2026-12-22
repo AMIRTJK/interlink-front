@@ -1,76 +1,59 @@
 import { useSearchParams } from "react-router-dom";
 
-type useDynamicSearchParamsType<T = string> = (scope?: string) => {
-  paramsString: string;
-  params: Record<string, string>;
-  setParams: (key: T, value: string | number | unknown) => void;
-  deleteParams: (keys: string | string[]) => void;
-};
-
-type ValueType = string | number | unknown;
-type SetParamsHandle = (
-  key: string | Record<string, ValueType>,
-  value: ValueType
+type TSetParams = (
+  key: string | Record<string, unknown>,
+  value?: unknown,
 ) => void;
 
-export const useDynamicSearchParams: useDynamicSearchParamsType = (
-  scope?: string
-) => {
-  const [params, setParams] = useSearchParams();
-  let paramsAsObject: Record<string, string> = Object.fromEntries([...params]);
+interface IDynamicSearchParams {
+  paramsString: string;
+  params: Record<string, string>;
+  setParams: TSetParams;
+  deleteParams: (keys: string | string[]) => void;
+}
 
-  if (scope) {
-    paramsAsObject = Object.fromEntries(
-      Object.keys(paramsAsObject).map((key) => [
-        key.replace(/^.*?-/, ""),
-        paramsAsObject[key],
-      ])
-    );
-  }
+/**
+ * Параметры адреса как объект. Пустое значение убирает параметр; связанные
+ * параметры меняем одним вызовом: `setParams({ status, page: 1 })`, остальные
+ * при этом сохраняются. Запись в истории браузера заменяется: иначе «Назад»
+ * возвращала бы на адрес без страницы, а таблица тут же дописывала бы её снова.
+ */
+export const useDynamicSearchParams = (
+  scope?: string,
+): IDynamicSearchParams => {
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  const setParamsHandle: SetParamsHandle = (key, value) => {
-    if (typeof key !== "string") {
-      const params = Object.entries(key).reduce<Record<string, string>>(
-        (prev, [key, value]) => {
-          if (value) {
-            // URLSearchParams сам приводит значение к строке при записи.
-            prev[key] = value as string;
-          }
+  const params = Object.fromEntries(
+    [...searchParams].map(([key, value]) => [
+      scope ? key.replace(/^.*?-/, "") : key,
+      value,
+    ]),
+  );
 
-          return prev;
-        },
-        {}
-      );
+  const setParams: TSetParams = (key, value) => {
+    const patch = typeof key === "string" ? { [key]: value } : key;
+    // Адрес читаем из браузера, а не из замыкания: второй вызов в том же
+    // обработчике иначе затёр бы первый.
+    const next = new URLSearchParams(window.location.search);
+    const before = next.toString();
 
-      setParams(params);
-      return;
-    }
+    Object.entries(patch).forEach(([name, nextValue]) => {
+      if (nextValue) next.set(name, String(nextValue));
+      else next.delete(name);
+    });
 
-    if (value) {
-      params.set(key, String(value));
-    } else if (params.has(key) && !value) {
-      params.delete(key);
-    }
-    setParams(params);
+    if (next.toString() !== before) setSearchParams(next, { replace: true });
   };
 
-  const deleteParamsHandle = (keys: string | string[]) => {
-    if (Array.isArray(keys)) {
-      // Очищаем указанные параметры одним обновлением
-      const updatedParams = new URLSearchParams(params);
-      keys.forEach((key) => updatedParams.delete(key));
-
-      setParams(updatedParams);
-    } else {
-      params.delete(keys);
-      setParams(params);
-    }
+  const deleteParams = (keys: string | string[]) => {
+    const names = Array.isArray(keys) ? keys : [keys];
+    setParams(Object.fromEntries(names.map((name) => [name, undefined])));
   };
 
   return {
-    paramsString: params.toString(),
-    params: paramsAsObject,
-    setParams: setParamsHandle,
-    deleteParams: deleteParamsHandle,
+    paramsString: searchParams.toString(),
+    params,
+    setParams,
+    deleteParams,
   };
 };

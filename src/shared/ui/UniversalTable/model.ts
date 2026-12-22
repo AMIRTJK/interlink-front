@@ -29,7 +29,6 @@ export interface IProps<RecordType, ResponseType> {
   direction?: number;
   actionButton?: ReactNode;
   className?: string;
-  autoFilter?: boolean;
   scroll?: { x?: number | string | true; y?: number | string };
   showSizeChanger?: boolean;
   customPagination?: boolean;

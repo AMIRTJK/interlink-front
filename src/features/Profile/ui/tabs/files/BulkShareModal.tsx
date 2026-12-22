@@ -6,7 +6,7 @@ import { IApiFile } from "./lib";
 import { toast } from "@shared/lib/toast";
 
 interface IBulkShareResult {
-	data?: { created_share_links_count?: number };
+	created_share_links_count?: number;
 }
 
 interface IProps {
@@ -52,7 +52,7 @@ export const BulkShareModal = ({
 				user_ids: selectedUsers,
 				can_download: canDownload,
 			});
-			const createdCount = res?.data?.created_share_links_count ?? 0;
+			const createdCount = res?.created_share_links_count ?? 0;
 			toast.success(`Доступ успешно предоставлен. Создано ссылок: ${createdCount}`);
 			setSelectedUsers([]);
 			onClose();

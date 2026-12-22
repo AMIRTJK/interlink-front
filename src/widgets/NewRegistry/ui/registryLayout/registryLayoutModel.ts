@@ -48,7 +48,7 @@ export interface RegistryLayoutProps {
   documents: IRegistryLetter[];
   meta: IRegistryMeta;
   tabs: IRegistryTab[];
-  activeTabId: string;
+  activeTabId?: string;
   createButtonText?: string;
   onTabChange: (id: string) => void;
   onPageChange: (page: number) => void;

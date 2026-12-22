@@ -54,7 +54,7 @@ export const GRADIENTS = [
   "linear-gradient(135deg, #10b981, #059669)",
   "linear-gradient(135deg, #f97316, #ef4444)",
   "linear-gradient(135deg, #64748b, #94a3b8)",
-];
+] as const;
 
 export const pageWord = (n: number) =>
   n === 1 ? "страница" : n < 5 ? "страницы" : "страниц";

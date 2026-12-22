@@ -1,6 +1,12 @@
-import type { ICreateOrderDTO, IHrOrder, IHrOrderAttachment, IHrOrderEmployee } from "@entities/hr";
+import type { IHrOrder, IHrOrderAttachment, IHrOrderEmployee } from "@entities/hr";
 
 export type TOrderStatus = "draft" | "pending" | "signed" | "approved";
+
+export const ORDER_STATUS_FILTERS = ["all", "draft", "pending", "signed", "approved"] as const;
+export type TOrderStatusFilter = (typeof ORDER_STATUS_FILTERS)[number];
+
+export const MINISTER_FILTERS = ["all", "signed", "unsigned"] as const;
+export type TMinisterFilter = (typeof MINISTER_FILTERS)[number];
 
 export interface IOrderRecord {
   id: number;
@@ -25,14 +31,6 @@ export interface IOrderRecord {
   executorPhoto: string | null;
   attachments: IHrOrderAttachment[];
   raw: IHrOrder;
-}
-
-/** Тело создания приказа из формы: невыбранные поля уходят как null. */
-export interface IOrderFormPayload
-  extends Omit<ICreateOrderDTO, "organization_id" | "employee_id" | "executor_id"> {
-  organization_id: number | null;
-  employee_id: number | null;
-  executor_id: number | null;
 }
 
 const STATUS_MAP: Record<string, TOrderStatus> = {

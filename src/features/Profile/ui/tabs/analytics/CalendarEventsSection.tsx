@@ -28,7 +28,9 @@ export const CalendarEventsSection = memo(
 					sum += entry.count;
 					return {
 						...entry,
-						color: CALENDAR_PIE_COLORS[idx % CALENDAR_PIE_COLORS.length],
+						color:
+							CALENDAR_PIE_COLORS[idx % CALENDAR_PIE_COLORS.length] ??
+							CALENDAR_PIE_COLORS[0],
 					};
 				})
 				.filter((entry) => entry.count > 0);

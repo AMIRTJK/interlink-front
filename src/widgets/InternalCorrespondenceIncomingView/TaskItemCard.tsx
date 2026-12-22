@@ -23,14 +23,24 @@ export interface IAssignmentData {
   user?: IAssignmentUser;
 }
 
-const PRIORITY_MAP: Record<string, { label: string; bg: string; text: string; border: string }> = {
+interface IBadgeStyle {
+  label: string;
+  bg: string;
+  text: string;
+}
+
+interface IPriorityStyle extends IBadgeStyle {
+  border: string;
+}
+
+const PRIORITY_MAP: Record<string, IPriorityStyle> & { medium: IPriorityStyle } = {
   low: { label: "Низкий", bg: "bg-emerald-50 dark:bg-emerald-900/35", text: "text-emerald-700", border: "border-emerald-200" },
   medium: { label: "Средний", bg: "bg-blue-50 dark:bg-blue-900/35", text: "text-blue-700", border: "border-blue-200" },
   high: { label: "Высокий", bg: "bg-amber-50 dark:bg-amber-900/35", text: "text-amber-700", border: "border-amber-200" },
   urgent: { label: "Срочный", bg: "bg-rose-50 dark:bg-rose-900/35", text: "text-rose-700", border: "border-rose-200" },
 };
 
-const STATUS_MAP: Record<string, { label: string; bg: string; text: string }> = {
+const STATUS_MAP: Record<string, IBadgeStyle> & { pending: IBadgeStyle } = {
   pending: { label: "В работе", bg: "bg-blue-50 dark:bg-blue-900/35", text: "text-blue-600" },
   submitted: { label: "На проверке", bg: "bg-amber-50 dark:bg-amber-900/35", text: "text-amber-600" },
   done: { label: "Исполнено", bg: "bg-emerald-50 dark:bg-emerald-900/35", text: "text-emerald-600" },

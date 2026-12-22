@@ -92,8 +92,13 @@ export const useProfileWarmup = (
   return { progress, isWarm };
 };
 
+interface ITimedStep<T extends string> {
+  readonly phase: T;
+  readonly at: number;
+}
+
 export const useTimedPhase = <T extends string>(
-  steps: readonly { phase: T; at: number }[],
+  steps: readonly [ITimedStep<T>, ...ITimedStep<T>[]],
 ) => {
   const [phase, setPhase] = useState<T>(steps[0].phase);
 

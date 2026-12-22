@@ -5,6 +5,7 @@ import { ProgressBar } from '../../components/ProgressBar';
 import { MiniAvatar } from '../../components/MiniAvatar';
 import type { IStaffingPosition, IAssignModalTarget } from '../../../model';
 import { Tooltip } from "@shared/ui";
+import { Unavailable } from '../../components/Unavailable';
 
 interface IProps {
   pos: IStaffingPosition;
@@ -185,7 +186,7 @@ export function PositionRowDisplayView({
               <Users size={13} />
             </button>
           </Tooltip>
-          <Tooltip title="Редактировать">
+          <Unavailable>
             <button
               type="button"
               onClick={onStartEditing}
@@ -198,8 +199,8 @@ export function PositionRowDisplayView({
             >
               <Pencil size={12} />
             </button>
-          </Tooltip>
-          <Tooltip title="Удалить">
+          </Unavailable>
+          <Unavailable>
             <button
               type="button"
               onClick={onDelete}
@@ -212,7 +213,7 @@ export function PositionRowDisplayView({
             >
               <X size={13} />
             </button>
-          </Tooltip>
+          </Unavailable>
         </div>
       </div>
     </div>

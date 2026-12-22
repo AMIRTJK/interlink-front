@@ -25,7 +25,7 @@ interface IProps {
   onCreateClick: (e: React.MouseEvent<HTMLButtonElement>) => void;
   isStatusNavActive: boolean;
   tabs: IRegistryTab[];
-  activeTabId: string;
+  activeTabId?: string;
   onTabChange: (id: string) => void;
 }
 

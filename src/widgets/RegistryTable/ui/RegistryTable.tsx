@@ -61,6 +61,7 @@ export const RegistryTable = <T extends Record<string, unknown>>({
     customTabs,
     showTabs,
     tabCounts,
+    openFolderId,
     showCreateButton,
     handleCreate,
     isAllowed,
@@ -133,10 +134,10 @@ export const RegistryTable = <T extends Record<string, unknown>>({
               return "";
             }}
             direction={1}
-            autoFilter={true}
             queryParams={{
               ...(extraParams as Record<string, unknown>),
               ...(showTabs ? { status: currentTab } : {}),
+              ...(openFolderId ? { folder_id: openFolderId } : {}),
             }}
             scroll={{}}
             showSizeChanger={false}

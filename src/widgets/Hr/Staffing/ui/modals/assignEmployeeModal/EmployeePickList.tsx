@@ -11,6 +11,7 @@ interface IProps {
   isFull: boolean;
   onAssign: (emp: IEmployee) => void;
   onUnassign: (empId: number) => void;
+  isBusy: boolean;
   dark: boolean;
   theme: IAssignModalTheme;
 }
@@ -21,6 +22,7 @@ export const EmployeePickList = ({
   isFull,
   onAssign,
   onUnassign,
+  isBusy,
   dark,
   theme,
 }: IProps) => (
@@ -36,14 +38,14 @@ export const EmployeePickList = ({
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: i * 0.02 }}
           onClick={() =>
-            cannotAdd
+            cannotAdd || isBusy
               ? undefined
               : isAssigned
               ? onUnassign(emp.id)
               : onAssign(emp)
           }
           className={`flex items-center gap-3 px-3 py-2.5 rounded-2xl mb-1 transition-all ${
-            cannotAdd ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'
+            cannotAdd ? 'opacity-40 cursor-not-allowed' : isBusy ? 'cursor-wait' : 'cursor-pointer'
           } ${
             isAssigned
               ? dark

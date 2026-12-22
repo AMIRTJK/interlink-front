@@ -5,6 +5,7 @@ import { getOccupancyColor } from '../../lib';
 import { PositionRow } from './PositionRow';
 import { IStaffingDepartment, ISubOrganization, IEmployee, IAssignModalTarget, IStaffingPosition } from '../../model';
 import { If } from '@shared/ui/If';
+import { Tooltip } from '@shared/ui';
 
 export interface IDeptBlockProps {
   dept: IStaffingDepartment;
@@ -13,7 +14,7 @@ export interface IDeptBlockProps {
   dark?: boolean;
   onOpenAssign: (target: IAssignModalTarget) => void;
   onAddPosition: (orgId: number, deptId: number) => void;
-  onDeleteDept: (orgId: number, deptId: number) => void;
+  onDeleteDept: (deptId: number) => void;
   onDeletePosition: (orgId: number, deptId: number, posId: number) => void;
   onUpdatePosition: (
     orgId: number,
@@ -99,18 +100,26 @@ export const DeptBlock = ({
           </div>
         </div>
         <div className="flex items-center gap-1 shrink-0">
-          <button
-            onClick={() => onEditDept(org.id, dept)}
-            className={`p-1.5 rounded-xl transition-colors ${actionBtn}`}
-          >
-            <Pencil size={12} />
-          </button>
-          <button
-            onClick={() => onDeleteDept(org.id, dept.id)}
-            className={`p-1.5 rounded-xl transition-colors ${deleteBtn}`}
-          >
-            <Trash2 size={12} />
-          </button>
+          <Tooltip title="Редактировать отдел">
+            <button
+              type="button"
+              onClick={() => onEditDept(org.id, dept)}
+              aria-label="Редактировать отдел"
+              className={`p-1.5 rounded-xl transition-colors ${actionBtn}`}
+            >
+              <Pencil size={12} />
+            </button>
+          </Tooltip>
+          <Tooltip title="Удалить отдел">
+            <button
+              type="button"
+              onClick={() => onDeleteDept(dept.id)}
+              aria-label="Удалить отдел"
+              className={`p-1.5 rounded-xl transition-colors ${deleteBtn}`}
+            >
+              <Trash2 size={12} />
+            </button>
+          </Tooltip>
           <button
             onClick={() => setExpanded((e) => !e)}
             className={`p-1.5 rounded-xl transition-colors ${actionBtn}`}

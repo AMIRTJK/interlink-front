@@ -12,24 +12,17 @@ export const isPermsOverrideDirty = (
   saved: PermModule[],
 ): boolean => {
   if (!ov) return false;
-  for (let mIdx = 0; mIdx < ov.length; mIdx++) {
-    const oMod = ov[mIdx];
+  return ov.some((oMod, mIdx) => {
     const dMod = saved[mIdx];
     if (!dMod) return true;
-    for (let pIdx = 0; pIdx < oMod.perms.length; pIdx++) {
-      const oPerm = oMod.perms[pIdx];
+    return oMod.perms.some((oPerm, pIdx) => {
       const dPerm = dMod.perms[pIdx];
       if (!dPerm) return true;
-      if (oPerm.subperms) {
-        for (let spIdx = 0; spIdx < oPerm.subperms.length; spIdx++) {
-          const oSp = oPerm.subperms[spIdx];
-          const dSp = dPerm.subperms?.[spIdx];
-          if (!dSp || oSp.value !== dSp.value) return true;
-        }
-      }
-    }
-  }
-  return false;
+      return (oPerm.subperms ?? []).some(
+        (oSp, spIdx) => oSp.value !== dPerm.subperms?.[spIdx]?.value,
+      );
+    });
+  });
 };
 
 export const toggleSubperm = (

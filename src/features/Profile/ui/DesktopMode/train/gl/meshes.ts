@@ -1,4 +1,4 @@
-import type { IMeshRange } from "../model";
+import type { IMeshRange, TVec3 } from "../model";
 import { TEA_BOX, TEA_MESH } from "../lib/tea";
 import { ATTR, VERTEX_BYTES } from "./layout";
 
@@ -7,9 +7,9 @@ export interface IMesh {
   count: number;
   type: number;
   offset: number;
-  lo: readonly number[];
-  sz: readonly number[];
-  uv: readonly number[];
+  lo: TVec3;
+  sz: TVec3;
+  uv: IMeshRange["uv"];
 }
 
 const describe = (gl: WebGL2RenderingContext, offset: number) => {
@@ -22,21 +22,21 @@ const describe = (gl: WebGL2RenderingContext, offset: number) => {
 };
 
 /** Все сетки лежат в одном файле; вершины и индексы WebGL требует держать в разных буферах. */
-export const createMeshes = (gl: WebGL2RenderingContext, data: ArrayBuffer, ranges: IMeshRange[]): IMesh[] => {
+export const createMeshReader = (gl: WebGL2RenderingContext, data: ArrayBuffer) => {
   const vertices = gl.createBuffer(), indices = gl.createBuffer();
   gl.bindVertexArray(null);
   gl.bindBuffer(gl.ARRAY_BUFFER, vertices);
   gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indices);
   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, data, gl.STATIC_DRAW);
-  return ranges.map((r) => {
+  return (r: IMeshRange): IMesh => {
     const vao = gl.createVertexArray();
     gl.bindVertexArray(vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, vertices);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indices);
     describe(gl, r.vo);
     return { vao, count: r.n, type: r.big ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, offset: r.io, lo: r.lo, sz: r.sz, uv: r.uv };
-  });
+  };
 };
 
 const gridIndices = (rows: number, segments: number) => {
@@ -51,7 +51,7 @@ const gridIndices = (rows: number, segments: number) => {
   return out;
 };
 
-const createGrid = (gl: WebGL2RenderingContext, rows: number, segments: number, lo: readonly number[], sz: readonly number[]) => {
+const createGrid = (gl: WebGL2RenderingContext, rows: number, segments: number, lo: TVec3, sz: TVec3) => {
   const vao = gl.createVertexArray(), buffer = gl.createBuffer(), index = gridIndices(rows, segments);
   const data = new ArrayBuffer(rows * (segments + 1) * VERTEX_BYTES);
   gl.bindVertexArray(vao);

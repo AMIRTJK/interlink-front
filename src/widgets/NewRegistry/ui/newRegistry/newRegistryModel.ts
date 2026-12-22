@@ -11,7 +11,10 @@ export interface NewRegistryProps {
 	extraParams?: Record<string, unknown>;
 }
 
-export const REGISTRY_STATUS_MAP: Record<string, string[]> = {
+export const REGISTRY_STATUS_MAP: Record<
+	"incoming" | "outgoing" | "default",
+	string[]
+> = {
 	incoming: [],
 	outgoing: ["to_approve", "approved", "to_sign", "signed", "sent", "canceled"],
 	default: ["draft", "in-progress", "completed"],

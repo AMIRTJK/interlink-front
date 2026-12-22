@@ -8,6 +8,7 @@ import { DayView } from "./DayView";
 import { CreateTaskModal } from "@features/Calendar";
 import type { ICalendarEvent } from "../lib/useCalendarEvents";
 import { useCalendarEvents } from "../lib/useCalendarEvents";
+import { useCalendarUrlState } from "../lib/useCalendarUrlState";
 import { useCalendarView } from "../lib/useCalendarView";
 import { useMutationQuery } from "@shared/lib";
 import { ApiRoutes } from "@shared/api";
@@ -17,13 +18,9 @@ const EventDetailsModal = lazy(() =>
 );
 
 export const Calendar = memo(() => {
-  const { tasks: serverTasks, currentDate, setCurrentDate, fetchEvents } = useCalendarEvents();
-
-  const {
-    viewMode,
-    setViewMode,
-    daysToShow,
-  } = useCalendarView({ currentDate, onDateChange: setCurrentDate });
+  const { viewMode, setViewMode, currentDate, setCurrentDate } = useCalendarUrlState();
+  const { tasks: serverTasks, fetchEvents } = useCalendarEvents(currentDate);
+  const { daysToShow } = useCalendarView({ viewMode, currentDate, onDateChange: setCurrentDate });
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState<ICalendarEvent | null>(null);

@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
-import { AppRoutes } from "@shared/config";
+import { AppRoutes, getThemeInfo } from "@shared/config";
 import { ModuleMenu } from "./ModuleMenu";
 import { RouteOutlet } from "./RouteOutlet";
 import { Header } from "./Header";
@@ -12,7 +12,7 @@ import { useCorrespondenceRoute, useDesignSettings } from "@shared/lib";
 import { Navbar } from "./Navbar";
 import { useNavbar, useTabs } from "@shared/lib/hooks";
 import { useLayoutMode } from "./useLayoutMode";
-import { THEMES, resolveBackground } from "./designSettings";
+import { resolveBackground } from "./designSettings";
 import { If } from "@shared/ui";
 import { NEW_YEAR_WINTER_BG, NewYearLayer, useNewYearMode } from "@features/NewYearMode";
 
@@ -48,7 +48,7 @@ export const MainLayout = ({ ChatConnector }: IProps) => {
     }
   }, [isChatModule]);
 
-  const activeTheme = THEMES[currentTheme] || THEMES.emerald;
+  const activeTheme = getThemeInfo(currentTheme);
   const activeBg = resolveBackground(currentBg, isDarkMode);
   const themeGradient = activeTheme.gradient;
   const { isEffectActive } = useNewYearMode();

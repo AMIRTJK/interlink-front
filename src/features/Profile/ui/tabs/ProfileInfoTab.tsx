@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { IUser } from "@entities/login";
 import { Loader, If } from "@shared/ui";
-import { THEMES, readThemeKey } from "@shared/config";
+import { getThemeInfo, readThemeKey } from "@shared/config";
 import { ProfileAvatarCard } from "./profileInfo/ProfileAvatarCard";
 import { Card, InfoRow } from "./profileInfo/ProfileInfoCards";
 import { formatDate, orDash } from "./profileInfo/profileInfoLib";
@@ -30,7 +30,7 @@ export const ProfileInfoTab = memo(({
 	currentTheme,
 }: IProps) => {
 	const themeKey = currentTheme || readThemeKey();
-	const activeTheme = THEMES[themeKey] || THEMES.emerald;
+	const activeTheme = getThemeInfo(themeKey);
 
 	return (
 		<div>

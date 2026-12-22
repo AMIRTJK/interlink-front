@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { initialsOf } from "@entities/correspondence";
 import { toast } from "@shared/lib";
 
 import type { TActiveVersion } from "./useActiveVersion";
@@ -78,13 +79,9 @@ export const useSignActions = ({
     setFinalSigner({
       id: String(docCreator.id),
       isInvited: false,
-      name: docCreator.full_name,
+      name: docCreator.full_name || "Неизвестно",
       role: docCreator.position || "Автор документа",
-      initials: docCreator.full_name
-        .split(" ")
-        .map((n: string) => n[0])
-        .slice(0, 2)
-        .join(""),
+      initials: initialsOf(docCreator.full_name),
       color: "bg-purple-100 text-purple-700 dark:bg-purple-900/35 dark:text-purple-400",
       dsApplied: false,
       dsLoading: false,

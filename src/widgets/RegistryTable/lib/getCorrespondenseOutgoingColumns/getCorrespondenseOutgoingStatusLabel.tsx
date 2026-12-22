@@ -34,9 +34,7 @@ export const getCorrespondenseOutgoingStatusLabel = (status: string) => {
     rejected: { label: "Отклонено", color: "#FF4D4F" },
   };
 
-  if (!status || !(status in statusMap)) {
-    return { label: status || "Неизвестный статус", color: "blue" };
-  }
-
-  return statusMap[status];
+  return (
+    statusMap[status] ?? { label: status || "Неизвестный статус", color: "blue" }
+  );
 };

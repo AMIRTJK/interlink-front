@@ -4,6 +4,7 @@ import { X, Landmark, Network } from 'lucide-react';
 import { ISubOrganization, IEmployee, ORG_TYPES } from '../../model';
 import { EmployeePickerModal } from './EmployeePickerModal';
 import { If } from '@shared/ui/If';
+import { Unavailable } from '../components/Unavailable';
 import { useBodyScrollLock } from './lib/useBodyScrollLock';
 import { EditOrgCuratorPickerSlot } from './editOrgModal/EditOrgCuratorPickerSlot';
 
@@ -203,26 +204,28 @@ export const EditOrgModal = ({
             >
               Отмена
             </button>
-            <button
-              onClick={() => {
-                if (!name.trim()) {
-                  setError('Введите название');
-                  return;
-                }
-                onSave(
-                  org.id,
-                  name.trim(),
-                  shortName.trim() || name.trim(),
-                  type,
-                  isMain,
-                  curatorName,
-                  curatorId
-                );
-              }}
-              className="flex-1 py-3 rounded-2xl bg-th-accent-600 text-white text-sm font-semibold hover:bg-th-accent-700 transition-colors shadow-lg shadow-th-accent-900/20"
-            >
-              Сохранить
-            </button>
+            <Unavailable className="flex-1">
+              <button
+                onClick={() => {
+                  if (!name.trim()) {
+                    setError('Введите название');
+                    return;
+                  }
+                  onSave(
+                    org.id,
+                    name.trim(),
+                    shortName.trim() || name.trim(),
+                    type,
+                    isMain,
+                    curatorName,
+                    curatorId
+                  );
+                }}
+                className="flex-1 py-3 rounded-2xl bg-th-accent-600 text-white text-sm font-semibold hover:bg-th-accent-700 transition-colors shadow-lg shadow-th-accent-900/20"
+              >
+                Сохранить
+              </button>
+            </Unavailable>
           </div>
         </div>
       </div>

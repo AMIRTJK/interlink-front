@@ -10,6 +10,7 @@ import {
   type IOrderOrgOption,
   type IOrderUserOption,
 } from './orderFieldsModel';
+import { ORDER_DATE_FORMAT } from '../../orderPayload';
 import type { TOrderFormState } from '../useOrderForm';
 
 interface IProps {
@@ -86,7 +87,7 @@ export const OrderRequisitesCard = ({
           <label className={labelCls}>ДАТА ПРИКАЗА *</label>
           <DatePicker
             value={state.orderDate ? dayjs(state.orderDate) : null}
-            onChange={(_date, dateString) => state.setOrderDate(dateString as string)}
+            onChange={(date) => state.setOrderDate(date ? date.format(ORDER_DATE_FORMAT) : '')}
             format="DD.MM.YYYY"
             placeholder="Выберите дату"
             style={selectStyle}

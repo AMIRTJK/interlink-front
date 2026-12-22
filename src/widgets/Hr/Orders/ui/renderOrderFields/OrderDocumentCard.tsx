@@ -3,6 +3,7 @@ import { DatePicker } from 'antd';
 import dayjs from 'dayjs';
 import { SectionTitle } from './OrderFieldParts';
 import { inputCls } from './orderFieldsModel';
+import { ORDER_DATE_FORMAT } from '../../orderPayload';
 import type { TOrderFormMethods, TOrderFormState } from '../useOrderForm';
 
 interface IProps {
@@ -33,7 +34,7 @@ export const OrderDocumentCard = ({ state, methods }: IProps) => (
           <span>от</span>
           <DatePicker
             value={state.orderDate ? dayjs(state.orderDate) : null}
-            onChange={(_date, dateString) => state.setOrderDate(dateString as string)}
+            onChange={(date) => state.setOrderDate(date ? date.format(ORDER_DATE_FORMAT) : '')}
             format="DD.MM.YYYY"
             variant="borderless"
             style={{ width: 140, fontSize: 13 }}

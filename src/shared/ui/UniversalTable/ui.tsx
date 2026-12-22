@@ -80,8 +80,7 @@ export function UniversalTable<RecordType, ResponseType = unknown>(
           pageSizeOptions: [10, 20, 50, 100],
           showSizeChanger: props.showSizeChanger ?? true,
           onChange(page, pageSize) {
-            setParams("page", page);
-            setParams("per_page", pageSize);
+            setParams({ page, per_page: pageSize });
           },
           itemRender: (current, type, originalElement) =>
             renderPaginationItem(current, type, originalElement, customPagination),

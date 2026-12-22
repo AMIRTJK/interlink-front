@@ -13,6 +13,10 @@ const solid = (
   tint: [number, number, number], rough: number, metal = 0, coat = 0, soft = 0, bump = 1,
 ): ISurface => ({ tint, rough, metal, coat, soft, bump, kind: "solid" });
 
+export const TEA_SURFACE: ISurface = {
+  tint: [0.80, 0.47, 0.01], rough: 0, metal: 0, coat: 0, soft: 0, bump: 0, kind: "liquid",
+};
+
 /** Значения из материалов сцены Blender; у предметов с фотокартами tint — поправка к карте. */
 export const SURFACES: Record<string, ISurface> = {
   silver: solid([0.86, 0.83, 0.78], 0.17, 1),
@@ -29,7 +33,7 @@ export const SURFACES: Record<string, ISurface> = {
   throw_pillows_01: solid([0.82, 0.8, 0.8], 1, 0, 0, 0.3),
   glass: { tint: [0.92, 0.97, 0.96], rough: 0, metal: 0, coat: 0, soft: 0, bump: 0, kind: "glass" },
   lens: { tint: [0.96, 0.98, 0.98], rough: 0, metal: 0, coat: 0, soft: 0, bump: 0, kind: "glass" },
-  tea: { tint: [0.80, 0.47, 0.01], rough: 0, metal: 0, coat: 0, soft: 0, bump: 0, kind: "liquid" },
+  tea: TEA_SURFACE,
 };
 
 export const FALLBACK_SURFACE = solid([0.5, 0.5, 0.5], 0.6);

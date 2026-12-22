@@ -29,8 +29,8 @@ const FilesTypeTooltip = ({
 	label?: string;
 	payload?: { value?: number; name?: string; color?: string; payload?: { count?: number; sizeHuman?: string; fill?: string } }[];
 }) => {
-	if (!active || !payload?.length) return null;
-	const item = payload[0];
+	const item = payload?.[0];
+	if (!active || !item) return null;
 	const title = label || item.name || "";
 	const dotColor = item.payload?.fill || item.color || "var(--th-accent-500)";
 	return (

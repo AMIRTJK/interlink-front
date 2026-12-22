@@ -1,9 +1,10 @@
 import { useDeferredValue, useState, useMemo } from "react";
-import { useGetQuery, useMutationQuery } from "@shared/lib";
+import { buildFormData, useGetQuery, useMutationQuery } from "@shared/lib";
 import { ApiRoutes } from "@shared/api";
-import type { IHrOrder } from "@entities/hr";
+import type { ICreateOrderDTO, IHrOrder } from "@entities/hr";
 import { TOrderStatus, IOrderRecord, normalizeOrders } from "./model";
-import type { TMinisterFilter } from "./ui/OrderFilters";
+import { toIsoDate, toOrderMultipartFields } from "./orderPayload";
+import { useOrdersUrlFilters } from "./useOrdersUrlFilters";
 
 export const ORDER_STATUS_CONFIG: Record<
   TOrderStatus,
@@ -55,25 +56,36 @@ const RU_MONTHS_GEN = [
   "декабря",
 ];
 
+const splitDate = (dateStr: string, separator: string) => {
+  const [first, second, third, ...rest] = dateStr.split(separator);
+  if (first === undefined || second === undefined || third === undefined || rest.length > 0) {
+    return null;
+  }
+  return [first, second, third] as const;
+};
+
+const toMonthName = (month: string) => RU_MONTHS_GEN[parseInt(month, 10) - 1] ?? month;
+
 export const parseDate = (dateStr: string) => {
-  const dotParts = dateStr.split(".");
-  if (dotParts.length === 3) {
-    const day = dotParts[0];
-    const monthIdx = parseInt(dotParts[1], 10) - 1;
-    const year = dotParts[2];
-    return { day, month: RU_MONTHS_GEN[monthIdx] ?? dotParts[1], year };
+  const dotParts = splitDate(dateStr, ".");
+  if (dotParts) {
+    const [day, month, year] = dotParts;
+    return { day, month: toMonthName(month), year };
   }
 
-  const isoParts = dateStr.split("-");
-  if (isoParts.length === 3) {
-    const year = isoParts[0];
-    const monthIdx = parseInt(isoParts[1], 10) - 1;
-    const day = isoParts[2];
-    return { day, month: RU_MONTHS_GEN[monthIdx] ?? isoParts[1], year };
+  const isoParts = splitDate(dateStr, "-");
+  if (isoParts) {
+    const [year, month, day] = isoParts;
+    return { day, month: toMonthName(month), year };
   }
 
   return { day: "___", month: "______", year: "____" };
 };
+
+interface ICreateOrderRequest {
+  payload: ICreateOrderDTO;
+  files: File[];
+}
 
 export const useOrdersLogic = () => {
   const { data, isLoading } = useGetQuery({
@@ -86,22 +98,29 @@ export const useOrdersLogic = () => {
     return normalizeOrders(raw);
   }, [data]);
 
-  const createM = useMutationQuery({
+  const createM = useMutationQuery<ICreateOrderRequest>({
     url: ApiRoutes.CREATE_HR_ORDER,
     method: "POST",
+    transformBody: ({ payload, files }) =>
+      files.length > 0
+        ? buildFormData(toOrderMultipartFields(payload, files))
+        : payload,
     messages: {
       success: "Приказ создан",
       invalidate: [ApiRoutes.GET_HR_ORDERS],
     },
   });
 
-  const [searchQuery, setSearchQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState<TOrderStatus | "Все">("Все");
-  const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
-  const [dateFrom, setDateFrom] = useState("");
-  const [dateTo, setDateTo] = useState("");
-  const [executorQuery, setExecutorQuery] = useState("");
-  const [ministerFilter, setMinisterFilter] = useState<TMinisterFilter>("all");
+  const urlFilters = useOrdersUrlFilters();
+  const {
+    searchQuery,
+    statusFilter,
+    selectedTypes,
+    dateFrom,
+    dateTo,
+    executorQuery,
+    ministerFilter,
+  } = urlFilters;
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   const hasActiveFilters =
@@ -119,14 +138,6 @@ export const useOrdersLogic = () => {
     { label: "Черновик", value: orders.filter((o) => o.status === "draft").length, colorClass: "text-slate-400 dark:text-slate-400" },
   ], [orders]);
 
-  const toISO = (d?: string) => {
-    if (!d) return "";
-    if (/^\d{4}-\d{2}-\d{2}/.test(d)) return d.slice(0, 10);
-    const m = d.match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
-    if (m) return `${m[3]}-${m[2]}-${m[1]}`;
-    return "";
-  };
-
   // Список не разбит на страницы: ввод не должен ждать его перерисовки.
   const deferredSearch = useDeferredValue(searchQuery);
   const deferredExecutor = useDeferredValue(executorQuery);
@@ -140,10 +151,10 @@ export const useOrdersLogic = () => {
         o.number.toLowerCase().includes(q) ||
         o.executorName.toLowerCase().includes(q);
 
-      const matchStatus = statusFilter === "Все" || o.status === statusFilter;
+      const matchStatus = statusFilter === "all" || o.status === statusFilter;
       const matchType = selectedTypes.length === 0 || selectedTypes.includes(o.type);
 
-      const iso = toISO(o.date);
+      const iso = toIsoDate(o.date);
       const matchFrom = !dateFrom || (!!iso && iso >= dateFrom);
       const matchTo = !dateTo || (!!iso && iso <= dateTo);
 
@@ -176,37 +187,15 @@ export const useOrdersLogic = () => {
     ministerFilter,
   ]);
 
-  const handleResetFilters = () => {
-    setSelectedTypes([]);
-    setDateFrom("");
-    setDateTo("");
-    setExecutorQuery("");
-    setMinisterFilter("all");
-  };
-
   return {
     orders,
     isLoading,
     createM,
-    searchQuery,
-    setSearchQuery,
-    statusFilter,
-    setStatusFilter,
-    selectedTypes,
-    dateFrom,
-    setDateFrom,
-    dateTo,
-    setDateTo,
-    executorQuery,
-    setExecutorQuery,
-    ministerFilter,
-    setMinisterFilter,
+    ...urlFilters,
     filtersOpen,
     setFiltersOpen,
     hasActiveFilters,
     statCards,
     filteredOrders,
-    handleResetFilters,
-    setSelectedTypes,
   };
 };

@@ -1,34 +1,26 @@
-import { FC, useState } from "react";
+import { FC, useEffect } from "react";
 import { IFilterItem } from "../model";
 import { Form, Select } from "antd";
-import { useDebouncedCallback, useDynamicSearchParams } from "@shared/lib";
+import { useDynamicSearchParams } from "@shared/lib";
 
 interface IProps {
   config: IFilterItem;
 }
 
 export const FilterSelect: FC<IProps> = ({ config }) => {
-  const { params, setParams } = useDynamicSearchParams();
+  const { params } = useDynamicSearchParams();
+  const form = Form.useFormInstance();
   const { placeholder, name, options = [] } = config;
+
+  // В адресе всё — строки, а у варианта значение может быть числом: без
+  // сопоставления список показал бы «1» вместо названия.
   const urlValue = params[name];
-  const [value, setValue] = useState<string | undefined>(urlValue);
-  const [prevUrlValue, setPrevUrlValue] = useState<string | undefined>(urlValue);
+  const selected =
+    options.find(({ value }) => String(value) === urlValue)?.value ?? urlValue;
 
-  // Синхронизация с URL (например, при сбросе фильтров)
-  if (prevUrlValue !== urlValue) {
-    setPrevUrlValue(urlValue);
-    setValue(urlValue);
-  }
-
-  const debouncedChange = useDebouncedCallback((val: unknown) => {
-    setParams(name, val);
-  }, 400);
-
-  const handleChange = (selectedValue: string) => {
-    setValue(selectedValue);
-    // Если пользователь стер значение, отправляем пустую строку или undefined
-    debouncedChange(selectedValue || undefined);
-  };
+  useEffect(() => {
+    form.setFieldValue(name, selected);
+  }, [selected, name, form]);
 
   return (
     <Form.Item name={name} noStyle>
@@ -37,8 +29,6 @@ export const FilterSelect: FC<IProps> = ({ config }) => {
         allowClear
         placeholder={placeholder}
         options={options}
-        value={value}
-        onChange={handleChange}
         // Настройка поиска: ищем по тексту (label), игнорируя регистр
         optionFilterProp="label"
         filterOption={(input, option) =>

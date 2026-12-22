@@ -34,7 +34,7 @@ export interface IChatThemeMeta {
   presentation: IChatThemePresentation;
 }
 
-export const CHAT_THEMES: readonly IChatThemeMeta[] = [
+export const CHAT_THEMES: readonly [IChatThemeMeta, ...IChatThemeMeta[]] = [
   {
     id: "classic",
     labelKey: "themeClassic",

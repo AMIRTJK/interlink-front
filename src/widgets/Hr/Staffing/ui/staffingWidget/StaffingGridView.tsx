@@ -2,6 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { LayoutGrid, Plus, Pencil, Trash2 } from 'lucide-react';
 import { If } from '@shared/ui/If';
+import { Unavailable } from '../components/Unavailable';
 import { OccupancyRing } from '../components/OccupancyRing';
 import { calcOrgTotals, getOccupancyColor } from '../../lib';
 import type { ISubOrganization } from '../../model';
@@ -122,26 +123,31 @@ export function StaffingGridView({
                 <Plus size={12} />
                 <span>Отдел</span>
               </button>
-              <button
-                onClick={() => onEditOrg(org)}
-                className={`p-2 rounded-xl border transition-all ${
-                  dark
-                    ? 'border-th-high text-gray-500 hover:text-th-accent-400 hover:border-th-accent-700/50'
-                    : 'border-gray-200 text-gray-400 hover:text-th-accent-500 hover:border-th-accent-200'
-                }`}
-              >
-                <Pencil size={12} />
-              </button>
-              <button
-                onClick={() => {}}
-                className={`p-2 rounded-xl border transition-all ${
-                  dark
-                    ? 'border-th-high text-gray-500 hover:text-red-400 hover:border-red-800/50'
-                    : 'border-gray-200 text-gray-400 hover:text-red-500 hover:border-red-200'
-                }`}
-              >
-                <Trash2 size={12} />
-              </button>
+              <Unavailable>
+                <button
+                  onClick={() => onEditOrg(org)}
+                  aria-label="Редактировать организацию"
+                  className={`p-2 rounded-xl border transition-all ${
+                    dark
+                      ? 'border-th-high text-gray-500 hover:text-th-accent-400 hover:border-th-accent-700/50'
+                      : 'border-gray-200 text-gray-400 hover:text-th-accent-500 hover:border-th-accent-200'
+                  }`}
+                >
+                  <Pencil size={12} />
+                </button>
+              </Unavailable>
+              <Unavailable>
+                <button
+                  aria-label="Удалить организацию"
+                  className={`p-2 rounded-xl border transition-all ${
+                    dark
+                      ? 'border-th-high text-gray-500 hover:text-red-400 hover:border-red-800/50'
+                      : 'border-gray-200 text-gray-400 hover:text-red-500 hover:border-red-200'
+                  }`}
+                >
+                  <Trash2 size={12} />
+                </button>
+              </Unavailable>
             </div>
           </motion.div>
         );

@@ -45,9 +45,13 @@ export const TasksFilterBar = React.memo(({
 }: IProps) => {
   const [searchLocal, setSearchLocal] = React.useState(filters.search);
 
-  React.useEffect(() => {
-    setSearchLocal(filters.search);
-  }, [filters.search]);
+  // Адрес сменился снаружи — берём его значение, но не затираем то, что
+  // пользователь успел допечатать, пока прошлый ввод записывался.
+  const [syncedSearch, setSyncedSearch] = React.useState(filters.search);
+  if (syncedSearch !== filters.search) {
+    setSyncedSearch(filters.search);
+    if (searchLocal === syncedSearch) setSearchLocal(filters.search);
+  }
 
   const debouncedSearch = useDebouncedCallback((val: unknown) => {
     onFilterChange({ search: String(val ?? "") });
@@ -62,6 +66,8 @@ export const TasksFilterBar = React.memo(({
   const handleSearchClear = () => {
     setSearchLocal("");
     onFilterChange({ search: "" });
+    // Отменяет отложенную запись текста, набранного прямо перед очисткой.
+    debouncedSearch("");
   };
 
   return (

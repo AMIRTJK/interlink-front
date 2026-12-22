@@ -5,6 +5,7 @@ import { ConfigProvider, theme } from "antd";
 import { RegistryLayout } from "./RegistryLayout";
 import { useRegistryConfig } from "../lib";
 import { MoveToFolderModal } from "@features/MoveToFolderModal";
+import { getFilterParamNames, pickFilterParams } from "@shared/ui";
 import { useIsDarkMode } from "@shared/lib";
 import {
 	REGISTRY_STATUS_MAP,
@@ -47,9 +48,9 @@ export const NewRegistry = ({
 	const isInternal = type.startsWith("internal");
 
 	const activeStatusKeys = useMemo(() => {
-		if (type.includes("incoming")) return REGISTRY_STATUS_MAP["incoming"];
-		if (type.includes("outgoing")) return REGISTRY_STATUS_MAP["outgoing"];
-		return REGISTRY_STATUS_MAP["default"];
+		if (type.includes("incoming")) return REGISTRY_STATUS_MAP.incoming;
+		if (type.includes("outgoing")) return REGISTRY_STATUS_MAP.outgoing;
+		return REGISTRY_STATUS_MAP.default;
 	}, [type]);
 
 	const defaultStatus = useMemo(() => {
@@ -70,10 +71,8 @@ export const NewRegistry = ({
 
 	const fieldConfig = useRegistryConfig(type, currentTab);
 
-	const fetchUrl = useMemo(() => {
-		const configUrl = STATUS_CONFIG[currentTab]?.apiUrl;
-		return configUrl || url;
-	}, [currentTab, url]);
+	const currentConfig = currentTab ? STATUS_CONFIG[currentTab] : undefined;
+	const fetchUrl = currentConfig?.apiUrl || url;
 
 	const { data: countersData } = useGetQuery<
 		Record<string, unknown>,
@@ -101,11 +100,10 @@ export const NewRegistry = ({
 		return foldersData?.data || [];
 	}, [foldersData, isInternal]);
 
-	const currentConfig = STATUS_CONFIG[currentTab] || {};
-
 	const tableQueryParams = buildRegistryQueryParams({
 		currentTab,
 		currentConfig,
+		filters: fieldConfig.filters,
 		searchParams,
 		extraParams,
 	});
@@ -139,23 +137,22 @@ export const NewRegistry = ({
 		unreadCounts: hasUnreadTabs ? unreadCounts : undefined,
 	});
 
+	const appliedFilters = pickFilterParams(searchParams, fieldConfig.filters);
+	// В исходящих `status` в адресе — это открытая вкладка, а не фильтр.
+	if (type.includes("outgoing")) delete appliedFilters.status;
+
 	const handleTabChange = (statusId: string) => {
-		const config = STATUS_CONFIG[statusId] || {};
+		const isTypeTab = STATUS_CONFIG[statusId]?.paramKey === "type";
 
-		if (config.paramKey === "type") {
-			setParams("type", statusId);
-			setParams("status", undefined);
-		} else {
-			setParams("status", statusId);
-			setParams("type", undefined);
-		}
-
-		// Фильтр по типу отклонения живёт только на вкладке «Отменено».
-		if (statusId !== REJECTED_TAB_KEY) {
-			setParams(REJECTION_TYPE_PARAM, undefined);
-		}
-
-		setParams("page", 1);
+		setParams({
+			type: isTypeTab ? statusId : undefined,
+			status: isTypeTab ? undefined : statusId,
+			// Фильтр по типу отклонения живёт только на вкладке «Отменено».
+			...(statusId === REJECTED_TAB_KEY
+				? {}
+				: { [REJECTION_TYPE_PARAM]: undefined }),
+			page: 1,
+		});
 	};
 
 	const handlePageChange = (page: number) => {
@@ -163,22 +160,15 @@ export const NewRegistry = ({
 	};
 
 	const handleFilterApply = (newFilters: TRegistryFilters) => {
-		Object.entries(newFilters).forEach(([key, val]) => {
-			setParams(key, val);
-		});
-		setParams("page", 1);
+		setParams({ ...newFilters, page: 1 });
 	};
 
 	const handleFilterReset = () => {
-		setParams("incomingNumber", undefined);
-		setParams("outgoingNumber", undefined);
-		setParams("sender", undefined);
-		setParams("sender_name", undefined);
-		setParams("date", undefined);
-		setParams("date_from", undefined);
-		setParams("date_to", undefined);
-		setParams(REJECTION_TYPE_PARAM, undefined);
-		setParams("page", 1);
+		const cleared = getFilterParamNames(fieldConfig.filters).map((name) => [
+			name,
+			undefined,
+		]);
+		setParams({ ...Object.fromEntries(cleared), page: 1 });
 	};
 
 	return (
@@ -199,16 +189,7 @@ export const NewRegistry = ({
 				onCardClick={handleCardClick}
 				onVersionClick={handleVersionClick}
 				onCreate={handleCreate}
-				currentFilters={{
-					incomingNumber: searchParams.incomingNumber,
-					outgoingNumber: searchParams.outgoingNumber,
-					sender: searchParams.sender,
-					[REJECTION_TYPE_PARAM]: searchParams[REJECTION_TYPE_PARAM],
-					q: searchParams.q,
-					outgoing_number: searchParams.outgoing_number,
-					incoming_number: searchParams.incoming_number,
-					created_date: searchParams.created_date,
-				}}
+				currentFilters={appliedFilters}
 				statusConfig={STATUS_CONFIG}
 				fieldConfig={{
 					...fieldConfig,

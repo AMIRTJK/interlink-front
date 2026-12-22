@@ -10,9 +10,9 @@ import { PreviewApprover, GRADIENTS } from "./incomingPreviewModalModel";
 
 export const getShortName = (fullName: string): string => {
   if (!fullName) return "";
-  const parts = fullName.trim().split(/\s+/);
-  if (parts.length >= 2) {
-    return `${parts[1][0]}. ${parts[0]}`;
+  const [surname, firstName] = fullName.trim().split(/\s+/);
+  if (surname && firstName) {
+    return `${firstName.charAt(0)}. ${surname}`;
   }
   return fullName;
 };
@@ -52,7 +52,7 @@ export const buildPreviewApproversList = (
       name,
       shortName: getShortName(name),
       initials,
-      gradient: GRADIENTS[idx % GRADIENTS.length],
+      gradient: GRADIENTS[idx % GRADIENTS.length] ?? GRADIENTS[0],
       role: "Подписывающий",
       signed: isSigned,
       date: signedDateStr,
@@ -80,7 +80,9 @@ export const buildPreviewApproversList = (
       name,
       shortName: getShortName(name),
       initials,
-      gradient: GRADIENTS[(idx + (signatures?.length || 0)) % GRADIENTS.length],
+      gradient:
+        GRADIENTS[(idx + (signatures?.length || 0)) % GRADIENTS.length] ??
+        GRADIENTS[0],
       role: "Согласующий",
       signed: isSigned,
       date: signedDateStr,

@@ -41,11 +41,6 @@ export interface ICorrespondenceSignature extends ICertificateFields {
   reason?: string;
 }
 
-/** Подпись внутри самого письма: её пользователя читаем без проверки. */
-export interface ICorrespondenceLetterSignature extends ICorrespondenceSignature {
-  user: ICorrespondencePerson;
-}
-
 export interface ICorrespondenceApproval
   extends IApprovalVersionSource,
     ICertificateFields {
@@ -103,7 +98,7 @@ export interface ICorrespondenceLetter {
   creator?: ICorrespondencePerson | null;
   recipients?: { type?: string; user?: ICorrespondencePerson | null }[];
   approvals?: ICorrespondenceApproval[];
-  signatures?: ICorrespondenceLetterSignature[];
+  signatures?: ICorrespondenceSignature[];
   attachments?: IServerAttachment[];
   link_type?: string | null;
   source_document?: ICorrespondenceSourceDocument | null;

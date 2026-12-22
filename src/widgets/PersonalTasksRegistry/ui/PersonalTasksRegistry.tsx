@@ -1,14 +1,15 @@
 import { Suspense, lazy, useState, useEffect, useMemo, useCallback, memo } from "react";
 import { AnimatePresence } from "framer-motion";
-import { useGetQuery, useMutationQuery, useDebouncedCallback } from "@shared/lib";
+import { useGetQuery, useMutationQuery } from "@shared/lib";
 import { ApiRoutes } from "@shared/api/api-routes";
 import { StatsCards } from "./StatsCards";
 import { RegistryHeader } from "./RegistryHeader";
 import { FilterTabs } from "./FilterTabs";
 import { TasksTable } from "./TasksTable";
-import type { IPersonalTask, IPersonalTaskForm, TFilterTab, TSortField, ISortConfig } from "../model/types";
+import type { IPersonalTask, IPersonalTaskForm } from "../model/types";
+import { useTasksFilters } from "../lib/useTasksFilters";
 import { calculateStats, getFilteredTasks } from "./lib";
-import { THEMES, THEME_STORAGE_KEY, readThemeKey } from "@shared/config";
+import { getThemeInfo, THEME_STORAGE_KEY, readThemeKey } from "@shared/config";
 import { SectionEnter } from "./SectionEnter";
 import "./style.css";
 
@@ -31,14 +32,11 @@ const cacheOptions = {
 // Вкладка «Аналитика» считается по тем же задачам: без сброса её кэш до 5 минут показывает старые числа.
 const TASK_INVALIDATE_KEYS = [ApiRoutes.PERSONAL_TASKS, ApiRoutes.PERSONAL_ANALYTICS];
 
-const SEARCH_DEBOUNCE_MS = 400;
 const EMPTY_TASKS: IPersonalTask[] = [];
 
 export const PersonalTasksRegistry = memo(() => {
-  const [searchQuery, setSearchQuery] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [filterTab, setFilterTab] = useState<TFilterTab>("all");
-  const [sortConfig, setSortConfig] = useState<ISortConfig>({ field: "dueDate", order: "desc" });
+  const { searchInput, appliedSearch, filterTab, sortConfig, changeSearch, changeFilterTab, changeSort } =
+    useTasksFilters();
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
   const [activeTask, setActiveTask] = useState<IPersonalTask | null>(null);
@@ -54,16 +52,7 @@ export const PersonalTasksRegistry = memo(() => {
     return () => window.removeEventListener("storage", handleStorage);
   }, []);
 
-  const activeTheme = THEMES[themeKey] || THEMES.emerald;
-
-  const applySearch = useDebouncedCallback((value: unknown) => {
-    setDebouncedSearch(String(value).trim());
-  }, SEARCH_DEBOUNCE_MS);
-
-  const handleSearchChange = useCallback((value: string) => {
-    setSearchQuery(value);
-    applySearch(value);
-  }, [applySearch]);
+  const activeTheme = getThemeInfo(themeKey);
 
   // Полный список нужен счётчикам: они показывают все задачи, а не найденные.
   const { data: rawTasks } = useGetQuery<undefined, ITasksResponse>({
@@ -74,9 +63,9 @@ export const PersonalTasksRegistry = memo(() => {
 
   const { data: rawSearchedTasks } = useGetQuery<{ search: string }, ITasksResponse>({
     url: ApiRoutes.PERSONAL_TASKS,
-    params: { search: debouncedSearch },
+    params: { search: appliedSearch },
     useToken: true,
-    options: { ...cacheOptions, enabled: !!debouncedSearch, keepPreviousData: true },
+    options: { ...cacheOptions, enabled: !!appliedSearch, keepPreviousData: true },
   });
 
   const { mutateAsync: createTask } = useMutationQuery<IPersonalTaskForm>({
@@ -103,17 +92,10 @@ export const PersonalTasksRegistry = memo(() => {
   );
   const stats = useMemo(() => calculateStats(tasks), [tasks]);
   const listTasks: IPersonalTask[] = useMemo(
-    () => (debouncedSearch ? rawSearchedTasks?.data || EMPTY_TASKS : tasks),
-    [debouncedSearch, rawSearchedTasks, tasks],
+    () => (appliedSearch ? rawSearchedTasks?.data || EMPTY_TASKS : tasks),
+    [appliedSearch, rawSearchedTasks, tasks],
   );
   const filteredTasks = useMemo(() => getFilteredTasks(listTasks, filterTab, sortConfig), [listTasks, filterTab, sortConfig]);
-
-  const handleSortChange = useCallback((field: TSortField) => {
-    setSortConfig((prev) => ({
-      field,
-      order: prev.field === field && prev.order === "asc" ? "desc" : "asc",
-    }));
-  }, []);
 
   const handleSaveTask = useCallback(async (values: IPersonalTaskForm) => {
     if (activeTask) {
@@ -166,14 +148,14 @@ export const PersonalTasksRegistry = memo(() => {
         <div className="rounded-3xl! bg-white/40! dark:bg-th-raised/90! backdrop-blur-xl! ui-glass ui-glass--forced border! border-zinc-200! dark:border-th-high/50! shadow-none! flex! flex-col! overflow-hidden!">
           <RegistryHeader
             taskCount={filteredTasks.length}
-            searchQuery={searchQuery}
-            onSearchChange={handleSearchChange}
+            searchQuery={searchInput}
+            onSearchChange={changeSearch}
             sortConfig={sortConfig}
-            onSortChange={handleSortChange}
+            onSortChange={changeSort}
             onCreateClick={handleCreateTaskClick}
             activeTheme={activeTheme}
           />
-          <FilterTabs activeTab={filterTab} onTabChange={setFilterTab} stats={stats} activeTheme={activeTheme} />
+          <FilterTabs activeTab={filterTab} onTabChange={changeFilterTab} stats={stats} activeTheme={activeTheme} />
           <TasksTable
             tasks={filteredTasks}
             onOpen={handleOpenTask}

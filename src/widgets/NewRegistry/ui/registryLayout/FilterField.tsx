@@ -37,7 +37,7 @@ export const FilterField = ({
 }: IProps) => {
   const itemType: string = item.type;
   const isDate = itemType === "date";
-  const isDateRange = itemType === "date_range" || itemType === "date-range";
+  const isDateRange = itemType === "date-range";
   const isSelect = itemType === "select";
   const isInput = itemType === "input" || !itemType;
 

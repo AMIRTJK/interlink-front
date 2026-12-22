@@ -22,8 +22,8 @@ export const CustomChartTooltip = ({
 	unit,
 	overrideZeroPercent,
 }: ICustomTooltipProps) => {
-	if (!active || !payload?.length) return null;
-	const item = payload[0];
+	const item = payload?.[0];
+	if (!active || !item) return null;
 	const title =
 		item.payload?.fullTitle ||
 		item.payload?.fullMonth ||

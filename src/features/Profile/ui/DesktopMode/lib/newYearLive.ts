@@ -46,8 +46,14 @@ const createGlowSprite = (color: string) => {
   return sprite;
 };
 
+/** Первый ореол — ещё и свечение звезды, поэтому он есть всегда. */
+type TGlowSprites = [HTMLCanvasElement, ...HTMLCanvasElement[]];
+
 /** Ореолы огоньков: радиальный градиент на каждую лампочку каждый кадр слишком дорог. */
-export const createGlowSprites = () => LIGHT_COLORS.map(createGlowSprite);
+export const createGlowSprites = (): TGlowSprites => {
+  const [first, ...rest] = LIGHT_COLORS;
+  return [createGlowSprite(first), ...rest.map(createGlowSprite)];
+};
 
 const drawSprite = (ctx: CanvasRenderingContext2D, sprite: HTMLCanvasElement, x: number, y: number, size: number) =>
   ctx.drawImage(sprite, x - size / 2, y - size / 2, size, size);
@@ -76,7 +82,7 @@ export const drawTreeLights = (
   ctx: CanvasRenderingContext2D,
   layer: ITreeLayer,
   place: ITreePlace,
-  sprites: HTMLCanvasElement[],
+  sprites: TGlowSprites,
   time: number,
 ) => {
   const h = place.height;
@@ -84,7 +90,7 @@ export const drawTreeLights = (
   ctx.globalCompositeOperation = "lighter";
   layer.lights.forEach((light) => {
     ctx.globalAlpha = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(time * light.speed + light.phase));
-    drawSprite(ctx, sprites[light.color], place.x + light.dx * h, place.baseY + light.dy * h, glowSize);
+    drawSprite(ctx, sprites[light.color] ?? sprites[0], place.x + light.dx * h, place.baseY + light.dy * h, glowSize);
   });
   ctx.globalAlpha = 0.6 + 0.25 * Math.sin(time * 0.002);
   drawSprite(ctx, sprites[0], place.x, place.baseY + TREE_STAR_OFFSET * h, h * 0.22);

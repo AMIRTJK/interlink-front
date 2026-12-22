@@ -1,4 +1,4 @@
-import { THEMES } from "@shared/config";
+import { getThemeInfo } from "@shared/config";
 import { useDesignSettings } from "@shared/lib";
 
 /**
@@ -7,7 +7,7 @@ import { useDesignSettings } from "@shared/lib";
  */
 export const useSettingsTheme = () => {
   const { currentTheme, isDarkMode } = useDesignSettings();
-  const theme = THEMES[currentTheme] || THEMES.emerald;
+  const theme = getThemeInfo(currentTheme);
   const accent = isDarkMode ? theme.dark : theme.light;
   return { accent, gradient: theme.gradient, isDarkMode };
 };

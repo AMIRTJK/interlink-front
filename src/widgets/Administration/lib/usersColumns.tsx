@@ -1,6 +1,6 @@
 import { TableColumnsType } from "antd";
 import { Avatar } from "@shared/ui";
-import { T, getRoleColor, EXT_STATUS_CFG } from "../theme/tokens";
+import { T, getRoleColor, getExtStatusCfg } from "../theme/tokens";
 import type { ExtUser } from "../model";
 import { UserActionsCell } from "./UserActionsCell";
 
@@ -121,7 +121,7 @@ export const getUsersColumns = (
     key: "status",
     width: 130,
     render: (_, user) => {
-      const statusCfg = EXT_STATUS_CFG[user.status] ?? EXT_STATUS_CFG["Активен"];
+      const statusCfg = getExtStatusCfg(user.status);
       return (
         <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
           <span

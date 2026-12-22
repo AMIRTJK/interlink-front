@@ -19,7 +19,7 @@ interface IProps {
   expanded: boolean;
   onAddDept: (orgId: number) => void;
   onAddPosition: (orgId: number, deptId: number) => void;
-  onDeleteDept: (orgId: number, deptId: number) => void;
+  onDeleteDept: (deptId: number) => void;
   onDeletePosition: (orgId: number, deptId: number, posId: number) => void;
   onUpdatePosition: (
     orgId: number,

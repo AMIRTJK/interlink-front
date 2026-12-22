@@ -12,7 +12,7 @@ export type TRegistryCounts = Record<string, number | null | undefined>;
 interface IParams {
 	activeStatusKeys: string[];
 	counts: TRegistryCounts;
-	currentTab: string;
+	currentTab?: string;
 	metaTotal?: number;
 	fetchUrl: string;
 	extraParams?: Record<string, unknown>;
@@ -56,9 +56,9 @@ export const useRegistryStatusTabs = ({
 
 	const fallbackQueries = useQueries({
 		queries: tabsToFetch.map((key) => {
-			const config = STATUS_CONFIG[key] || {};
-			const configUrl = config.apiUrl || fetchUrl;
-			const configParams = config.apiParams || {};
+			const config = STATUS_CONFIG[key];
+			const configUrl = config?.apiUrl || fetchUrl;
+			const configParams = config?.apiParams || {};
 
 			const queryParams: Record<string, unknown> = {
 				...extraParams,
@@ -66,9 +66,9 @@ export const useRegistryStatusTabs = ({
 				per_page: 1,
 			};
 
-			if (config.paramKey === "type") {
+			if (config?.paramKey === "type") {
 				queryParams.type = key;
-			} else if (!config.omitStatus) {
+			} else if (!config?.omitStatus) {
 				queryParams.status = key;
 			}
 

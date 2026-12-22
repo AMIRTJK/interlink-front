@@ -7,6 +7,7 @@ import {
   ORDER_ATTACHMENT_EXTENSIONS,
   TOrderStatus,
 } from '../model';
+import { ORDER_DATE_FORMAT, toIsoDate } from '../orderPayload';
 
 export interface IOrderPointItem {
   id: string;
@@ -18,6 +19,7 @@ export interface IOrderAttachment {
   id: string;
   name: string;
   size: number;
+  file: File;
 }
 
 type TOrderForm = ReturnType<typeof useOrderForm>;
@@ -31,7 +33,8 @@ export const useOrderForm = (
   const [orderType, setOrderType] = useState(initialRecord?.type ?? '');
   const [orderNumber] = useState(initialRecord?.number ?? `ПР-2026-00${orderCounter}`);
   const [orderDate, setOrderDate] = useState(
-    initialRecord?.orderDate || initialRecord?.date || dayjs().format('YYYY-MM-DD')
+    toIsoDate(initialRecord?.orderDate || initialRecord?.date) ||
+      dayjs().format(ORDER_DATE_FORMAT)
   );
   
   const [organizationId, setOrganizationId] = useState<number | null>(
@@ -89,6 +92,7 @@ export const useOrderForm = (
       id: `att-${nextIdRef.current++}`,
       name: file.name,
       size: file.size,
+      file,
     }));
     setAttachments((prev) => [...prev, ...newFiles]);
   };
