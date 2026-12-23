@@ -45,3 +45,4 @@ messenger-redesign
 .env
 .env.*
 !.env.example
+!.env.development
