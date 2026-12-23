@@ -25,7 +25,7 @@ export function EmployeeFormModalFooter({
   }
 
   return (
-    <div className="flex items-center gap-3 px-6 py-4 border-t border-gray-100 dark:border-th-raised bg-white dark:bg-th-base shrink-0 z-10">
+    <div className="flex items-center gap-3 px-6 py-4 border-t border-gray-100 dark:border-th-raised shrink-0 z-10">
       <If is={formVisible}>
         <button
           type="button"

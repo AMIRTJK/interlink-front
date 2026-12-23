@@ -14,7 +14,6 @@ import {
   ProfileLayout,
   MainLayout,
   ProfilePage,
-  TasksPage,
   CalendarPage,
   AnalyticsPage,
   PlaceholderPage,
@@ -74,7 +73,7 @@ export const AppRouter = () => {
             {/* Профиль */}
             <Route element={<ProfileLayout ChatConnector={ChatConnector} />}>
               <Route path={AppRoutes.PROFILE} element={<ProfilePage />}>
-                <Route path="tasks" element={<TasksPage />} />
+                <Route path="tasks" />
                 <Route path="calendar" element={<CalendarPage />} />
                 <Route path="analytics" element={<AnalyticsPage />} />
                 <Route path="files" element={<ProfilePage />} />

@@ -45,7 +45,7 @@ export const PageSizeSelect = ({ value, options, onChange }: IProps) => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 6, scale: 0.96 }}
             transition={{ duration: 0.15, ease: "easeOut" }}
-            className="absolute bottom-full right-0 z-20 mb-2 min-w-[100px] overflow-hidden rounded-xl border border-slate-100 bg-white p-1 shadow-xl shadow-slate-900/5 dark:border-th-high dark:bg-th-raised"
+            className="absolute bottom-full right-0 z-20 mb-2 min-w-[100px] overflow-hidden rounded-xl border border-slate-100 ui-glass-overlay bg-white p-1 shadow-xl shadow-slate-900/5 dark:border-th-high dark:bg-th-raised"
           >
             {options.map((size) => {
               const active = size === value;

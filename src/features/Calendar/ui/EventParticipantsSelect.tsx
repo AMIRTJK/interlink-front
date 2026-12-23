@@ -187,7 +187,7 @@ export const EventParticipantsSelect = ({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.12 }}
-              className="absolute z-50 left-0 right-0 top-full mt-1.5 bg-white dark:bg-th-raised border border-slate-200 dark:border-th-high/50 rounded-2xl shadow-2xl overflow-hidden py-1"
+              className="ui-glass-overlay absolute z-50 left-0 right-0 top-full mt-1.5 bg-white dark:bg-th-raised border border-slate-200 dark:border-th-high/50 rounded-2xl shadow-2xl overflow-hidden py-1"
             >
               <div
                 className="max-h-[124px] overflow-y-auto divide-y divide-slate-100/60 dark:divide-white/5"

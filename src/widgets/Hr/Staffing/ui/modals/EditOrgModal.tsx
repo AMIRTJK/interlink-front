@@ -66,7 +66,7 @@ export const EditOrgModal = ({
         onClick={onClose}
       />
       <div
-        className={`relative ${cardBg} rounded-3xl shadow-2xl w-full max-w-md overflow-hidden z-50`}
+        className={`relative ui-glass-overlay ${cardBg} rounded-3xl shadow-2xl w-full max-w-md overflow-hidden z-50`}
       >
         <div
           className="px-6 py-4"

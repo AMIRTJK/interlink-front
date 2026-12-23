@@ -9,7 +9,9 @@ import { LogoutConfirmModal } from "./LogoutConfirmModal";
 import { useLayoutMode } from "./useLayoutMode";
 import { useProfileUser } from "./useProfileUser";
 import { HeaderActionButtons } from "./header/HeaderActionButtons";
+import { useNavSurface } from "./header/navSurface";
 import { ModuleMenu } from "./ModuleMenu";
+import "./header/borderlessNav.css";
 import userAvatar from "../../../assets/images/user-avatar.jpg";
 
 const resolvePhotoUrl = (path?: string | null): string => {
@@ -45,8 +47,15 @@ export const BottomNav = () => {
     });
   };
 
+  const surfaceClass = useNavSurface(
+    "bottom",
+    "ui-glass bg-white/40 dark:bg-th-base/40 backdrop-blur-3xl",
+  );
+
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-[90] border-t border-white/20 dark:border-th-high/30 backdrop-blur-3xl ui-glass bg-white/40 dark:bg-th-base/40 transition-all duration-300 ease-in-out px-6 py-4 shadow-lg flex items-center justify-between gap-4">
+    <div
+      className={`${surfaceClass} fixed bottom-0 left-0 right-0 z-[90] border-t border-white/20 dark:border-th-high/30 transition-all duration-300 ease-in-out px-6 py-4 shadow-lg flex items-center justify-between gap-4`}
+    >
       <div className="flex items-center gap-6 min-w-0">
         <Link to={AppRoutes.PROFILE} className="flex items-center gap-3 focus:outline-none rounded-lg shrink-0">
           <Logo className="text-base sm:text-lg md:text-xl text-zinc-900 dark:text-white" />

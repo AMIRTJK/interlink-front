@@ -70,7 +70,7 @@ export const DSStampPreview = ({
               exit={{ opacity: 0 }}
             >
               <motion.div
-                className="relative w-full max-w-3xl rounded-2xl bg-white p-5 shadow-2xl dark:bg-th-raised"
+                className="ui-glass-overlay relative w-full max-w-3xl rounded-2xl bg-white p-5 shadow-2xl dark:bg-th-raised"
                 onClick={(e) => e.stopPropagation()}
                 initial={{ opacity: 0, scale: 0.96, y: 8 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}

@@ -47,6 +47,7 @@ export function RoleDrawer({
 
   return (
     <div
+      className="ui-glass"
       style={{
         width: 340,
         minWidth: 340,

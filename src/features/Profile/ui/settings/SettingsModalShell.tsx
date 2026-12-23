@@ -53,7 +53,7 @@ export const SettingsModalShell = ({
         >
           <motion.div
             style={{ maxWidth: width, ["--accent" as string]: accent }}
-            className="w-full overflow-hidden rounded-2xl border border-black/5 bg-white shadow-2xl dark:border-white/10 dark:bg-th-base"
+            className="ui-glass-overlay w-full overflow-hidden rounded-2xl border border-black/5 bg-white shadow-2xl dark:border-white/10 dark:bg-th-base"
             initial={{ opacity: 0, scale: 0.96, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 10 }}

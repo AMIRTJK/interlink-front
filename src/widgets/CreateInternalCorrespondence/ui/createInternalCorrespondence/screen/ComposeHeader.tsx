@@ -1,5 +1,5 @@
 export const ComposeHeader = () => (
-  <header className="bg-white border-b border-slate-200 px-6 py-4 z-10 flex-shrink-0 dark:bg-th-raised dark:border-th-high">
+  <header className="ui-glass bg-white border-b border-slate-200 px-6 py-4 z-10 flex-shrink-0 dark:bg-th-raised dark:border-th-high">
     <div className="flex items-center justify-between">
       <div className="flex items-center gap-3">
         <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">

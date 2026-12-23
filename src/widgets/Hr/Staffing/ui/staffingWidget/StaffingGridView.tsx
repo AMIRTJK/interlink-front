@@ -30,7 +30,7 @@ export function StaffingGridView({
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: oIdx * 0.05, ease: [0.16, 1, 0.3, 1] }}
-            className={`rounded-2xl border shadow-sm overflow-hidden flex flex-col ${
+            className={`ui-glass rounded-2xl border shadow-sm overflow-hidden flex flex-col ${
               dark ? 'bg-th-raised/80 border-th-high/60' : 'bg-white border-gray-100'
             }`}
           >

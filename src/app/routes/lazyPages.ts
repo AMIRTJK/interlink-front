@@ -35,12 +35,6 @@ export const ProfilePage = lazy(() =>
   })),
 );
 
-export const TasksPage = lazy(() =>
-  import("@pages/modules/profile/TasksPage").then((m) => ({
-    default: m.TasksPage,
-  })),
-);
-
 export const CalendarPage = lazy(() =>
   import("@pages/modules/profile/CalendarPage").then((m) => ({
     default: m.CalendarPage,

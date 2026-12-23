@@ -36,7 +36,7 @@ export const FilesHeaderSort = ({
 			<div className="relative" ref={sortRef}>
 				<button
 					onClick={() => setSortOpen((prev) => !prev)}
-					className="min-w-[116px] flex items-center justify-between gap-2 px-4 py-2 ui-glass-soft bg-slate-50 dark:bg-th-raised/80 text-slate-600 dark:text-zinc-300 rounded-full border border-slate-200 dark:border-th-high text-sm hover:bg-slate-100 dark:hover:bg-th-high transition-all font-medium cursor-pointer"
+					className="h-[38px] min-w-[116px] flex items-center justify-between gap-2 px-4 ui-glass-soft bg-slate-50 dark:bg-th-raised/80 text-slate-600 dark:text-zinc-300 rounded-full text-sm hover:text-th-accent-600 dark:hover:text-th-accent-400 hover:shadow-md transition-all font-medium cursor-pointer"
 				>
 					<span>{SORT_LABELS[sortBy]}</span>
 					<ChevronDown
@@ -46,7 +46,7 @@ export const FilesHeaderSort = ({
 				</button>
 
 				<If is={sortOpen}>
-					<div className="absolute right-0 mt-1.5 w-36 bg-white dark:bg-th-raised border border-slate-200/80 dark:border-th-high rounded-2xl shadow-xl p-1.5 space-y-0.5 overflow-hidden z-50">
+					<div className="ui-glass-overlay absolute right-0 mt-1.5 w-36 bg-white dark:bg-th-raised rounded-2xl shadow-xl p-1.5 space-y-0.5 overflow-hidden z-50">
 						{SORT_OPTIONS.map((option) => (
 							<button
 								key={option}
@@ -72,7 +72,7 @@ export const FilesHeaderSort = ({
 					type="button"
 					onClick={onSortDirToggle}
 					aria-label={sortDirLabel}
-					className="h-[38px] w-[38px] flex items-center justify-center ui-glass-soft bg-slate-50 dark:bg-th-raised/80 hover:bg-slate-100 dark:hover:bg-th-high border border-slate-200 dark:border-th-high rounded-full text-slate-500 dark:text-zinc-300 cursor-pointer transition-all"
+					className="h-[38px] w-[38px] flex items-center justify-center ui-glass-soft bg-slate-50 dark:bg-th-raised/80 rounded-full text-slate-500 dark:text-zinc-300 hover:text-th-accent-600 dark:hover:text-th-accent-400 hover:shadow-md cursor-pointer transition-all"
 				>
 					{sortDir === "asc" ? <ArrowUp size={15} /> : <ArrowDown size={15} />}
 				</button>

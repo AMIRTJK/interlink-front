@@ -20,7 +20,7 @@ const FilesVolumeChart = lazy(() =>
 );
 
 const CHART_FALLBACK = (
-	<div className="rounded-3xl bg-white/70 dark:bg-th-raised/90 ui-glass border border-zinc-200 dark:border-th-high/50 p-5 min-h-[352px] flex items-center justify-center">
+	<div className="rounded-3xl bg-white/70 dark:bg-th-raised/90 ui-glass p-5 min-h-[352px] flex items-center justify-center">
 		<Loader />
 	</div>
 );
@@ -46,7 +46,7 @@ const StorageCard = ({ storage }: { storage: IFilesAnalyticsStorage }) => {
 	const free = storage.free_bytes_human || formatBytes(storage.free_bytes);
 
 	return (
-		<div className="rounded-3xl bg-white/70 dark:bg-th-raised/90 backdrop-blur-sm ui-glass border border-zinc-200 dark:border-th-high/50 p-5 flex flex-col justify-between min-h-[320px]">
+		<div className="rounded-3xl bg-white/70 dark:bg-th-raised/90 backdrop-blur-sm ui-glass p-5 flex flex-col justify-between min-h-[320px]">
 			<div>
 				<h3 className="text-sm font-bold text-zinc-700 dark:text-zinc-200 mb-2">
 					Использование диска
@@ -81,7 +81,7 @@ const StorageCard = ({ storage }: { storage: IFilesAnalyticsStorage }) => {
 					</div>
 				</div>
 			</div>
-			<div className="space-y-2 border-t border-slate-100/60 dark:border-th-raised/60 pt-4">
+			<div className="space-y-2 pt-4">
 				<div className="flex justify-between text-xs">
 					<span className="text-slate-500 dark:text-zinc-400 font-semibold">Занято</span>
 					<span className="text-slate-700 dark:text-zinc-200 font-bold">{used}</span>
@@ -132,7 +132,7 @@ export const FilesAnalytics = () => {
 			transition={{ duration: 0.25, ease: "easeOut" }}
 			className="flex flex-col gap-5 pb-6"
 		>
-			<div className="flex flex-wrap items-center justify-end gap-x-5 gap-y-2 bg-white/40 dark:bg-th-raised/90 p-2.5 rounded-2xl ui-glass border border-zinc-200 dark:border-th-high/50">
+			<div className="flex flex-wrap items-center justify-end gap-x-5 gap-y-2 bg-white/40 dark:bg-th-raised/90 p-2.5 rounded-2xl ui-glass">
 				<AnalyticsSegment label="Период" value={months} options={PERIOD_OPTIONS} onChange={setMonths} />
 				<AnalyticsSegment label="Лимит файлов" value={limit} options={LIMIT_OPTIONS} onChange={setLimit} />
 			</div>

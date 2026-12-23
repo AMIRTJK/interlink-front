@@ -63,7 +63,7 @@ export const AddDeptModal = ({
         onClick={onClose}
       />
       <div
-        className={`relative ${cardBg} rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden z-50`}
+        className={`relative ui-glass-overlay ${cardBg} rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden z-50`}
       >
         <div
           className="px-6 py-5 border-b"

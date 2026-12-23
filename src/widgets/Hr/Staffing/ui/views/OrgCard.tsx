@@ -57,7 +57,7 @@ export const OrgCard = ({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -8 }}
       transition={{ duration: 0.28, delay: index * 0.06, ease: [0.16, 1, 0.3, 1] }}
-      className={`rounded-2xl border shadow-sm overflow-hidden ${theme.cardBg}`}
+      className={`ui-glass rounded-2xl border shadow-sm overflow-hidden ${theme.cardBg}`}
     >
       <OrgCardHeader
         org={org}

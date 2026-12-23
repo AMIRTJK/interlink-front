@@ -42,21 +42,17 @@ const VARIANTS: Record<ToastType, VariantConfig> = {
 };
 
 const LIGHT_THEME = {
-  surface: "#FFFFFF",
   border: "#E2E8F0",
   textPrimary: "#0F172A",
   textSecondary: "#64748B",
   shadow: "0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04)",
-  backdropFilter: "none",
 };
 
 const DARK_THEME = {
-  surface: "rgba(15, 23, 42, 0.92)",
   border: "rgba(255, 255, 255, 0.12)",
   textPrimary: "#F8FAFC",
   textSecondary: "#94A3B8",
   shadow: "0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.4)",
-  backdropFilter: "blur(12px)",
 };
 
 const FONT = "'Inter', sans-serif";
@@ -95,17 +91,15 @@ export function ToastContainer() {
           <div
             key={t.id}
             role="alert"
+            className="ui-glass-overlay"
             style={{
               display: "flex",
               alignItems: "center",
               gap: 10,
-              background: themeStyles.surface,
               border: `1px solid ${themeStyles.border}`,
               borderRadius: 10,
               padding: "12px 16px",
               boxShadow: themeStyles.shadow,
-              backdropFilter: themeStyles.backdropFilter,
-              WebkitBackdropFilter: themeStyles.backdropFilter,
               animation: "toastSlideIn 0.25s ease-out forwards",
               pointerEvents: "auto",
               minWidth: 260,

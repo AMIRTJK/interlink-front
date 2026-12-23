@@ -102,5 +102,5 @@ test("уровни темы объявлены цветами Tailwind и пит
     assert.match(theme, new RegExp(`--color-th-${level}: var\\(--th-dark-${level}\\)`), `нет цвета th-${level}`);
   }
   const glass = read("src/app/styles/glass.css");
-  assert.match(glass, /\.glass-ui\.dark\s*{[^}]*var\(--th-dark-base\)/, "тёмное стекло не на уровнях темы");
+  assert.match(glass, /:root\.dark\s*{[^}]*var\(--th-dark-base\)/, "тёмное стекло не на уровнях темы");
 });

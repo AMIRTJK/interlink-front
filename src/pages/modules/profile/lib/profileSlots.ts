@@ -1,19 +1,17 @@
 import { lazy } from "react";
 import type { IProfileSlots } from "@features/Profile";
 
+const loadNotebook = () => import("@widgets/Notebook");
 const loadCalendar = () => import("@widgets/Calendar");
-const loadPersonalTasksRegistry = () => import("@widgets/PersonalTasksRegistry");
 const loadAuthWelcome = () => import("@widgets/AuthWelcome");
 
 /** Виджеты, которые страница встраивает в личный кабинет. */
 export const PROFILE_SLOTS: IProfileSlots = {
   tasks: {
     Component: lazy(() =>
-      loadPersonalTasksRegistry().then((m) => ({
-        default: m.PersonalTasksRegistry,
-      })),
+      loadNotebook().then((m) => ({ default: m.Notebook })),
     ),
-    preload: loadPersonalTasksRegistry,
+    preload: loadNotebook,
   },
   calendar: {
     Component: lazy(() =>

@@ -18,7 +18,7 @@ export const FileListHeader = ({
 }: IProps) => {
 	return (
 		<thead>
-			<tr className="text-[10px] font-bold text-slate-400 dark:text-zinc-500 tracking-wider uppercase border-b border-slate-100 dark:border-th-raised">
+			<tr className="text-[10px] font-bold text-slate-400 dark:text-zinc-500 tracking-wider uppercase border-b border-slate-200/80 dark:border-th-raised">
 				<If is={!!showSharedWith}>
 					<th className="py-3 px-2 w-10 text-center">
 						<input

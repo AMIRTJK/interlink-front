@@ -1,5 +1,5 @@
-import { Blend, Moon, Palette, Snowflake, Sun, SwatchBook } from "lucide-react";
-import { useGlassEffect } from "@shared/lib";
+import { Moon, Palette, Snowflake, SquareDashed, Sun, SwatchBook } from "lucide-react";
+import { useCabinetBorders } from "@shared/lib";
 import { NewYearSettings, useNewYearMode } from "@features/NewYearMode";
 import { HeaderMenu } from "./HeaderMenu";
 import { HeaderMenuItem } from "./HeaderMenuItem";
@@ -20,7 +20,7 @@ const ICON_PROPS = { size: 18, strokeWidth: 2.2 } as const;
 const THEME_PANEL = "theme";
 const NEW_YEAR_PANEL = "newYear";
 
-/** Меню «Внешний вид»: светлая/тёмная тема, цветовая тема, эффект стекла, новогодний режим. */
+/** Меню «Внешний вид»: светлая/тёмная тема, цветовая тема, рамки блоков, новогодний режим. */
 export const HeaderAppearanceMenu = ({
   isDarkMode,
   toggleTheme,
@@ -29,8 +29,9 @@ export const HeaderAppearanceMenu = ({
   tooltipPlacement,
   popoverPlacement,
 }: IProps) => {
-  const { isGlassEnabled, toggleGlass } = useGlassEffect();
+  const { hasBorders, toggleBorders } = useCabinetBorders();
   const { isEnabled: isNewYearEnabled } = useNewYearMode();
+
   return (
     <HeaderMenu
       label={HEADER_MENU_LABELS.appearance}
@@ -65,11 +66,11 @@ export const HeaderAppearanceMenu = ({
               onClick={() => openPanel(THEME_PANEL)}
             />
             <HeaderMenuItem
-              icon={<Blend {...ICON_PROPS} />}
-              label="Эффект стекла"
-              hint={isGlassEnabled ? "Вкл" : "Выкл"}
-              isActive={isGlassEnabled}
-              onClick={toggleGlass}
+              icon={<SquareDashed {...ICON_PROPS} />}
+              label="Рамки блоков"
+              hint={hasBorders ? "Вкл" : "Выкл"}
+              isActive={hasBorders}
+              onClick={toggleBorders}
             />
             <HeaderMenuItem
               icon={<Snowflake {...ICON_PROPS} />}

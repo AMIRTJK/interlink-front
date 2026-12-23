@@ -24,7 +24,7 @@ const chipCls = (active: boolean) =>
 
 export const EmployeesFilter = ({ draft, setDraft, departments, onApply, onReset }: IProps) => {
   return (
-    <div className="absolute z-30 mt-2 w-72 bg-white rounded-2xl shadow-xl border border-slate-100 p-4 dark:bg-th-raised dark:border-th-high">
+    <div className="absolute left-1/2 top-full z-30 mt-2 max-h-[70dvh] w-72 max-w-full -translate-x-1/2 overflow-y-auto lg:max-w-none ui-glass-overlay bg-white rounded-2xl shadow-xl border border-slate-100 p-4 dark:bg-th-raised dark:border-th-high">
       <p className="text-sm font-bold text-slate-800 mb-3 dark:text-slate-100">Фильтры</p>
 
       <p className="text-[11px] font-bold uppercase tracking-widest text-slate-400 mb-2">Статус</p>

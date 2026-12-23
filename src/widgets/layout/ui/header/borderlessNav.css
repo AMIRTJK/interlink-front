@@ -1,0 +1,151 @@
+/* Навигация портала без рамок (основной вид; рамки включаются в меню
+   «Внешний вид»). Линия между логотипом и пользователем оставлена намеренно.
+
+   Правила вне слоёв, поэтому перекрывают утилиты Tailwind без !important.
+   Поповеры и окно выхода уходят порталом в body и сюда не попадают. */
+
+.borderless-nav,
+.borderless-nav :is(button, img, span, .border-t) {
+  border-width: 0;
+}
+
+/* Свой контур фокуса: кольцо Tailwind рисуется через box-shadow, а тени кнопок
+   здесь заданы заново. */
+.borderless-nav :is(a, button):focus-visible {
+  outline: 2px solid var(--th-accent-600);
+  outline-offset: 2px;
+}
+
+.dark .borderless-nav :is(a, button):focus-visible {
+  outline-color: var(--th-accent-400);
+}
+
+/* Точка статуса читается за счёт выреза в фото, а не обводки. */
+.borderless-nav img {
+  --nav-dot-y: 6px;
+  box-shadow: none;
+  mask-image: radial-gradient(
+    circle at calc(100% - 6px) var(--nav-dot-y),
+    transparent 8px,
+    black 8.5px
+  );
+}
+
+.borderless-nav--side img {
+  --nav-dot-y: calc(100% - 6px);
+}
+
+.borderless-nav .bg-emerald-500 {
+  box-shadow: none;
+}
+
+/* Кнопки действий. Кнопка сворачивания сбоку лежит прямо в корне панели,
+   поэтому под `div button` не подходит. */
+.borderless-nav div button:not(nav button) {
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+.dark .borderless-nav--side > button {
+  background-color: var(--th-dark-high);
+}
+
+/* Запас под контур фокуса: область меню сбоку прокручивается и обрезает его. */
+.borderless-nav--side nav {
+  padding-block: 4px;
+}
+
+/* --- Поверхность: навигация растворена в фоне страницы --- */
+
+.borderless-nav {
+  --nav-tint: rgb(255 255 255 / 0.35);
+  --nav-button: rgb(255 255 255 / 0.55);
+  --nav-button-hover: rgb(255 255 255);
+  box-shadow: none;
+}
+
+.dark .borderless-nav {
+  --nav-tint: color-mix(in srgb, var(--th-dark-base) 50%, transparent);
+  --nav-button: color-mix(in srgb, var(--th-dark-raised) 60%, transparent);
+  --nav-button-hover: var(--th-dark-high);
+}
+
+/* Контент прокручивается под панелью, поэтому размытие нужно, но его край
+   выглядел бы той же линией. Подложка выходит за панель и там сходит на нет. */
+.borderless-nav:is(.borderless-nav--top, .borderless-nav--bottom)::before {
+  --nav-fade: 24px;
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 calc(-1 * var(--nav-fade));
+  pointer-events: none;
+  background-color: var(--nav-tint);
+  backdrop-filter: blur(32px);
+  mask-image: linear-gradient(to bottom, black calc(100% - var(--nav-fade)), transparent);
+}
+
+/* Чат лежит вплотную к навигации: растушёвка легла бы поверх его содержимого. */
+[data-nav-flush] .borderless-nav:is(.borderless-nav--top, .borderless-nav--bottom)::before {
+  --nav-fade: 0px;
+}
+
+.borderless-nav.borderless-nav--bottom::before {
+  inset: calc(-1 * var(--nav-fade)) 0 0;
+  mask-image: linear-gradient(to top, black calc(100% - var(--nav-fade)), transparent);
+}
+
+.borderless-nav div button:not(nav button) {
+  background-color: var(--nav-button);
+  box-shadow: 0 2px 10px rgb(var(--th-shadow-rgb) / 0.07);
+}
+
+.borderless-nav div button:not(nav button):is(:hover, [aria-expanded="true"]),
+.borderless-nav nav button:not(.text-white):hover {
+  background-color: var(--nav-button-hover);
+  box-shadow: 0 4px 14px rgb(var(--th-shadow-rgb) / 0.12);
+}
+
+/* --- Узкие экраны: логотип, модули и действия не помещаются в одну строку --- */
+
+@media (width < 64rem) {
+  .borderless-nav--top {
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
+  }
+
+  .borderless-nav--top > div:has(nav) {
+    order: 1;
+    flex-basis: 100%;
+  }
+
+  /* Нижняя панель держит высоту: под неё заложен отступ страницы. */
+  .borderless-nav--bottom > div:first-child > a {
+    display: none;
+  }
+}
+
+@media (width < 48rem) {
+  .borderless-nav--top,
+  .borderless-nav--bottom {
+    padding-inline: 1rem;
+  }
+
+  .borderless-nav--top a svg {
+    font-size: min(2.7vw, 1rem);
+  }
+
+  .borderless-nav--bottom > div:first-child {
+    display: none;
+  }
+
+  .borderless-nav--bottom nav {
+    min-width: 0;
+    padding: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .borderless-nav--bottom nav button {
+    flex-shrink: 0;
+  }
+}

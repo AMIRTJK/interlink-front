@@ -70,7 +70,7 @@ export const BulkShareModal = ({
 			onClick={onClose}
 		>
 			<div
-				className="bg-white dark:bg-th-base rounded-[2rem] border border-slate-100 dark:border-th-raised shadow-2xl w-full max-w-[92vw]! md:max-w-[85vw]! xl:max-w-[1152px]! overflow-hidden animate-in fade-in zoom-in duration-200 flex flex-col max-h-[90vh]"
+				className="ui-glass-overlay bg-white dark:bg-th-base rounded-[2rem] border border-slate-100 dark:border-th-raised shadow-2xl w-full max-w-[92vw]! md:max-w-[85vw]! xl:max-w-[1152px]! overflow-hidden animate-in fade-in zoom-in duration-200 flex flex-col max-h-[90vh]"
 				onClick={(e) => e.stopPropagation()}
 			>
 				<div className="flex items-center justify-between px-6 py-5 border-b border-slate-100 dark:border-th-raised shrink-0">

@@ -15,7 +15,7 @@ export const IncomingPagerBar = ({
   originalTotal,
   setOriginalPage,
 }: IProps) => (
-  <div className="flex items-center justify-between gap-4 px-4 py-2 bg-white border-b border-slate-200 shadow-sm font-sans dark:bg-th-raised dark:border-th-high">
+  <div className="ui-glass-soft flex items-center justify-between gap-4 px-4 py-2 bg-white border-b border-slate-200 shadow-sm font-sans dark:bg-th-raised dark:border-th-high">
     <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500 shrink-0 dark:text-slate-400">
       <Eye size={14} className="text-amber-500" />
       <span>Входящее письмо — только просмотр</span>

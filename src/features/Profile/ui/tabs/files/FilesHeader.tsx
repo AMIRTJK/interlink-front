@@ -75,10 +75,10 @@ export const FilesHeader = ({
 						disabled={isUploading}
 						aria-label="Загрузить файлы"
 						aria-busy={isUploading}
-						className={`h-[38px] w-[38px] shrink-0 flex items-center justify-center rounded-full bg-white dark:bg-th-raised border border-slate-200 dark:border-th-high text-slate-600 dark:text-zinc-200 shadow-xs transition-all ${
+						className={`h-[38px] w-[38px] shrink-0 flex items-center justify-center rounded-full ui-glass-soft bg-white dark:bg-th-raised text-slate-600 dark:text-zinc-200 transition-all ${
 							isUploading
 								? "opacity-70 cursor-not-allowed"
-								: "cursor-pointer hover:bg-slate-50 dark:hover:bg-th-high hover:text-blue-600"
+								: "cursor-pointer hover:text-th-accent-600 dark:hover:text-th-accent-400 hover:shadow-md"
 						}`}
 					>
 						{isUploading ? (
@@ -90,7 +90,7 @@ export const FilesHeader = ({
 				</Tooltip>
 			</If>
 
-			<div className="h-[38px] flex items-center gap-0.5 bg-white dark:bg-th-raised p-1 rounded-full border border-slate-200 dark:border-th-high shadow-xs">
+			<div className="ui-glass-soft h-[38px] flex items-center gap-0.5 bg-white dark:bg-th-raised p-1 rounded-full">
 				<button
 					type="button"
 					onClick={() => onViewModeChange("grid")}
@@ -98,7 +98,7 @@ export const FilesHeader = ({
 					aria-pressed={viewMode === "grid"}
 					className={`h-full aspect-square flex items-center justify-center rounded-full transition-all cursor-pointer ${
 						viewMode === "grid"
-							? "bg-blue-600 text-white shadow-sm"
+							? "bg-th-accent-600 text-white"
 							: "text-slate-400 hover:text-slate-600 dark:hover:text-zinc-300"
 					}`}
 				>
@@ -111,7 +111,7 @@ export const FilesHeader = ({
 					aria-pressed={viewMode === "list"}
 					className={`h-full aspect-square flex items-center justify-center rounded-full transition-all cursor-pointer ${
 						viewMode === "list"
-							? "bg-blue-600 text-white shadow-sm"
+							? "bg-th-accent-600 text-white"
 							: "text-slate-400 hover:text-slate-600 dark:hover:text-zinc-300"
 					}`}
 				>
@@ -123,7 +123,7 @@ export const FilesHeader = ({
 				<button
 					type="button"
 					onClick={onCreateFolderClick}
-					className="h-[38px] flex items-center gap-2 px-4 whitespace-nowrap shrink-0 bg-white dark:bg-th-raised hover:bg-slate-50 dark:hover:bg-th-high text-slate-700 dark:text-zinc-200 border border-slate-200 dark:border-th-high font-semibold rounded-full text-xs sm:text-sm shadow-xs cursor-pointer transition-all"
+					className="h-[38px] flex items-center gap-2 px-4 whitespace-nowrap shrink-0 ui-glass-soft bg-white dark:bg-th-raised text-slate-700 dark:text-zinc-200 hover:text-th-accent-600 dark:hover:text-th-accent-400 hover:shadow-md font-semibold rounded-full text-xs sm:text-sm cursor-pointer transition-all"
 				>
 					<FolderPlus
 						size={15}

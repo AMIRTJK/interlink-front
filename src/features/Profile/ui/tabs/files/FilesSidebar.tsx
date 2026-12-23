@@ -69,7 +69,7 @@ export const FilesSidebar = ({
 	];
 
 	return (
-		<aside className="files-sidebar shrink-0 w-full lg:w-[236px] px-3.5 py-5 lg:pt-6 lg:pb-8 flex flex-col gap-5 text-white">
+		<aside className="files-sidebar shrink-0 w-full lg:w-[236px] xl:w-[273px] px-3.5 xl:pl-[18px] xl:pr-[42px] py-5 lg:pt-[54px] lg:pb-8 flex flex-col gap-5 lg:gap-10 text-white">
 			<input
 				type="file"
 				multiple
@@ -90,7 +90,7 @@ export const FilesSidebar = ({
 				className={`w-full h-11 px-4 rounded-full border-0 outline-none focus:outline-none focus-visible:outline-none bg-white text-[#3B5298] dark:text-slate-900 font-semibold text-sm flex items-center justify-center gap-2 shadow-sm transition-all ${
 					isUploading
 						? "opacity-75 cursor-not-allowed"
-						: "cursor-pointer hover:bg-blue-50 hover:shadow-md active:scale-[0.99]"
+						: "cursor-pointer hover:bg-th-accent-50 hover:shadow-md active:scale-[0.99]"
 				}`}
 			>
 				{isUploading ? (
@@ -116,7 +116,7 @@ export const FilesSidebar = ({
 							onClick={() => onViewContextChange(item.key)}
 							className={`group lg:w-full overflow-hidden flex items-center gap-2.5 px-3 py-2.5 rounded-xl border-0 outline-none focus:outline-none focus-visible:outline-none text-sm font-medium whitespace-nowrap transition-all cursor-pointer shrink-0 ${
 								isActive
-									? "bg-white/18 text-white shadow-xs"
+									? "bg-[#34478f] dark:bg-black/30 text-white"
 									: "text-white/80 hover:text-white hover:bg-white/10"
 							}`}
 						>

@@ -48,7 +48,7 @@ export const VisorsPanel: React.FC<IProps> = ({
       animate={{ x: 0, opacity: 1 }}
       exit={{ x: 12, opacity: 0 }}
       transition={{ type: "spring", stiffness: 320, damping: 28 }}
-      className="absolute w-80 bg-white shadow-2xl rounded-2xl border border-slate-200 z-[500] flex flex-col overflow-hidden dark:bg-th-raised dark:border-th-high"
+      className="ui-glass-overlay absolute w-80 bg-white shadow-2xl rounded-2xl border border-slate-200 z-[500] flex flex-col overflow-hidden dark:bg-th-raised dark:border-th-high"
       style={{
         right: "calc(100% + 12px)",
         top: 10,

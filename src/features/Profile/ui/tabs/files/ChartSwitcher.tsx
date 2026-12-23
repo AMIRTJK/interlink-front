@@ -31,7 +31,7 @@ export const ChartSwitcher = ({ current, onChange }: IProps) => {
 	);
 
 	return (
-		<div className="ui-glass-soft rounded-xl bg-zinc-100 dark:bg-th-raised/90 border border-zinc-200 dark:border-th-high/50 p-0.5 flex gap-0.5">
+		<div className="ui-glass-soft rounded-xl bg-zinc-100 dark:bg-th-raised/90 p-0.5 flex gap-0.5">
 			{btn("bar", <BarChart2 size={14} />, "Столбцы")}
 			{btn("line", <LineChartIcon size={14} />, "Линия")}
 			{btn("area", <TrendingUp size={14} />, "Область")}

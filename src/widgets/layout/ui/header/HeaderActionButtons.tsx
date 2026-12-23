@@ -23,7 +23,7 @@ const NotificationsPopover = lazy(() =>
 
 // Повторяет размеры самого списка в состоянии загрузки, чтобы окно не прыгало.
 const NOTIFICATIONS_FALLBACK = (
-  <div className="w-80 bg-white dark:bg-th-raised rounded-[2.5rem] overflow-hidden">
+  <div className="ui-glass-overlay w-80 bg-white dark:bg-th-raised rounded-[2.5rem] overflow-hidden">
     <div className="px-5 pt-5 pb-3 border-b border-gray-100 dark:border-th-high/60">
       <span className="font-semibold text-gray-800 dark:text-zinc-100">
         Уведомления

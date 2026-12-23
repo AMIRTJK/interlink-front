@@ -1,16 +1,18 @@
 import React, { useState } from "react";
 import { ScrollText, FileText, ClipboardList, Shield } from "lucide-react";
-import { getInitials } from "@shared/lib";
+import { cn, getInitials } from "@shared/lib";
 import { IEmployee, statusMeta } from "./model";
 
 export const Avatar = ({
   e,
   size = 40,
   rounded = "rounded-full",
+  className,
 }: {
   e: IEmployee;
   size?: number;
   rounded?: string;
+  className?: string;
 }) => {
   const [hasError, setHasError] = useState(false);
 
@@ -20,7 +22,7 @@ export const Avatar = ({
       decoding="async"
       src={e.photo}
       alt={e.fullName}
-      className={`${rounded} object-cover flex-shrink-0`}
+      className={cn(rounded, "object-cover flex-shrink-0", className)}
       style={{ width: size, height: size }}
       onError={() => {
         setHasError(true);
@@ -28,7 +30,11 @@ export const Avatar = ({
     />
   ) : (
     <div
-      className={`${rounded} bg-th-accent-100 text-th-accent-700 font-bold flex items-center justify-center flex-shrink-0 text-xs`}
+      className={cn(
+        rounded,
+        "bg-th-accent-100 text-th-accent-700 font-bold flex items-center justify-center flex-shrink-0 text-xs",
+        className,
+      )}
       style={{ width: size, height: size }}
     >
       {getInitials(e.fullName)}
@@ -36,10 +42,16 @@ export const Avatar = ({
   );
 };
 
-export const StatusChip = ({ status }: { status: string }) => {
+export const StatusChip = ({ status, className }: { status: string; className?: string }) => {
   const m = statusMeta(status);
   return (
-    <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium ${m.chip}`}>
+    <span
+      className={cn(
+        "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium",
+        m.chip,
+        className,
+      )}
+    >
       <span className={`w-1.5 h-1.5 rounded-full ${m.dot}`} />
       {m.label}
     </span>

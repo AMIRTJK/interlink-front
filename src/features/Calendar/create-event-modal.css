@@ -3,7 +3,7 @@
   border-radius: 20px !important;
   overflow: visible !important;
   padding: 0 !important;
-  background: #fff !important;
+  background: var(--ui-glass-bg-overlay) !important;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.15) !important;
 }
 
@@ -109,11 +109,10 @@
   color: #a1a1aa !important;
 }
 
-/* Тёмная тема. Фон модалки (в antd 6 это .ant-modal-container) и селектов задан
+/* Тёмная тема. Фон самой модалки — общее стекло (glass.css), фон селектов задан
    только здесь. Поля ввода красятся dark:-классами в EventFormFields: важные
    правила Tailwind лежат в слое и перебивают незаслоенный !important этого файла. */
 .dark .create-event-modal .ant-modal-container {
-  background: var(--th-dark-base) !important;
   border: 1px solid rgb(51 65 85 / 0.5) !important;
 }
 

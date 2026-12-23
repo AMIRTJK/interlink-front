@@ -9,10 +9,8 @@ interface IProps {
 }
 
 /*
- * Компактная карточка задачи внутри модуля аналитики: готовую TaskDetailsModal
- * из @widgets/PersonalTasksRegistry переиспользовать нельзя — импорт
- * features → widgets запрещён правилами слоёв, а маршрута на одну задачу
- * в AppRoutes нет.
+ * Компактная карточка задачи внутри модуля аналитики: маршрута на одну
+ * задачу в AppRoutes нет.
  */
 export const AnalyticsTaskDetailsCard = memo(({ taskId }: IProps) => {
   const { task, isLoading, isError, refetch } = useAnalyticsTaskDetailsQuery(taskId);
@@ -35,7 +33,7 @@ export const AnalyticsTaskDetailsCard = memo(({ taskId }: IProps) => {
       />
 
       <If is={!isLoading && !isError && !!task && !!badges}>
-        <div className="flex flex-col gap-3 p-4 rounded-2xl bg-white dark:bg-th-base/60 border border-zinc-200 dark:border-th-high/45">
+        <div className="ui-glass-soft flex flex-col gap-3 p-4 rounded-2xl bg-white dark:bg-th-base/60 border border-zinc-200 dark:border-th-high/45">
           <h4 className="m-0 text-base font-bold text-zinc-800 dark:text-slate-100">
             {task?.title}
           </h4>

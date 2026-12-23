@@ -46,7 +46,7 @@ export const FilePreviewModal = ({
 				onClick={onClose}
 			>
 				<div
-					className="bg-white dark:bg-th-base rounded-[2rem] border border-slate-100 dark:border-th-raised shadow-2xl w-full max-w-[92vw]! xl:max-w-[1600px]! overflow-hidden animate-in fade-in zoom-in duration-200"
+					className="ui-glass-overlay bg-white dark:bg-th-base rounded-[2rem] border border-slate-100 dark:border-th-raised shadow-2xl w-full max-w-[92vw]! xl:max-w-[1600px]! overflow-hidden animate-in fade-in zoom-in duration-200"
 					onClick={(e) => e.stopPropagation()}
 				>
 					<PreviewHeader

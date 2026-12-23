@@ -121,7 +121,7 @@ export const IncomingViewHeader: React.FC<IProps> = ({
                 exit={{ opacity: 0, scale: 0.92 }}
                 transition={{ type: "spring", stiffness: 280, damping: 22 }}
                 style={{ transformOrigin: "top right" }}
-                className="absolute right-0 top-full mt-2 bg-white rounded-2xl shadow-2xl border border-slate-100 w-64 py-2 overflow-hidden z-[1000] dark:bg-th-raised dark:border-th-high"
+                className="ui-glass-overlay absolute right-0 top-full mt-2 bg-white rounded-2xl shadow-2xl border border-slate-100 w-64 py-2 overflow-hidden z-[1000] dark:bg-th-raised dark:border-th-high"
               >
                 {visibleActionItems.map((menuItem, idx) => (
                   <motion.button

@@ -150,7 +150,7 @@ export const AssignmentResolutionModal = ({
 
         {/* Создать задачу для исполнителя */}
         <If is={!readOnly && typeof onShouldCreateTaskChange === "function"}>
-          <label className="flex items-start gap-2.5 rounded-xl border border-slate-200/80 dark:border-th-high bg-slate-50/70 dark:bg-th-raised/60 px-3 py-2 cursor-pointer select-none">
+          <label className="ui-glass-soft flex items-start gap-2.5 rounded-xl border border-slate-200/80 dark:border-th-high bg-slate-50/70 dark:bg-th-raised/60 px-3 py-2 cursor-pointer select-none">
             <input
               type="checkbox"
               checked={Boolean(shouldCreateTask)}

@@ -77,7 +77,7 @@ export const MultiSelect = ({ value, onChange, options, placeholder, disabled, h
         />
       </button>
       <If is={open}>
-        <div className="absolute z-20 mt-1 w-full max-h-48 overflow-y-auto rounded-xl border border-gray-200 dark:border-th-raised bg-white dark:bg-th-base shadow-lg py-1">
+        <div className="absolute z-20 mt-1 w-full max-h-48 overflow-y-auto rounded-xl border border-gray-200 dark:border-th-raised ui-glass-overlay bg-white dark:bg-th-base shadow-lg py-1">
           {options.length === 0 ? (
             <p className="px-3 py-2 text-xs text-gray-400 dark:text-slate-600">Нет данных</p>
           ) : (

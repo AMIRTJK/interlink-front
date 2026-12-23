@@ -1,8 +1,16 @@
-import { useState, useRef, useEffect } from "react";
-import { Search, SlidersHorizontal, BarChart3, LayoutGrid, Table as TableIcon, Plus, X } from "lucide-react";
+import { useState, useRef, useEffect, type ReactNode } from "react";
+import { BarChart3, Funnel, LayoutGrid, Table as TableIcon, UserPlus } from "lucide-react";
 import { If, Tooltip } from "@shared/ui";
+import { cn } from "@shared/lib";
 import { EmployeesFilter } from "./EmployeesFilter";
-import { EMPTY_EMPLOYEES_FILTERS, IEmployeesFilters, TEmployeesView } from "./model";
+import { EmployeesSearch } from "./EmployeesSearch";
+import {
+  EMPTY_EMPLOYEES_FILTERS,
+  IEmployeesFilters,
+  TEmployeesView,
+  TOOL_SURFACE_CLASS,
+  hasActiveFilters,
+} from "./model";
 
 interface IProps {
   search: string;
@@ -15,6 +23,16 @@ interface IProps {
   onOpenAnalytics: () => void;
   onCreate: () => void;
 }
+
+const TOOL_BUTTON_CLASS = cn(
+  TOOL_SURFACE_CLASS,
+  "relative flex size-10 cursor-pointer items-center justify-center outline-th-accent-500 transition-colors hover:text-th-accent-600 hover:ring-th-accent-500/40 focus-visible:outline-2 dark:hover:text-th-accent-400",
+);
+
+const VIEWS: { key: TEmployeesView; label: string; icon: ReactNode }[] = [
+  { key: "table", label: "Таблица", icon: <TableIcon size={17} strokeWidth={1.75} /> },
+  { key: "cards", label: "Карточки", icon: <LayoutGrid size={17} strokeWidth={1.75} /> },
+];
 
 export const EmployeesToolbar = ({
   search,
@@ -30,6 +48,7 @@ export const EmployeesToolbar = ({
   const ref = useRef<HTMLDivElement>(null);
   const [showFilter, setShowFilter] = useState(false);
   const [draft, setDraft] = useState<IEmployeesFilters>(filters);
+  const isFiltered = hasActiveFilters(filters);
 
   useEffect(() => {
     const handler = (e: MouseEvent) => {
@@ -47,96 +66,93 @@ export const EmployeesToolbar = ({
   };
 
   return (
-    <div className="flex items-center justify-between gap-2 flex-wrap">
-      <div className="flex items-center gap-2 flex-wrap">
-        <div className="relative">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-          <input
-            value={search}
-            onChange={(e) => onSearch(e.target.value)}
-            placeholder="Поиск..."
-            className={`pl-9 ${search ? 'pr-8' : 'pr-4'} py-2.5 w-56 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-th-accent-500/20 transition-colors ui-glass-soft bg-white border-gray-200 text-gray-700 placeholder:text-gray-400 focus:border-th-accent-400 dark:bg-th-raised/90 dark:border-th-high/50 dark:text-slate-100 dark:placeholder:text-slate-500`}
+    // z-20: список фильтра выше карточек и таблицы, но ниже липкой шапки (z-50).
+    <div className="relative z-20 flex flex-wrap items-center justify-center gap-[9px]">
+      <Tooltip title="Создать">
+        <button type="button" onClick={onCreate} aria-label="Создать" className={TOOL_BUTTON_CLASS}>
+          <UserPlus size={18} strokeWidth={1.75} />
+        </button>
+      </Tooltip>
+
+      {/* На узком экране список центрируется по всему ряду, а не по кнопке:
+          под кнопкой он вышел бы за левый край окна. */}
+      <div
+        className="lg:relative"
+        ref={ref}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") setShowFilter(false);
+        }}
+      >
+        <Tooltip title={showFilter ? "" : "Фильтр"}>
+          <button
+            type="button"
+            onClick={openFilter}
+            aria-label={isFiltered ? "Фильтр, применён" : "Фильтр"}
+            aria-expanded={showFilter}
+            className={TOOL_BUTTON_CLASS}
+          >
+            <Funnel size={18} strokeWidth={1.75} />
+            <If is={isFiltered}>
+              <span className="absolute right-1.5 top-1.5 size-2 rounded-full bg-th-accent-600 dark:bg-th-accent-400" />
+            </If>
+          </button>
+        </Tooltip>
+        <If is={showFilter}>
+          <EmployeesFilter
+            draft={draft}
+            setDraft={setDraft}
+            departments={departments}
+            onApply={() => {
+              onApplyFilters(draft);
+              setShowFilter(false);
+            }}
+            onReset={() => {
+              setDraft(EMPTY_EMPLOYEES_FILTERS);
+              onApplyFilters(EMPTY_EMPLOYEES_FILTERS);
+              setShowFilter(false);
+            }}
           />
-          <If is={!!search}>
+        </If>
+      </div>
+
+      <Tooltip title="Аналитика">
+        <button
+          type="button"
+          onClick={onOpenAnalytics}
+          aria-label="Аналитика"
+          aria-haspopup="dialog"
+          className={TOOL_BUTTON_CLASS}
+        >
+          <BarChart3 size={18} strokeWidth={1.75} />
+        </button>
+      </Tooltip>
+
+      <div
+        role="group"
+        aria-label="Вид списка"
+        className={cn(TOOL_SURFACE_CLASS, "flex h-10 items-center gap-px p-1")}
+      >
+        {VIEWS.map(({ key, label, icon }) => (
+          <Tooltip key={key} title={label}>
             <button
               type="button"
-              onClick={() => onSearch("")}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer"
-              aria-label="Очистить поиск"
+              onClick={() => onView(key)}
+              aria-label={label}
+              aria-pressed={view === key}
+              className={cn(
+                "flex h-8 w-[31px] cursor-pointer items-center justify-center rounded-lg outline-th-accent-500 transition-colors focus-visible:outline-2",
+                view === key
+                  ? "bg-th-accent-100/60 text-th-accent-600 dark:bg-th-accent-950/40 dark:text-th-accent-400"
+                  : "text-slate-400 hover:text-slate-600 dark:hover:text-slate-200",
+              )}
             >
-              <X size={14} />
-            </button>
-          </If>
-        </div>
-
-        <div className="relative" ref={ref}>
-          <button
-            onClick={openFilter}
-            className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl border text-sm font-medium transition-all duration-300 ui-glass-soft bg-white border-gray-200 text-gray-600 hover:bg-gray-50 dark:bg-th-raised/90 dark:border-th-high/50 dark:text-slate-300 dark:hover:bg-th-high cursor-pointer"
-          >
-            <SlidersHorizontal size={15} />
-            <span>Фильтр</span>
-          </button>
-          <If is={showFilter}>
-            <EmployeesFilter
-              draft={draft}
-              setDraft={setDraft}
-              departments={departments}
-              onApply={() => {
-                onApplyFilters(draft);
-                setShowFilter(false);
-              }}
-              onReset={() => {
-                setDraft(EMPTY_EMPLOYEES_FILTERS);
-                onApplyFilters(EMPTY_EMPLOYEES_FILTERS);
-                setShowFilter(false);
-              }}
-            />
-          </If>
-        </div>
-
-        <button
-          onClick={onOpenAnalytics}
-          className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-th-accent-600 text-white text-sm font-semibold transition-colors shadow-md shadow-th-accent-900/30 cursor-pointer"
-        >
-          <BarChart3 size={15} />
-          <span>Аналитика</span>
-        </button>
-      </div>
-
-      <div className="flex items-center gap-2">
-        <div className="flex items-center ui-glass-soft bg-white border border-slate-200 rounded-xl p-0.5 h-11! dark:bg-th-raised dark:border-th-high">
-          <Tooltip title="Таблица">
-            <button
-              onClick={() => onView("table")}
-              className={`w-9 h-9 flex items-center justify-center rounded-lg transition-colors cursor-pointer ${
-                view === "table" ? "bg-th-accent-50 text-th-accent-600 dark:bg-th-accent-950/40 dark:text-th-accent-400" : "text-slate-400 hover:text-slate-600"
-              }`}
-              aria-label="Таблица"
-            >
-              <TableIcon size={16} />
+              {icon}
             </button>
           </Tooltip>
-          <Tooltip title="Карточки">
-            <button
-              onClick={() => onView("cards")}
-              className={`w-9 h-9 flex items-center justify-center rounded-lg transition-colors cursor-pointer ${
-                view === "cards" ? "bg-th-accent-50 text-th-accent-600 dark:bg-th-accent-950/40 dark:text-th-accent-400" : "text-slate-400 hover:text-slate-600"
-              }`}
-              aria-label="Карточки"
-            >
-              <LayoutGrid size={16} />
-            </button>
-          </Tooltip>
-        </div>
-        <button
-          onClick={onCreate}
-          className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-th-accent-600 text-white text-sm font-semibold transition-colors shadow-lg shadow-th-accent-900/30 cursor-pointer"
-        >
-          <Plus size={16} />
-          <span>Создать</span>
-        </button>
+        ))}
       </div>
+
+      <EmployeesSearch value={search} onChange={onSearch} />
     </div>
   );
 };

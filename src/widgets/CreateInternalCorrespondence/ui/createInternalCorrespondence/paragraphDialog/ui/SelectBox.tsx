@@ -171,7 +171,7 @@ export const SelectBox = <T extends string>({
               exit={{ opacity: 0, y: -4, scale: 0.98 }}
               transition={{ duration: 0.14, ease: "easeOut" }}
               style={{ position: "fixed", ...position, maxHeight: PANEL_MAX_HEIGHT }}
-              className="z-[10000] overflow-y-auto rounded-xl border border-slate-200 bg-white py-1 font-sans shadow-xl dark:border-th-high dark:bg-th-raised"
+              className="ui-glass-overlay z-[10000] overflow-y-auto rounded-xl border border-slate-200 bg-white py-1 font-sans shadow-xl dark:border-th-high dark:bg-th-raised"
             >
               {options.map((option, index) => (
                 <button

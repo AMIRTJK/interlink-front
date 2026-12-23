@@ -10,7 +10,7 @@ interface IProps {
 export function EmptyBubbleState({ containerBg, dark = false, onAddOrg }: IProps) {
   return (
     <div
-      className={`rounded-2xl border shadow-sm flex flex-col items-center justify-center py-20 gap-5 ${containerBg}`}
+      className={`ui-glass ui-glass--flat rounded-2xl border shadow-sm flex flex-col items-center justify-center py-20 gap-5 ${containerBg}`}
     >
       <div className="relative">
         <div className="w-20 h-20 rounded-full bg-th-accent-100 flex items-center justify-center dark:bg-th-accent-900/35">

@@ -75,7 +75,7 @@ export const ConfirmationModal = ({
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 0.94, opacity: 0, y: 16 }}
             transition={{ type: "spring", stiffness: 300, damping: 26 }}
-            className="w-full max-w-sm rounded-3xl bg-white dark:bg-th-base border border-white/50 dark:border-th-high/60 shadow-2xl overflow-hidden"
+            className="ui-glass-overlay w-full max-w-sm rounded-3xl bg-white dark:bg-th-base border border-white/50 dark:border-th-high/60 shadow-2xl overflow-hidden"
           >
             <div className="p-6 flex flex-col items-center text-center">
               <div className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-4 ${iconBg}`}>

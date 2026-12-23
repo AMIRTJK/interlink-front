@@ -122,6 +122,7 @@ export function MultiRolePicker({
           </button>
           {dropdownOpen && (
             <div
+              className="ui-glass-overlay"
               style={{
                 position: "absolute",
                 top: "calc(100% + 4px)",

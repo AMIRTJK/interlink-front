@@ -126,6 +126,15 @@ export const EMPTY_EMPLOYEES_FILTERS: IEmployeesFilters = {
   salaryMax: "",
 };
 
+export const hasActiveFilters = (filters: IEmployeesFilters): boolean =>
+  (Object.keys(EMPTY_EMPLOYEES_FILTERS) as (keyof IEmployeesFilters)[]).some(
+    (key) => filters[key] !== EMPTY_EMPLOYEES_FILTERS[key],
+  );
+
+/** Общая поверхность кнопок и полей панели инструментов. */
+export const TOOL_SURFACE_CLASS =
+  "ui-glass-soft rounded-[11px] bg-white/40 text-gray-600 ring-1 ring-inset ring-slate-300/60 dark:bg-th-raised/90 dark:text-slate-300 dark:ring-th-high/70";
+
 export const formatLoginForCopy = (login?: string | null): string => {
   if (!login) return "";
   return login.replace(/^\+?992\s*-?\s*/, "").trim();

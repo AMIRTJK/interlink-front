@@ -47,7 +47,7 @@ export const LogoutConfirmModal = ({
         aria-modal="true"
         aria-labelledby="logout-confirm-title"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-sm rounded-3xl bg-white dark:bg-th-base border border-white/50 dark:border-th-high/60 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150"
+        className="ui-glass-overlay w-full max-w-sm rounded-3xl bg-white dark:bg-th-base border border-white/50 dark:border-th-high/60 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150"
       >
         <div className="p-6 flex flex-col items-center text-center">
           <div className="w-14 h-14 rounded-2xl flex items-center justify-center bg-red-50 dark:bg-red-500/10 text-red-500 mb-4">

@@ -24,7 +24,7 @@ export const FilesComingSoonState = ({ mode }: IProps) => {
 
 	return (
 		<div className="flex flex-col items-center justify-center py-24 px-6 text-center">
-			<div className="w-16 h-16 rounded-2xl bg-blue-50 dark:bg-th-raised border border-blue-100 dark:border-th-high flex items-center justify-center mb-4 text-blue-600 dark:text-th-accent-400">
+			<div className="w-16 h-16 rounded-2xl bg-th-accent-50 dark:bg-th-raised flex items-center justify-center mb-4 text-th-accent-600 dark:text-th-accent-400">
 				<Icon size={28} />
 			</div>
 			<h3 className="text-base font-bold text-slate-800 dark:text-zinc-100 mb-1.5">

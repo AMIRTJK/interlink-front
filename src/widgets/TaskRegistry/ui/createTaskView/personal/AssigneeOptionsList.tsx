@@ -21,7 +21,7 @@ export function AssigneeOptionsList({
     initial={{ opacity: 0, y: -6 }}
     animate={{ opacity: 1, y: 0 }}
     exit={{ opacity: 0, y: -6 }}
-    className="absolute z-50 left-0 right-0 top-full mt-1.5 bg-white/95 dark:bg-th-raised/95 backdrop-blur-md border border-slate-200 dark:border-white/10 rounded-2xl shadow-2xl overflow-hidden max-h-48 overflow-y-auto"
+    className="absolute z-50 left-0 right-0 top-full mt-1.5 ui-glass-overlay bg-white/95 dark:bg-th-raised/95 border border-slate-200 dark:border-white/10 rounded-2xl shadow-2xl overflow-hidden max-h-48 overflow-y-auto"
   >
     {filteredColleagues.length > 0 ? (
       filteredColleagues.map((col) => {

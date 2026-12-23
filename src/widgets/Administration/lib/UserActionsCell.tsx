@@ -61,6 +61,7 @@ export function UserActionsCell({
 
       {activeActionsUserId === user.id && (
         <div
+          className="ui-glass-overlay"
           style={{
             position: "absolute",
             ...(idx >= 5 ? { bottom: 40 } : { top: 40 }),

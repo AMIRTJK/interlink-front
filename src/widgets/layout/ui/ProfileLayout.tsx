@@ -59,7 +59,15 @@ export const ProfileLayout = ({ ChatConnector }: IProps) => {
               setLayoutMode={setLayoutMode}
             />
           </If>
-          <main className="flex-1 pb-10 overflow-x-hidden">
+          {/* data-page-bleed на странице: её фон выходит за поля раскладки до краёв
+              окна (сбоку от меню — до самого меню), содержимое остаётся на месте. */}
+          <main
+            className={`flex-1 pb-10 overflow-x-hidden has-[[data-page-bleed]]:overflow-clip has-[[data-page-bleed]]:-mx-6 has-[[data-page-bleed]]:px-6 ${
+              layoutMode === "bottom"
+                ? "has-[[data-page-bleed]]:-mb-[92px] has-[[data-page-bleed]]:pb-[132px]"
+                : "has-[[data-page-bleed]]:-mb-4 has-[[data-page-bleed]]:pb-14"
+            }`}
+          >
             <RouteOutlet context={{ currentTheme }} />
           </main>
         </div>

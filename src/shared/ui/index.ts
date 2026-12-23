@@ -12,6 +12,7 @@ export * from './ChartEmptyState'
 export * from './Tooltip/ui'
 export * from './Can'
 export * from './Logo'
+export * from './LogoText'
 export * from "./VisorInviteNoticeModal";
 
 

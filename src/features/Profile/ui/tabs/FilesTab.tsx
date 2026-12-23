@@ -124,7 +124,10 @@ export const FilesTab = ({
 	};
 
 	return (
-		<div className="files-tab-container w-full overflow-x-hidden flex flex-col lg:flex-row gap-4 lg:gap-5 items-stretch min-h-[620px]">
+		<div
+			data-page-bleed
+			className="files-tab-container w-full flex flex-col lg:flex-row gap-4 lg:gap-6 items-stretch min-h-[620px]"
+		>
 			<FilesSidebar
 				viewContext={viewContext}
 				onViewContextChange={handleViewContextChange}
@@ -141,7 +144,7 @@ export const FilesTab = ({
 				isUploading={isUploading}
 				onUpload={uploadFiles}
 			>
-				<div className="h-full rounded-3xl bg-[#f4f6fc] dark:bg-th-base/40 border border-slate-200/70 dark:border-th-raised p-4 sm:p-6 flex flex-col gap-5">
+				<div className="h-full lg:pt-2 flex flex-col gap-5">
 					<If is={viewContext === "analytics"}>
 						<Suspense
 							fallback={
@@ -174,11 +177,6 @@ export const FilesTab = ({
 										setActiveFolderId(id);
 										selection.clear();
 									}}
-									onAddCategoryClick={
-										viewContext === "personal"
-											? () => actions.setAddCategoryOpen(true)
-											: undefined
-									}
 									onRenameCategory={
 										viewContext === "personal"
 											? (cat) =>

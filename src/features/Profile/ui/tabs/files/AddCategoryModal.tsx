@@ -67,7 +67,7 @@ export const AddCategoryModal = ({ isOpen, onClose, onSubmit }: IProps) => {
         onClick={handleClose}
       >
         <div
-          className="bg-white dark:bg-th-base border border-slate-200/80 dark:border-th-high/50 rounded-3xl shadow-2xl w-full max-w-6xl max-h-[calc(100vh-2rem)] flex flex-col overflow-hidden animate-in fade-in zoom-in duration-200"
+          className="ui-glass-overlay bg-white dark:bg-th-base border border-slate-200/80 dark:border-th-high/50 rounded-3xl shadow-2xl w-full max-w-6xl max-h-[calc(100vh-2rem)] flex flex-col overflow-hidden animate-in fade-in zoom-in duration-200"
           onClick={(e) => e.stopPropagation()}
         >
 

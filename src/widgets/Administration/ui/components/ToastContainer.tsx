@@ -40,6 +40,7 @@ export function ToastContainer({
       {toasts.map((t) => (
         <div
           key={t.id}
+          className="ui-glass-overlay"
           style={{
             display: "flex",
             alignItems: "center",
@@ -49,8 +50,6 @@ export function ToastContainer({
             borderRadius: 10,
             padding: "12px 16px",
             boxShadow: shadow,
-            backdropFilter: isDark ? "blur(12px)" : "none",
-            WebkitBackdropFilter: isDark ? "blur(12px)" : "none",
             animation: "toastSlideIn 0.25s ease-out forwards",
             pointerEvents: "auto",
             minWidth: 260,

@@ -23,7 +23,7 @@ export const TabNavigation = () => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 30, scale: 0.9 }}
             transition={{ type: "spring", stiffness: 350, damping: 25 }}
-            className="tab-navigation-container flex items-center" 
+            className="tab-navigation-container ui-glass-overlay flex items-center" 
           >
             {/* Обертка для вкладок */}
             <div className="flex bg-transparent">

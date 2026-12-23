@@ -27,7 +27,7 @@ export const CreateUser = () => {
   };
 
   return (
-    <Card title="Создать пользователя" style={{ maxWidth: 500 }}>
+    <Card className="ui-glass" title="Создать пользователя" style={{ maxWidth: 500 }}>
       <Form form={form} layout="vertical" onFinish={onFinish} disabled={!isAllowed}>
         <Form.Item name="first_name" label="Имя" rules={[{ required: true }]}><Input /></Form.Item>
         <Form.Item name="last_name" label="Фамилия"><Input /></Form.Item>

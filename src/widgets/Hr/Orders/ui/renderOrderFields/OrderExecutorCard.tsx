@@ -40,7 +40,7 @@ export const OrderExecutorCard = ({
 
   return (
   <div className="w-full lg:w-[320px] flex flex-col gap-6 shrink-0">
-    <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 dark:bg-th-raised dark:border-th-high">
+    <div className="ui-glass bg-white rounded-2xl p-6 shadow-sm border border-slate-100 dark:bg-th-raised dark:border-th-high">
       <SectionTitle num={3} title="ИСПОЛНИТЕЛЬ" />
       <div className="space-y-5">
         <div>

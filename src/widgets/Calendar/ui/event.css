@@ -31,6 +31,26 @@
   background: var(--event-color);
 }
 
+/* Карточка предстоящего события без рамки: блок виден за счёт заливки его цветом. */
+.cal-upcoming {
+  background: color-mix(in srgb, var(--event-color) 13%, rgb(255 255 255 / 0.7));
+  backdrop-filter: blur(var(--ui-glass-blur-soft));
+  -webkit-backdrop-filter: blur(var(--ui-glass-blur-soft));
+  transition: background-color 0.15s ease;
+}
+
+.cal-upcoming:hover {
+  background: color-mix(in srgb, var(--event-color) 22%, rgb(255 255 255 / 0.7));
+}
+
+.dark .cal-upcoming {
+  background: color-mix(in srgb, var(--event-color) 20%, color-mix(in srgb, var(--th-dark-raised) 75%, transparent));
+}
+
+.dark .cal-upcoming:hover {
+  background: color-mix(in srgb, var(--event-color) 30%, color-mix(in srgb, var(--th-dark-raised) 75%, transparent));
+}
+
 /* Строка события в капсуле месяца: без подложки, чтобы небо оставалось видимым;
    белая обводка держит полоску заметной на фоне любого цвета. */
 .cal-event-line {

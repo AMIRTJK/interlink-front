@@ -64,7 +64,6 @@ export const FolderActionsModal = ({
       cancelButtonProps={{
         style: { display: "none" },
       }}
-      className="dark:bg-th-base"
       destroyOnClose
     >
       <div className="py-4 space-y-6">

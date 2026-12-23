@@ -21,7 +21,7 @@ export const EmptyStateIllustration = ({
       initial={{ opacity: 0, scale: 0.96 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-      className={`rounded-2xl border shadow-sm py-16 flex flex-col items-center justify-center gap-6 ${
+      className={`ui-glass rounded-2xl border shadow-sm py-16 flex flex-col items-center justify-center gap-6 ${
         dark ? 'bg-th-raised/80 border-th-high/60' : 'bg-white border-gray-100'
       }`}
     >

@@ -12,7 +12,7 @@ interface IProps {
 }
 
 export const OrderDocumentCard = ({ state, methods }: IProps) => (
-  <div className="flex-1 bg-white rounded-2xl p-6 shadow-sm border border-slate-100 flex flex-col dark:bg-th-raised dark:border-th-high">
+  <div className="flex-1 ui-glass bg-white rounded-2xl p-6 shadow-sm border border-slate-100 flex flex-col dark:bg-th-raised dark:border-th-high">
     <SectionTitle num={2} title="ПРИКАЗ" />
 
     <div className="flex-1 border border-slate-100 shadow-inner rounded-xl bg-white p-8 max-w-[794px] w-full self-center dark:border-th-high dark:bg-th-base/70">

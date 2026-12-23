@@ -8,6 +8,8 @@ import { SidebarSystemButtons } from "./SidebarSystemButtons";
 import { LayoutMode } from "./designSettings";
 import { useProfileUser } from "./useProfileUser";
 import { useSidebarCollapsed } from "./useSidebarCollapsed";
+import { useNavSurface } from "./header/navSurface";
+import "./header/borderlessNav.css";
 import userAvatar from "../../../assets/images/user-avatar.jpg";
 
 const resolvePhotoUrl = (path?: string | null): string => {
@@ -45,6 +47,10 @@ export const Sidebar = ({ side, themeGradient }: IProps) => {
   const avatarError = failedPhotoKey === photoKey;
 
   const isLeft = side === "left";
+  const surfaceClass = useNavSurface(
+    "side",
+    "ui-glass bg-white/40 dark:bg-th-base/40 backdrop-blur-3xl",
+  );
 
   return (
     <aside
@@ -52,7 +58,9 @@ export const Sidebar = ({ side, themeGradient }: IProps) => {
         collapsed ? "w-16" : "w-[256px]"
       } shrink-0 self-start sticky top-4 transition-all duration-300 ease-in-out`}
     >
-      <div className="relative ui-glass bg-white/40 dark:bg-th-base/40 backdrop-blur-3xl rounded-[2.5rem] border border-white/20 dark:border-th-high/30 shadow-lg flex flex-col h-[calc(100vh-2rem)] py-5 transition-all duration-300 ease-in-out">
+      <div
+        className={`relative ${surfaceClass} rounded-[2.5rem] border border-white/20 dark:border-th-high/30 shadow-lg flex flex-col h-[calc(100vh-2rem)] py-5 transition-all duration-300 ease-in-out`}
+      >
         <Tooltip
           title={collapsed ? "Развернуть" : "Свернуть"}
           placement={isLeft ? "right" : "left"}

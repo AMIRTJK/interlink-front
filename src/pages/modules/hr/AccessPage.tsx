@@ -3,7 +3,7 @@ import { HrHeader, AccessWidget } from "@widgets/Hr";
 export const HrAccessPage: React.FC = () => {
   return (
     <div>
-      <HrHeader title="Доступ" subtitle="Организации, отделы, роли и права" />
+      <HrHeader title="Доступ" />
       <AccessWidget />
     </div>
   );

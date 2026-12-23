@@ -91,6 +91,7 @@ export const MainLayout = ({ ChatConnector }: IProps) => {
 
   return (
     <div
+      data-nav-flush={isChatModule || undefined}
       className={`relative ${
         isChatModule ? "h-screen max-h-screen overflow-hidden" : "min-h-screen"
       } flex flex-col bg-gradient-to-br ${bgClass} ${

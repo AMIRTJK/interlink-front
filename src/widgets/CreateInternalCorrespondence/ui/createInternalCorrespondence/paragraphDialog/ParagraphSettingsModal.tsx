@@ -69,7 +69,7 @@ export const ParagraphSettingsModal = ({
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 0.96, opacity: 0, y: 14 }}
             transition={{ type: "spring", stiffness: 320, damping: 28 }}
-            className="flex max-h-[92vh] w-full max-w-[620px] flex-col overflow-hidden rounded-3xl border border-white/50 bg-white shadow-2xl dark:border-th-high/60 dark:bg-th-base"
+            className="ui-glass-overlay flex max-h-[92vh] w-full max-w-[620px] flex-col overflow-hidden rounded-3xl border border-white/50 bg-white shadow-2xl dark:border-th-high/60 dark:bg-th-base"
           >
             <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5 dark:border-th-raised">
               <h3 className="text-base font-bold text-zinc-900 dark:text-white">

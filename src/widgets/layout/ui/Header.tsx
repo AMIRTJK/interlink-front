@@ -7,6 +7,9 @@ import { IProps } from "./header/headerModel";
 import { HeaderUserBadge } from "./header/HeaderUserBadge";
 import { HeaderActionButtons } from "./header/HeaderActionButtons";
 import { useHeaderState } from "./header/useHeaderState";
+import { useNavSurface } from "./header/navSurface";
+import "./header/borderlessNav.css";
+
 export const Header = ({
   currentTheme,
   setCurrentTheme,
@@ -34,9 +37,14 @@ export const Header = ({
   const showModuleNav = layoutMode === "top";
   const isFullWidth = layoutMode === "top" || layoutMode === "bottom";
 
+  const surfaceClass = useNavSurface(
+    "top",
+    "ui-glass bg-white/40 dark:bg-th-raised/80 backdrop-blur-3xl",
+  );
+
   return (
     <header
-      className={`ui-glass sticky top-0 z-50 flex items-center justify-between gap-4 bg-white/40 dark:bg-th-raised/80 backdrop-blur-3xl px-6 py-4 border-zinc-200 dark:border-th-high/60 transition-all duration-300 ease-in-out ${
+      className={`${surfaceClass} sticky top-0 z-50 flex items-center justify-between gap-4 px-6 py-4 border-zinc-200 dark:border-th-high/60 transition-all duration-300 ease-in-out ${
         isFullWidth
           ? "w-[calc(100%+48px)] -mx-6 -mt-4 rounded-none border-b"
           : "w-full rounded-[2.5rem] border"

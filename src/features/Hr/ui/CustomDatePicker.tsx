@@ -162,7 +162,7 @@ export const CustomDatePicker = ({
 			</div>
 
 			<If is={open}>
-				<div className="absolute z-20 mt-1 w-64 p-3.5 rounded-2xl border border-gray-200 dark:border-th-raised bg-white dark:bg-th-base shadow-xl flex flex-col gap-2">
+				<div className="absolute z-20 mt-1 w-64 p-3.5 rounded-2xl border border-gray-200 dark:border-th-raised ui-glass-overlay bg-white dark:bg-th-base shadow-xl flex flex-col gap-2">
 					<If is={view === "calendar"}>
 						<div className="flex items-center justify-between border-b border-gray-100 dark:border-th-raised/80 pb-2">
 							<button type="button" aria-label="Предыдущий месяц" onClick={handlePrevMonth} className={NAV_BTN_CLASS}>
