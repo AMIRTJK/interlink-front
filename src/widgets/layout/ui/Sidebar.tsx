@@ -8,6 +8,8 @@ import { SidebarSystemButtons } from "./SidebarSystemButtons";
 import { LayoutMode } from "./designSettings";
 import { useProfileUser } from "./useProfileUser";
 import { useSidebarCollapsed } from "./useSidebarCollapsed";
+import { getNavSurface, type INavSurfaceProps } from "./header/navSurface";
+import "./header/borderlessNav.css";
 import userAvatar from "../../../assets/images/user-avatar.jpg";
 
 const resolvePhotoUrl = (path?: string | null): string => {
@@ -21,7 +23,7 @@ const resolvePhotoUrl = (path?: string | null): string => {
   return `${host}${p}`;
 };
 
-interface IProps {
+interface IProps extends INavSurfaceProps {
   /** С какой стороны расположена панель — влияет на положение кнопки сворачивания. */
   side: "left" | "right";
   setLayoutMode?: (layout: LayoutMode) => void;
@@ -36,7 +38,7 @@ interface IProps {
  * и кнопку «Верхнее меню» для возврата к стандартной раскладке. Системные кнопки
  * (уведомления, чат, тема и т.д.) остаются в верхнем хедере — они здесь не дублируются.
  */
-export const Sidebar = ({ side, themeGradient }: IProps) => {
+export const Sidebar = ({ side, themeGradient, isBorderless }: IProps) => {
   const [collapsed, setCollapsed] = useSidebarCollapsed();
 
   const { userData, userName, userSubtitle } = useProfileUser();
@@ -45,6 +47,11 @@ export const Sidebar = ({ side, themeGradient }: IProps) => {
   const avatarError = failedPhotoKey === photoKey;
 
   const isLeft = side === "left";
+  const surfaceClass = getNavSurface(
+    isBorderless,
+    "side",
+    "ui-glass bg-white/40 dark:bg-th-base/40 backdrop-blur-3xl",
+  );
 
   return (
     <aside
@@ -52,7 +59,9 @@ export const Sidebar = ({ side, themeGradient }: IProps) => {
         collapsed ? "w-16" : "w-[256px]"
       } shrink-0 self-start sticky top-4 transition-all duration-300 ease-in-out`}
     >
-      <div className="relative ui-glass bg-white/40 dark:bg-th-base/40 backdrop-blur-3xl rounded-[2.5rem] border border-white/20 dark:border-th-high/30 shadow-lg flex flex-col h-[calc(100vh-2rem)] py-5 transition-all duration-300 ease-in-out">
+      <div
+        className={`relative ${surfaceClass} rounded-[2.5rem] border border-white/20 dark:border-th-high/30 shadow-lg flex flex-col h-[calc(100vh-2rem)] py-5 transition-all duration-300 ease-in-out`}
+      >
         <Tooltip
           title={collapsed ? "Развернуть" : "Свернуть"}
           placement={isLeft ? "right" : "left"}

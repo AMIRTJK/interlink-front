@@ -7,7 +7,7 @@ import type { TChatConnector } from "./chatConnector";
 import { getThemeInfo } from "@shared/config";
 import { resolveBackground } from "./designSettings";
 import { useLayoutMode } from "./useLayoutMode";
-import { useDesignSettings } from "@shared/lib";
+import { useDesignSettings, useCabinetBorders } from "@shared/lib";
 import { If } from "@shared/ui";
 import { NEW_YEAR_WINTER_BG, NewYearLayer, useNewYearMode } from "@features/NewYearMode";
 
@@ -20,6 +20,7 @@ export const ProfileLayout = ({ ChatConnector }: IProps) => {
     useDesignSettings();
 
   const [layoutMode, setLayoutMode] = useLayoutMode();
+  const { hasBorders } = useCabinetBorders();
   const hideHeader = layoutMode !== "top";
 
   const activeTheme = getThemeInfo(currentTheme);
@@ -42,6 +43,7 @@ export const ProfileLayout = ({ ChatConnector }: IProps) => {
             side="left"
             setLayoutMode={setLayoutMode}
             themeGradient={themeGradient}
+            isBorderless={!hasBorders}
           />
         )}
 
@@ -57,6 +59,7 @@ export const ProfileLayout = ({ ChatConnector }: IProps) => {
               setCurrentBg={setCurrentBg}
               layoutMode={layoutMode}
               setLayoutMode={setLayoutMode}
+              isBorderless={!hasBorders}
             />
           </If>
           <main className="flex-1 pb-10 overflow-x-hidden">
@@ -69,11 +72,12 @@ export const ProfileLayout = ({ ChatConnector }: IProps) => {
             side="right"
             setLayoutMode={setLayoutMode}
             themeGradient={themeGradient}
+            isBorderless={!hasBorders}
           />
         )}
       </div>
 
-      {layoutMode === "bottom" && <BottomNav />}
+      {layoutMode === "bottom" && <BottomNav isBorderless={!hasBorders} />}
 
       <ChatConnector>
         {(chat) => <ChatFloatingButton layoutMode={layoutMode} {...chat} />}

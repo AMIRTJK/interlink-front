@@ -11,6 +11,7 @@ export * from "./useIsDarkMode";
 export * from "./useFullscreen";
 export * from "./useGlassEffect";
 export * from "./useDesignSettings";
+export * from "./useCabinetBorders";
 
 export * from "./useNavbar";
 export * from "./useMenuLogic";
