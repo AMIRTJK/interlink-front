@@ -13,6 +13,7 @@
     "lint": "eslint .",
     "test": "node --test \"tests/*.test.mjs\"",
     "preview": "vite preview",
+    "portable": "node scripts/portable/build.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.node.json --noEmit"
   },
   "dependencies": {
