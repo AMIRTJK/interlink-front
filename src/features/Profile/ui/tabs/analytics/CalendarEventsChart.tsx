@@ -119,7 +119,7 @@ export const CalendarEventsChart = memo(
 				<XAxis dataKey="month" axisLine={false} tickLine={false} tick={axisTick} />
 				<YAxis axisLine={false} tickLine={false} tick={axisTick} allowDecimals={false} width={24} />
 				<Tooltip content={<CustomChartTooltip unit="events" />} />
-				<Area type="monotone" dataKey="count" stroke={stroke} strokeWidth={2} fillOpacity={1} fill="url(#calEventsAreaGrad)" dot={{ r: 4, fill: stroke, strokeWidth: 2, stroke: "#fff" }} activeDot={{ r: 6, fill: stroke }} />
+				<Area type="monotone" dataKey="count" stroke={stroke} strokeWidth={2.5} fillOpacity={1} fill="url(#calEventsAreaGrad)" isAnimationActive={false} dot={{ r: 4, fill: stroke, strokeWidth: 2, stroke: "#fff" }} activeDot={{ r: 6, fill: stroke }} />
 			</AreaChart>
 		);
 	},

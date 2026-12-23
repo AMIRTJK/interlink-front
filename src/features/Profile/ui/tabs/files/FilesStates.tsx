@@ -27,7 +27,9 @@ export const FilesEmptyState = ({ viewContext }: IEmptyStateProps) => {
 			<p className="text-xs font-semibold max-w-xs text-center leading-relaxed">
 				{viewContext === "shared"
 					? "Вам еще не открывали доступ к файлам"
-					: "В этой папке пока нет файлов."}
+					: viewContext === "favorites"
+						? "В избранном пока нет закреплённых файлов."
+						: "В этой папке пока нет файлов."}
 			</p>
 		</div>
 	);

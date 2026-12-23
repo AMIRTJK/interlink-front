@@ -1,7 +1,13 @@
 import type { IApiFile, IApiFolder } from "./lib";
 import type { useFilesData } from "./useFilesData";
 
-export type TFilesViewContext = "personal" | "shared" | "analytics";
+export type TFilesViewContext =
+	| "personal"
+	| "shared"
+	| "favorites"
+	| "trash"
+	| "analytics"
+	| "ai";
 
 export type TFilesSort = "date" | "size" | "name" | "manual";
 

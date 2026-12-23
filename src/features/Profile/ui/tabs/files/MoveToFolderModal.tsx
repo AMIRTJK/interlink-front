@@ -37,12 +37,13 @@ export const MoveToFolderModal = ({
     onClose();
   };
 
-  // Build option list
+  // Build option list (title: "" disables native browser tooltip on hover)
   const options = [
-    { value: "root", label: "📁 Корневой каталог (Все файлы)" },
+    { value: "root", label: "📁 Корневой каталог (Все файлы)", title: "" },
     ...folders.map((f) => ({
       value: String(f.id),
       label: `📁 ${f.name}`,
+      title: "",
     })),
   ];
 
@@ -82,8 +83,9 @@ export const MoveToFolderModal = ({
             value={selectedFolderId}
             onChange={setSelectedFolderId}
             options={options}
+            optionFilterProp="label"
             className="w-full rounded-xl border-slate-200 dark:border-th-raised h-10"
-            dropdownClassName="dark:bg-th-raised"
+            classNames={{ popup: { root: "dark:bg-th-raised" } }}
           />
         </div>
       </div>

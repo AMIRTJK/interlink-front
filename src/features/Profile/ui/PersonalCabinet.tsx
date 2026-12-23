@@ -169,7 +169,7 @@ export const PersonalCabinet = ({
               onClick={() => handleTabChange(tab.key)}
               onPointerEnter={() => preloadTab(tab.key)}
               onFocus={() => preloadTab(tab.key)}
-              className={`relative flex items-center gap-2 px-5 py-2.5 rounded-[2.5rem] text-sm font-semibold transition-all ${
+              className={`relative flex items-center gap-2 px-5 py-2.5 rounded-[2.5rem] border-0 outline-none focus:outline-none focus-visible:outline-none text-sm font-semibold transition-all cursor-pointer ${
                 activeTab === tab.key
                   ? "text-white"
                   : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200"

@@ -19,7 +19,14 @@ const FILTER_DEFAULTS = {
 	page: "1",
 };
 
-const VIEW_CONTEXTS: TFilesViewContext[] = ["personal", "shared", "analytics"];
+const VIEW_CONTEXTS: TFilesViewContext[] = [
+	"personal",
+	"shared",
+	"favorites",
+	"trash",
+	"analytics",
+	"ai",
+];
 const SORT_DIRS: TFilesSortDir[] = ["asc", "desc"];
 
 const parseFolderId = (value: string): TActiveFolderId => {

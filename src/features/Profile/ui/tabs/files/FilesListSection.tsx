@@ -45,7 +45,7 @@ export const FilesListSection = ({
 					onToggleSelectFile={selection.toggle}
 					onView={actions.setPreviewFile}
 					onTogglePin={
-						viewContext === "personal"
+						viewContext === "personal" || viewContext === "favorites"
 							? actions.handleTogglePin
 							: undefined
 					}

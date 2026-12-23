@@ -1,11 +1,12 @@
 import { useMemo, Suspense } from "react";
 import { useFilesData } from "./files/useFilesData";
+import { FilesSidebar } from "./files/FilesSidebar";
 import { FilesHeader } from "./files/FilesHeader";
 import { CategoryFilters } from "./files/CategoryFilters";
-import { PinnedFiles } from "./files/PinnedFiles";
 import { FilesListSection } from "./files/FilesListSection";
 import { StorageUsage } from "./files/StorageUsage";
-import { FilesDropzone } from "./files/FilesDropzone";
+import { FilesDragOverlay } from "./files/FilesDragOverlay";
+import { FilesComingSoonState } from "./files/FilesComingSoonState";
 import { FilesModals } from "./files/FilesModals";
 import { FilesAnalytics } from "./files/lazyModals";
 import { useFilesSelection } from "./files/useFilesSelection";
@@ -75,13 +76,25 @@ export const FilesTab = ({
 	} = data;
 
 	const currentFiles =
-		viewContext === "shared" ? sharedFiles : personalCurrentFiles;
+		viewContext === "shared"
+			? sharedFiles
+			: viewContext === "favorites"
+				? pinnedFiles
+				: personalCurrentFiles;
 	const currentFolders =
-		viewContext === "shared" ? sharedFolders : personalCurrentFolders;
+		viewContext === "shared"
+			? sharedFolders
+			: viewContext === "favorites"
+				? []
+				: personalCurrentFolders;
 	const isLoadingCurrent =
 		viewContext === "shared" ? isLoadingSharedFiles : isLoadingFiles;
 	const currentPagination =
-		viewContext === "shared" ? sharedFilesPagination : filesPagination;
+		viewContext === "shared"
+			? sharedFilesPagination
+			: viewContext === "favorites"
+				? undefined
+				: filesPagination;
 
 	const selection = useFilesSelection(currentFiles);
 
@@ -95,125 +108,155 @@ export const FilesTab = ({
 
 	const { uploads, isUploading, uploadFiles } = useFileUpload(activeFolderId);
 
+	const isListView =
+		viewContext === "personal" ||
+		viewContext === "shared" ||
+		viewContext === "favorites";
+
+	const handleViewContextChange = (
+		ctx: Parameters<typeof setViewContext>[0],
+	) => {
+		setViewContext(ctx);
+		selection.clear();
+		if (ctx === "shared" && unreadSharedCount > 0) {
+			onSharedFilesViewed?.();
+		}
+	};
+
 	return (
-		<div className="files-tab-container space-y-6">
-			{/* Header */}
-			<FilesHeader
-				searchQuery={searchQuery}
-				onSearchChange={setSearchQuery}
-				sortBy={sortBy}
-				onSortChange={setSortBy}
-				sortDir={sortDir}
-				onSortDirToggle={toggleSortDir}
-				viewMode={viewMode}
-				onViewModeChange={handleViewModeChange}
+		<div className="files-tab-container w-full overflow-x-hidden flex flex-col lg:flex-row gap-4 lg:gap-5 items-stretch min-h-[620px]">
+			<FilesSidebar
+				viewContext={viewContext}
+				onViewContextChange={handleViewContextChange}
 				onUpload={uploadFiles}
 				isUploading={isUploading}
 				personalCount={allFilesCount}
 				sharedCount={sharedFolders.length}
+				favoritesCount={pinnedFiles.length}
 				unreadSharedCount={unreadSharedCount}
-				onCreateFolderClick={() => actions.setAddCategoryOpen(true)}
-				viewContext={viewContext}
-				onViewContextChange={(ctx) => {
-					setViewContext(ctx);
-					selection.clear();
-					if (ctx === "shared" && unreadSharedCount > 0) {
-						onSharedFilesViewed?.();
-					}
-				}}
 			/>
 
-			<If is={viewContext === "analytics"}>
-				<Suspense
-					fallback={
-						<div className="flex justify-center items-center min-h-[440px]">
-							<Loader />
-						</div>
-					}
-				>
-					<FilesAnalytics />
-				</Suspense>
-			</If>
+			<FilesDragOverlay
+				enabled={viewContext === "personal"}
+				isUploading={isUploading}
+				onUpload={uploadFiles}
+			>
+				<div className="h-full rounded-3xl bg-[#f4f6fc] dark:bg-th-base/40 border border-slate-200/70 dark:border-th-raised p-4 sm:p-6 flex flex-col gap-5">
+					<If is={viewContext === "analytics"}>
+						<Suspense
+							fallback={
+								<div className="flex justify-center items-center min-h-[440px]">
+									<Loader />
+								</div>
+							}
+						>
+							<FilesAnalytics />
+						</Suspense>
+					</If>
 
-			<If is={viewContext !== "analytics"}>
-				<div className="space-y-6">
-					{/* Category/Folder Filters */}
-					<CategoryFilters
-						categories={
-							viewContext === "shared" ? sharedCategoriesList : categoriesList
-						}
-						activeCategory={activeCategoryId}
-						onCategorySelect={(id) => {
-							setActiveFolderId(id);
-							selection.clear();
-						}}
-						onAddCategoryClick={
-							viewContext === "personal"
-								? () => actions.setAddCategoryOpen(true)
-								: undefined
-						}
-						onRenameCategory={
-							viewContext === "personal"
-								? (cat) =>
-										actions.handleOpenRenameFolder(cat.name, Number(cat.id))
-								: undefined
-						}
-						onDeleteCategory={
-							viewContext === "personal"
-								? actions.handleDeleteFolderConfirm
-								: undefined
-						}
-						onShareCategory={
-							viewContext === "personal"
-								? (cat) => {
-										const folder = folders.find(
-											(f) => f.id === Number(cat.id),
-										);
-										if (folder)
-											actions.setShareItem({ item: folder, type: "folder" });
-									}
-								: undefined
-						}
-					/>
-
-					{/* Starred/Pinned Files */}
-					<If is={viewContext === "personal"}>
-						<PinnedFiles
-							pinnedFiles={pinnedFiles}
-							onUnpin={actions.handleTogglePin}
+					<If is={viewContext === "trash" || viewContext === "ai"}>
+						<FilesComingSoonState
+							mode={viewContext === "trash" ? "trash" : "ai"}
 						/>
 					</If>
 
-					{/* Drag & Drop Zone */}
-					<If is={viewContext === "personal"}>
-						<FilesDropzone onUpload={uploadFiles} isUploading={isUploading} />
-					</If>
+					<If is={isListView}>
+						<div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+							<If is={viewContext !== "favorites"}>
+								<CategoryFilters
+									categories={
+										viewContext === "shared"
+											? sharedCategoriesList
+											: categoriesList
+									}
+									activeCategory={activeCategoryId}
+									onCategorySelect={(id) => {
+										setActiveFolderId(id);
+										selection.clear();
+									}}
+									onAddCategoryClick={
+										viewContext === "personal"
+											? () => actions.setAddCategoryOpen(true)
+											: undefined
+									}
+									onRenameCategory={
+										viewContext === "personal"
+											? (cat) =>
+													actions.handleOpenRenameFolder(
+														cat.name,
+														Number(cat.id),
+													)
+											: undefined
+									}
+									onDeleteCategory={
+										viewContext === "personal"
+											? actions.handleDeleteFolderConfirm
+											: undefined
+									}
+									onShareCategory={
+										viewContext === "personal"
+											? (cat) => {
+													const folder = folders.find(
+														(f) => f.id === Number(cat.id),
+													);
+													if (folder)
+														actions.setShareItem({
+															item: folder,
+															type: "folder",
+														});
+												}
+											: undefined
+									}
+								/>
+							</If>
 
-					<If is={viewContext === "personal"}>
-						<UploadingFiles uploads={uploads} viewMode={viewMode} />
-					</If>
+							<If is={viewContext === "favorites"}>
+								<h2 className="text-base font-bold text-slate-800 dark:text-zinc-100">
+									Избранные файлы
+								</h2>
+							</If>
 
-					{/* Files & Subfolders Display */}
-					<FilesListSection
-						isLoadingCurrent={isLoadingCurrent}
-						currentFiles={currentFiles}
-						currentFolders={currentFolders}
-						currentPagination={currentPagination}
-						viewContext={viewContext}
-						viewMode={viewMode}
-						selection={selection}
-						actions={actions}
-						setFilesPage={setFilesPage}
-					/>
+							<FilesHeader
+								searchQuery={searchQuery}
+								onSearchChange={setSearchQuery}
+								sortBy={sortBy}
+								onSortChange={setSortBy}
+								sortDir={sortDir}
+								onSortDirToggle={toggleSortDir}
+								viewMode={viewMode}
+								onViewModeChange={handleViewModeChange}
+								onUpload={uploadFiles}
+								isUploading={isUploading}
+								onCreateFolderClick={() => actions.setAddCategoryOpen(true)}
+								viewContext={viewContext}
+							/>
+						</div>
 
-					{/* Storage usage details */}
-					<If is={viewContext === "personal"}>
-						<StorageUsage meta={meta} files={files} />
+						<If is={viewContext === "personal"}>
+							<UploadingFiles uploads={uploads} viewMode={viewMode} />
+						</If>
+
+						<div className="flex-1">
+							<FilesListSection
+								isLoadingCurrent={isLoadingCurrent}
+								currentFiles={currentFiles}
+								currentFolders={currentFolders}
+								currentPagination={currentPagination}
+								viewContext={viewContext}
+								viewMode={viewMode}
+								selection={selection}
+								actions={actions}
+								setFilesPage={setFilesPage}
+							/>
+						</div>
+
+						<If is={viewContext === "personal"}>
+							<StorageUsage meta={meta} files={files} />
+						</If>
 					</If>
 				</div>
-			</If>
+			</FilesDragOverlay>
 
-			{/* Modals */}
 			<FilesModals
 				data={data}
 				actions={actions}
@@ -223,4 +266,5 @@ export const FilesTab = ({
 		</div>
 	);
 };
+
 export default FilesTab;

@@ -2,7 +2,6 @@ import { useState, useCallback, memo, Suspense } from "react";
 import { motion } from "framer-motion";
 import { Loader, EmptyState, If, ErrorBoundary, renderBlockErrorFallback } from "@shared/ui";
 import { usePersonalAnalytics } from "./analytics/usePersonalAnalytics";
-import { AnalyticsKpiCards } from "./analytics/AnalyticsKpiCards";
 import { ChartType } from "./analytics/AnalyticsChartSwitcher";
 import { ProgressSection } from "./analytics/ProgressSection";
 import { CalendarEventsSection } from "./analytics/CalendarEventsSection";
@@ -13,7 +12,6 @@ import {
 	toTaskPriority,
 	toTaskStatus,
 	type ICategoricalDatum,
-	type PersonalTaskStatus,
 } from "./analytics/lib";
 
 export const AnalyticsTab = memo(() => {
@@ -50,10 +48,6 @@ export const AnalyticsTab = memo(() => {
 		if (priority) setDetailsTarget({ kind: "tasks", priority });
 	}, []);
 
-	const handleKpiStatusSelect = useCallback((status: PersonalTaskStatus) => {
-		setDetailsTarget({ kind: "tasks", status });
-	}, []);
-
 	const handleMonthSelect = useCallback(
 		(monthNumber: number) => {
 			setDetailsTarget({ kind: "events", month: monthNumber, year });
@@ -86,12 +80,10 @@ export const AnalyticsTab = memo(() => {
 				<motion.div
 					initial={{ opacity: 0 }}
 					animate={{ opacity: 1 }}
-					className="flex! flex-col! gap-5! pb-6!"
+					className="flex! flex-col! gap-3.5! pb-4!"
 				>
-					<AnalyticsKpiCards summary={summary!} onSelectStatus={handleKpiStatusSelect} />
-
 					<ErrorBoundary name="analytics-charts" fallback={renderBlockErrorFallback}>
-					<div className="grid! grid-cols-1! lg:grid-cols-2! gap-4!">
+					<div className="grid! grid-cols-1! lg:grid-cols-2! gap-3.5!">
 						<CategoricalSection
 							title="Статус задач"
 							data={statusData}
