@@ -6,25 +6,16 @@ import { TEXTS } from "../../texts";
 import { BackendInfo } from "../backend/BackendInfo";
 import { IconButton } from "../common/IconButton";
 import { FOCUS_RING, ROW, ROW_ACTIVE, ROW_IDLE } from "../common/styles";
-import { RegistryButton } from "./RegistryButton";
 import { SectionIcon } from "./SectionIcon";
 
 interface IProps {
   place: IPlace;
-  hasRegistryNews: boolean;
   onExpand: () => void;
   onSelectSection: (id: string) => void;
-  onOpenRegistry: () => void;
 }
 
 /** Свёрнутая колонка: закладки разделов остаются под рукой. */
-export const SectionsRail = ({
-  place,
-  hasRegistryNews,
-  onExpand,
-  onSelectSection,
-  onOpenRegistry,
-}: IProps) => (
+export const SectionsRail = ({ place, onExpand, onSelectSection }: IProps) => (
   <nav aria-label={TEXTS.sections} className="flex h-full min-h-0 flex-col items-center gap-3 py-4">
     <IconButton
       label={TEXTS.expand}
@@ -57,11 +48,6 @@ export const SectionsRail = ({
         );
       })}
     </ul>
-    <Tooltip title={hasRegistryNews ? TEXTS.registryNews : TEXTS.registry} placement="right">
-      <span>
-        <RegistryButton isCompact hasNews={hasRegistryNews} onOpen={onOpenRegistry} />
-      </span>
-    </Tooltip>
     <BackendInfo isCompact />
   </nav>
 );

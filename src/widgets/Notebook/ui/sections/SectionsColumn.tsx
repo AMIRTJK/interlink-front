@@ -9,7 +9,6 @@ import { IconButton } from "../common/IconButton";
 import { FOCUS_RING, ROW, ZONE_LABEL } from "../common/styles";
 import type { TDialog } from "../dialogs/model";
 import { NotebookPicker } from "./NotebookPicker";
-import { RegistryButton } from "./RegistryButton";
 import { SectionRow } from "./SectionRow";
 
 export interface ISectionsProps {
@@ -17,10 +16,8 @@ export interface ISectionsProps {
   place: IPlace;
   /** Хранилище браузера доступно, разделы можно менять. */
   canEdit: boolean;
-  hasRegistryNews: boolean;
   onSelectNotebook: (id: string) => void;
   onSelectSection: (id: string) => void;
-  onOpenRegistry: () => void;
   onDialog: (dialog: TDialog) => void;
 }
 
@@ -33,10 +30,8 @@ export const SectionsColumn = ({
   library,
   place,
   canEdit,
-  hasRegistryNews,
   onSelectNotebook,
   onSelectSection,
-  onOpenRegistry,
   onDialog,
   onCollapse,
 }: IProps) => (
@@ -95,9 +90,6 @@ export const SectionsColumn = ({
       )}
     </div>
 
-    <div className="flex flex-col gap-1">
-      <RegistryButton hasNews={hasRegistryNews} onOpen={onOpenRegistry} />
-      <BackendInfo />
-    </div>
+    <BackendInfo />
   </nav>
 );

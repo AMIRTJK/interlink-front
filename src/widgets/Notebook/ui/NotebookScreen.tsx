@@ -22,12 +22,10 @@ import { PagesColumn } from "./pages/PagesColumn";
 interface IProps {
   userId: string;
   service: INotebookService;
-  hasRegistryNews: boolean;
-  onOpenRegistry: () => void;
 }
 
 /** Экран блокнота: владеет данными, местом пользователя и открытым окном. */
-export const NotebookScreen = ({ userId, service, hasRegistryNews, onOpenRegistry }: IProps) => {
+export const NotebookScreen = ({ userId, service }: IProps) => {
   const [newPage, setNewPage] = useState<INewPage | null>(null);
   const [dialog, setDialog] = useState<TDialog | null>(null);
   const [isExpanded, setIsExpanded] = useState(false);
@@ -97,7 +95,6 @@ export const NotebookScreen = ({ userId, service, hasRegistryNews, onOpenRegistr
               library,
               place,
               canEdit: canStore,
-              hasRegistryNews,
               // Новая страница, в которой ничего не написали, при уходе исчезает.
               onSelectNotebook: (id) => {
                 setNewPage(null);
@@ -107,7 +104,6 @@ export const NotebookScreen = ({ userId, service, hasRegistryNews, onOpenRegistr
                 setNewPage(null);
                 openSection(place.notebook.id, id);
               },
-              onOpenRegistry,
               onDialog: setDialog,
             }}
             pages={

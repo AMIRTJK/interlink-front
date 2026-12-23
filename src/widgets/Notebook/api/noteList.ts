@@ -4,7 +4,7 @@ import type { IServerNote } from "../model";
 
 const LOAD_ERROR = "Не удалось загрузить заметки";
 
-/** Ключ, под которым список держит `useGetQuery`: он общий с реестром заметок. */
+/** Ключ, под которым список держит `useGetQuery`. */
 const LIST_KEY = [ApiRoutes.PERSONAL_TASKS, undefined, true] as const;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -66,7 +66,7 @@ const updateCache = async (update: (notes: IServerNote[]) => IServerNote[]) => {
     return { ...raw, data: { ...raw.data, data: update(raw.data.data.filter(isServerNote)) } };
   });
 
-  // Поиск реестра и аналитика перечитаются при открытии: дёргать их на каждое
+  // Аналитика перечитается при открытии: дёргать её на каждое
   // автосохранение незачем.
   void queryClient.invalidateQueries({
     queryKey: [ApiRoutes.PERSONAL_TASKS],

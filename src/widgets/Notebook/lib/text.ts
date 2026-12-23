@@ -111,7 +111,7 @@ const readTag = (state: ITextState, tag: string, attributes: string, isClosing: 
 };
 
 /**
- * Читаемый текст страницы для сервера: его показывают реестр и аналитика.
+ * Читаемый текст страницы для сервера: его показывает аналитика.
  * Разбирает только разметку, которую пишет сам редактор.
  */
 export const htmlToText = (html: string): string => {

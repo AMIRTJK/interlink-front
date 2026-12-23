@@ -9,10 +9,8 @@ interface IProps {
 }
 
 /*
- * Компактная карточка задачи внутри модуля аналитики: готовую TaskDetailsModal
- * из @widgets/PersonalTasksRegistry переиспользовать нельзя — импорт
- * features → widgets запрещён правилами слоёв, а маршрута на одну задачу
- * в AppRoutes нет.
+ * Компактная карточка задачи внутри модуля аналитики: маршрута на одну
+ * задачу в AppRoutes нет.
  */
 export const AnalyticsTaskDetailsCard = memo(({ taskId }: IProps) => {
   const { task, isLoading, isError, refetch } = useAnalyticsTaskDetailsQuery(taskId);

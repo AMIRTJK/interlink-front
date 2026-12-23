@@ -13,7 +13,6 @@ import {
 } from "../model";
 import { resolvePlace } from "./pages";
 
-/** Имена не пересекаются с фильтрами реестра заметок: адрес у них общий. */
 const PLACE_DEFAULTS = {
   book: "",
   section: "",

@@ -59,10 +59,8 @@ export const NotebookLayout = ({ mode, pane, sections, pages, editor }: IProps) 
         {isRail ? (
           <SectionsRail
             place={sections.place}
-            hasRegistryNews={sections.hasRegistryNews}
             onExpand={() => (isMedium ? setIsDrawerOpen(true) : changeCollapsed(false))}
             onSelectSection={sections.onSelectSection}
-            onOpenRegistry={sections.onOpenRegistry}
           />
         ) : (
           <SectionsColumn {...sections} onCollapse={() => changeCollapsed(true)} />
