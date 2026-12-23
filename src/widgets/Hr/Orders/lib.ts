@@ -8,27 +8,31 @@ import { useOrdersUrlFilters } from "./useOrdersUrlFilters";
 
 export const ORDER_STATUS_CONFIG: Record<
   TOrderStatus,
-  { bg: string; text: string; dot: string }
+  { bg: string; text: string; dot: string; count: string }
 > = {
   draft: {
     bg: "bg-slate-100 dark:bg-th-high",
     text: "text-slate-600 dark:text-slate-300",
     dot: "bg-slate-400",
+    count: "text-slate-400 dark:text-slate-400",
   },
   pending: {
     bg: "bg-amber-100 dark:bg-amber-900/35",
     text: "text-amber-700 dark:text-amber-300",
     dot: "bg-amber-500",
+    count: "text-amber-500 dark:text-amber-400",
   },
   signed: {
     bg: "bg-emerald-100 dark:bg-emerald-900/35",
     text: "text-emerald-700 dark:text-emerald-300",
     dot: "bg-emerald-500",
+    count: "text-emerald-500 dark:text-emerald-400",
   },
   approved: {
     bg: "bg-blue-100 dark:bg-blue-900/35",
     text: "text-blue-700 dark:text-blue-300",
     dot: "bg-blue-500",
+    count: "text-blue-500 dark:text-blue-400",
   },
 };
 
@@ -132,10 +136,10 @@ export const useOrdersLogic = () => {
 
   const statCards = useMemo(() => [
     { label: "Всего", value: orders.length, colorClass: "text-[#1E3A5F] dark:text-slate-100" },
-    { label: "Утверждено", value: orders.filter((o) => o.status === "approved").length, colorClass: "text-blue-500 dark:text-blue-400" },
-    { label: "Подписано", value: orders.filter((o) => o.status === "signed").length, colorClass: "text-emerald-500 dark:text-emerald-400" },
-    { label: "На подписании", value: orders.filter((o) => o.status === "pending").length, colorClass: "text-amber-500 dark:text-amber-400" },
-    { label: "Черновик", value: orders.filter((o) => o.status === "draft").length, colorClass: "text-slate-400 dark:text-slate-400" },
+    { label: "Утверждено", value: orders.filter((o) => o.status === "approved").length, colorClass: ORDER_STATUS_CONFIG.approved.count },
+    { label: "Подписано", value: orders.filter((o) => o.status === "signed").length, colorClass: ORDER_STATUS_CONFIG.signed.count },
+    { label: "На подписании", value: orders.filter((o) => o.status === "pending").length, colorClass: ORDER_STATUS_CONFIG.pending.count },
+    { label: "Черновик", value: orders.filter((o) => o.status === "draft").length, colorClass: ORDER_STATUS_CONFIG.draft.count },
   ], [orders]);
 
   // Список не разбит на страницы: ввод не должен ждать его перерисовки.
