@@ -15,7 +15,7 @@ export const OrderDetailSidebar = ({ record }: IProps) => {
   const executorInitials = getInitials(record.executorName);
 
   const sideCardCls =
-    'bg-white dark:bg-th-raised border border-slate-100 dark:border-th-high rounded-2xl shadow-sm p-4';
+    'ui-glass-soft bg-white dark:bg-th-raised border border-slate-100 dark:border-th-high rounded-2xl shadow-sm p-4';
   const sideLabelCls =
     'text-[11px] uppercase tracking-wider text-slate-400 font-semibold mb-3';
 

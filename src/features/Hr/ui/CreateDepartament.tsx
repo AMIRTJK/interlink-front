@@ -40,7 +40,7 @@ export const CreateDepartment = () => {
   };
 
   return (
-    <div className="w-full bg-white dark:bg-th-base rounded-2xl border border-slate-100 dark:border-th-raised shadow-sm">
+    <div className="w-full ui-glass bg-white dark:bg-th-base rounded-2xl border border-slate-100 dark:border-th-raised shadow-sm">
       <div className="px-6 pt-6 pb-4 flex items-center gap-3.5">
         <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-th-accent-50 dark:bg-th-accent-950/50">
           <FolderPlus className="w-5 h-5 text-th-accent-600 dark:text-th-accent-400" />

@@ -85,7 +85,7 @@ export const MfaModal = ({
                 <p className="text-sm text-slate-500 dark:text-slate-400">
                   Или введите ключ вручную:
                 </p>
-                <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 dark:border-th-high dark:bg-th-raised">
+                <div className="ui-glass-soft flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 dark:border-th-high dark:bg-th-raised">
                   <code className="flex-1 break-all font-mono text-sm text-slate-700 dark:text-slate-200">
                     {setupData.secret}
                   </code>

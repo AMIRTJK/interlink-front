@@ -12,7 +12,7 @@ export const SentScreen = ({ onBack }: IProps) => {
       <motion.div
         initial={{ scale: 0.8, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
-        className="bg-white rounded-2xl shadow-lg border border-slate-100 p-12 flex flex-col items-center gap-4 max-w-sm w-full text-center dark:bg-th-raised dark:border-th-high"
+        className="ui-glass bg-white rounded-2xl shadow-lg border border-slate-100 p-12 flex flex-col items-center gap-4 max-w-sm w-full text-center dark:bg-th-raised dark:border-th-high"
       >
         <div className="w-16 h-16 rounded-full bg-emerald-500 flex items-center justify-center">
           <Check size={32} className="text-white" />

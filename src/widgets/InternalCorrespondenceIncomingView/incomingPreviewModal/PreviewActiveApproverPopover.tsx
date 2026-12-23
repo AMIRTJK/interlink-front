@@ -15,6 +15,7 @@ export const PreviewActiveApproverPopover: React.FC<IProps> = ({
 
   return (
     <div
+      className="ui-glass-overlay"
       style={{
         position: "absolute",
         top: 110,

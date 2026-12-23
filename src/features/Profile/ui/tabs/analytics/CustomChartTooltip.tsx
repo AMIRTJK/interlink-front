@@ -40,7 +40,7 @@ export const CustomChartTooltip = ({
 	const dotColor = item.payload?.fill || item.color || "var(--th-accent-500)";
 
 	return (
-		<div className="rounded-xl bg-white dark:bg-th-raised border border-zinc-200 dark:border-th-high px-3 py-2 shadow-lg text-xs">
+		<div className="ui-glass-overlay rounded-xl bg-white dark:bg-th-raised border border-zinc-200 dark:border-th-high px-3 py-2 shadow-lg text-xs">
 			{title && (
 				<div className="font-semibold text-zinc-800 dark:text-slate-100 mb-1">
 					{title}

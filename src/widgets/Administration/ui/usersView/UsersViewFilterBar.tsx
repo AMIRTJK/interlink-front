@@ -39,6 +39,7 @@ export function UsersViewFilterBar({
     <>
       {/* Filter bar */}
       <div
+        className="ui-glass ui-glass--forced"
         style={{
           background: T.surface,
           border: `1px solid ${T.border}`,

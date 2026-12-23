@@ -9,7 +9,6 @@ export * from "./useCorrespondenceRoute";
 export * from "./useTabs";
 export * from "./useIsDarkMode";
 export * from "./useFullscreen";
-export * from "./useGlassEffect";
 export * from "./useDesignSettings";
 export * from "./useCabinetBorders";
 

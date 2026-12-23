@@ -49,7 +49,7 @@ export const AuthorshipPopover = ({ fragment, x, y }: IProps) => {
 
   return (
     <div
-      className="fixed z-[900] pointer-events-none w-[300px] rounded-xl border border-slate-200 bg-white shadow-2xl px-3.5 py-3 font-sans dark:border-th-high dark:bg-th-raised"
+      className="ui-glass-overlay fixed z-[900] pointer-events-none w-[300px] rounded-xl border border-slate-200 bg-white shadow-2xl px-3.5 py-3 font-sans dark:border-th-high dark:bg-th-raised"
       style={{ left, top: y - 12, transform: "translate(-50%, -100%)" }}
       role="tooltip"
     >

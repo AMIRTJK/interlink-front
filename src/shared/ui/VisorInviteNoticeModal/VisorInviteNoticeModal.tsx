@@ -36,7 +36,7 @@ export const VisorInviteNoticeModal = ({
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 0.94, opacity: 0, y: 16 }}
             transition={{ type: "spring", stiffness: 300, damping: 26 }}
-            className="w-full max-w-md rounded-3xl bg-white dark:bg-th-base border border-slate-200 dark:border-th-high/60 shadow-2xl overflow-hidden p-6 flex flex-col items-center text-center relative"
+            className="ui-glass-overlay w-full max-w-md rounded-3xl bg-white dark:bg-th-base border border-slate-200 dark:border-th-high/60 shadow-2xl overflow-hidden p-6 flex flex-col items-center text-center relative"
           >
             <button
               type="button"

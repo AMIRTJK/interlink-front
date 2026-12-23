@@ -1,4 +1,4 @@
-/* Навигация личного кабинета без рамок (основной вид; рамки включаются в меню
+/* Навигация портала без рамок (основной вид; рамки включаются в меню
    «Внешний вид»). Линия между логотипом и пользователем оставлена намеренно.
 
    Правила вне слоёв, поэтому перекрывают утилиты Tailwind без !important.
@@ -58,26 +58,16 @@
 /* --- Поверхность: навигация растворена в фоне страницы --- */
 
 .borderless-nav {
-  --nav-tint: rgb(255 255 255 / 0.6);
-  --nav-button: rgb(255 255 255 / 0.8);
+  --nav-tint: rgb(255 255 255 / 0.35);
+  --nav-button: rgb(255 255 255 / 0.55);
   --nav-button-hover: rgb(255 255 255);
   box-shadow: none;
 }
 
 .dark .borderless-nav {
-  --nav-tint: color-mix(in srgb, var(--th-dark-base) 75%, transparent);
-  --nav-button: color-mix(in srgb, var(--th-dark-raised) 90%, transparent);
-  --nav-button-hover: var(--th-dark-high);
-}
-
-.glass-ui .borderless-nav {
-  --nav-tint: rgb(255 255 255 / 0.35);
-  --nav-button: rgb(255 255 255 / 0.55);
-}
-
-.glass-ui.dark .borderless-nav {
   --nav-tint: color-mix(in srgb, var(--th-dark-base) 50%, transparent);
   --nav-button: color-mix(in srgb, var(--th-dark-raised) 60%, transparent);
+  --nav-button-hover: var(--th-dark-high);
 }
 
 /* Контент прокручивается под панелью, поэтому размытие нужно, но его край
@@ -92,6 +82,11 @@
   background-color: var(--nav-tint);
   backdrop-filter: blur(32px);
   mask-image: linear-gradient(to bottom, black calc(100% - var(--nav-fade)), transparent);
+}
+
+/* Чат лежит вплотную к навигации: растушёвка легла бы поверх его содержимого. */
+[data-nav-flush] .borderless-nav:is(.borderless-nav--top, .borderless-nav--bottom)::before {
+  --nav-fade: 0px;
 }
 
 .borderless-nav.borderless-nav--bottom::before {

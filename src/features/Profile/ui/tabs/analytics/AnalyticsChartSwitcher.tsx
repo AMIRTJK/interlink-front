@@ -31,7 +31,7 @@ export const AnalyticsChartSwitcher = memo(({ current, onChange }: IProps) => {
 	);
 
 	return (
-		<div className="rounded-full! bg-white/85! dark:bg-th-base/60! border-0! shadow-xs! p-0.5! flex! gap-0.5!">
+		<div className="ui-glass-soft rounded-full! bg-white/85! dark:bg-th-base/60! border-0! shadow-xs! p-0.5! flex! gap-0.5!">
 			{renderBtn("bar", <BarChart2 size={12} />, "Столбцы")}
 			{renderBtn("area", <TrendingUp size={12} />, "Область")}
 			{renderBtn("pie", <PieChartIcon size={12} />, "Круговая")}

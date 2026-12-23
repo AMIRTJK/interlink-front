@@ -31,7 +31,6 @@ export function UserProfileHeader({
   return (
     <div
       style={{
-        background: T.surface,
         borderBottom: `1px solid ${T.border}`,
         padding: "20px 24px 0",
         flexShrink: 0,

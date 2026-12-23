@@ -11,7 +11,7 @@ export function EmptyOrgTreeState({ dark = false, onAddOrg }: IProps) {
 
   return (
     <div
-      className={`rounded-2xl border shadow-sm flex flex-col items-center justify-center py-20 gap-5 ${containerBg}`}
+      className={`ui-glass rounded-2xl border shadow-sm flex flex-col items-center justify-center py-20 gap-5 ${containerBg}`}
     >
       <div className="w-16 h-16 rounded-full bg-th-accent-50 flex items-center justify-center dark:bg-th-accent-900/35">
         <GitBranch size={28} className="text-th-accent-400" />

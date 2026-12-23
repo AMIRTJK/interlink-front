@@ -63,7 +63,7 @@ export const FileListRow = ({
 			className={`group transition-all ${
 				isDragging ? "opacity-30 bg-th-accent-50/50 dark:bg-th-accent-950/20" : ""
 			} ${
-				isOver ? "border-t-2 border-t-th-accent-500 bg-th-accent-50/30 dark:bg-th-accent-950/30" : "hover:bg-slate-50/50 dark:hover:bg-th-raised/40"
+				isOver ? "border-t-2 border-t-th-accent-500 bg-th-accent-50/30 dark:bg-th-accent-950/30" : "hover:bg-white/60 dark:hover:bg-th-raised/40"
 			}`}
 		>
 			{/* Checkbox */}

@@ -46,7 +46,7 @@ export const OrgTreeChart = ({
   const otherOrgs = organizations.filter((o) => o.id !== mainOrg.id);
 
   return (
-    <div className={`rounded-2xl border shadow-sm overflow-auto ${containerBg}`}>
+    <div className={`ui-glass rounded-2xl border shadow-sm overflow-auto ${containerBg}`}>
       <OrgTreeChartHeader
         organizations={organizations}
         dark={dark}

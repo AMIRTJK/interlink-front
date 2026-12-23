@@ -36,6 +36,7 @@ export const PreviewFullApproversDrawer: React.FC<IProps> = ({
 
   return (
     <div
+      className="ui-glass-overlay"
       style={{
         position: "absolute",
         right: 0,

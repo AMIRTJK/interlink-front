@@ -163,7 +163,7 @@ export const NavigationPane = ({
     // Максимум высоты приходит от родителя (--icc-nav-max-h) и равен видимой
     // части экрана; списки вкладок прокручиваются внутри за счёт flex-1.
     <div
-      className="w-[264px] bg-white rounded-2xl border border-slate-200 shadow-xl flex flex-col overflow-hidden font-sans dark:bg-th-raised dark:border-th-high"
+      className="ui-glass-overlay w-[264px] bg-white rounded-2xl border border-slate-200 shadow-xl flex flex-col overflow-hidden font-sans dark:bg-th-raised dark:border-th-high"
       style={{ maxHeight: "var(--icc-nav-max-h, 70vh)" }}
     >
       <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between flex-shrink-0 dark:border-th-high">

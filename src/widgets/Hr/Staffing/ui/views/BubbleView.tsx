@@ -84,7 +84,7 @@ export const BubbleView = ({
 
   return (
     <div
-      className={`rounded-2xl border shadow-sm overflow-auto ${containerBg}`}
+      className={`ui-glass ui-glass--flat rounded-2xl border shadow-sm overflow-auto ${containerBg}`}
       style={{ minHeight: 420 }}
     >
       <svg width="100%" height={svgH} viewBox={`0 0 ${svgW} ${svgH}`} style={{ minWidth: svgW }}>

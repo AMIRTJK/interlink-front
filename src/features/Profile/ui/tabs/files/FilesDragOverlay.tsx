@@ -54,11 +54,11 @@ export const FilesDragOverlay = ({
 			{children}
 
 			<If is={isDragOver}>
-				<div className="absolute inset-0 z-30 rounded-3xl border-2 border-dashed border-blue-500 bg-blue-50/85 dark:bg-th-base/90 backdrop-blur-xs flex flex-col items-center justify-center gap-3 pointer-events-none">
-					<div className="w-14 h-14 rounded-2xl bg-blue-500 text-white flex items-center justify-center shadow-lg">
+				<div className="absolute inset-0 z-30 rounded-3xl border-2 border-dashed border-th-accent-500 bg-th-accent-50/85 dark:bg-th-base/90 backdrop-blur-xs flex flex-col items-center justify-center gap-3 pointer-events-none">
+					<div className="w-14 h-14 rounded-2xl bg-th-accent-500 text-white flex items-center justify-center shadow-lg">
 						<UploadCloud size={28} />
 					</div>
-					<p className="text-sm font-bold text-blue-700 dark:text-th-accent-300">
+					<p className="text-sm font-bold text-th-accent-700 dark:text-th-accent-300">
 						Отпустите файлы для загрузки
 					</p>
 				</div>

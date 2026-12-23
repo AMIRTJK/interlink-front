@@ -7,7 +7,7 @@ import { IProps } from "./header/headerModel";
 import { HeaderUserBadge } from "./header/HeaderUserBadge";
 import { HeaderActionButtons } from "./header/HeaderActionButtons";
 import { useHeaderState } from "./header/useHeaderState";
-import { getNavSurface, type INavSurfaceProps } from "./header/navSurface";
+import { useNavSurface } from "./header/navSurface";
 import "./header/borderlessNav.css";
 
 export const Header = ({
@@ -17,8 +17,7 @@ export const Header = ({
   setCurrentBg,
   layoutMode = "top",
   setLayoutMode,
-  isBorderless,
-}: IProps & INavSurfaceProps) => {
+}: IProps) => {
   const {
     handleLogout,
     showLogoutConfirm,
@@ -38,8 +37,7 @@ export const Header = ({
   const showModuleNav = layoutMode === "top";
   const isFullWidth = layoutMode === "top" || layoutMode === "bottom";
 
-  const surfaceClass = getNavSurface(
-    isBorderless,
+  const surfaceClass = useNavSurface(
     "top",
     "ui-glass bg-white/40 dark:bg-th-raised/80 backdrop-blur-3xl",
   );

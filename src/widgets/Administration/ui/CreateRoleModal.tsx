@@ -70,6 +70,7 @@ export function CreateRoleModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
+        className="ui-glass-overlay"
         style={{
           background: T.surface,
           borderRadius: 10,
@@ -129,7 +130,6 @@ export function CreateRoleModal({
             justifyContent: "space-between",
             gap: 12,
             borderTop: `1px solid ${T.border}`,
-            background: T.surface,
           }}
         >
           <span

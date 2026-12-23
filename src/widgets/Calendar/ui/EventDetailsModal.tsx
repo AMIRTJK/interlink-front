@@ -75,7 +75,7 @@ export const EventDetailsModal = memo(({ event, onClose, onDelete }: IProps) => 
         onClick={onClose}
       >
         <div
-          className="bg-white! dark:bg-th-base! rounded-3xl! shadow-2xl! w-full! max-w-md! overflow-hidden! animate-in! fade-in! zoom-in! duration-200!"
+          className="ui-glass-overlay bg-white! dark:bg-th-base! rounded-3xl! shadow-2xl! w-full! max-w-md! overflow-hidden! animate-in! fade-in! zoom-in! duration-200!"
           onClick={(e) => e.stopPropagation()}
         >
           <div

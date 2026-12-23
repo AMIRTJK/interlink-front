@@ -1,5 +1,5 @@
+import { LogoText } from "@shared/ui";
 import { useNow } from "../common/useNow";
-import { LogoText } from "./LogoText";
 
 const WEEKDAY_FORMAT = new Intl.DateTimeFormat("ru-RU", { weekday: "long" });
 const DAY_FORMAT = new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long" });

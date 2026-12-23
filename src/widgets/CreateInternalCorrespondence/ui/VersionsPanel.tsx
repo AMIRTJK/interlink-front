@@ -125,7 +125,7 @@ export const VersionsPanel = ({
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96 }}
               transition={{ type: "spring", stiffness: 320, damping: 28 }}
-              className="w-[320px] h-[520px] bg-white rounded-2xl border border-slate-200 shadow-2xl flex flex-col dark:bg-th-raised dark:border-th-high"
+              className="ui-glass-overlay w-[320px] h-[520px] bg-white rounded-2xl border border-slate-200 shadow-2xl flex flex-col dark:bg-th-raised dark:border-th-high"
               onClick={(e) => e.stopPropagation()}
             >
             <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between flex-shrink-0 dark:border-th-high">

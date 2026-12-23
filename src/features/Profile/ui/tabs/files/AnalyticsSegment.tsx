@@ -13,7 +13,7 @@ interface IProps {
 }
 
 const TRACK =
-  "flex items-center gap-0.5 p-0.5 rounded-full ui-glass-soft bg-slate-100 dark:bg-th-raised/90 border border-zinc-200 dark:border-th-high/50";
+  "flex items-center gap-0.5 p-0.5 rounded-full ui-glass-soft bg-slate-100 dark:bg-th-raised/90";
 const ITEM =
   "px-3 py-1 rounded-full text-xs font-semibold border-0 cursor-pointer transition-[color] duration-150 tabular-nums";
 const ITEM_ACTIVE = "bg-th-accent-600 text-white shadow-sm";

@@ -63,7 +63,7 @@ export const EventRsvpConfirmModal = ({
         aria-modal="true"
         aria-labelledby="event-rsvp-confirm-title"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-sm rounded-3xl bg-white dark:bg-th-base border border-zinc-200 dark:border-th-high/60 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150"
+        className="ui-glass-overlay w-full max-w-sm rounded-3xl bg-white dark:bg-th-base border border-zinc-200 dark:border-th-high/60 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150"
       >
         <div className="p-6 flex flex-col items-center text-center">
           <div

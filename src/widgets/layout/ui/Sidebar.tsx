@@ -8,7 +8,7 @@ import { SidebarSystemButtons } from "./SidebarSystemButtons";
 import { LayoutMode } from "./designSettings";
 import { useProfileUser } from "./useProfileUser";
 import { useSidebarCollapsed } from "./useSidebarCollapsed";
-import { getNavSurface, type INavSurfaceProps } from "./header/navSurface";
+import { useNavSurface } from "./header/navSurface";
 import "./header/borderlessNav.css";
 import userAvatar from "../../../assets/images/user-avatar.jpg";
 
@@ -23,7 +23,7 @@ const resolvePhotoUrl = (path?: string | null): string => {
   return `${host}${p}`;
 };
 
-interface IProps extends INavSurfaceProps {
+interface IProps {
   /** С какой стороны расположена панель — влияет на положение кнопки сворачивания. */
   side: "left" | "right";
   setLayoutMode?: (layout: LayoutMode) => void;
@@ -38,7 +38,7 @@ interface IProps extends INavSurfaceProps {
  * и кнопку «Верхнее меню» для возврата к стандартной раскладке. Системные кнопки
  * (уведомления, чат, тема и т.д.) остаются в верхнем хедере — они здесь не дублируются.
  */
-export const Sidebar = ({ side, themeGradient, isBorderless }: IProps) => {
+export const Sidebar = ({ side, themeGradient }: IProps) => {
   const [collapsed, setCollapsed] = useSidebarCollapsed();
 
   const { userData, userName, userSubtitle } = useProfileUser();
@@ -47,8 +47,7 @@ export const Sidebar = ({ side, themeGradient, isBorderless }: IProps) => {
   const avatarError = failedPhotoKey === photoKey;
 
   const isLeft = side === "left";
-  const surfaceClass = getNavSurface(
-    isBorderless,
+  const surfaceClass = useNavSurface(
     "side",
     "ui-glass bg-white/40 dark:bg-th-base/40 backdrop-blur-3xl",
   );

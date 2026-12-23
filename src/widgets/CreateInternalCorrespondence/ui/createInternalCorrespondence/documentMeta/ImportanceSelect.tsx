@@ -61,7 +61,7 @@ export const ImportanceSelect = ({
           initial={{ opacity: 0, y: -6, scale: 0.97 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: -6, scale: 0.97 }}
-          className="absolute right-0 top-full mt-1 bg-white border border-slate-200 rounded-xl shadow-xl z-[80] overflow-hidden py-1 min-w-[220px] dark:bg-th-raised dark:border-th-high"
+          className="ui-glass-overlay absolute right-0 top-full mt-1 bg-white border border-slate-200 rounded-xl shadow-xl z-[80] overflow-hidden py-1 min-w-[220px] dark:bg-th-raised dark:border-th-high"
         >
           {importanceOptions.map((opt) => (
             <button

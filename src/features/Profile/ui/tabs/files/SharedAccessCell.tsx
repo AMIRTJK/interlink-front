@@ -125,7 +125,7 @@ export const SharedAccessCell = ({ fileId }: IProps) => {
           <div
             ref={popoverRef}
             style={{ top: coords?.top, left: coords?.left }}
-            className="fixed z-[9999] w-72 max-h-80 overflow-y-auto bg-white dark:bg-th-base rounded-2xl border border-slate-100 dark:border-th-raised shadow-2xl p-2 animate-in fade-in zoom-in-95 duration-150"
+            className="ui-glass-overlay fixed z-[9999] w-72 max-h-80 overflow-y-auto bg-white dark:bg-th-base rounded-2xl shadow-2xl p-2 animate-in fade-in zoom-in-95 duration-150"
           >
             <p className="px-2 py-1.5 text-[10px] font-bold text-slate-400 dark:text-zinc-500 tracking-widest uppercase">
               Доступ предоставлен ({users.length})

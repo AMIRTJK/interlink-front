@@ -122,7 +122,7 @@ export const ExecutorSearchInput: React.FC<IProps> = ({
         )}
       </div>
       {showExecutorDropdown && !selectedExecutor && (
-        <div className="absolute left-0 right-0 top-full mt-1.5 bg-white dark:bg-th-raised border border-slate-200 dark:border-th-high rounded-xl shadow-xl z-50 py-1 overflow-y-auto max-h-48">
+        <div className="ui-glass-overlay absolute left-0 right-0 top-full mt-1.5 bg-white dark:bg-th-raised border border-slate-200 dark:border-th-high rounded-xl shadow-xl z-50 py-1 overflow-y-auto max-h-48">
           {loadingUsers && apiUsersList.length === 0 ? (
             <div className="flex items-center justify-center gap-2 py-3 text-slate-400">
               <Loader2 size={14} className="animate-spin" />

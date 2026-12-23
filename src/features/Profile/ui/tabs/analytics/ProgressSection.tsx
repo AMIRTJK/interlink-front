@@ -28,7 +28,7 @@ export const ProgressSection = memo(
 				initial={{ opacity: 0 }}
 				animate={{ opacity: 1 }}
 				transition={{ duration: 0.2 }}
-				className="rounded-3xl! bg-[#edf1f9]! dark:bg-th-raised/90! border-0! shadow-sm! shadow-slate-200/70! dark:shadow-none! p-4! sm:p-5!"
+				className="ui-glass-tint rounded-3xl! bg-[#edf1f9]/60! dark:bg-th-raised/60! border-0! shadow-sm! shadow-slate-200/70! dark:shadow-none! p-4! sm:p-5!"
 			>
 				<div className="relative! flex! items-center! justify-center! min-h-[28px]! mb-2!">
 					<div className="flex! flex-wrap! items-center! justify-center! gap-2.5! px-20!">

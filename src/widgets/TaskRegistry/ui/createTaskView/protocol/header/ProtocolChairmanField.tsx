@@ -136,7 +136,7 @@ export function ProtocolChairmanField({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -4 }}
                 transition={{ duration: 0.12 }}
-                className="absolute z-50 left-0 right-0 top-full mt-1.5 bg-white dark:bg-th-raised border border-slate-200 dark:border-white/10 rounded-2xl shadow-2xl overflow-hidden max-h-64 flex flex-col"
+                className="absolute z-50 left-0 right-0 top-full mt-1.5 ui-glass-overlay bg-white dark:bg-th-raised border border-slate-200 dark:border-white/10 rounded-2xl shadow-2xl overflow-hidden max-h-64 flex flex-col"
               >
                 <div className="p-2 border-b border-slate-100 dark:border-white/5 bg-slate-50/70 dark:bg-th-raised/70">
                   <div className="relative">

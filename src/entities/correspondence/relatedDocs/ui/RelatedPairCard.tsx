@@ -40,7 +40,7 @@ export const RelatedPairCard: React.FC<IProps> = ({
   return (
     <div
       className={cn(
-        "flex flex-col p-4 rounded-2xl border flex-shrink-0 transition-all shadow-2xs select-none min-w-[460px] max-w-[560px] bg-white dark:bg-th-raised",
+        "ui-glass-soft flex flex-col p-4 rounded-2xl border flex-shrink-0 transition-all shadow-2xs select-none min-w-[460px] max-w-[560px] bg-white dark:bg-th-raised",
         isPairCurrent
           ? "border-th-accent-400 ring-2 ring-th-accent-100 shadow-sm"
           : "border-slate-200 hover:border-th-accent-300 hover:shadow-xs dark:border-th-high",

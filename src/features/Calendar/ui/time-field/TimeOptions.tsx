@@ -36,7 +36,7 @@ export const TimeOptions = ({ id, label, options, highlighted, selected, onSelec
       aria-label={label}
       // Клик по списку не должен уводить фокус из поля.
       onMouseDown={(e) => e.preventDefault()}
-      className="absolute! left-0! right-0! top-full! z-20! mt-1! max-h-48! overflow-y-auto! p-1.5! rounded-2xl! bg-white! dark:bg-th-raised! border! border-zinc-200! dark:border-th-high/50! shadow-lg! grid! grid-cols-4! gap-1!"
+      className="ui-glass-overlay absolute! left-0! right-0! top-full! z-20! mt-1! max-h-48! overflow-y-auto! p-1.5! rounded-2xl! bg-white! dark:bg-th-raised! border! border-zinc-200! dark:border-th-high/50! shadow-lg! grid! grid-cols-4! gap-1!"
     >
       {options.map((option) => (
         <div

@@ -30,7 +30,6 @@ export function AddUserModalFooter({
         alignItems: "center",
         justifyContent: "space-between",
         gap: 12,
-        background: T.surface,
       }}
     >
       <div

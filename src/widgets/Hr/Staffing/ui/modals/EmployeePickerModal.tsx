@@ -117,7 +117,7 @@ export const EmployeePickerModal = ({
         onClick={onClose}
       />
       <div
-        className={`relative ${cardBg} rounded-3xl shadow-2xl w-full max-w-md z-[71] flex flex-col overflow-hidden h-[500px] max-h-[82vh]`}
+        className={`relative ui-glass-overlay ${cardBg} rounded-3xl shadow-2xl w-full max-w-md z-[71] flex flex-col overflow-hidden h-[500px] max-h-[82vh]`}
       >
         <div className={`px-5 py-4 border-b ${headerBorder} shrink-0`}>
           <div className="flex items-center justify-between mb-3">

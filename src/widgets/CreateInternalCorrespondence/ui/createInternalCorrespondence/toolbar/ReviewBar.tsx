@@ -21,7 +21,7 @@ export const ReviewBar = ({
   isStale,
   authorshipLegend,
 }: IProps) => (
-  <div className="flex items-center justify-between gap-4 px-4 py-2 bg-white border-b border-slate-200 shadow-sm font-sans dark:bg-th-raised dark:border-th-high">
+  <div className="ui-glass-soft flex items-center justify-between gap-4 px-4 py-2 bg-white border-b border-slate-200 shadow-sm font-sans dark:bg-th-raised dark:border-th-high">
     <div className="flex items-center gap-3 min-w-0">
       <span className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 shrink-0 dark:text-slate-200">
         <Users size={14} className="text-th-accent-500" />

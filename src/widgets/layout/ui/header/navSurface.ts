@@ -1,18 +1,13 @@
+import { useCabinetBorders } from "@shared/lib";
+
 type TNavPlace = "top" | "side" | "bottom";
 
-export interface INavSurfaceProps {
-  /** Навигация без рамок (личный кабинет); без пропа вид прежний. */
-  isBorderless?: boolean;
-}
-
 /**
- * Поверхность навигации. Без рамок класс `ui-glass` снимаем: его важные правила
- * живут в слое и перебили бы любую свою заливку. Плотность под эффект «стекла»
- * задаёт сам borderlessNav.css.
+ * Поверхность навигации: одна на все разделы портала, вид задаёт настройка
+ * «Рамки блоков». Без рамок класс `ui-glass` снимаем: его важные правила живут в
+ * слое и перебили бы любую свою заливку. Своё стекло задаёт borderlessNav.css.
  */
-export const getNavSurface = (
-  isBorderless: boolean | undefined,
-  place: TNavPlace,
-  borderedClass: string,
-) =>
-  isBorderless ? `borderless-nav borderless-nav--${place}` : borderedClass;
+export const useNavSurface = (place: TNavPlace, borderedClass: string) => {
+  const { hasBorders } = useCabinetBorders();
+  return hasBorders ? borderedClass : `borderless-nav borderless-nav--${place}`;
+};

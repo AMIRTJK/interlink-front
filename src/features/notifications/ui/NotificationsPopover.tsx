@@ -28,7 +28,7 @@ export const NotificationsPopover: FC<IProps> = ({ open }) => {
   const showLoader = isLoading || (isFetching && notifications.length === 0);
 
   return (
-    <div className="w-80 bg-white dark:bg-th-raised rounded-[2.5rem] overflow-hidden">
+    <div className="ui-glass-overlay w-80 bg-white dark:bg-th-raised rounded-[2.5rem] overflow-hidden">
       <div className="flex justify-between items-center px-5 pt-5 pb-3 border-b border-gray-100 dark:border-th-high/60">
         <span className="font-semibold text-gray-800 dark:text-zinc-100">
           Уведомления

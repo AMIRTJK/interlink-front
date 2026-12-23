@@ -72,7 +72,7 @@ export const AddOrgModal = ({
         onClick={onClose}
       />
       <div
-        className={`relative ${cardBg} rounded-3xl shadow-2xl w-full max-w-md overflow-hidden z-50`}
+        className={`relative ui-glass-overlay ${cardBg} rounded-3xl shadow-2xl w-full max-w-md overflow-hidden z-50`}
       >
         <AddOrgModalHeader isMain={isMain} onClose={onClose} />
         <div className="px-6 py-5 space-y-4">

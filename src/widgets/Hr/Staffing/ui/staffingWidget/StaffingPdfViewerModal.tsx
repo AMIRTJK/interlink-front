@@ -32,7 +32,7 @@ export function StaffingPdfViewerModal({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className={`relative rounded-2xl shadow-2xl w-full max-w-4xl z-[61] flex flex-col ${
+            className={`relative ui-glass-overlay rounded-2xl shadow-2xl w-full max-w-4xl z-[61] flex flex-col ${
               dark ? 'bg-th-base' : 'bg-white'
             }`}
             style={{ maxHeight: '90vh' }}

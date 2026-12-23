@@ -45,7 +45,7 @@ export const SectionCylindersBar = ({
   setCommentsOpen,
   handleOpenComments,
 }: IProps) => (
-  <div className="px-3 py-2 border-b border-slate-100 bg-white flex flex-wrap items-center gap-2 font-sans dark:border-th-high dark:bg-th-raised">
+  <div className="ui-glass-soft px-3 py-2 border-b border-slate-100 bg-white flex flex-wrap items-center gap-2 font-sans dark:border-th-high dark:bg-th-raised">
     <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide mr-1 select-none">
       Разделы
     </span>

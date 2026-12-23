@@ -9,7 +9,7 @@ import { LogoutConfirmModal } from "./LogoutConfirmModal";
 import { useLayoutMode } from "./useLayoutMode";
 import { useProfileUser } from "./useProfileUser";
 import { HeaderActionButtons } from "./header/HeaderActionButtons";
-import { getNavSurface, type INavSurfaceProps } from "./header/navSurface";
+import { useNavSurface } from "./header/navSurface";
 import { ModuleMenu } from "./ModuleMenu";
 import "./header/borderlessNav.css";
 import userAvatar from "../../../assets/images/user-avatar.jpg";
@@ -22,7 +22,7 @@ const resolvePhotoUrl = (path?: string | null): string => {
   return `${host}${path.startsWith("/") ? path : `/${path}`}`;
 };
 
-export const BottomNav = ({ isBorderless }: INavSurfaceProps) => {
+export const BottomNav = () => {
   const { userData, userName, userSubtitle } = useProfileUser();
   const photoKey = `${userData?.photo_url ?? ""}|${userData?.photo_path ?? ""}`;
   const [failedPhotoKey, setFailedPhotoKey] = useState<string | null>(null);
@@ -47,8 +47,7 @@ export const BottomNav = ({ isBorderless }: INavSurfaceProps) => {
     });
   };
 
-  const surfaceClass = getNavSurface(
-    isBorderless,
+  const surfaceClass = useNavSurface(
     "bottom",
     "ui-glass bg-white/40 dark:bg-th-base/40 backdrop-blur-3xl",
   );

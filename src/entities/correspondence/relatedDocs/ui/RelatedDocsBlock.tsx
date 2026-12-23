@@ -54,8 +54,8 @@ export const RelatedDocsBlock: React.FC<IProps> = ({
     <div
       className={cn(
         variant === "fullWidth"
-          ? "flex-shrink-0 flex flex-col bg-white border-b border-slate-200 dark:bg-th-raised dark:border-th-high"
-          : "mb-5 rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden dark:border-th-high dark:bg-th-raised",
+          ? "ui-glass flex-shrink-0 flex flex-col bg-white border-b border-slate-200 dark:bg-th-raised dark:border-th-high"
+          : "ui-glass mb-5 rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden dark:border-th-high dark:bg-th-raised",
       )}
     >
       <div
@@ -134,7 +134,7 @@ export const RelatedDocsBlock: React.FC<IProps> = ({
                           handleNavigate(item.id, item.kind);
                         }}
                         className={cn(
-                          "flex items-center gap-3 p-3.5 rounded-2xl border flex-shrink-0 cursor-pointer transition-all shadow-2xs select-none min-w-[280px] bg-white dark:bg-th-raised",
+                          "ui-glass-soft flex items-center gap-3 p-3.5 rounded-2xl border flex-shrink-0 cursor-pointer transition-all shadow-2xs select-none min-w-[280px] bg-white dark:bg-th-raised",
                           item.isCurrent
                             ? "border-th-accent-400 ring-2 ring-th-accent-100 shadow-sm"
                             : "border-slate-200 hover:border-th-accent-400 hover:bg-th-accent-50/30 dark:border-th-high",

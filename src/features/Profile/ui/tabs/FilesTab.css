@@ -10,18 +10,43 @@
 
 /* Custom sidebar matching MagicPath design */
 .files-sidebar {
-  background: linear-gradient(180deg, #4b61a3 0%, #3d5292 100%);
+  --files-sidebar-bg: rgb(81 103 183);
+  background: var(--files-sidebar-bg);
   border-radius: 24px;
 }
 
+.dark .files-sidebar {
+  --files-sidebar-bg: rgb(43 56 96);
+}
+
+/* Фон уходит за контейнер к левому и нижнему краю страницы, а пункты остаются по
+   его ширине. Запас заведомо больше нужного: лишнее обрезает <main> раскладки
+   (data-page-bleed). Слой -1 — чтобы не накрыть кнопку сворачивания левого меню. */
 @media (min-width: 1024px) {
   .files-sidebar {
-    border-radius: 20px 64px 20px 20px;
+    position: relative;
+    background: none;
+  }
+
+  .files-sidebar::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 -100vh -100px;
+    border-top-right-radius: 99px;
+    background: var(--files-sidebar-bg);
+    pointer-events: none;
   }
 }
 
-.dark .files-sidebar {
-  background: linear-gradient(180deg, #2b3860 0%, #1e2744 100%);
+/* Активная страница — заливка без рамки antd */
+.files-tab-container .ant-pagination li.ant-pagination-item-active {
+  border-color: transparent;
+  background-color: var(--th-accent-600);
+}
+
+.files-tab-container .ant-pagination li.ant-pagination-item-active a {
+  color: var(--th-on-accent);
 }
 
 .files-sidebar button,

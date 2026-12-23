@@ -36,6 +36,7 @@ export function RolesBlockCards({
         return (
           <div
             key={card.id}
+            className={isSelected ? undefined : "ui-glass"}
             onClick={() => onCardClick(card.id)}
             style={{
               background: isSelected ? `${borderColor}0D` : T.surface,

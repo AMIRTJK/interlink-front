@@ -73,7 +73,7 @@ export const CorrespondenceListSidebar = ({
 
   if (isLoading) {
     return (
-      <div className="w-full h-20 bg-white dark:bg-th-raised rounded-2xl p-4 flex items-center justify-center border border-gray-200 dark:border-th-high">
+      <div className="ui-glass w-full h-20 bg-white dark:bg-th-raised rounded-2xl p-4 flex items-center justify-center border border-gray-200 dark:border-th-high">
         <Loader />
       </div>
     );
@@ -82,7 +82,7 @@ export const CorrespondenceListSidebar = ({
   return (
     <div
       className={cn(
-        "w-full bg-slate-100/80 dark:bg-th-raised rounded-2xl overflow-hidden border border-gray-300/80 dark:border-th-high/80 shadow-md",
+        "ui-glass w-full bg-slate-100/80 dark:bg-th-raised rounded-2xl overflow-hidden border border-gray-300/80 dark:border-th-high/80 shadow-md",
         variant === "horizontal" ? "flex flex-col" : "flex-1 flex flex-col h-full"
       )}
     >

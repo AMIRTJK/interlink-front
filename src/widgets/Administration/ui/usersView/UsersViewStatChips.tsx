@@ -15,6 +15,7 @@ export function UsersViewStatChips({ statChips }: IProps) {
       {statChips.map((chip) => (
         <div
           key={chip.label}
+          className="ui-glass-soft"
           style={{
             display: "flex",
             alignItems: "center",

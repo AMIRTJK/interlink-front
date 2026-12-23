@@ -82,7 +82,7 @@ export const LetterTypeSelect = ({
           initial={{ opacity: 0, y: -6 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -6 }}
-          className="absolute left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-lg shadow-xl z-[80] overflow-y-auto max-h-[180px] py-1 dark:bg-th-raised dark:border-th-high"
+          className="ui-glass-overlay absolute left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-lg shadow-xl z-[80] overflow-y-auto max-h-[180px] py-1 dark:bg-th-raised dark:border-th-high"
         >
           {letterTypeOptions.map((opt) => (
             <button

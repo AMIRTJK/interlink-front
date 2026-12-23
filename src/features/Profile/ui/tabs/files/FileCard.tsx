@@ -55,12 +55,12 @@ export const FileCard = React.memo(({
 			onDragOver={(e) => handleDragOver(e, index)}
 			onDrop={(e) => handleDrop(e, index)}
 			onDragEnd={handleDragEnd}
-			className={`group ui-glass bg-white dark:bg-th-raised rounded-[2rem] border transition-all duration-200 overflow-hidden ${
-				isDragging ? "opacity-30 border-th-accent-400" : ""
+			className={`group ui-glass bg-white dark:bg-th-raised rounded-[2rem] transition-all duration-200 overflow-hidden ${
+				isDragging ? "opacity-30" : ""
 			} ${
 				isOver
-					? "border-2 border-th-accent-500 scale-[1.02] shadow-th-accent-100"
-					: "border-zinc-200 dark:border-th-high hover:shadow-md hover:border-slate-200 dark:hover:border-th-higher"
+					? "ring-2 ring-th-accent-500 scale-[1.02]"
+					: "hover:shadow-md"
 			}`}
 		>
 			<FileCardCover

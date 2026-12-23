@@ -3,6 +3,7 @@ import dayjs, { Dayjs } from "dayjs";
 import "dayjs/locale/ru";
 import { Plus, ChevronLeft, ChevronRight } from "lucide-react";
 import type { Task } from "@entities/task";
+import { cn, useCabinetBorders } from "@shared/lib";
 import { If } from "@shared/ui";
 import { UpcomingEventsList } from "./upcoming/UpcomingEventsList";
 import { UpcomingEventsModal } from "./upcoming/UpcomingEventsModal";
@@ -33,6 +34,18 @@ const WEEKDAY_INITIALS = [
   { id: "sun", label: "В", isWeekend: true },
 ];
 
+const BORDER = "border! border-zinc-200! dark:border-th-high/50!";
+
+const MINI_MONTH = {
+  bordered: `bg-white/85! dark:bg-th-base/85! backdrop-blur-xl! ui-glass ui-glass--forced ${BORDER}`,
+  borderless: "bg-white/40 dark:bg-th-raised/40 ui-glass",
+};
+
+const NOTE_SURFACE = {
+  bordered: `bg-slate-50! dark:bg-th-base/40! ${BORDER}`,
+  borderless: "bg-slate-200/50! dark:bg-th-raised/70! ui-glass-tint border-0!",
+};
+
 export const CalendarSidebar = memo(({
   currentDate,
   onDateChange,
@@ -40,6 +53,9 @@ export const CalendarSidebar = memo(({
   onCreateEvent,
   onEventClick,
 }: ICalendarSidebarProps) => {
+  const { hasBorders } = useCabinetBorders();
+  const surface = hasBorders ? "bordered" : "borderless";
+
   const startOfMonth = currentDate.startOf("month");
   const gridStart = startOfMonth.startOf("isoWeek");
 
@@ -73,7 +89,7 @@ export const CalendarSidebar = memo(({
       </button>
 
       {/* Mini Month Picker Widget */}
-      <div className="bg-white/85! dark:bg-th-base/85! backdrop-blur-xl! rounded-2xl! p-3.5! ui-glass ui-glass--forced border! border-zinc-200! dark:border-th-high/50!">
+      <div className={cn("rounded-2xl! p-3.5!", MINI_MONTH[surface])}>
         {/* Month Navigation Header */}
         <div className="flex! items-center! justify-between! mb-2.5! px-0.5!">
           <button
@@ -127,7 +143,7 @@ export const CalendarSidebar = memo(({
                   isSelected
                     ? "bg-[rgb(var(--th-accent-rgb))]! text-[var(--th-on-accent)]! font-semibold!"
                     : isToday
-                    ? "ring-1! ring-inset! ring-[rgb(var(--th-accent-rgb))]! bg-[rgb(var(--th-accent-rgb)/0.14)]! text-[rgb(var(--th-accent-rgb))]! font-bold! hover:bg-[rgb(var(--th-accent-rgb)/0.24)]!"
+                    ? `${hasBorders ? "ring-1! ring-inset! ring-[rgb(var(--th-accent-rgb))]!" : ""} bg-[rgb(var(--th-accent-rgb)/0.14)]! text-[rgb(var(--th-accent-rgb))]! font-bold! hover:bg-[rgb(var(--th-accent-rgb)/0.24)]!`
                     : isCurrentMonth
                     ? "text-slate-700! dark:text-slate-200! hover:bg-slate-100! dark:hover:bg-th-raised!"
                     : "text-slate-300! dark:text-slate-600!"
@@ -153,7 +169,13 @@ export const CalendarSidebar = memo(({
               <button
                 type="button"
                 onClick={() => setIsUpcomingModalOpen(true)}
-                className="w-full! py-2.5! rounded-2xl! bg-slate-50! dark:bg-th-base/40! border! border-zinc-200! dark:border-th-high/50! text-sm! font-semibold! text-th-accent-600! dark:text-th-accent-400! hover:bg-slate-100! dark:hover:bg-th-raised! transition-colors! cursor-pointer!"
+                className={cn(
+                  "w-full! py-2.5! rounded-2xl! text-sm! font-semibold! text-th-accent-600! dark:text-th-accent-400! transition-colors! cursor-pointer!",
+                  NOTE_SURFACE[surface],
+                  hasBorders
+                    ? "hover:bg-slate-100! dark:hover:bg-th-raised!"
+                    : "hover:bg-slate-200! dark:hover:bg-th-high!",
+                )}
               >
                 Показать все ({upcomingTasks.length})
               </button>
@@ -167,7 +189,13 @@ export const CalendarSidebar = memo(({
             />
           </>
         ) : (
-          <div className="p-4! rounded-2xl! bg-slate-50! dark:bg-th-base/40! border! border-zinc-200! dark:border-th-high/50! text-center! text-sm! font-medium! text-slate-400!">
+          <div
+            className={cn(
+              "p-4! rounded-2xl! text-center! text-sm! font-medium!",
+              NOTE_SURFACE[surface],
+              hasBorders ? "ui-glass ui-glass--forced text-slate-400!" : "text-slate-500! dark:text-slate-400!",
+            )}
+          >
             Нет запланированных событий
           </div>
         )}

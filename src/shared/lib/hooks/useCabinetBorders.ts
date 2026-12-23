@@ -16,7 +16,7 @@ const subscribe = (onChange: () => void) => {
 
 const toggleBorders = () => writeCabinetBorders(!readCabinetBorders());
 
-/** Рамки блоков личного кабинета: одно значение на шапку, меню и профиль. */
+/** Рамки блоков: одно значение на навигацию всего портала и блоки кабинета. */
 export const useCabinetBorders = () => {
   const hasBorders = useSyncExternalStore(subscribe, readCabinetBorders);
   return { hasBorders, toggleBorders };

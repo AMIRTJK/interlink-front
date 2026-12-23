@@ -104,7 +104,7 @@ export const IncomingLetterSelectModal = ({
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 0.94, opacity: 0, y: 16 }}
             transition={{ type: "spring", stiffness: 300, damping: 26 }}
-            className="w-full max-w-3xl h-[600px] rounded-3xl bg-white dark:bg-th-base border border-white/50 dark:border-th-high/60 shadow-2xl overflow-hidden flex flex-col"
+            className="ui-glass-overlay w-full max-w-3xl h-[600px] rounded-3xl bg-white dark:bg-th-base border border-white/50 dark:border-th-high/60 shadow-2xl overflow-hidden flex flex-col"
           >
             <div className="px-6 py-4 border-b border-slate-100 dark:border-th-raised flex items-center justify-between flex-shrink-0">
               <div className="flex items-center gap-2.5">

@@ -14,7 +14,7 @@ export const BulkActionsBar = ({
 	onClear,
 }: IProps) => {
 	return (
-		<div className="fixed bottom-8 left-1/2 -translate-x-1/2 bg-white dark:bg-th-base border border-slate-200 dark:border-th-raised rounded-full px-6 py-3.5 shadow-2xl flex items-center gap-6 z-[9999] animate-in fade-in slide-in-from-bottom-4 duration-300">
+		<div className="ui-glass-overlay fixed bottom-8 left-1/2 -translate-x-1/2 bg-white dark:bg-th-base rounded-full px-6 py-3.5 shadow-2xl flex items-center gap-6 z-[9999] animate-in fade-in slide-in-from-bottom-4 duration-300">
 			<span className="text-xs font-bold text-slate-700 dark:text-zinc-300">
 				Выбрано файлов: {selectedCount}
 			</span>

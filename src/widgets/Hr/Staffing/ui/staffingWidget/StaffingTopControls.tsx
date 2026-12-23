@@ -60,7 +60,7 @@ export function StaffingTopControls({
           className={`w-full pl-9 pr-4 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-th-accent-500/20 transition-all ${searchBg}`}
         />
       </div>
-      <div className={`flex items-center rounded-xl border p-1 gap-0.5 ${viewToggleBg}`}>
+      <div className={`ui-glass-soft flex items-center rounded-xl border p-1 gap-0.5 ${viewToggleBg}`}>
         {viewModes.map(({ mode, Icon, label }) => (
           <Tooltip key={mode} title={label}>
             <button

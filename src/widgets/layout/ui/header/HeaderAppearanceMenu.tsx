@@ -1,7 +1,5 @@
-import { Blend, Moon, Palette, Snowflake, SquareDashed, Sun, SwatchBook } from "lucide-react";
-import { useLocation } from "react-router-dom";
-import { AppRoutes } from "@shared/config";
-import { useCabinetBorders, useGlassEffect } from "@shared/lib";
+import { Moon, Palette, Snowflake, SquareDashed, Sun, SwatchBook } from "lucide-react";
+import { useCabinetBorders } from "@shared/lib";
 import { NewYearSettings, useNewYearMode } from "@features/NewYearMode";
 import { HeaderMenu } from "./HeaderMenu";
 import { HeaderMenuItem } from "./HeaderMenuItem";
@@ -22,7 +20,7 @@ const ICON_PROPS = { size: 18, strokeWidth: 2.2 } as const;
 const THEME_PANEL = "theme";
 const NEW_YEAR_PANEL = "newYear";
 
-/** Меню «Внешний вид»: светлая/тёмная тема, цветовая тема, эффект стекла, рамки блоков, новогодний режим. */
+/** Меню «Внешний вид»: светлая/тёмная тема, цветовая тема, рамки блоков, новогодний режим. */
 export const HeaderAppearanceMenu = ({
   isDarkMode,
   toggleTheme,
@@ -31,12 +29,8 @@ export const HeaderAppearanceMenu = ({
   tooltipPlacement,
   popoverPlacement,
 }: IProps) => {
-  const { isGlassEnabled, toggleGlass } = useGlassEffect();
   const { hasBorders, toggleBorders } = useCabinetBorders();
   const { isEnabled: isNewYearEnabled } = useNewYearMode();
-  const { pathname } = useLocation();
-  // Рамки настраиваются только в личном кабинете: в других разделах пункт ничего бы не менял.
-  const isCabinet = pathname.startsWith(AppRoutes.PROFILE);
 
   return (
     <HeaderMenu
@@ -72,21 +66,12 @@ export const HeaderAppearanceMenu = ({
               onClick={() => openPanel(THEME_PANEL)}
             />
             <HeaderMenuItem
-              icon={<Blend {...ICON_PROPS} />}
-              label="Эффект стекла"
-              hint={isGlassEnabled ? "Вкл" : "Выкл"}
-              isActive={isGlassEnabled}
-              onClick={toggleGlass}
+              icon={<SquareDashed {...ICON_PROPS} />}
+              label="Рамки блоков"
+              hint={hasBorders ? "Вкл" : "Выкл"}
+              isActive={hasBorders}
+              onClick={toggleBorders}
             />
-            {isCabinet && (
-              <HeaderMenuItem
-                icon={<SquareDashed {...ICON_PROPS} />}
-                label="Рамки блоков"
-                hint={hasBorders ? "Вкл" : "Выкл"}
-                isActive={hasBorders}
-                onClick={toggleBorders}
-              />
-            )}
             <HeaderMenuItem
               icon={<Snowflake {...ICON_PROPS} />}
               label="Новогодний режим"

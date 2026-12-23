@@ -14,7 +14,7 @@ interface HeroSectionProps {
 export const HeroSection = ({ data }: HeroSectionProps) => {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-      <Card className="shadow-sm hover:shadow-md transition-shadow">
+      <Card className="ui-glass shadow-sm hover:shadow-md transition-shadow">
         <Statistic
           title="Всего задач"
           value={data.totalTasks}
@@ -23,7 +23,7 @@ export const HeroSection = ({ data }: HeroSectionProps) => {
         />
       </Card>
       
-      <Card className="shadow-sm hover:shadow-md transition-shadow">
+      <Card className="ui-glass shadow-sm hover:shadow-md transition-shadow">
         <Statistic
           title="Процент выполнения"
           value={data.completionRate}
@@ -33,7 +33,7 @@ export const HeroSection = ({ data }: HeroSectionProps) => {
         />
       </Card>
       
-      <Card className="shadow-sm hover:shadow-md transition-shadow">
+      <Card className="ui-glass shadow-sm hover:shadow-md transition-shadow">
         <Statistic
           title="Просрочено"
           value={data.overdueCount}
@@ -42,7 +42,7 @@ export const HeroSection = ({ data }: HeroSectionProps) => {
         />
       </Card>
       
-      <Card className="shadow-sm hover:shadow-md transition-shadow">
+      <Card className="ui-glass shadow-sm hover:shadow-md transition-shadow">
         <Statistic
           title="Среднее время"
           value={data.averageTime}

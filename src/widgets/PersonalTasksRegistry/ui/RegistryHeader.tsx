@@ -72,7 +72,7 @@ export const RegistryHeader = memo(({
           <span className="hidden! sm:inline!">{sortLabels[sortConfig.field]}</span>
         </button>
         <If is={sortOpen}>
-          <div className="absolute! right-0! top-full! mt-2! z-50! w-44! p-1.5! bg-white! dark:bg-th-raised! rounded-2xl! shadow-2xl! border! border-zinc-200! dark:border-th-high! flex! flex-col! gap-0.5!">
+          <div className="absolute! right-0! top-full! mt-2! z-50! w-44! p-1.5! ui-glass-overlay bg-white! dark:bg-th-raised! rounded-2xl! shadow-2xl! border! border-zinc-200! dark:border-th-high! flex! flex-col! gap-0.5!">
             {Object.entries(sortLabels).map(([key, label]) => {
               const isSelected = sortConfig.field === key;
               return (

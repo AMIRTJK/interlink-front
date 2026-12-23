@@ -64,7 +64,7 @@ export const SetRolesMultiSelect = ({
         </div>
       </If>
       <If is={open}>
-        <div className="absolute top-full left-0 right-0 mt-1.5 bg-white dark:bg-th-raised border border-slate-200 dark:border-th-high rounded-xl shadow-xl z-50 max-h-60 overflow-hidden">
+        <div className="absolute top-full left-0 right-0 mt-1.5 ui-glass-overlay bg-white dark:bg-th-raised border border-slate-200 dark:border-th-high rounded-xl shadow-xl z-50 max-h-60 overflow-hidden">
           <div className="p-2 border-b border-slate-100 dark:border-th-high">
             <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-th-high bg-slate-50 dark:bg-th-deep">
               <Search className="w-3.5 h-3.5 text-slate-400" />

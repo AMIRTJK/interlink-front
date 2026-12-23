@@ -5,12 +5,12 @@ import { COMMON_TEXTS } from "@shared/config/texts";
 
 export const NotFoundPage = () => {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-50">
+    <div className="flex min-h-screen items-center justify-center bg-gray-50 dark:bg-th-deep">
       <Result
         status="404"
         title="404"
         subTitle="Извините, такой страницы не существует."
-        className="bg-white rounded-2xl shadow-md px-8 py-12"
+        className="ui-glass bg-white dark:bg-th-raised rounded-2xl shadow-md px-8 py-12"
         extra={
           <Link to={AppRoutes.PROFILE}>
             <Button type="primary" size="large">

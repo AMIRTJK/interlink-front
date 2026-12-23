@@ -59,7 +59,7 @@ export const AssignEmployeeModal = ({
         onClick={onClose}
       />
       <div
-        className={`relative ${theme.cardBg} rounded-3xl shadow-2xl w-full max-w-md z-50 flex flex-col overflow-hidden`}
+        className={`relative ui-glass-overlay ${theme.cardBg} rounded-3xl shadow-2xl w-full max-w-md z-50 flex flex-col overflow-hidden`}
         style={{ maxHeight: '88vh' }}
       >
         <div className={`px-5 py-4 border-b ${theme.headerBorder} shrink-0`}>

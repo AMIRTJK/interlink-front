@@ -49,7 +49,7 @@ export const FilesRecentList = ({ recentFiles = [] }: IProps) => {
 				initial={{ opacity: 0 }}
 				animate={{ opacity: 1, y: 0 }}
 				transition={{ duration: 0.3, delay: 0.16 }}
-				className="rounded-3xl bg-white/70 dark:bg-th-raised/90 backdrop-blur-sm ui-glass border border-zinc-200 dark:border-th-high/50 p-5 flex flex-col items-center justify-center min-h-[320px]"
+				className="rounded-3xl bg-white/70 dark:bg-th-raised/90 backdrop-blur-sm ui-glass p-5 flex flex-col items-center justify-center min-h-[320px]"
 			>
 				<h3 className="text-sm font-bold text-zinc-700 dark:text-zinc-200 mb-4">
 					Последние файлы
@@ -64,7 +64,7 @@ export const FilesRecentList = ({ recentFiles = [] }: IProps) => {
 			initial={{ opacity: 0 }}
 			animate={{ opacity: 1, y: 0 }}
 			transition={{ duration: 0.3, delay: 0.16 }}
-			className="rounded-3xl bg-white/70 dark:bg-th-raised/90 backdrop-blur-sm ui-glass border border-zinc-200 dark:border-th-high/50 p-5 flex flex-col min-h-[320px]"
+			className="rounded-3xl bg-white/70 dark:bg-th-raised/90 backdrop-blur-sm ui-glass p-5 flex flex-col min-h-[320px]"
 		>
 			<h3 className="text-sm font-bold text-zinc-700 dark:text-zinc-200 mb-4">
 				Последние загруженные
@@ -76,10 +76,10 @@ export const FilesRecentList = ({ recentFiles = [] }: IProps) => {
 					return (
 						<div
 							key={file.id}
-							className="flex items-center justify-between p-3 bg-slate-50/50 dark:bg-th-raised/50 rounded-2xl border border-slate-100/70 dark:border-th-raised/40 hover:bg-slate-100/50 dark:hover:bg-th-raised/60 transition-all duration-200"
+							className="flex items-center justify-between p-3 bg-slate-50/50 dark:bg-th-raised/50 rounded-2xl hover:bg-slate-100/50 dark:hover:bg-th-raised/60 transition-all duration-200"
 						>
 							<div className="flex items-center gap-3 min-w-0 flex-1">
-								<div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border border-slate-200/20 shadow-sm ${color}`}>
+								<div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 shadow-sm ${color}`}>
 									<Icon size={16} />
 								</div>
 								<div className="min-w-0 flex-1">

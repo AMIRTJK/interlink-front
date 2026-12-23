@@ -44,7 +44,7 @@ export const TaskDetailsModal = ({ onClose, task, onEditClick, activeTheme }: IP
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} className="absolute inset-0 bg-th-base/60 backdrop-blur-sm" />
       <motion.div
         initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: 20 }}
-        className="relative w-full max-w-2xl bg-white dark:bg-th-raised rounded-3xl shadow-2xl overflow-hidden flex flex-col z-10"
+        className="relative w-full max-w-2xl ui-glass-overlay bg-white dark:bg-th-raised rounded-3xl shadow-2xl overflow-hidden flex flex-col z-10"
       >
         <div className="px-6 py-5 border-b border-zinc-200 dark:border-th-high flex items-start justify-between gap-4">
           <div className="min-w-0">
@@ -64,7 +64,7 @@ export const TaskDetailsModal = ({ onClose, task, onEditClick, activeTheme }: IP
           </button>
         </div>
 
-        <div className="p-6 max-h-[64vh] overflow-y-auto bg-white dark:bg-th-raised">
+        <div className="p-6 max-h-[64vh] overflow-y-auto">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-5">
               <div>
@@ -126,7 +126,7 @@ export const TaskDetailsModal = ({ onClose, task, onEditClick, activeTheme }: IP
           </div>
         </div>
 
-        <div className="px-6 py-4 border-t border-zinc-200 dark:border-th-high flex justify-end gap-3 bg-white dark:bg-th-raised">
+        <div className="px-6 py-4 border-t border-zinc-200 dark:border-th-high flex justify-end gap-3">
           <button onClick={onClose} className="px-5 py-2.5 rounded-2xl text-sm font-semibold text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-th-high transition-colors border-0 bg-transparent cursor-pointer">
             Закрыть
           </button>

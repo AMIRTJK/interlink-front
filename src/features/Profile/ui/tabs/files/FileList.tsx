@@ -43,7 +43,7 @@ export const FileList = memo(({
 	} = useFileDragReorder(files, onReorderFiles);
 
 	return (
-		<div className="w-full overflow-hidden bg-white/75 dark:bg-th-base/80 rounded-2xl border border-slate-200/70 dark:border-th-raised px-2 sm:px-3 py-2">
+		<div className="w-full overflow-hidden">
 			<table className="w-full table-fixed text-left border-collapse">
 				<FileListHeader
 					files={files}
@@ -52,7 +52,7 @@ export const FileList = memo(({
 					onSelectAll={onSelectAll}
 					onDeselectAll={onDeselectAll}
 				/>
-				<tbody className="divide-y divide-slate-100/90 dark:divide-th-raised/50">
+				<tbody>
 					{files.map((file, index) => (
 						<FileListRow
 							key={file.id}

@@ -79,7 +79,7 @@ export const PptxPreview = ({
 				</div>
 			</div>
 
-			<div className="flex items-center gap-3 bg-white dark:bg-th-raised px-4 py-2 rounded-full border border-slate-200 dark:border-th-high shadow-md">
+			<div className="ui-glass-soft flex items-center gap-3 bg-white dark:bg-th-raised px-4 py-2 rounded-full border border-slate-200 dark:border-th-high shadow-md">
 				<button
 					type="button"
 					onClick={handlePrevSlide}

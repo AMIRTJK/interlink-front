@@ -108,7 +108,7 @@ export const CommentsPanel: React.FC<ICommentsPanelProps> = ({
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96 }}
               transition={{ type: "spring", stiffness: 320, damping: 28 }}
-              className="w-80 bg-white rounded-2xl border border-slate-200 shadow-2xl flex flex-col overflow-hidden dark:bg-th-raised dark:border-th-high"
+              className="ui-glass-overlay w-80 bg-white rounded-2xl border border-slate-200 shadow-2xl flex flex-col overflow-hidden dark:bg-th-raised dark:border-th-high"
               style={{
                 maxHeight: "var(--icc-panel-max-h, 70vh)",
               }}
@@ -182,7 +182,7 @@ export const CommentsPanel: React.FC<ICommentsPanelProps> = ({
               {/* Add Comment Input Form */}
               <form
                 onSubmit={handleSendComment}
-                className="p-3 border-t border-slate-100 bg-white flex flex-col gap-2 flex-shrink-0 dark:border-th-high dark:bg-th-raised"
+                className="ui-glass-soft p-3 border-t border-slate-100 bg-white flex flex-col gap-2 flex-shrink-0 dark:border-th-high dark:bg-th-raised"
               >
                 <div className="relative flex items-center">
                   <textarea

@@ -1,8 +1,8 @@
 import { useEffect, useState, type RefObject } from "react";
 
 const MAX_SLOTS = 4;
-// Поля капсулы (p-2.5 сверху и снизу) и шапка с числом дня вместе с отступом под ней.
-const CELL_CHROME_PX = 52;
+// Поля капсулы (p-2.5), строка погоды сверху и крупное число снизу вместе с отступами.
+const CELL_CHROME_PX = 76;
 const SLOT_HEIGHT_PX = 20;
 
 /** Сколько строк (события плюс «ещё N») помещается в капсулу месяца без обрезки. */

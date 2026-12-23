@@ -66,7 +66,7 @@ export function OrgTreeNodeCard({
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
         onClick={() => onSelectNode({ type: 'org', id: org.id })}
-        className={`relative cursor-pointer rounded-2xl border-2 shadow-lg transition-all select-none ${cardBg} ${
+        className={`relative ui-glass-soft cursor-pointer rounded-2xl border-2 shadow-lg transition-all select-none ${cardBg} ${
           isSelOrg ? 'ring-2 ring-th-accent-500 ring-offset-2' : ''
         }`}
         style={{ borderColor: isMain ? '#f59e0b' : org.color, width: 148 }}

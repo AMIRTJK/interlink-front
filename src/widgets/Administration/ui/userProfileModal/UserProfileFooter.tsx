@@ -45,7 +45,6 @@ export function UserProfileFooter({
     <div
       style={{
         flexShrink: 0,
-        background: T.surface,
         borderTop: `1px solid ${T.border}`,
         padding: "0 24px",
         height: 60,
@@ -120,6 +119,7 @@ export function UserProfileFooter({
         </button>
         {actionDropdownOpen && (
           <div
+            className="ui-glass-overlay"
             style={{
               position: "absolute",
               bottom: "calc(100% + 6px)",

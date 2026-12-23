@@ -147,7 +147,7 @@ export const InternalCorrespondenceIncomingView = ({
       </If>
 
       {/* Тулбар просмотра и панели разделов */}
-      <div ref={stickyHeaderRef} className="sticky top-0 z-[70] bg-white dark:bg-th-raised">
+      <div ref={stickyHeaderRef} className="ui-glass-overlay sticky top-0 z-[70] bg-white dark:bg-th-raised">
         <EditorToolbar
           panelsInToolbar={state.panelsInToolbar}
           onTogglePanelsInToolbar={state.setPanelsInToolbar}

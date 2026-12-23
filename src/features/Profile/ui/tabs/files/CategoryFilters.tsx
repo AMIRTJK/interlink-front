@@ -1,4 +1,4 @@
-import { Plus, Edit2, Trash2, Share2, Folder } from "lucide-react";
+import { Edit2, Trash2, Share2, Folder } from "lucide-react";
 import { If } from "@shared/ui";
 
 export interface ICategoryItem {
@@ -12,7 +12,6 @@ interface IProps {
 	categories: ICategoryItem[];
 	activeCategory: number | "all";
 	onCategorySelect: (id: number | "all") => void;
-	onAddCategoryClick?: () => void;
 	onRenameCategory?: (cat: ICategoryItem) => void;
 	onDeleteCategory?: (id: number) => void;
 	onShareCategory?: (cat: ICategoryItem) => void;
@@ -22,7 +21,6 @@ export const CategoryFilters = ({
 	categories,
 	activeCategory,
 	onCategorySelect,
-	onAddCategoryClick,
 	onRenameCategory,
 	onDeleteCategory,
 	onShareCategory,
@@ -36,10 +34,10 @@ export const CategoryFilters = ({
 						key={cat.id}
 						type="button"
 						onClick={() => onCategorySelect(cat.id)}
-						className={`flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer border ${
+						className={`flex items-center gap-2 h-12 px-4 rounded-xl text-sm font-semibold text-[#2c3e65] transition-colors cursor-pointer ${
 							isActive
-								? "bg-blue-50 dark:bg-th-accent-900/40 border-blue-200 dark:border-th-accent-700/60 text-blue-900 dark:text-th-accent-200 shadow-xs"
-								: "bg-white/80 dark:bg-th-raised/80 border-slate-200/80 dark:border-th-high/50 text-slate-600 dark:text-zinc-300 hover:bg-white dark:hover:bg-th-high"
+								? "bg-th-accent-100 dark:bg-th-accent-900/40 dark:text-th-accent-200"
+								: "dark:text-zinc-300 hover:bg-th-accent-50 dark:hover:bg-th-raised/60"
 						}`}
 					>
 						<Folder
@@ -55,7 +53,7 @@ export const CategoryFilters = ({
 							<span
 								className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
 									isActive
-										? "bg-blue-100 dark:bg-th-accent-800/50 text-blue-800 dark:text-th-accent-200"
+										? "bg-white/70 dark:bg-th-accent-800/50 text-th-accent-800 dark:text-th-accent-200"
 										: "bg-slate-100 dark:bg-th-high text-slate-500 dark:text-zinc-400"
 								}`}
 							>
@@ -70,7 +68,7 @@ export const CategoryFilters = ({
 									onDeleteCategory,
 							)}
 						>
-							<div className="flex items-center gap-0.5 ml-1 pl-1.5 border-l border-blue-200 dark:border-th-accent-700/60">
+							<div className="flex items-center gap-0.5 ml-1">
 								<span
 									role="button"
 									tabIndex={0}
@@ -137,17 +135,6 @@ export const CategoryFilters = ({
 					</button>
 				);
 			})}
-
-			<If is={Boolean(onAddCategoryClick)}>
-				<button
-					type="button"
-					onClick={onAddCategoryClick}
-					className="flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-dashed border-slate-300 dark:border-th-high text-slate-500 dark:text-zinc-400 hover:border-blue-300 dark:hover:border-zinc-500 hover:text-blue-700 dark:hover:text-zinc-200 bg-transparent text-xs font-semibold transition-all cursor-pointer"
-				>
-					<Plus size={14} />
-					<span>Новая</span>
-				</button>
-			</If>
 		</div>
 	);
 };

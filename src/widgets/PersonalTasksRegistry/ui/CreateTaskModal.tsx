@@ -111,7 +111,7 @@ export const CreateTaskModal = ({ onClose, task, onSave, isSaving, activeTheme }
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} className="absolute inset-0 bg-th-base/60 backdrop-blur-sm" />
       <motion.div
         initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: 20 }}
-        className="relative w-full max-w-lg bg-white dark:bg-th-raised rounded-3xl shadow-2xl overflow-hidden flex flex-col z-10"
+        className="relative w-full max-w-lg ui-glass-overlay bg-white dark:bg-th-raised rounded-3xl shadow-2xl overflow-hidden flex flex-col z-10"
       >
         <form onSubmit={handleSubmit} className="w-full flex flex-col">
           <div className={`px-6 py-5 bg-gradient-to-r ${activeTheme.gradient} text-white flex items-center justify-between`}>
@@ -124,7 +124,7 @@ export const CreateTaskModal = ({ onClose, task, onSave, isSaving, activeTheme }
             </button>
           </div>
 
-          <div className="p-6 space-y-4 max-h-[70vh] overflow-y-auto bg-white dark:bg-th-raised">
+          <div className="p-6 space-y-4 max-h-[70vh] overflow-y-auto">
             <div>
               <label className="block text-xs font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1.5">Название заметки</label>
               <input type="text" required placeholder="Например: Разработка нового модуля" value={title} onChange={(e) => setTitle(e.target.value)} className="w-full bg-zinc-100 dark:bg-th-base border rounded-2xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-th-accent-500/20 transition-all border-zinc-200 dark:border-th-high text-slate-800 dark:text-slate-200" />
@@ -146,7 +146,7 @@ export const CreateTaskModal = ({ onClose, task, onSave, isSaving, activeTheme }
                   <ChevronDown size={14} className="text-zinc-400" />
                 </button>
                 <If is={priorityOpen}>
-                  <div className="absolute z-20 left-0 right-0 mt-1 bg-white dark:bg-th-base border border-zinc-200 dark:border-th-high rounded-2xl shadow-xl overflow-hidden py-1">
+                  <div className="absolute z-20 left-0 right-0 mt-1 ui-glass-overlay bg-white dark:bg-th-base border border-zinc-200 dark:border-th-high rounded-2xl shadow-xl overflow-hidden py-1">
                     {PRIORITY_OPTIONS.map((o) => (
                       <button key={o.value} type="button" onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); setPriority(o.value); setPriorityOpen(false); }} className="w-full px-4 py-2 text-sm text-left hover:bg-zinc-100 dark:hover:bg-th-raised transition-colors cursor-pointer text-slate-800 dark:text-slate-200 flex items-center gap-2 border-0 bg-transparent">
                         <span className={`w-1.5 h-1.5 rounded-full ${o.color}`} />
@@ -167,7 +167,7 @@ export const CreateTaskModal = ({ onClose, task, onSave, isSaving, activeTheme }
                   <ChevronDown size={14} className="text-zinc-400" />
                 </button>
                 <If is={statusOpen}>
-                  <div className="absolute z-20 left-0 right-0 mt-1 bg-white dark:bg-th-base border border-zinc-200 dark:border-th-high rounded-2xl shadow-xl overflow-hidden py-1">
+                  <div className="absolute z-20 left-0 right-0 mt-1 ui-glass-overlay bg-white dark:bg-th-base border border-zinc-200 dark:border-th-high rounded-2xl shadow-xl overflow-hidden py-1">
                     {STATUS_OPTIONS.map((o) => (
                       <button key={o.value} type="button" onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); setStatus(o.value); setStatusOpen(false); }} className="w-full px-4 py-2 text-sm text-left hover:bg-zinc-100 dark:hover:bg-th-raised transition-colors cursor-pointer text-slate-800 dark:text-slate-200 flex items-center gap-2 border-0 bg-transparent">
                         <span className={`w-1.5 h-1.5 rounded-full ${o.color}`} />
@@ -189,7 +189,7 @@ export const CreateTaskModal = ({ onClose, task, onSave, isSaving, activeTheme }
                 <ChevronDown size={14} className="text-zinc-400" />
               </button>
               <If is={dateOpen}>
-                <div className="absolute z-20 right-0 bottom-full mb-1 w-[280px] bg-white dark:bg-th-base border border-zinc-200 dark:border-th-high rounded-2xl shadow-xl p-3 flex flex-col gap-2">
+                <div className="absolute z-20 right-0 bottom-full mb-1 w-[280px] ui-glass-overlay bg-white dark:bg-th-base border border-zinc-200 dark:border-th-high rounded-2xl shadow-xl p-3 flex flex-col gap-2">
                   <div className="flex items-center justify-between">
                     <button type="button" aria-label="Предыдущий месяц" onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1)); }} className="p-1 hover:bg-zinc-100 dark:hover:bg-th-raised rounded-lg text-slate-705 dark:text-slate-200 border-0 bg-transparent cursor-pointer flex items-center justify-center">
                       <ChevronLeft size={16} />
@@ -229,7 +229,7 @@ export const CreateTaskModal = ({ onClose, task, onSave, isSaving, activeTheme }
             </div>
           </div>
 
-          <div className="px-6 py-4 border-t border-zinc-200 dark:border-th-high flex justify-end gap-3 bg-white dark:bg-th-raised">
+          <div className="px-6 py-4 border-t border-zinc-200 dark:border-th-high flex justify-end gap-3">
             <button type="button" onClick={onClose} className="px-5 py-2.5 rounded-2xl text-sm font-semibold text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-th-high transition-colors border-0 bg-transparent cursor-pointer">Отмена</button>
             <button type="submit" disabled={isSaving} className={`px-5 py-2.5 rounded-2xl text-sm font-semibold text-white bg-gradient-to-r ${activeTheme.gradient} hover:opacity-90 transition-all shadow-md border-0 cursor-pointer disabled:opacity-50`}>
               <If is={isSaving}>

@@ -62,7 +62,7 @@ export const DeptBlock = ({
     : 'border-dashed border-th-accent-200 text-th-accent-600 hover:border-th-accent-400 hover:bg-th-accent-50';
 
   return (
-    <div className={`rounded-2xl border overflow-hidden shadow-sm ${cardBg}`}>
+    <div className={`ui-glass-soft rounded-2xl border overflow-hidden shadow-sm ${cardBg}`}>
       <div className={`flex items-center gap-3 px-4 py-3 border-b ${headerBg}`}>
         <div
           className="w-7 h-7 rounded-xl flex items-center justify-center shrink-0"

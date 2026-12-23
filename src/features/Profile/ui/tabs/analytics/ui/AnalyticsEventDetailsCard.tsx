@@ -35,7 +35,7 @@ export const AnalyticsEventDetailsCard = memo(({ eventId }: IProps) => {
       />
 
       <If is={!isLoading && !isError && !!event}>
-        <div className="flex flex-col gap-3 p-4 rounded-2xl bg-white dark:bg-th-base/60 border border-zinc-200 dark:border-th-high/45">
+        <div className="ui-glass-soft flex flex-col gap-3 p-4 rounded-2xl bg-white dark:bg-th-base/60 border border-zinc-200 dark:border-th-high/45">
           <h4 className="m-0 text-base font-bold text-zinc-800 dark:text-slate-100">
             {event?.title}
           </h4>

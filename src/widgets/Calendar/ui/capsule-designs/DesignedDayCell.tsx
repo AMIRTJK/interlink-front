@@ -53,36 +53,20 @@ export const DesignedDayCell = memo(
         <SkyVideo kind={skyKind} isActive={isToday || isHovered} />
         {hasEvents && <div className="sky-card__scrim" />}
         <div className="relative! z-[2]! flex! flex-col! h-full! min-h-0!">
-          {hasEvents ? (
-            <>
-              <div className="flex! items-center! justify-between! gap-1.5!">
-                <span className="flex! items-center! gap-1.5! min-w-0!">
-                  <span className={`text-[22px]! leading-none! pl-0.5! ${DAY_NUMBER}`}>{day.date()}</span>
-                  {isToday && <TodayBadge />}
-                </span>
-                {weather && (
-                  <span className="text-xs! font-semibold! tabular-nums! shrink-0!">
-                    {formatCompactTemperature(weather)}
-                  </span>
-                )}
-              </div>
-              <DayEvents day={day} tasks={tasks} slots={eventSlots} onEventClick={onEventClick} />
-            </>
-          ) : (
-            <>
-              {weather && (
-                <div className="text-xs! font-medium! opacity-90! truncate! pl-0.5! max-w-[70%]!">
-                  <span className="font-semibold! tabular-nums!">{formatCompactTemperature(weather)}</span>
-                  {" · "}
-                  {weather.description}
-                </div>
-              )}
-              <div className="mt-auto! flex! items-end! gap-2! min-w-0!">
-                <span className={`text-[32px]! leading-none! ${DAY_NUMBER}`}>{day.date()}</span>
-                {isToday && <TodayBadge />}
-              </div>
-            </>
+          {weather && (
+            <div className="text-xs! font-medium! opacity-90! truncate! pl-0.5! max-w-[70%]!">
+              <span className="font-semibold! tabular-nums!">{formatCompactTemperature(weather)}</span>
+              {" · "}
+              {weather.description}
+            </div>
           )}
+          {hasEvents && (
+            <DayEvents day={day} tasks={tasks} slots={eventSlots} onEventClick={onEventClick} />
+          )}
+          <div className="mt-auto! flex! items-end! gap-2! min-w-0!">
+            <span className={`text-[32px]! leading-none! ${DAY_NUMBER}`}>{day.date()}</span>
+            {isToday && <TodayBadge />}
+          </div>
         </div>
       </div>
     );

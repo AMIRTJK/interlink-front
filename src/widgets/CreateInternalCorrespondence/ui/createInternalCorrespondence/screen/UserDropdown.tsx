@@ -25,7 +25,7 @@ export const UserDropdown = ({
         initial={{ opacity: 0, y: -6 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: -6 }}
-        className="absolute left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-xl shadow-xl z-[999] overflow-y-auto max-h-60 dark:bg-th-raised dark:border-th-high"
+        className="ui-glass-overlay absolute left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-xl shadow-xl z-[999] overflow-y-auto max-h-60 dark:bg-th-raised dark:border-th-high"
       >
         {loadingUsers ? (
           <div className="p-4 text-sm text-center text-slate-400">

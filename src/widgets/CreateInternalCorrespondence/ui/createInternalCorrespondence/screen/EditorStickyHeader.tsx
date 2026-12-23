@@ -89,7 +89,7 @@ export const EditorStickyHeader = (props: TProps) => {
   } = props;
 
   return (
-    <div ref={stickyHeaderRef} data-sticky-editor-header className="sticky top-0 z-[70] rounded-t-2xl bg-white dark:bg-th-raised">
+    <div ref={stickyHeaderRef} data-sticky-editor-header className="ui-glass-overlay sticky top-0 z-[70] rounded-t-2xl bg-white dark:bg-th-raised">
     <EditorToolbarRow {...props} />
 
     {/* Демо-режим: горизонтальная панель разделов под тулбаром.

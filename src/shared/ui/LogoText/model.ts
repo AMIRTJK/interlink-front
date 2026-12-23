@@ -7,7 +7,7 @@
 export const GLYPH_HEIGHT = 109;
 export const GLYPH_STROKE = 19;
 
-const GLYPH_GAP = 56;
+export const DEFAULT_GLYPH_GAP = 56;
 /** У цифр одна ширина, чтобы время не дрожало на каждой секунде. */
 const DIGIT_WIDTH = 120;
 
@@ -21,6 +21,8 @@ const digit = (path: string): IGlyph => ({ width: DIGIT_WIDTH, path });
 const GLYPHS: Record<string, IGlyph> = {
   " ": { width: 40, path: "" },
   ":": { width: 19, path: "M9.5 24V43M9.5 66V85" },
+  ",": { width: 24, path: "M16 88L6 124" },
+  "–": { width: 70, path: "M0 54.5H70" },
   А: { width: 168, path: "M2 122L84 16L166 122" },
   Б: { width: 130, path: "M122 9H9.5V100H97a23 23 0 0 0 0-46H9.5" },
   В: { width: 130, path: "M9.5 0V109M9.5 9H97a22.75 22.75 0 0 1 0 45.5H9.5M97 54.5a22.75 22.75 0 0 1 0 45.5H9.5" },
@@ -28,6 +30,7 @@ const GLYPHS: Record<string, IGlyph> = {
   Д: { width: 150, path: "M9.5 109V86H140.5V109M32 86V9H118V86" },
   Е: { width: 124, path: "M0 9H124M0 54.5H124M0 100H124" },
   И: { width: 150, path: "M9.5 0V109M140.5 0V109M9.5 104L140.5 5" },
+  Й: { width: 150, path: "M9.5 36V109M140.5 36V109M9.5 104L140.5 41M46 0a29 19 0 0 0 58 0" },
   К: { width: 134, path: "M9.5 0V109M9.5 54.5H58M124-4L58 54.5L124 113" },
   Л: { width: 134, path: "M124.5 109V9H52L10 122" },
   М: { width: 160, path: "M9.5 109V14L80 78L150.5 14V109" },
@@ -62,14 +65,17 @@ interface IPlacedGlyph {
 }
 
 /** Расставляет знаки в строку; знаки вне набора пропускает. */
-export const layoutLogoText = (text: string): { width: number; glyphs: IPlacedGlyph[] } => {
+export const layoutLogoText = (
+  text: string,
+  gap = DEFAULT_GLYPH_GAP,
+): { width: number; glyphs: IPlacedGlyph[] } => {
   const glyphs: IPlacedGlyph[] = [];
   let x = 0;
   for (const char of text.toUpperCase()) {
     const glyph = GLYPHS[char];
     if (!glyph) continue;
     glyphs.push({ x, path: glyph.path });
-    x += glyph.width + GLYPH_GAP;
+    x += glyph.width + gap;
   }
-  return { width: Math.max(x - GLYPH_GAP, 0), glyphs };
+  return { width: Math.max(x - gap, 0), glyphs };
 };

@@ -7,7 +7,7 @@ import type { TChatConnector } from "./chatConnector";
 import { getThemeInfo } from "@shared/config";
 import { resolveBackground } from "./designSettings";
 import { useLayoutMode } from "./useLayoutMode";
-import { useDesignSettings, useCabinetBorders } from "@shared/lib";
+import { useDesignSettings } from "@shared/lib";
 import { If } from "@shared/ui";
 import { NEW_YEAR_WINTER_BG, NewYearLayer, useNewYearMode } from "@features/NewYearMode";
 
@@ -20,7 +20,6 @@ export const ProfileLayout = ({ ChatConnector }: IProps) => {
     useDesignSettings();
 
   const [layoutMode, setLayoutMode] = useLayoutMode();
-  const { hasBorders } = useCabinetBorders();
   const hideHeader = layoutMode !== "top";
 
   const activeTheme = getThemeInfo(currentTheme);
@@ -43,7 +42,6 @@ export const ProfileLayout = ({ ChatConnector }: IProps) => {
             side="left"
             setLayoutMode={setLayoutMode}
             themeGradient={themeGradient}
-            isBorderless={!hasBorders}
           />
         )}
 
@@ -59,10 +57,17 @@ export const ProfileLayout = ({ ChatConnector }: IProps) => {
               setCurrentBg={setCurrentBg}
               layoutMode={layoutMode}
               setLayoutMode={setLayoutMode}
-              isBorderless={!hasBorders}
             />
           </If>
-          <main className="flex-1 pb-10 overflow-x-hidden">
+          {/* data-page-bleed на странице: её фон выходит за поля раскладки до краёв
+              окна (сбоку от меню — до самого меню), содержимое остаётся на месте. */}
+          <main
+            className={`flex-1 pb-10 overflow-x-hidden has-[[data-page-bleed]]:overflow-clip has-[[data-page-bleed]]:-mx-6 has-[[data-page-bleed]]:px-6 ${
+              layoutMode === "bottom"
+                ? "has-[[data-page-bleed]]:-mb-[92px] has-[[data-page-bleed]]:pb-[132px]"
+                : "has-[[data-page-bleed]]:-mb-4 has-[[data-page-bleed]]:pb-14"
+            }`}
+          >
             <RouteOutlet context={{ currentTheme }} />
           </main>
         </div>
@@ -72,12 +77,11 @@ export const ProfileLayout = ({ ChatConnector }: IProps) => {
             side="right"
             setLayoutMode={setLayoutMode}
             themeGradient={themeGradient}
-            isBorderless={!hasBorders}
           />
         )}
       </div>
 
-      {layoutMode === "bottom" && <BottomNav isBorderless={!hasBorders} />}
+      {layoutMode === "bottom" && <BottomNav />}
 
       <ChatConnector>
         {(chat) => <ChatFloatingButton layoutMode={layoutMode} {...chat} />}

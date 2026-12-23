@@ -67,6 +67,7 @@ export function AddUserModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
+        className="ui-glass-overlay"
         style={{
           background: T.surface,
           borderRadius: 10,
