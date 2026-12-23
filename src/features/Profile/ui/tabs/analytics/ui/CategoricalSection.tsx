@@ -44,16 +44,18 @@ export const CategoricalSection = memo(
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.2 }}
-        className="rounded-3xl! bg-white/70! dark:bg-th-raised/90! backdrop-blur-sm! ui-glass ui-glass--forced border! border-zinc-200! dark:border-th-high/50! p-5!"
+        className="group rounded-3xl! bg-[#edf1f9]! dark:bg-th-raised/90! border-0! shadow-sm! shadow-slate-200/70! dark:shadow-none! p-4! sm:p-5!"
       >
-        <div className="flex! items-center! justify-between! mb-4!">
-          <h3 className="text-sm! font-bold! text-zinc-700! dark:text-zinc-200!">
+        <div className="relative! flex! items-center! justify-center! min-h-[28px]! mb-2!">
+          <h3 className="text-base! font-bold! text-slate-900! dark:text-zinc-100! m-0! text-center! px-20!">
             {title}
           </h3>
-          <AnalyticsChartSwitcher
-            current={chartType}
-            onChange={onChartTypeChange}
-          />
+          <div className="absolute! right-0! top-1/2! -translate-y-1/2!">
+            <AnalyticsChartSwitcher
+              current={chartType}
+              onChange={onChartTypeChange}
+            />
+          </div>
         </div>
 
         <AnimatePresence mode="wait">
@@ -65,7 +67,7 @@ export const CategoricalSection = memo(
             transition={{ duration: 0.15 }}
           >
             {hasValues(data) ? (
-              <ResponsiveContainer width="100%" height={220}>
+              <ResponsiveContainer width="100%" height={180}>
                 <CategoricalChart
                   type={chartType}
                   data={data}
@@ -94,10 +96,10 @@ export const CategoricalSection = memo(
                 className="w-2! h-2! rounded-full! flex-shrink-0!"
                 style={{ background: d.fill }}
               />
-              <span className="text-[10px]! text-zinc-500! dark:text-zinc-400!">
+              <span className="text-[11px]! font-medium! text-slate-600! dark:text-zinc-400!">
                 {d.name}
               </span>
-              <span className="text-[10px]! font-bold! text-zinc-700! dark:text-zinc-200!">
+              <span className="text-[11px]! font-bold! text-slate-900! dark:text-zinc-200!">
                 {d.value}
               </span>
             </button>

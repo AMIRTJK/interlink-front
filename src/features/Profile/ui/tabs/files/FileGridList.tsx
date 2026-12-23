@@ -79,12 +79,12 @@ export const FileGridList = ({
         />
       </If>
 
-      <If is={!!pagination}>
+      {pagination && (
         <div className="flex justify-end pt-2 pr-1">
           <Pagination
-            current={pagination!.currentPage}
-            total={pagination!.total}
-            pageSize={pagination!.perPage}
+            current={pagination.currentPage}
+            total={pagination.total}
+            pageSize={pagination.perPage}
             onChange={onPageChange}
             showSizeChanger={false}
             showTotal={(total, range) =>
@@ -92,7 +92,7 @@ export const FileGridList = ({
             }
           />
         </div>
-      </If>
+      )}
     </div>
   );
 };

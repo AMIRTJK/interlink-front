@@ -98,6 +98,8 @@ export const FileCardCover = ({
 		<If is={Boolean(onTogglePin)}>
 			<button
 				type="button"
+				title={file.is_starred ? "Убрать из избранного" : "В избранное"}
+				aria-label={file.is_starred ? "Убрать из избранного" : "В избранное"}
 				onClick={(e) => {
 					e.stopPropagation();
 					onTogglePin?.(file);
@@ -105,7 +107,7 @@ export const FileCardCover = ({
 				className={`absolute top-3 right-3 p-1.5 rounded-full transition-all cursor-pointer ${
 					file.is_starred
 						? "bg-amber-500! text-white! scale-100"
-						: "bg-black/40 text-white/80 hover:bg-black/60 scale-0 group-hover:scale-100 focus:scale-100"
+						: "bg-black/40 text-white/90 hover:bg-black/60 scale-100"
 				}`}
 			>
 				<Pin size={14} className={file.is_starred ? "fill-white!" : ""} />

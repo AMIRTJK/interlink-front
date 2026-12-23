@@ -5,6 +5,7 @@ import {
 	Folder,
 	Share2,
 	GripVertical,
+	Star,
 } from "lucide-react";
 import { Tooltip, If } from "@shared/ui";
 import { IApiFile, formatBytes, getUserFullName } from "./lib";
@@ -27,6 +28,7 @@ interface IProps {
 	onDragEnd: () => void;
 	onToggleSelectFile: (id: number) => void;
 	onView: (file: IApiFile) => void;
+	onTogglePin?: (file: IApiFile) => void;
 	onMove?: (file: IApiFile) => void;
 	onShare?: (file: IApiFile) => void;
 	onDelete?: (id: number) => void;
@@ -46,6 +48,7 @@ export const FileListRow = ({
 	onDragEnd,
 	onToggleSelectFile,
 	onView,
+	onTogglePin,
 	onMove,
 	onShare,
 	onDelete,
@@ -65,7 +68,7 @@ export const FileListRow = ({
 		>
 			{/* Checkbox */}
 			<If is={!!showSharedWith}>
-				<td className="py-3 px-4 text-center">
+				<td className="py-3 px-2 text-center">
 					<input
 						type="checkbox"
 						checked={isSelected}
@@ -76,8 +79,8 @@ export const FileListRow = ({
 			</If>
 
 			{/* Name */}
-			<td className="py-3 px-4">
-				<div className="flex items-center gap-3">
+			<td className="py-3 px-3 min-w-0">
+				<div className="flex items-center gap-2.5 min-w-0">
 					<If is={isReorderable}>
 						<div
 							onClick={(e) => e.stopPropagation()}
@@ -87,10 +90,11 @@ export const FileListRow = ({
 							<GripVertical size={14} className="text-slate-300 group-hover:text-slate-400" />
 						</div>
 					</If>
-					{getSmallIcon(file)}
+					<div className="shrink-0">{getSmallIcon(file)}</div>
 					<span
 						onClick={() => onView(file)}
-						className="text-sm font-bold text-slate-800 dark:text-zinc-200 hover:text-th-accent-600 transition-colors cursor-pointer"
+						title={file.original_name}
+						className="text-sm font-bold text-slate-800 dark:text-zinc-200 hover:text-th-accent-600 transition-colors cursor-pointer truncate min-w-0"
 					>
 						{file.original_name}
 					</span>
@@ -98,14 +102,16 @@ export const FileListRow = ({
 			</td>
 
 			{/* Owner */}
-			<td className="py-3 px-4">
-				<div className="flex items-center gap-2.5">
-					<UserAvatar user={file.owner} size={32} />
-					<div className="min-w-0">
-						<div className="text-xs font-bold text-slate-700 dark:text-zinc-300 truncate max-w-[150px]">
+			<td className="py-3 px-2 min-w-0">
+				<div className="flex items-center gap-2 min-w-0">
+					<div className="shrink-0">
+						<UserAvatar user={file.owner} size={30} />
+					</div>
+					<div className="min-w-0 flex-1">
+						<div className="text-xs font-bold text-slate-700 dark:text-zinc-300 truncate">
 							{getUserFullName(file.owner)}
 						</div>
-						<div className="text-[11px] text-slate-400 dark:text-zinc-500 truncate max-w-[150px]">
+						<div className="text-[11px] text-slate-400 dark:text-zinc-500 truncate">
 							{file.owner?.position || "—"}
 						</div>
 					</div>
@@ -114,27 +120,48 @@ export const FileListRow = ({
 
 			{/* Shared access */}
 			<If is={!!showSharedWith}>
-				<td className="py-3 px-4">
+				<td className="py-3 px-2">
 					<SharedAccessCell fileId={file.id} />
 				</td>
 			</If>
 
 			{/* Type */}
-			<td className="py-3 px-4">{getTypeBadge(file)}</td>
+			<td className="py-3 px-2">{getTypeBadge(file)}</td>
 
 			{/* Size */}
-			<td className="py-3 px-4 text-xs font-semibold text-slate-500 dark:text-zinc-400">
+			<td className="py-3 px-2 text-xs font-semibold text-slate-500 dark:text-zinc-400 whitespace-nowrap">
 				{formatBytes(file.size)}
 			</td>
 
 			{/* Date */}
-			<td className="py-3 px-4 text-xs font-semibold text-slate-400 dark:text-zinc-500">
+			<td className="py-3 px-2 text-xs font-semibold text-slate-400 dark:text-zinc-500 whitespace-nowrap truncate">
 				{formatFileDate(file.created_at)}
 			</td>
 
 			{/* Actions */}
-			<td className="py-3 px-4 text-right">
-				<div className="flex items-center justify-end gap-1.5">
+			<td className="py-3 px-2 text-right">
+				<div className="flex items-center justify-end gap-0.5">
+					{onTogglePin && (
+						<Tooltip
+							title={file.is_starred ? "Убрать из избранного" : "В избранное"}
+						>
+							<button
+								type="button"
+								onClick={() => onTogglePin(file)}
+								className={`p-1.5 rounded-lg transition-all cursor-pointer ${
+									file.is_starred
+										? "text-amber-500 hover:bg-amber-50 dark:hover:bg-amber-950/20"
+										: "text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-th-raised"
+								}`}
+							>
+								<Star
+									size={15}
+									className={file.is_starred ? "fill-amber-400" : ""}
+								/>
+							</button>
+						</Tooltip>
+					)}
+
 					<Tooltip title="Просмотр">
 						<button
 							type="button"

@@ -28,20 +28,22 @@ export const ProgressSection = memo(
 				initial={{ opacity: 0 }}
 				animate={{ opacity: 1 }}
 				transition={{ duration: 0.2 }}
-				className="rounded-3xl! bg-white/70! dark:bg-th-raised/90! backdrop-blur-sm! ui-glass ui-glass--forced border! border-zinc-200! dark:border-th-high/50! p-5!"
+				className="rounded-3xl! bg-[#edf1f9]! dark:bg-th-raised/90! border-0! shadow-sm! shadow-slate-200/70! dark:shadow-none! p-4! sm:p-5!"
 			>
-				<div className="flex! items-center! justify-between! gap-3! mb-4!">
-					<div className="flex! items-center! gap-2.5!">
-						<h3 className="text-sm! font-bold! text-zinc-700! dark:text-zinc-200! m-0!">
+				<div className="relative! flex! items-center! justify-center! min-h-[28px]! mb-2!">
+					<div className="flex! flex-wrap! items-center! justify-center! gap-2.5! px-20!">
+						<h3 className="text-base! font-bold! text-slate-900! dark:text-zinc-100! m-0! text-center!">
 							Прогресс выполнения
 						</h3>
 						{data.length > 0 && (
-							<span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-zinc-100 dark:bg-th-high/60 text-zinc-600 dark:text-slate-300 tabular-nums">
+							<span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#dde4f2] dark:bg-th-high/70 text-slate-700 dark:text-slate-200 tabular-nums">
 								Средний: {computedAvg}%
 							</span>
 						)}
 					</div>
-					<AnalyticsChartSwitcher current={chartType} onChange={onChartTypeChange} />
+					<div className="absolute! right-0! top-1/2! -translate-y-1/2!">
+						<AnalyticsChartSwitcher current={chartType} onChange={onChartTypeChange} />
+					</div>
 				</div>
 
 				{data.length === 0 ? (
@@ -54,7 +56,7 @@ export const ProgressSection = memo(
 							animate={{ opacity: 1 }}
 							exit={{ opacity: 0 }}
 							transition={{ duration: 0.15 }}
-							className="h-[220px]"
+							className="h-[180px]"
 						>
 							{chartType === "pie" ? (
 								<div className="flex flex-col sm:flex-row items-center justify-center gap-8 h-full">
