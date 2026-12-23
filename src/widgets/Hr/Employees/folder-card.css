@@ -1,0 +1,134 @@
+/* Карточка сотрудника в виде папки: задняя стенка с язычком, выглядывающий лист
+   и передняя стенка. Цвета — рисунок самого предмета, от темы не зависят.
+   Размытия нет намеренно: на странице до ста карточек. */
+
+.hr-folder-grid {
+  display: grid;
+  gap: 15px;
+  /* Не больше четырёх колонок и не уже 280px. Считаем от ширины контейнера, а не
+     окна: боковое меню отнимает место, и карточки сжались бы. 46px — три зазора
+     и пиксель запаса на округление, иначе четвёртая колонка могла бы не влезть. */
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(100%, max(280px, calc((100% - 46px) / 4))), 1fr)
+  );
+}
+
+.hr-folder {
+  --folder-back: #344769;
+  --folder-back-end: #263653;
+  --folder-sheet: rgb(248 250 252);
+  --folder-sheet-edge: rgb(157 174 198 / 0.82);
+  --folder-front: linear-gradient(118deg, #e8ecf3, #d1d8e2);
+  --folder-front-edge:
+    inset 0 0 0 1px rgb(157 174 194 / 0.9),
+    inset 0 1px 2px rgb(255 255 255 / 0.7),
+    inset 0 -2px 2px rgb(109 123 144 / 0.22);
+  --folder-shadow: 0 5px 10px -2px rgb(44 62 97 / 0.24);
+  --folder-shadow-hover: 0 12px 22px -6px rgb(44 62 97 / 0.42);
+  /* Плоская часть язычка: на узкой карточке короче, скос остаётся тем же. */
+  --folder-tab: min(157px, 35%);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding-top: 48px;
+  cursor: pointer;
+}
+
+.dark .hr-folder {
+  --folder-back: var(--th-dark-higher);
+  --folder-back-end: color-mix(in srgb, var(--th-dark-higher) 60%, var(--th-dark-high));
+  --folder-sheet: color-mix(in srgb, var(--th-dark-higher) 62%, white);
+  --folder-sheet-edge: rgb(255 255 255 / 0.12);
+  --folder-front: linear-gradient(118deg, var(--th-dark-high), var(--th-dark-raised));
+  --folder-front-edge: inset 0 0 0 1px rgb(255 255 255 / 0.09);
+  --folder-shadow: 0 5px 10px -2px rgb(0 0 0 / 0.4);
+  --folder-shadow-hover: 0 12px 22px -6px rgb(0 0 0 / 0.65);
+}
+
+.hr-folder__back {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 66px;
+}
+
+/* Стенка во всю ширину. Градиент начинается за скосом: под язычком цвет ровный,
+   поэтому стыка между ними не видно. */
+.hr-folder__back::before {
+  content: "";
+  position: absolute;
+  inset: 25px 0 0;
+  border-top-right-radius: 18px;
+  background: linear-gradient(
+    90deg,
+    var(--folder-back) calc(var(--folder-tab) + 32px),
+    var(--folder-back-end)
+  );
+}
+
+.hr-folder__tab {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--folder-tab);
+  height: 26px;
+  border-top-left-radius: 18px;
+  background: var(--folder-back);
+}
+
+/* Скос в пикселях, а не растянутый SVG: угол не меняется при любой ширине. */
+.hr-folder__tab::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: calc(100% - 1px);
+  width: 33px;
+  height: 26px;
+  background: var(--folder-back);
+  clip-path: path("M0 0H1C3 0 5 1 7 3L33 25V26H0Z");
+}
+
+.hr-folder__sheet {
+  position: absolute;
+  top: 32px;
+  right: 11px;
+  left: 11px;
+  height: 37px;
+  border: 1px solid var(--folder-sheet-edge);
+  border-radius: 13px 13px 0 0;
+  background: var(--folder-sheet);
+  transition: transform 0.2s ease-out;
+}
+
+.hr-folder__front {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 17px 19px 15px;
+  border-radius: 18px;
+  background: var(--folder-front);
+  box-shadow: var(--folder-front-edge), var(--folder-shadow);
+  transition: box-shadow 0.2s ease-out;
+}
+
+.hr-folder:hover .hr-folder__front {
+  box-shadow: var(--folder-front-edge), var(--folder-shadow-hover);
+}
+
+.hr-folder:hover .hr-folder__sheet {
+  transform: translateY(-4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hr-folder__sheet,
+  .hr-folder__front {
+    transition: none;
+  }
+
+  .hr-folder:hover .hr-folder__sheet {
+    transform: none;
+  }
+}

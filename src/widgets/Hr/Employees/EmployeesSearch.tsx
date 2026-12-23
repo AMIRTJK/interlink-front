@@ -1,0 +1,90 @@
+import { useRef, useState, type KeyboardEvent } from "react";
+import { Search, X } from "lucide-react";
+import { If, Tooltip } from "@shared/ui";
+import { cn } from "@shared/lib";
+import { TOOL_SURFACE_CLASS } from "./model";
+
+interface IProps {
+  value: string;
+  onChange: (v: string) => void;
+}
+
+/** Иконка поиска, раскрывающаяся в поле. С введённым запросом не сворачивается. */
+export const EmployeesSearch = ({ value, onChange }: IProps) => {
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [isOpen, setIsOpen] = useState(false);
+  const isExpanded = isOpen || value !== "";
+
+  const handleOpen = () => {
+    setIsOpen(true);
+    inputRef.current?.focus();
+  };
+
+  const handleClear = () => {
+    onChange("");
+    setIsOpen(true);
+    inputRef.current?.focus();
+  };
+
+  const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key !== "Escape") return;
+    if (value) onChange("");
+    // Уход фокуса на кнопку сворачивает пустое поле через onBlur.
+    else buttonRef.current?.focus();
+  };
+
+  return (
+    <div
+      className={cn(
+        TOOL_SURFACE_CLASS,
+        "flex h-10 items-center focus-within:ring-th-accent-500/50",
+      )}
+    >
+      <Tooltip title={isExpanded ? "" : "Поиск"}>
+        <button
+          ref={buttonRef}
+          type="button"
+          // Иначе нажатие на лупу сначала увело бы фокус и свернуло пустое поле.
+          onMouseDown={(e) => {
+            if (isExpanded) e.preventDefault();
+          }}
+          onClick={handleOpen}
+          aria-label="Поиск"
+          aria-expanded={isExpanded}
+          className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-[11px] outline-th-accent-500 transition-colors hover:text-th-accent-600 focus-visible:outline-2 dark:hover:text-th-accent-400"
+        >
+          <Search size={16} />
+        </button>
+      </Tooltip>
+      <If is={isExpanded}>
+        <input
+          ref={inputRef}
+          // После F5 поле раскрыто запросом из адреса — фокус тогда не забираем.
+          autoFocus={isOpen}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          onFocus={() => setIsOpen(true)}
+          onBlur={() => setIsOpen(false)}
+          onKeyDown={handleKeyDown}
+          placeholder="Поиск..."
+          aria-label="Поиск сотрудников"
+          className="h-full w-40 border-0 bg-transparent text-sm text-gray-700 placeholder:text-gray-400 focus:outline-none sm:w-52 dark:text-slate-100 dark:placeholder:text-slate-500"
+        />
+        {/* Место под крестик занято всегда, чтобы ряд не дёргался при вводе. */}
+        <span className="flex w-8 shrink-0 justify-center">
+          <If is={value !== ""}>
+            <button
+              type="button"
+              onClick={handleClear}
+              className="cursor-pointer rounded-lg p-0.5 text-gray-400 transition-colors hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-950/30"
+              aria-label="Очистить поиск"
+            >
+              <X size={14} />
+            </button>
+          </If>
+        </span>
+      </If>
+    </div>
+  );
+};

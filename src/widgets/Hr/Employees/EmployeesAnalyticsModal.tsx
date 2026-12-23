@@ -78,7 +78,7 @@ export const EmployeesAnalyticsModal = ({ employees, onClose, onExport }: IProps
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-2xl shadow-2xl w-full max-w-md my-4 dark:bg-th-raised"
+        className="ui-glass-overlay bg-white rounded-2xl shadow-2xl w-full max-w-md my-4 dark:bg-th-raised"
         onClick={(ev) => ev.stopPropagation()}
       >
         <div className="flex items-center justify-between p-4 border-b border-slate-100 dark:border-th-high">

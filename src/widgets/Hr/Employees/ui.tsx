@@ -185,7 +185,7 @@ export const EmployeesWidget: React.FC = () => {
       <AnimatePresence>
         <If is={deletingId !== null}>
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-th-base/40 backdrop-blur-xs">
-            <div className="bg-white dark:bg-th-base border border-slate-200 dark:border-th-raised rounded-2xl p-6 max-w-sm w-full shadow-2xl flex flex-col items-center text-center gap-4 animate-in fade-in zoom-in-95 duration-150">
+            <div className="ui-glass-overlay bg-white dark:bg-th-base border border-slate-200 dark:border-th-raised rounded-2xl p-6 max-w-sm w-full shadow-2xl flex flex-col items-center text-center gap-4 animate-in fade-in zoom-in-95 duration-150">
               <div className="w-12 h-12 rounded-full bg-rose-50 dark:bg-rose-950/30 flex items-center justify-center text-rose-500">
                 <Trash2 size={24} />
               </div>
