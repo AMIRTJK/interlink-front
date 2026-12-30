@@ -1,7 +1,8 @@
-import { ChevronRight, UsersRound } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { cn } from "@shared/lib";
 import { AddChildButton } from "../AddChildButton";
 import { PersonAvatar } from "../PersonAvatar";
+import { StaffCount } from "../StaffCount";
 import { UNIT_KIND_LABELS, type IUnitViewProps } from "../model";
 
 interface IProps extends IUnitViewProps {
@@ -80,11 +81,7 @@ export const StructureList = ({ rows, matches, collapsed, onToggle, ...props }: 
                   <span className="text-zinc-500 dark:text-slate-400">Руководитель не назначен</span>
                 )}
               </span>
-              <span className="inline-flex items-center gap-1 text-xs tabular-nums text-zinc-500 dark:text-slate-400">
-                <UsersRound className="size-3.5" />
-                {unit.staff}
-                {unit.planned > 0 && ` / ${unit.planned}`}
-              </span>
+              <StaffCount unit={unit} className="text-xs" />
             </button>
             <AddChildButton unit={unit} onAddChild={props.onAddChild} className="size-7" />
           </li>

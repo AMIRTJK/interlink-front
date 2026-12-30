@@ -1,5 +1,9 @@
 import { UNIT_KIND_LABELS, type IUnit, type IUnitMatch } from "./model";
 
+/** Пусто, пока людей не больше, чем ставок. */
+export const getOverstaffText = ({ staff, planned }: IUnit) =>
+  staff > planned ? `Сотрудников больше, чем штатных единиц: ${staff} из ${planned}` : "";
+
 export const flattenUnits = (units: IUnit[]): IUnit[] =>
   units.flatMap((unit) => [unit, ...flattenUnits(unit.children)]);
 

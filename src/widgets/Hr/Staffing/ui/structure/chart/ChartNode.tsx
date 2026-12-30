@@ -2,6 +2,7 @@ import { ChevronDown, UsersRound } from "lucide-react";
 import { cn } from "@shared/lib";
 import { If, Tooltip } from "@shared/ui";
 import { AddChildButton } from "../AddChildButton";
+import { StaffCount } from "../StaffCount";
 import { StaffList } from "../StaffList";
 import { UnitHead } from "../UnitHead";
 import { UNIT_KIND_LABELS, type IUnit } from "../model";
@@ -54,11 +55,7 @@ export const ChartNode = ({ unit, x, y, height, ...props }: IProps) => {
             {UNIT_KIND_LABELS[unit.kind]}
           </span>
           {(unit.staff > 0 || unit.planned > 0) && (
-            <span className="inline-flex shrink-0 items-center gap-1 pr-7 text-[11px] font-medium text-zinc-500 dark:text-slate-400">
-              <UsersRound className="size-3" />
-              {unit.staff}
-              {unit.planned > 0 && ` / ${unit.planned}`}
-            </span>
+            <StaffCount unit={unit} className="mr-7 text-[11px] font-medium" />
           )}
         </span>
         <span className="mt-1.5 line-clamp-2 break-words text-sm font-semibold leading-5 text-zinc-800 dark:text-slate-100">
