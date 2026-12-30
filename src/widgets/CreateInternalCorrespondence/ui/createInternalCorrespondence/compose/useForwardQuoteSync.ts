@@ -10,7 +10,7 @@ import {
 import type { TComposeRefs } from "./useComposeRefs";
 import type { TComposeSource } from "./useComposeSource";
 import type { TDocumentAccess } from "./useDocumentAccess";
-import type { TEditorCore } from "./useEditorCore";
+import type { TEditorCore } from "@entities/correspondence";
 import type { TEditorDocState } from "./useEditorDocState";
 import type { TSideModes } from "./useSideModes";
 

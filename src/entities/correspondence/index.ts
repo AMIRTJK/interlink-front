@@ -9,6 +9,7 @@ export * from "./pagination";
 export * from "./attachments";
 export * from "./signatures";
 export * from "./documentVersions";
+export * from "./documentEditor";
 export * from "./dsStamp";
 export * from "./relatedDocs";
 export * from "./workflow";

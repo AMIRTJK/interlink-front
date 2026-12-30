@@ -1,10 +1,9 @@
-import { STAMP_ATTR } from "@entities/correspondence";
+import { STAMP_ATTR, wrapBareTopLevelNodes } from "@entities/correspondence";
 import {
   AUTOSPLIT_ATTR,
   PAGE_BREAK_ATTR,
   SPACER_ATTR,
 } from "../../lib/constants";
-import { wrapBareTopLevelNodes } from "./editorCaret";
 
 // ===== Цитата пересылаемого письма (как в Outlook) =====
 // При «Перенаправить» тело входящего письма кладётся прямо в холст: сверху

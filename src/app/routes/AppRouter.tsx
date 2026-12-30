@@ -23,6 +23,8 @@ import {
   HrEmployeesPage,
   HrEmployeePage,
   HrDocumentsPage,
+  HrEmployeeDocumentPage,
+  HrEmployeeDocumentsPage,
   HrOrdersPage,
   HrTimesheetPage,
   HrStaffingPage,
@@ -89,6 +91,11 @@ export const AppRouter = () => {
                 <Route path="employees" element={<HrEmployeesPage />} />
                 <Route path="employees/:id" element={<HrEmployeePage />} />
                 <Route path="documents" element={<HrDocumentsPage />} />
+                <Route path="documents/:employeeId" element={<HrEmployeeDocumentsPage />} />
+                <Route
+                  path="documents/:employeeId/:documentKey"
+                  element={<HrEmployeeDocumentPage />}
+                />
                 {/* Раздел переехал в «Администрирование»: старые ссылки продолжают открываться. */}
                 <Route
                   path="access"

@@ -11,7 +11,7 @@ import type { TComposeDialogs } from "./useComposeDialogs";
 import type { TComposeRefs } from "./useComposeRefs";
 import type { TComposeSource } from "./useComposeSource";
 import type { TDocumentData } from "./useDocumentData";
-import type { TEditorCore } from "./useEditorCore";
+import type { TEditorCore } from "@entities/correspondence";
 import type { TEditorDocState } from "./useEditorDocState";
 import type { TLetterDraftState } from "./useLetterDraftState";
 import type { TLetterMeta } from "./useLetterMeta";

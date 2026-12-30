@@ -1,19 +1,27 @@
 import { useId, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { CalendarClock, Check, LoaderCircle, X } from "lucide-react";
+import type { IHrDocument } from "@entities/hr";
+import { ApiRoutes } from "@shared/api";
 import { Tooltip } from "@shared/ui";
 import { cn } from "@shared/lib";
 import { toast } from "@shared/lib/toast";
+import { useDocumentMutations } from "../../Documents/api";
+import type { IDocumentItem } from "../../Documents/model";
 import { useUpdateDocumentExpiry } from "../api/useUpdateDocumentExpiry";
-import { toDay, type IEmployeeDocument } from "../documentModel";
+import { formatDay, toDay } from "../documentModel";
 
-interface IProps {
-  document: IEmployeeDocument;
-  /** Перечитать список: до ответа поле держит введённое, а не прежний срок. */
-  onSaved: () => Promise<unknown>;
+interface IFieldProps {
+  title: string;
+  expiresAt: string | null;
+  /** Сохранить и перечитать список: до конца поле держит введённое, а не прежний срок. */
+  onSave: (day: string) => Promise<unknown>;
 }
 
 const MIN_DAY = "1900-01-01";
 const MAX_DAY = "9999-12-31";
+/** Вкладка открывается и в окне быстрого просмотра (z-9998). */
+const TOOLTIP_Z_INDEX = 10000;
 
 const BUTTON_CLASS =
   "grid size-8 shrink-0 cursor-pointer place-items-center rounded-lg outline-th-accent-500 transition-colors focus-visible:outline-2 disabled:cursor-default disabled:opacity-60";
@@ -22,14 +30,13 @@ const BUTTON_CLASS =
 // на телефоне он открыл бы выбор даты.
 const isKeyboardClick = (event: MouseEvent) => event.detail === 0;
 
-export const DocumentExpiry = ({ document, onSaved }: IProps) => {
+const ExpiryField = ({ title, expiresAt, onSave }: IFieldProps) => {
   const id = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const [draft, setDraft] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
-  const updateExpiry = useUpdateDocumentExpiry(document);
 
-  const savedDay = toDay(document.expires_at);
+  const savedDay = toDay(expiresAt);
   const isChanged = draft !== null && draft !== savedDay;
 
   const save = async () => {
@@ -42,13 +49,12 @@ export const DocumentExpiry = ({ document, onSaved }: IProps) => {
     if (draft === null || draft === savedDay) return;
     setIsSaving(true);
     try {
-      await updateExpiry(draft);
+      await onSave(draft);
     } catch {
-      // Тост уже показал useMutationQuery, введённая дата остаётся в поле.
+      // Тост уже показала мутация, введённая дата остаётся в поле.
       setIsSaving(false);
       return;
     }
-    await onSaved();
     setDraft(null);
     setIsSaving(false);
   };
@@ -97,7 +103,7 @@ export const DocumentExpiry = ({ document, onSaved }: IProps) => {
       >
         <CalendarClock size={13} className="shrink-0" aria-hidden />
         Действует до
-        <span className="sr-only">, документ «{document.title}»</span>
+        <span className="sr-only">, документ «{title}»</span>
       </label>
       <input
         ref={inputRef}
@@ -113,7 +119,7 @@ export const DocumentExpiry = ({ document, onSaved }: IProps) => {
       />
       {isChanged && (
         <div className="flex items-center gap-1">
-          <Tooltip title="Сохранить срок">
+          <Tooltip title="Сохранить срок" zIndex={TOOLTIP_Z_INDEX}>
             <button
               type="button"
               onClick={handleSaveClick}
@@ -131,7 +137,7 @@ export const DocumentExpiry = ({ document, onSaved }: IProps) => {
               )}
             </button>
           </Tooltip>
-          <Tooltip title="Отменить">
+          <Tooltip title="Отменить" zIndex={TOOLTIP_Z_INDEX}>
             <button
               type="button"
               onClick={handleCancelClick}
@@ -149,4 +155,49 @@ export const DocumentExpiry = ({ document, onSaved }: IProps) => {
       )}
     </div>
   );
+};
+
+const ServerExpiry = ({ document }: { document: IHrDocument }) => {
+  const queryClient = useQueryClient();
+  const updateExpiry = useUpdateDocumentExpiry(document);
+
+  const handleSave = async (day: string) => {
+    await updateExpiry(day);
+    // Сохранение уже запустило обновление списка: ждём его, а не шлём второй запрос.
+    await queryClient.refetchQueries(
+      { queryKey: [ApiRoutes.GET_HR_DOCUMENTS], type: "active" },
+      { cancelRefetch: false },
+    );
+  };
+
+  return (
+    <ExpiryField title={document.title} expiresAt={document.expires_at} onSave={handleSave} />
+  );
+};
+
+const LocalExpiry = ({ id, title, expiresAt }: { id: string } & Omit<IFieldProps, "onSave">) => {
+  const { setExpiry } = useDocumentMutations();
+
+  const handleSave = async (day: string) => {
+    await setExpiry(id, day || null);
+    toast.success("Срок действия сохранён");
+  };
+
+  return <ExpiryField title={title} expiresAt={expiresAt} onSave={handleSave} />;
+};
+
+/** Срок действия документа сервера или портала; у аннулированного — только чтение. */
+export const DocumentExpiry = ({ item }: { item: IDocumentItem }) => {
+  const { local, server, status, title, expiresAt } = item;
+  if (status === "cancelled") {
+    if (!expiresAt) return null;
+    return (
+      <p className="mt-2 flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300">
+        <CalendarClock size={13} className="shrink-0" aria-hidden />
+        Действовал до {formatDay(expiresAt)}
+      </p>
+    );
+  }
+  if (server) return <ServerExpiry document={server} />;
+  return local && <LocalExpiry id={local.id} title={title} expiresAt={expiresAt} />;
 };

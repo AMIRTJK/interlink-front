@@ -5,7 +5,7 @@ import { cn, sanitizeHtml } from "@shared/lib";
 import {
   EDITOR_SURFACE_CLASS,
   editorSurfaceStyle,
-} from "../editorSurfaceStyle";
+} from "@entities/correspondence";
 
 import { AuthorshipPopover } from "./AuthorshipPopover";
 import { AUTHORSHIP_ATTR } from "./model";

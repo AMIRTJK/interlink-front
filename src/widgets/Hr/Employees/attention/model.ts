@@ -1,7 +1,7 @@
-import { Cake, Flag, type LucideIcon, PartyPopper, UserRoundPen } from "lucide-react";
+import { Cake, FileClock, Flag, type LucideIcon, PartyPopper, UserRoundPen } from "lucide-react";
 import type { IEmployee } from "../model";
 
-export type TAttentionKind = "birthday" | "anniversary" | "probation" | "profile";
+export type TAttentionKind = "birthday" | "anniversary" | "probation" | "document" | "profile";
 export type TAttentionGroup = "events" | "profiles";
 export type TUrgency = "overdue" | "today" | "soon" | "normal";
 
@@ -9,6 +9,8 @@ export interface IAttentionItem {
   key: string;
   kind: TAttentionKind;
   employee: IEmployee;
+  /** Только у сроков документов: нажатие открывает сам документ, а не сотрудника. */
+  documentKey?: string;
   description: string;
   /** Пусто у незаполненных профилей: срока у них нет. */
   date: string;
@@ -32,5 +34,6 @@ export const KIND_META: Record<TAttentionKind, { label: string; Icon: LucideIcon
   birthday: { label: "День рождения", Icon: Cake },
   anniversary: { label: "Годовщина работы", Icon: PartyPopper },
   probation: { label: "Испытательный срок", Icon: Flag },
+  document: { label: "Срок документа", Icon: FileClock },
   profile: { label: "Незаполненный профиль", Icon: UserRoundPen },
 };

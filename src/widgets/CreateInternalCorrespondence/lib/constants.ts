@@ -211,19 +211,13 @@ export const INITIAL_FINAL_SIGNER: FinalSigner = {
   dsLoading: false,
 };
 
-export const FONT_SIZES = [
-  "10",
-  "11",
-  "12",
-  "13",
-  "14",
-  "16",
-  "18",
-  "20",
-  "24",
-  "28",
-  "36",
-];
+export {
+  AUTOSPLIT_ATTR,
+  EDITOR_BASE_FONT_SIZE,
+  FONT_SIZES,
+  PAGE_BREAK_ATTR,
+  SPACER_ATTR,
+} from "@entities/correspondence";
 
 export const INBOX_DOC_TYPES: Record<string, string> = {
   "1": "Маълумотнома",
@@ -275,23 +269,6 @@ export const OUTBOX_STATUS_STYLE: Record<Status, string> = {
   "на подпись": "bg-purple-50 text-purple-600 border-purple-100 dark:bg-purple-900/35 dark:text-purple-400 dark:border-purple-800/50",
   завершено: "bg-emerald-50 text-emerald-600 border-emerald-100 dark:bg-emerald-900/35 dark:text-emerald-400 dark:border-emerald-800/50",
 };
-
-// ===== Служебные атрибуты разметки редактора =====
-// Живут здесь, а не в самом редакторе, потому что их читает не только он:
-// область навигации ищет по тексту и строит структуру документа и обязана
-// пропускать те же служебные узлы.
-export const SPACER_ATTR = "data-page-spacer"; // невидимая распорка на границе страниц
-export const AUTOSPLIT_ATTR = "data-page-split"; // части одного блока, разрезанного по высоте
-export const PAGE_BREAK_ATTR = "data-page-break"; // ручной разрыв страницы (кнопка «Новая страница»)
-
-// ===== Тело документа =====
-// Базовый кегль холста: размер, которым рисуется текст без собственного
-// font-size. Предпросмотр, печать, эскизы навигации и сравнение версий обязаны
-// брать именно его. Состояние `fontSize` в редакторе для этого не годится —
-// оно показывает размер ПОД КАРЕТКОЙ (обновляется при каждом движении курсора),
-// и документ печатался кеглем случайного слова, из-за чего текст расходился
-// с холстом.
-export const EDITOR_BASE_FONT_SIZE = 14;
 
 // ===== Боковые панели разделов =====
 // Вертикальные отступы «цилиндров» от верха холста. Раскрытая панель встаёт

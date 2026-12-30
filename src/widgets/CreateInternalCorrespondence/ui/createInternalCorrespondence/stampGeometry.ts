@@ -5,7 +5,7 @@ import {
   dsStampHeightForWidth,
   formatDSStampDate,
 } from "@entities/correspondence";
-import { generateQRMatrix } from "../../lib/utils";
+import { generateQRMatrix } from "../../lib/qrMatrix";
 
 // Ширина штампа ЭЦП на листе А4 по умолчанию (≈47% ширины полосы) и высота,
 // рассчитанная по пропорциям макета. Один источник правды для плейсхолдера,

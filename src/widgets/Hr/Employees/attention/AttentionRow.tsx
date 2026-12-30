@@ -25,7 +25,7 @@ const URGENCY_CLASS: Record<TUrgency, { icon: string; text: string }> = {
   },
 };
 
-/** Строка панели: вид события, сотрудник, срок. Нажатие открывает сотрудника. */
+/** Строка панели: вид события, сотрудник, срок. */
 export const AttentionRow = ({ item, onOpen }: IProps) => {
   const { kind, employee, description, date, urgency } = item;
   const { label, Icon } = KIND_META[kind];
@@ -43,7 +43,7 @@ export const AttentionRow = ({ item, onOpen }: IProps) => {
         <span className="line-clamp-2 break-words text-[13px] font-medium leading-5 text-slate-800 dark:text-slate-100">
           {label} · {employee.fullName}
         </span>
-        <span className={cn("mt-0.5 block text-xs leading-4", text)}>{description}</span>
+        <span className={cn("mt-0.5 block break-words text-xs leading-4", text)}>{description}</span>
       </span>
       {date && <span className={cn("shrink-0 text-xs leading-5 tabular-nums", text)}>{date}</span>}
     </button>
