@@ -139,3 +139,13 @@
   backdrop-filter: blur(var(--ui-glass-blur-overlay));
   -webkit-backdrop-filter: blur(var(--ui-glass-blur-overlay));
 }
+
+/* antd рисует тень поповера фильтром на его обёртке, а под фильтром размытие
+   у вложенного стекла не видит страницу: текст под окном проступал насквозь. */
+:root .ant-popover {
+  filter: none;
+}
+
+:root .ant-popover-container:not([style*="transparent"]) {
+  box-shadow: 0 6px 16px rgb(0 0 0 / 0.08), 0 3px 6px -4px rgb(0 0 0 / 0.12), 0 9px 28px 8px rgb(0 0 0 / 0.05);
+}

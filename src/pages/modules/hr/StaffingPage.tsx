@@ -2,11 +2,9 @@ import { HrHeader, StaffingWidget } from "@widgets/Hr";
 
 export const HrStaffingPage: React.FC = () => {
   return (
-    <div className="flex flex-col h-[calc(100vh-140px)] overflow-hidden">
+    <div className="flex flex-col pb-16">
       <HrHeader title="Штатное расписание" />
-      <div className="flex-1 overflow-hidden">
-        <StaffingWidget />
-      </div>
+      <StaffingWidget />
     </div>
   );
 };

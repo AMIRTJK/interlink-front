@@ -159,6 +159,11 @@ export interface CreateDepartmentDTO {
   code: string;
 }
 
+export interface IStaffingDepartmentDTO extends CreateDepartmentDTO {
+  parent_id: number | null;
+  curator_user_id: number | null;
+}
+
 export interface IHrDocumentEmployee {
   id: number;
   full_name: string;
@@ -308,6 +313,7 @@ export interface ICreateSubOrgDTO {
   color: string;
   is_main: boolean;
   sort_order: number;
+  parent_id?: number | null;
   curator_user_id?: number;
 }
 
@@ -319,4 +325,14 @@ export interface ICreatePositionDTO {
   slots: number;
   salary: number;
   sort_order?: number;
+}
+
+export interface IUpdateSubOrgDTO extends Omit<ICreateSubOrgDTO, "curator_user_id"> {
+  id: number;
+  parent_id: number | null;
+  curator_user_id: number | null;
+}
+
+export interface IUpdatePositionDTO extends ICreatePositionDTO {
+  id: number;
 }

@@ -1,15 +1,14 @@
 import { useCallback, useRef } from "react";
-import { Modal } from "antd";
 import { ApiRoutes } from "@shared/api";
 import { toast, useMutationQuery } from "@shared/lib";
 import type {
-  CreateDepartmentDTO,
   ICreatePositionDTO,
   ICreateSubOrgDTO,
+  IStaffingDepartmentDTO,
   IStaffingStructureApi,
 } from "@entities/hr";
 import { IEmployee, IStaffingPosition, ISubOrganization, getOrgColor } from "./model";
-import { findStaffingPosition } from "./lib";
+import { findStaffingPosition, withOrganization } from "./lib";
 
 // Бэкенд отдаёт organization_id в ответе структуры; пока он не пришёл, остаётся
 // прежнее значение по умолчанию, чтобы не менять поведение создания.
@@ -23,21 +22,30 @@ const DEPARTMENT_KEYS = [
 // Название отдела приходит и в карточках сотрудников.
 const DEPARTMENT_CHANGE_KEYS = [...DEPARTMENT_KEYS, ApiRoutes.GET_USERS];
 
+/** Ручки создания отдают запись в конверте или без него. */
+const getCreatedId = (response: unknown): number | undefined => {
+  const result = response as { id?: number; data?: { id?: number } } | undefined;
+  return result?.data?.id ?? result?.id;
+};
+
 interface IParams {
   structure: IStaffingStructureApi | undefined;
+  /** Задан только у супер-админа. */
+  selectedOrganizationId?: number;
   organizations: ISubOrganization[];
   isStructureFetching: boolean;
   /** Последнее обновление не удалось: на экране прежний состав. */
   isStructureStale: boolean;
   refetchStructure: () => void;
-  onOrgAdded: () => void;
-  onPositionAdded: () => void;
-  onDeptAdded: () => void;
+  onOrgAdded: (orgId?: number) => void;
+  onPositionAdded: (orgId: number, deptId: number) => void;
+  onDeptAdded: (deptId?: number, orgId?: number, hasParent?: boolean) => void;
   onDeptUpdated: () => void;
 }
 
 export const useStaffingMutations = ({
   structure,
+  selectedOrganizationId,
   organizations,
   isStructureFetching,
   isStructureStale,
@@ -47,38 +55,40 @@ export const useStaffingMutations = ({
   onDeptAdded,
   onDeptUpdated,
 }: IParams) => {
-  const organizationId = structure?.organization_id ?? FALLBACK_ORGANIZATION_ID;
+  const organizationId = selectedOrganizationId ?? structure?.organization_id ?? FALLBACK_ORGANIZATION_ID;
 
-  const { mutate: addOrg } = useMutationQuery<ICreateSubOrgDTO>({
-    url: ApiRoutes.CREATE_SUB_ORGANIZATION,
+  const { mutate: addOrg, isLoading: isAddingOrg } = useMutationQuery<ICreateSubOrgDTO>({
+    url: withOrganization(ApiRoutes.CREATE_SUB_ORGANIZATION, selectedOrganizationId),
     method: "POST",
     messages: { success: "Подорганизация создана", invalidate: STRUCTURE_KEYS },
   });
 
-  const { mutate: addPosition } = useMutationQuery<ICreatePositionDTO>({
-    url: ApiRoutes.CREATE_STAFFING_POSITION,
+  const { mutate: addPosition, isLoading: isAddingPosition } = useMutationQuery<ICreatePositionDTO>({
+    url: withOrganization(ApiRoutes.CREATE_STAFFING_POSITION, selectedOrganizationId),
     method: "POST",
     messages: { success: "Позиция создана", invalidate: STRUCTURE_KEYS },
   });
 
   const { mutate: addDept, isLoading: isAddingDept } =
-    useMutationQuery<CreateDepartmentDTO>({
+    useMutationQuery<IStaffingDepartmentDTO & { organization_id: number }>({
       url: ApiRoutes.CREATE_DEPARTMENT,
       method: "POST",
       messages: { success: "Отдел создан", invalidate: DEPARTMENT_KEYS },
     });
 
   const { mutate: updateDept, isLoading: isUpdatingDept } = useMutationQuery<
-    CreateDepartmentDTO & { id: number }
+    IStaffingDepartmentDTO & { id: number }
   >({
-    url: ({ id }) => ApiRoutes.UPDATE_DEPARTMENT.replace(":id", String(id)),
+    url: ({ id }) =>
+      withOrganization(ApiRoutes.UPDATE_DEPARTMENT.replace(":id", String(id)), selectedOrganizationId),
     method: "PUT",
-    transformBody: ({ name, code }) => ({ name, code }),
+    transformBody: ({ id: _id, ...body }) => body,
     messages: { success: "Отдел изменён", invalidate: DEPARTMENT_CHANGE_KEYS },
   });
 
   const { mutateAsync: deleteDept } = useMutationQuery<{ id: number }>({
-    url: ({ id }) => ApiRoutes.DELETE_DEPARTMENT.replace(":id", String(id)),
+    url: ({ id }) =>
+      withOrganization(ApiRoutes.DELETE_DEPARTMENT.replace(":id", String(id)), selectedOrganizationId),
     method: "DELETE",
     transformBody: () => undefined,
     messages: { success: "Отдел удалён", invalidate: DEPARTMENT_CHANGE_KEYS },
@@ -88,7 +98,11 @@ export const useStaffingMutations = ({
     id: number;
     user_ids: number[];
   }>({
-    url: (d) => ApiRoutes.ASSIGN_POSITION_EMPLOYEES.replace(":id", String(d.id)),
+    url: (d) =>
+      withOrganization(
+        ApiRoutes.ASSIGN_POSITION_EMPLOYEES.replace(":id", String(d.id)),
+        selectedOrganizationId,
+      ),
     method: "PUT",
     messages: { success: "Сотрудники назначены", invalidate: STRUCTURE_KEYS },
   });
@@ -99,8 +113,8 @@ export const useStaffingMutations = ({
       shortName: string,
       type: string,
       isMain: boolean,
-      _curatorName: string,
       curatorId?: number | null,
+      parentOrgId?: number | null,
     ) => {
       addOrg(
         {
@@ -111,9 +125,10 @@ export const useStaffingMutations = ({
           color: getOrgColor(organizations.length),
           is_main: isMain,
           sort_order: organizations.length,
+          parent_id: parentOrgId ?? null,
           curator_user_id: curatorId || undefined,
         },
-        { onSuccess: onOrgAdded },
+        { onSuccess: (response) => onOrgAdded(getCreatedId(response)) },
       );
     },
     [organizations.length, addOrg, organizationId, onOrgAdded],
@@ -131,44 +146,32 @@ export const useStaffingMutations = ({
           salary: pos.salary,
           sort_order: 0,
         },
-        { onSuccess: onPositionAdded },
+        { onSuccess: () => onPositionAdded(orgId, deptId) },
       );
     },
     [addPosition, organizationId, onPositionAdded],
   );
 
   const handleAddDept = useCallback(
-    (name: string, code: string) =>
-      addDept({ name, code }, { onSuccess: onDeptAdded }),
-    [addDept, onDeptAdded],
+    (dept: IStaffingDepartmentDTO, orgId?: number) =>
+      addDept(
+        { ...dept, organization_id: organizationId },
+        {
+          onSuccess: (response) => onDeptAdded(getCreatedId(response), orgId, dept.parent_id !== null),
+        },
+      ),
+    [addDept, organizationId, onDeptAdded],
   );
 
   const handleUpdateDept = useCallback(
-    (id: number, name: string, code: string) =>
-      updateDept({ id, name, code }, { onSuccess: onDeptUpdated }),
+    (id: number, dept: IStaffingDepartmentDTO) =>
+      updateDept({ id, ...dept }, { onSuccess: onDeptUpdated }),
     [updateDept, onDeptUpdated],
   );
 
   const handleDeleteDept = useCallback(
-    (deptId: number) => {
-      // Отдел общий для организаций, а на экране он урезан до одной из них и до
-      // поиска, поэтому должности считаем по исходной структуре.
-      const dept = structure?.departments.find((d) => d.id === deptId);
-      if (!dept) return;
-      const positionsCount = dept.positions?.length ?? 0;
-      Modal.confirm({
-        title: `Удалить отдел «${dept.name}»?`,
-        content:
-          positionsCount > 0
-            ? `Отдел будет удалён целиком, во всех организациях. Должностей в нём: ${positionsCount}. Действие необратимо.`
-            : "Действие необратимо.",
-        okText: "Удалить",
-        okButtonProps: { danger: true },
-        cancelText: "Отмена",
-        onOk: () => deleteDept({ id: deptId }),
-      });
-    },
-    [structure, deleteDept],
+    (deptId: number) => deleteDept({ id: deptId }),
+    [deleteDept],
   );
 
   // user_ids заменяет весь состав должности, а собирается он из структуры на
@@ -221,8 +224,7 @@ export const useStaffingMutations = ({
 
   return {
     isAssignBusy,
-    isAddingDept,
-    isUpdatingDept,
+    isSaving: isAddingOrg || isAddingPosition || isAddingDept || isUpdatingDept,
     methods: {
       handleAddOrg,
       handleAddPosition,

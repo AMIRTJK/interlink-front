@@ -127,11 +127,16 @@ export const ApiRoutes = {
   // Staffing
   GET_STAFFING_STRUCTURE: "/api/v1/admin/hr/staffing/structure",
   CREATE_SUB_ORGANIZATION: "/api/v1/admin/hr/staffing/sub-organizations",
+  UPDATE_SUB_ORGANIZATION: "/api/v1/admin/hr/staffing/sub-organizations/:id",
+  DELETE_SUB_ORGANIZATION: "/api/v1/admin/hr/staffing/sub-organizations/:id",
   CREATE_STAFFING_POSITION: "/api/v1/admin/hr/staffing/positions",
+  UPDATE_STAFFING_POSITION: "/api/v1/admin/hr/staffing/positions/:id",
+  DELETE_STAFFING_POSITION: "/api/v1/admin/hr/staffing/positions/:id",
   ASSIGN_POSITION_EMPLOYEES: "/api/v1/admin/hr/staffing/positions/:id/employees",
 
   // Timesheet
   GET_TIMESHEET: "/api/v1/admin/hr/timesheet",
+  UPDATE_TIMESHEET_BULK: "/api/v1/admin/hr/timesheet/bulk",
 
   // ==================== INTERNAL CORRESPONDENCE ====================
   // Справочники для document_type / priority (подписи берём отсюда, не хардкодим)
