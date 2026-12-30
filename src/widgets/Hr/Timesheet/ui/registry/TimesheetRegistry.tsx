@@ -3,13 +3,13 @@ import { cn, pickUrlOption, useUrlSearchText, useUrlState } from "@shared/lib";
 import { getPeriod } from "../../lib";
 import { dateKey } from "../../calendar";
 import { useTimesheetData } from "../../api/useTimesheetData";
-import { MONTH_NAMES } from "../../model";
+import { MONTH_NAMES, REGISTRY_VIEWS } from "../../model";
 import { DataState } from "../common/DataState";
 import { HOVER, MUTED, SURFACE, TEXT } from "../common/classes";
 import { CreatePeriodModal } from "./CreatePeriodModal";
 import { MonthCard } from "./MonthCard";
 import { MonthTable } from "./MonthTable";
-import { RegistryToolbar, REGISTRY_VIEWS } from "./RegistryToolbar";
+import { RegistryToolbar } from "./RegistryToolbar";
 
 const AnalyticsModal = lazy(() =>
   import("../analytics/AnalyticsModal").then((m) => ({ default: m.AnalyticsModal })),

@@ -170,4 +170,7 @@ export const TRIP_MARK = "К";
 export const REMOTE_MARK = "УД";
 export const HOUR_PRESETS = ["8", "7", "4"] as const;
 
+export const REGISTRY_VIEWS = ["list", "cards"] as const;
+export type TRegistryView = (typeof REGISTRY_VIEWS)[number];
+
 export const UNKNOWN_VALUE = "—";

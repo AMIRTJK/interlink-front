@@ -3,11 +3,9 @@ import { BarChart3, LayoutGrid, List, Plus, Search, Settings, X } from "lucide-r
 import { cn } from "@shared/lib";
 import { ToolButton, Tooltip } from "@shared/ui";
 import type { TTimesheetData } from "../../api/useTimesheetData";
+import { REGISTRY_VIEWS, type TRegistryView } from "../../model";
 import { OrganizationSelect } from "../common/OrganizationSelect";
 import { StateFilter } from "./StateFilter";
-
-export const REGISTRY_VIEWS = ["list", "cards"] as const;
-export type TRegistryView = (typeof REGISTRY_VIEWS)[number];
 
 const VIEW_META = {
   list: { label: "Реестр", icon: List },

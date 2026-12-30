@@ -19,7 +19,8 @@ import { NO_API_LABEL } from "../../model";
 import { MUTED, TEXT } from "../common/classes";
 import { ABSENCE_CODES, type TAnalytics } from "./buildAnalytics";
 import { ChartCard } from "./ChartCard";
-import { ChartLegend, ChartTip, getVizColor, shortenName } from "./chartParts";
+import { ChartLegend, ChartTip } from "./chartParts";
+import { getVizColor, shortenName } from "./chartStyle";
 import { CHART_HEIGHT, MonthBars } from "./MonthBars";
 import { RankBars } from "./RankBars";
 

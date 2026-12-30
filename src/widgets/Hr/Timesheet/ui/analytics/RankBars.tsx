@@ -1,5 +1,6 @@
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { ChartTip, shortenName } from "./chartParts";
+import { ChartTip } from "./chartParts";
+import { shortenName } from "./chartStyle";
 import { CHART_HEIGHT } from "./MonthBars";
 
 interface IProps {
