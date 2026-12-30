@@ -1,0 +1,85 @@
+.ts-scope {
+  --ts-surface: #ffffff;
+  --ts-line: #e4e4e7;
+  --ts-muted: #71717a;
+  --ts-done: oklch(0.55 0.13 160);
+}
+.dark .ts-scope {
+  --ts-surface: var(--th-dark-raised);
+  --ts-line: var(--th-dark-high);
+  --ts-muted: #94a3b8;
+  --ts-done: oklch(0.75 0.13 160);
+}
+[data-period-tone], [data-sheet-tone] { --ts-tone: var(--th-accent-600); }
+.dark :is([data-period-tone], [data-sheet-tone]) { --ts-tone: var(--th-accent-400); }
+[data-period-tone="ready"], .dark [data-period-tone="ready"] { --ts-tone: oklch(0.6 0.2 293); }
+[data-period-tone="approval"], [data-sheet-tone="submitted"],
+.dark [data-period-tone="approval"], .dark [data-sheet-tone="submitted"] { --ts-tone: oklch(0.66 0.14 65); }
+[data-period-tone="closed"], [data-sheet-tone="approved"],
+.dark [data-period-tone="closed"], .dark [data-sheet-tone="approved"] { --ts-tone: var(--ts-done); }
+
+.ts-tone-text, .ts-ledger { color: var(--ts-tone); }
+.ts-month-card, .ts-unit-card {
+  transition: transform 300ms ease, box-shadow 300ms ease, border-color 300ms ease;
+  box-shadow: 0 3px 14px -10px rgb(0 0 0 / 0.18);
+}
+.ts-cover-strip {
+  background: linear-gradient(160deg, color-mix(in oklab, var(--ts-tone) 14%, var(--ts-surface)), color-mix(in oklab, var(--ts-tone) 4%, var(--ts-surface)));
+  border-right: 1px solid color-mix(in oklab, var(--ts-tone) 12%, var(--ts-surface));
+}
+.ts-month-card .ts-ledger { transform: rotate(-8deg); transition: transform 350ms ease; }
+.ts-month-number { color: color-mix(in oklab, var(--ts-tone) 6%, transparent); transition: color 300ms ease; }
+.ts-toned-progress [role="progressbar"] > div { background: var(--ts-tone); }
+.ts-unit-icon { color: var(--ts-tone); background: color-mix(in oklab, var(--ts-tone) 9%, var(--ts-surface)); }
+.ts-primary-open { color: #ffffff; background: var(--ts-tone); transition: filter 200ms ease; }
+.ts-primary-open:hover { filter: brightness(1.08); }
+.dark .ts-primary-open { color: var(--th-dark-deep); }
+
+.ts-centered-metrics > div:nth-child(odd)::after {
+  content: ""; position: absolute; right: 0; top: 50%; height: 40px; width: 1px;
+  transform: translateY(-50%); background: var(--ts-line);
+}
+.ts-flow-dot { color: var(--ts-muted); background: color-mix(in oklab, var(--ts-muted) 12%, var(--ts-surface)); }
+.ts-flow-step[data-complete="true"] .ts-flow-dot { color: var(--ts-done); background: color-mix(in oklab, var(--ts-done) 10%, var(--ts-surface)); }
+.ts-flow-step[aria-current="step"] .ts-flow-dot { color: var(--ts-surface); background: var(--ts-tone); }
+.ts-flow-step[aria-current="step"] .ts-flow-title { color: var(--ts-tone); }
+
+@media (min-width: 640px) {
+  .ts-centered-metrics > div:not(:last-child)::after {
+    content: ""; position: absolute; right: 0; top: 50%; height: 40px; width: 1px;
+    transform: translateY(-50%); background: var(--ts-line);
+  }
+  .ts-flow-step:not(:last-child)::after {
+    content: ""; flex: 1 1 0; height: 1px; margin: 18px -10px 0 0; background: var(--ts-line);
+  }
+}
+@media (max-width: 1023px) {
+  .ts-unit-row { grid-template-columns: minmax(0, 1fr) auto; gap: 12px 16px; }
+  .ts-unit-row > :first-child, .ts-unit-row > .ts-unit-compiler { grid-column: 1 / -1; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .ts-month-card:hover, .ts-unit-card:hover {
+    transform: translateY(-4px);
+    border-color: color-mix(in oklab, var(--ts-tone) 35%, var(--ts-line));
+    box-shadow: 0 16px 35px -20px color-mix(in oklab, var(--ts-tone) 40%, transparent);
+  }
+  .ts-month-card:hover .ts-ledger { transform: rotate(-3deg) translateY(-3px); }
+  .ts-month-card:hover .ts-month-number { color: color-mix(in oklab, var(--ts-tone) 14%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ts-month-card, .ts-unit-card, .ts-month-number, .ts-month-card .ts-ledger { transition: none; }
+  .ts-month-card:hover, .ts-unit-card:hover { transform: none; }
+  .ts-month-card:hover .ts-ledger { transform: rotate(-8deg); }
+}
+
+/* Печатается только сам табель, уменьшенный под альбомный лист. */
+@media print {
+  html.timesheet-print body * { visibility: hidden; }
+  html.timesheet-print [data-timesheet-paper],
+  html.timesheet-print [data-timesheet-paper] * { visibility: visible; print-color-adjust: exact; }
+  html.timesheet-print [data-timesheet-paper] {
+    position: absolute; left: 0; top: 0; width: 1560px; zoom: 0.66; border: 0; box-shadow: none;
+  }
+  html.timesheet-print [data-timesheet-scroll] { overflow: visible; }
+  html.timesheet-print [data-print-hide] { display: none; }
+}

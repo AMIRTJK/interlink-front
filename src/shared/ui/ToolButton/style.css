@@ -1,0 +1,56 @@
+.ui-toolbar button {
+  --tool-accent: var(--th-accent-600);
+  --tool-surface: #ffffff;
+  position: relative;
+  transition: transform 280ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 280ms ease,
+    background-color 220ms ease, border-color 220ms ease, color 220ms ease;
+}
+.dark .ui-toolbar button {
+  --tool-accent: var(--th-accent-400);
+  --tool-surface: var(--th-dark-raised);
+}
+.ui-toolbar button[data-motion="add"] { --tool-accent: oklch(0.62 0.17 155); }
+.ui-toolbar button[data-motion="analytics"] { --tool-accent: oklch(0.55 0.22 293); }
+.ui-toolbar button[data-motion="settings"] { --tool-accent: oklch(0.6 0.14 65); }
+
+.ui-toolbar button > svg,
+.ui-toolbar button > svg > * {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1), color 220ms ease;
+}
+.ui-toolbar button:not(:disabled):focus-visible {
+  outline: 2px solid var(--th-accent-500);
+  outline-offset: 4px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ui-toolbar button:not(:disabled):hover {
+    z-index: 1;
+    transform: translateY(-3px) scale(1.07);
+    color: var(--tool-accent);
+    border-color: color-mix(in oklab, var(--tool-accent) 32%, transparent);
+    background-color: color-mix(in oklab, var(--tool-accent) 8%, var(--tool-surface));
+    box-shadow: 0 7px 15px -4px color-mix(in oklab, var(--tool-accent) 28%, transparent);
+  }
+  .ui-toolbar button[data-motion="add"]:hover > svg > path:last-child { transform: rotate(90deg); }
+  .ui-toolbar button[data-motion="filter"]:hover > svg > path:nth-child(2n) { transform: translateX(2px); }
+  .ui-toolbar button[data-motion="filter"]:hover > svg > path:nth-child(2n + 1) { transform: translateX(-1px); }
+  .ui-toolbar button[data-motion="analytics"]:hover > svg { transform: scaleY(1.14); transform-origin: bottom; }
+  .ui-toolbar button[data-motion="switch"]:hover > svg { transform: scale(1.1); }
+  .ui-toolbar button[data-motion="settings"]:hover > svg { transform: rotate(35deg); }
+  .ui-toolbar button[data-motion="search"]:hover > svg { transform: rotate(-8deg) scale(1.15); }
+}
+.ui-toolbar button:not(:disabled):active {
+  transform: translateY(1px) scale(0.95);
+  transition-duration: 100ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-toolbar button,
+  .ui-toolbar button > svg,
+  .ui-toolbar button > svg > * { transition: none; }
+  .ui-toolbar button:not(:disabled):is(:hover, :active),
+  .ui-toolbar button[data-motion]:hover > svg,
+  .ui-toolbar button[data-motion]:hover > svg > path:nth-child(n) { transform: none; }
+}
