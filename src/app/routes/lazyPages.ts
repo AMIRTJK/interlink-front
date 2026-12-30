@@ -117,9 +117,9 @@ export const HrEmployeesPage = lazy(() =>
   })),
 );
 
-export const HrAccessPage = lazy(() =>
-  import("@pages/modules/hr/AccessPage").then((m) => ({
-    default: m.HrAccessPage,
+export const HrDocumentsPage = lazy(() =>
+  import("@pages/modules/hr/DocumentsPage").then((m) => ({
+    default: m.HrDocumentsPage,
   })),
 );
 
@@ -168,6 +168,12 @@ export const AdminUsersPage = lazy(() =>
 export const AdminRolesPage = lazy(() =>
   import("@pages/modules/administration/AdminRolesPage").then((m) => ({
     default: m.AdminRolesPage,
+  })),
+);
+
+export const AdminAccessPage = lazy(() =>
+  import("@pages/modules/administration/AdminAccessPage").then((m) => ({
+    default: m.AdminAccessPage,
   })),
 );
 

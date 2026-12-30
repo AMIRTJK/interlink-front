@@ -1,6 +1,7 @@
 export {
   UsersView,
   RolesView,
+  AccessView,
   AdminTabsLayout,
   AdministrationHomeWidget,
 } from "./ui";

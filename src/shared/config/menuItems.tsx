@@ -3,7 +3,7 @@ import ProfileIcon from "../../assets/icons/profile-icon.svg";
 import OrganizationIcon from "../../assets/icons/organization-icon.svg";
 import CorrespondenceIcon from "../../assets/icons/correspondence-icon.svg";
 import ApplicationsIcon from "../../assets/icons/applications-icon.svg";
-import { FileTextOutlined, GlobalOutlined } from "@ant-design/icons";
+import { FileTextOutlined } from "@ant-design/icons";
 import { TMenuItem } from "../lib/hooks/model";
 
 export const getModuleItems = (
@@ -47,12 +47,8 @@ export const getModuleItems = (
 						) : null,
 				},
 				{
-					key: AppRoutes.HR_ACCESS,
-					label: "Доступ",
-					icon:
-						variant === "modern" || variant === "ios" ? (
-							<GlobalOutlined />
-						) : null,
+					key: AppRoutes.HR_DOCUMENTS,
+					label: "Документы",
 				},
 				{
 					key: AppRoutes.HR_ORDERS,

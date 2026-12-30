@@ -28,6 +28,15 @@ export const SUBMODULES: {
     icon: <ShieldCheck size={22} />,
     accent: "#8B5CF6",
   },
+  {
+    key: "access",
+    route: AppRoutes.ADMINISTRATION_ACCESS,
+    title: "Доступы",
+    description:
+      "Организации и отделы системы, назначение ролей пользователям.",
+    icon: <KeyRound size={22} />,
+    accent: "#F59E0B",
+  },
 ];
 
 // Полупрозрачный оттенок цвета модуля: пастель на светлом фоне, приглушённый

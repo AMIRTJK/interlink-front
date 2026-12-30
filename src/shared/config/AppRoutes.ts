@@ -39,7 +39,7 @@ export const AppRoutes = {
 	HR: "/modules/hr",
 	TASKS: "/modules/tasks",
 	HR_EMPLOYEES: "/modules/hr/employees",
-	HR_ACCESS: "/modules/hr/access",
+	HR_DOCUMENTS: "/modules/hr/documents",
 	HR_ORDERS: "/modules/hr/orders",
 	HR_TIMESHEET: "/modules/hr/timesheet",
 	HR_STAFFING: "/modules/hr/staffing",
@@ -51,4 +51,5 @@ export const AppRoutes = {
 	ADMINISTRATION: "/modules/administration",
 	ADMINISTRATION_USERS: "/modules/administration/users",
 	ADMINISTRATION_ROLES: "/modules/administration/roles",
+	ADMINISTRATION_ACCESS: "/modules/administration/access",
 } as const;

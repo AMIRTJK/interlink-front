@@ -6,7 +6,6 @@ import CorrespondenceIcon from "../../../../assets/icons/correspondence-icon.svg
 import ApplicationsIcon from "../../../../assets/icons/applications-icon.svg";
 import {
 	FileTextOutlined,
-	GlobalOutlined,
 	MessageOutlined,
 	SafetyCertificateOutlined,
 } from "@ant-design/icons";
@@ -56,12 +55,8 @@ export const getModuleItems = (
 						) : null,
 				},
 				{
-					key: AppRoutes.HR_ACCESS,
-					label: "Доступ",
-					icon:
-						variant === "modern" || variant === "ios" ? (
-							<GlobalOutlined />
-						) : null,
+					key: AppRoutes.HR_DOCUMENTS,
+					label: "Документы",
 				},
 				{
 					key: AppRoutes.HR_ORDERS,
@@ -96,7 +91,7 @@ export const getModuleItems = (
 				<MessageOutlined />
 			) : null,
 	},
-	// Administration module (подмодули «Пользователи» и «Роли и доступы»
+	// Administration module (подмодули «Пользователи», «Роли и доступы», «Доступы»
 	// имеют собственный верхний таб-бар, поэтому children здесь не задаём)
 	{
 		key: AppRoutes.ADMINISTRATION,

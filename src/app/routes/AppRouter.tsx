@@ -21,7 +21,7 @@ import {
   HrLayoutPage,
   TasksModulePage,
   HrEmployeesPage,
-  HrAccessPage,
+  HrDocumentsPage,
   HrOrdersPage,
   HrTimesheetPage,
   HrStaffingPage,
@@ -29,6 +29,7 @@ import {
   AdministrationHomePage,
   AdminUsersPage,
   AdminRolesPage,
+  AdminAccessPage,
   AdminTabsLayout,
   ChatModulePage,
   PROFILE_WARMUP_IMPORTS,
@@ -85,7 +86,14 @@ export const AppRouter = () => {
               <Route path="hr" element={<HrLayoutPage />}>
                 <Route index element={<Navigate to="employees" replace />} />
                 <Route path="employees" element={<HrEmployeesPage />} />
-                <Route path="access" element={<HrAccessPage />} />
+                <Route path="documents" element={<HrDocumentsPage />} />
+                {/* Раздел переехал в «Администрирование»: старые ссылки продолжают открываться. */}
+                <Route
+                  path="access"
+                  element={
+                    <Navigate to={AppRoutes.ADMINISTRATION_ACCESS} replace />
+                  }
+                />
                 <Route path="orders" element={<HrOrdersPage />} />
                 <Route path="timesheet" element={<HrTimesheetPage />} />
                 <Route path="staffing" element={<HrStaffingPage />} />
@@ -100,6 +108,7 @@ export const AppRouter = () => {
                 <Route element={<AdminTabsLayout />}>
                   <Route path="users" element={<AdminUsersPage />} />
                   <Route path="roles" element={<AdminRolesPage />} />
+                  <Route path="access" element={<AdminAccessPage />} />
                 </Route>
               </Route>
               {renderCorrespondenceRoutes()}

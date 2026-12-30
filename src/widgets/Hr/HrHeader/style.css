@@ -1,0 +1,68 @@
+/* Вкладки подмодулей: подъём при наведении, вдавливание при нажатии.
+   Кривая с быстрым стартом, чтобы вкладка откликалась сразу. */
+.hr-tabs__link {
+  transition:
+    transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.28s,
+    background-color 0.22s,
+    color 0.22s;
+}
+
+.hr-tabs__link svg {
+  transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.hr-tabs__link--active {
+  box-shadow: 0 6px 16px -6px rgb(var(--th-accent-rgb) / 0.6);
+}
+
+/* На сенсорном экране :hover залипает после касания, поэтому только для мыши. */
+@media (hover: hover) and (pointer: fine) {
+  .hr-tabs__link:hover {
+    z-index: 1;
+    transform: translateY(-3px) scale(1.04);
+    box-shadow:
+      0 7px 15px -4px rgb(var(--th-accent-rgb) / 0.28),
+      inset 0 1px 0 rgb(255 255 255 / 0.45);
+  }
+
+  .dark .hr-tabs__link:hover {
+    box-shadow:
+      0 7px 15px -4px rgb(var(--th-accent-rgb) / 0.28),
+      inset 0 1px 0 rgb(255 255 255 / 0.12);
+  }
+
+  .hr-tabs__link:hover svg {
+    transform: scale(1.12);
+  }
+
+  .hr-tabs__item:nth-child(2n) .hr-tabs__link:hover svg {
+    transform: rotate(-8deg) scale(1.12);
+  }
+
+  .hr-tabs__item:nth-child(3n) .hr-tabs__link:hover svg {
+    transform: translateY(-1px) scale(1.12);
+  }
+}
+
+.hr-tabs__link:active {
+  transform: translateY(1px) scale(0.95);
+  transition-duration: 0.1s;
+}
+
+.hr-tabs__link:active,
+.dark .hr-tabs__link:active {
+  box-shadow: inset 0 2px 4px rgb(var(--th-accent-rgb) / 0.14);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hr-tabs__link,
+  .hr-tabs__link svg {
+    transition: none;
+  }
+
+  .hr-tabs__link:is(:hover, :active),
+  .hr-tabs__item:nth-child(n) .hr-tabs__link:hover svg {
+    transform: none;
+  }
+}

@@ -9,10 +9,8 @@ import { pickUrlOption, useUrlState } from "@shared/lib";
 const ACCESS_TABS = ["orgs", "deps", "assign"] as const;
 const URL_DEFAULTS = { tab: "orgs" };
 
-// Подмодули «Пользователи» и «Роли и доступы» вынесены в раздел
-// «Администрирование» (src/widgets/Administration). Здесь остаются только
-// организации, отделы и назначение ролей.
-export const AccessWidget = () => {
+// Подмодуль «Доступы»: организации, отделы и назначение ролей.
+export const AccessView = () => {
 	const [urlState, setUrlState] = useUrlState(URL_DEFAULTS);
 	const activeTab = pickUrlOption(urlState.tab, ACCESS_TABS, "orgs");
 
