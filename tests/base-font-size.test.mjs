@@ -12,6 +12,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), "utf8");
 
 const WIDGET = "src/widgets/CreateInternalCorrespondence";
+// Ядро редактора общее с кадровыми документами.
+const EDITOR_DIR = "src/entities/correspondence/documentEditor";
 // Экран редактора разложен по файлам, поэтому проверяем их все вместе.
 const SCREEN_DIR = `${WIDGET}/ui/createInternalCorrespondence`;
 const readScreen = () =>
@@ -26,9 +28,9 @@ const readScreen = () =>
     .join("\n");
 // Оформление холста живёт отдельно от компонента: файл компонента с
 // посторонними экспортами перестаёт быть границей Fast Refresh.
-const SURFACE = `${SCREEN_DIR}/editorSurfaceStyle.ts`;
+const SURFACE = `${EDITOR_DIR}/editorSurfaceStyle.ts`;
 
-const { EDITOR_BASE_FONT_SIZE } = await import(`../${WIDGET}/lib/constants.ts`);
+const { EDITOR_BASE_FONT_SIZE } = await import(`../${EDITOR_DIR}/constants.ts`);
 
 test("базовый кегль объявлен один раз и равен кеглю холста", () => {
   assert.equal(EDITOR_BASE_FONT_SIZE, 14);

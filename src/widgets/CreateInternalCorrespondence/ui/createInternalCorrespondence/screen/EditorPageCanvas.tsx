@@ -3,7 +3,7 @@ import type { ComponentProps } from "react";
 import { If } from "@shared/ui";
 
 import { EditorPageSheet } from "../EditorPageSheet";
-import { EditorSurface } from "../EditorSurface";
+import { EditorSurface } from "@entities/correspondence";
 import { PageGrid } from "../PageGrid";
 import { StampPlaceholder } from "../StampPlaceholder";
 import { AuthorshipOverlay } from "../authorship";
@@ -140,6 +140,7 @@ export const EditorPageCanvas = (props: TProps) => {
         editorRef={editorRef}
         isReadOnly={isReadOnly}
         contentHeight={CONTENT_HEIGHT}
+        placeholder="Начните вводить текст письма..."
         onInput={handleEditorInput}
         onKeyDown={handleEditorKeyDown}
         onClick={handleEditorClick}

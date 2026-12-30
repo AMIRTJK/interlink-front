@@ -2,7 +2,7 @@ import type { useDraftMutations } from "../useDraftMutations";
 
 import { buildDraftPayload } from "./buildDraftPayload";
 import type { TComposeSource } from "./useComposeSource";
-import type { TEditorCore } from "./useEditorCore";
+import type { TEditorCore } from "@entities/correspondence";
 import type { TEditorDocState } from "./useEditorDocState";
 import type { TLetterDraftState } from "./useLetterDraftState";
 import type { TLetterMeta } from "./useLetterMeta";

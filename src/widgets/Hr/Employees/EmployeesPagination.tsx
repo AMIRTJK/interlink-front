@@ -11,6 +11,21 @@ interface IProps {
   onPageSize: (size: number) => void;
 }
 
+/** Сколько страниц ещё помещается в ряд целиком. */
+const FULL_ROW_PAGES = 7;
+
+/** Первая, последняя и соседние с текущей; отрицательное число — пропуск между ними. */
+const getPageItems = (page: number, totalPages: number): number[] => {
+  const all = Array.from({ length: totalPages }, (_, index) => index + 1);
+  if (totalPages <= FULL_ROW_PAGES) return all;
+  return all
+    .filter((item) => item === 1 || item === totalPages || Math.abs(item - page) <= 1)
+    .flatMap((item, index, shown) => {
+      const previous = shown[index - 1] ?? 0;
+      return item - previous > 1 ? [-item, item] : [item];
+    });
+};
+
 export const EmployeesPagination = ({
   total,
   page,
@@ -46,13 +61,21 @@ export const EmployeesPagination = ({
         >
           <ChevronLeft size={16} />
         </button>
-        {Array.from({ length: totalPages }, (_, i) => {
-          const pageNum = i + 1;
+        {getPageItems(page, totalPages).map((pageNum) => {
+          if (pageNum < 0) {
+            return (
+              <span key={pageNum} aria-hidden className="w-6 text-center text-sm text-gray-500">
+                …
+              </span>
+            );
+          }
           return (
             <button
               key={pageNum}
               type="button"
               onClick={() => onPage(pageNum)}
+              aria-label={`Страница ${pageNum}`}
+              aria-current={page === pageNum ? "page" : undefined}
               className={`w-9 h-9 rounded-lg text-sm font-medium transition-all ${
                 page === pageNum
                   ? "bg-th-accent-600 text-white shadow-md shadow-th-accent-900/30"

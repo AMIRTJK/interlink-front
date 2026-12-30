@@ -193,12 +193,26 @@
 | Руководитель организации и его должность | Хранятся в браузере |
 | `PUT hr/documents/{id}` и `PUT organizations/{id}` | Запросы сделаны, на живом сервере не проверены |
 
+## Что в «Документах» временно на фронте
+
+Сервер хранит описание документа и один файл. Остальное лежит в IndexedDB этого браузера, у каждой учётной записи своя база. Другие сотрудники этих документов не видят, а очистка данных браузера их удаляет.
+
+| Что | Состояние |
+|---|---|
+| Текст листа, версии, статусы, ход работы | `Documents/storage/` |
+| Сканы: до 10 файлов по 20 МБ на документ | Там же. Общий объём ограничен местом, которое даёт браузер |
+| Номер документа | Временный: счётчик свой в каждом браузере, номера у разных людей могут совпасть |
+| Подписание | Отметка о факте с именем того, кто её поставил, а не электронная подпись. Бланк и реквизиты фиксируются в этот момент |
+| Каталог видов и обязательные документы | Константы в `Documents/catalog.ts`. Перечень и тексты шаблонов нужно согласовать с кадровой службой |
+| Права: кто создаёт, подписывает, аннулирует | Не проверяются: прав на сервере пока нет |
+| Несохранённые правки | Копия в `sessionStorage` этой вкладки. После появления API остаётся |
+
 ## Что поменять, когда API готово
 
 | Задача | Где |
 |---|---|
 | 1 | Архив: `Employees/archive/archiveStorage.ts` и `useEmployeesArchive.ts`. Отбор: `Employees/filters.ts`, `lib.ts`. Excel: `ApiRoutes.EXPORT_USERS_EXCEL`. История: `EmployeePage/ui/HistoryTab.tsx` |
-| 2 | `Settings/storage/useHrSettingsStorage.ts`, `EmployeePage/api/`, `EmployeePage/ui/DocumentsTab.tsx` |
+| 2 | `Settings/storage/useHrSettingsStorage.ts`, `EmployeePage/api/`. Документы: `Documents/storage/` и хуки в `Documents/api/`, экраны их интерфейс не меняют. Номер: пометка «временный» в `Documents/document/sheet/SheetDocument.tsx`. Каталог: `Documents/catalog.ts` |
 | 3 | Номер приказа в `Orders/ui/useOrderForm.ts`, отбор в `EmployeePage/api/useEmployeeOrders.ts` |
 | 4 | `EmployeePage/demoTimesheet.ts`, `Employees/analytics/demoData.ts` |
 | 5 | Справочники отделов и должностей в `Settings/dictionaries/` |

@@ -1,6 +1,5 @@
 import { useId, useState } from "react";
 import type { LucideIcon } from "lucide-react";
-import type { IEmployee } from "../model";
 import { AttentionRow } from "./AttentionRow";
 import { FULL_LIST_LIMIT, type IAttentionItem, LIST_STEP } from "./model";
 
@@ -8,11 +7,11 @@ interface IProps {
   title: string;
   Icon: LucideIcon;
   items: IAttentionItem[];
-  onOpenEmployee: (employee: IEmployee) => void;
+  onOpen: (item: IAttentionItem) => void;
 }
 
 /** Раздел панели; очень длинный список раскрывается порциями. */
-export const AttentionList = ({ title, Icon, items, onOpenEmployee }: IProps) => {
+export const AttentionList = ({ title, Icon, items, onOpen }: IProps) => {
   const titleId = useId();
   const [limit, setLimit] = useState(LIST_STEP);
   const visible = items.length > FULL_LIST_LIMIT ? items.slice(0, limit) : items;
@@ -30,7 +29,7 @@ export const AttentionList = ({ title, Icon, items, onOpenEmployee }: IProps) =>
       <ul className="mt-2 space-y-1">
         {visible.map((item) => (
           <li key={item.key}>
-            <AttentionRow item={item} onOpen={() => onOpenEmployee(item.employee)} />
+            <AttentionRow item={item} onOpen={() => onOpen(item)} />
           </li>
         ))}
       </ul>

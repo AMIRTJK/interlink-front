@@ -1,0 +1,44 @@
+/* Текст кадрового документа. Один файл для листа на экране, просмотра версии и
+   печати (через ?inline): иначе напечатанные строки переносились бы не там, где
+   на экране. Вне слоёв — чтобы перебить preflight и document-body.css. */
+.hr-a4-doc {
+  font-family: "Times New Roman", serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #1e293b;
+}
+
+.hr-a4-doc h1,
+.hr-a4-doc h2,
+.hr-a4-doc h3 {
+  font-weight: 700;
+}
+
+.hr-a4-doc h1 { font-size: 21.33px; }
+.hr-a4-doc h2 { font-size: 18.67px; }
+.hr-a4-doc h3 { font-size: 16px; }
+
+.hr-a4-doc :is(h2, h3):not(:first-child) { margin-top: 8px; }
+
+.hr-a4-doc hr {
+  height: 0;
+  margin: 8px 0;
+  border: 0;
+  border-top: 1px solid #475569;
+}
+
+.hr-a4-doc :is(sub, sup) {
+  position: relative;
+  font-size: 75%;
+  line-height: 0;
+  vertical-align: baseline;
+}
+
+.hr-a4-doc sub { bottom: -0.25em; }
+.hr-a4-doc sup { top: -0.5em; }
+
+/* Бумагу рисует лист редактора: свой фон бланка закрыл бы тёмную тему. */
+.hr-a4-blank .hr-sheet {
+  background: transparent;
+  box-shadow: none;
+}
