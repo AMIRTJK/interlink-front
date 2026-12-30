@@ -65,6 +65,9 @@ export interface IStatusEvent {
   author: string;
   /** Только у аннулирования. */
   reason: string;
+  /** Кто подписал и когда (`YYYY-MM-DD`), если это не тот, кто поставил отметку. */
+  signer?: string;
+  signedOn?: string;
 }
 
 export interface IDocumentFile {
@@ -75,20 +78,15 @@ export interface IDocumentFile {
   addedAt: string;
 }
 
-/** Документ временного хранилища портала. */
-export interface ILocalDocument {
+/** Лист временного хранилища: общее у кадрового документа и приказа. */
+export interface ISheetRecord {
   id: string;
-  employeeId: number;
-  typeId: string;
   title: string;
-  format: TDocumentFormat;
   number: string;
   /** У сканов статусов нет. */
   status: TDocumentStatus | null;
   createdAt: string;
   updatedAt: string;
-  /** `YYYY-MM-DD` или `null` — бессрочно. */
-  expiresAt: string | null;
   content: IDocumentContent | null;
   /** Бланк в том виде, каким он был при подписании. */
   blankSnapshot: IBlank | null;
@@ -98,6 +96,15 @@ export interface ILocalDocument {
   files: IDocumentFile[];
   /** Растёт с каждым изменением: по нему ловим правку того же документа в другой вкладке. */
   revision: number;
+}
+
+/** Документ временного хранилища портала. */
+export interface ILocalDocument extends ISheetRecord {
+  employeeId: number;
+  typeId: string;
+  format: TDocumentFormat;
+  /** `YYYY-MM-DD` или `null` — бессрочно. */
+  expiresAt: string | null;
 }
 
 export interface IDocumentVersion {

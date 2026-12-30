@@ -1,0 +1,179 @@
+/* Реестр приказов: цвет вида и карточка-лист с загнутым уголком. Цвета видов
+   смысловые и от темы портала не зависят. */
+
+.hr-orders-tone {
+  --order-tone: #475569;
+  --order-paper: #fff;
+}
+
+.hr-orders-tone[data-tone="blue"] {
+  --order-tone: #0369a1;
+}
+.hr-orders-tone[data-tone="violet"] {
+  --order-tone: #6d28d9;
+}
+.hr-orders-tone[data-tone="emerald"] {
+  --order-tone: #047857;
+}
+.hr-orders-tone[data-tone="amber"] {
+  --order-tone: #b45309;
+}
+.hr-orders-tone[data-tone="rose"] {
+  --order-tone: #be123c;
+}
+
+.dark .hr-orders-tone {
+  --order-tone: #cbd5e1;
+  --order-paper: var(--th-dark-raised);
+}
+.dark .hr-orders-tone[data-tone="blue"] {
+  --order-tone: #7dd3fc;
+}
+.dark .hr-orders-tone[data-tone="violet"] {
+  --order-tone: #c4b5fd;
+}
+.dark .hr-orders-tone[data-tone="emerald"] {
+  --order-tone: #6ee7b7;
+}
+.dark .hr-orders-tone[data-tone="amber"] {
+  --order-tone: #fcd34d;
+}
+.dark .hr-orders-tone[data-tone="rose"] {
+  --order-tone: #fda4af;
+}
+
+/* Не больше четырёх колонок и не уже 330px: в подвале карточки помещаются ссылка
+   и кнопка. Ширину считаем от контейнера — боковое меню отнимает место. */
+.hr-orders-grid {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(100%, max(330px, calc((100% - 55px) / 4))), 1fr)
+  );
+}
+
+.hr-orders-card {
+  --card-corner: 42px;
+
+  position: relative;
+  min-width: 0;
+}
+
+/* Поднимается содержимое, а не сама карточка: иначе у нижнего края она уходила бы
+   из-под курсора и дрожала. */
+.hr-orders-card__body {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 18px;
+  transition: transform 0.3s ease-out;
+}
+
+/* Тень — фильтром родителя: у обрезанного листа box-shadow срезало бы вместе с углом. */
+.hr-orders-card__shape {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  filter: drop-shadow(0 5px 9px color-mix(in srgb, var(--order-tone) 18%, transparent));
+}
+
+.dark .hr-orders-card__shape {
+  filter: drop-shadow(0 5px 9px rgb(0 0 0 / 0.4));
+}
+
+.hr-orders-card__paper {
+  position: absolute;
+  inset: 0;
+  border: 1px solid color-mix(in srgb, var(--order-tone) 40%, var(--order-paper));
+  border-radius: 20px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--order-tone) 14%, var(--order-paper)),
+    var(--order-paper) 60%
+  );
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--card-corner)) 0,
+    100% var(--card-corner),
+    100% 100%,
+    0 100%
+  );
+}
+
+.hr-orders-card__fold {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--card-corner);
+  height: var(--card-corner);
+  border-bottom-left-radius: 10px;
+  background: linear-gradient(
+    to top right,
+    color-mix(in srgb, var(--order-tone) 24%, var(--order-paper)) calc(50% - 1px),
+    color-mix(in srgb, var(--order-tone) 75%, var(--order-paper)) calc(50% - 1px)
+  );
+  clip-path: polygon(0 0, 100% 100%, 0 100%);
+}
+
+.hr-orders-icon {
+  color: var(--order-tone);
+  background: color-mix(in srgb, var(--order-tone) 12%, var(--order-paper));
+}
+
+/* Только что созданные приказы: подсветка гаснет сама. */
+.hr-orders-card--new::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 2px solid var(--th-accent-500);
+  border-radius: 20px;
+  background: rgb(var(--th-accent-rgb) / 0.1);
+  pointer-events: none;
+  animation: hr-orders-new-fade 6s ease-in forwards;
+}
+
+/* У строки таблицы псевдоэлемент стал бы лишней ячейкой, поэтому подсвечены ячейки. */
+.hr-orders-row--new > td {
+  position: relative;
+}
+
+.hr-orders-row--new > td::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(var(--th-accent-rgb) / 0.16);
+  pointer-events: none;
+  animation: hr-orders-new-fade 6s ease-in forwards;
+}
+
+@keyframes hr-orders-new-fade {
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Подсветка и без движения должна погаснуть: исчезает сразу в конце. */
+@media (prefers-reduced-motion: reduce) {
+  .hr-orders-card--new::before,
+  .hr-orders-row--new > td::before {
+    animation-timing-function: step-end;
+  }
+
+  .hr-orders-card__body {
+    transition: none;
+  }
+}
+
+/* На сенсорном экране :hover залипает после касания, поэтому только для мыши. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .hr-orders-card:hover .hr-orders-card__body {
+    transform: translateY(-4px);
+  }
+}

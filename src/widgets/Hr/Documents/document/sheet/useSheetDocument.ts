@@ -1,17 +1,24 @@
-import { useRef, useState } from "react";
+import { useContext, useRef, useState } from "react";
 import { toast } from "@shared/lib/toast";
 import type { IA4EditorHandle } from "../../../A4Editor";
 import type { IBlank } from "../../../Settings/blanks/model";
 import type { TRequisiteValues } from "../../../Settings/organization/requisitesContext";
-import { useDocumentMutations } from "../../api";
-import type { IDocumentContent, ILocalDocument, TDocumentStatus } from "../../model";
-import { getDocument } from "../../storage";
+import { useSheetMutations } from "../../api";
+import type { IDocumentContent, ISheetRecord, TDocumentStatus } from "../../model";
+import { SheetStoreContext } from "../../store";
 import { isSameContent } from "../lib";
 import { CHANGED_ELSEWHERE_TEXT, EMPTY_CONTENT } from "../model";
 import { useDraftBackup } from "./useDraftBackup";
 
+/** Чем сопровождают смену статуса: причина отмены или сведения о подписи. */
+export interface IMoveDetails {
+  reason?: string;
+  signer?: string;
+  signedOn?: string;
+}
+
 interface IParams {
-  document: ILocalDocument;
+  document: ISheetRecord;
   blanks: IBlank[];
   /** `null` — сервер реквизиты не отдал, фиксировать при подписании нечего. */
   requisites: TRequisiteValues | null;
@@ -21,8 +28,9 @@ interface IParams {
 /** Правка листа: сохранение, смена статуса и расхождение с другой вкладкой. */
 export const useSheetDocument = ({ document, blanks, requisites, onRefresh }: IParams) => {
   const { id, status } = document;
+  const { repository, texts } = useContext(SheetStoreContext);
   const editorRef = useRef<IA4EditorHandle>(null);
-  const { saveContent, changeStatus } = useDocumentMutations();
+  const { saveContent, changeStatus } = useSheetMutations();
   const draft = useDraftBackup(document);
 
   const stored = document.content ?? EMPTY_CONTENT;
@@ -47,9 +55,9 @@ export const useSheetDocument = ({ document, blanks, requisites, onRefresh }: IP
    * сверяем сам текст: иначе загруженный скан выглядел бы чужой правкой.
    */
   const readFresh = async (expected: IDocumentContent) => {
-    const fresh = await getDocument(id).catch(() => null);
+    const fresh = await repository.get(id).catch(() => null);
     if (fresh && isSameContent(fresh.content ?? EMPTY_CONTENT, expected)) return fresh;
-    toast.error(fresh ? CHANGED_ELSEWHERE_TEXT : "Не удалось прочитать документ");
+    toast.error(fresh ? CHANGED_ELSEWHERE_TEXT : "Не удалось прочитать сохранённый текст");
     onRefresh();
     return null;
   };
@@ -71,12 +79,12 @@ export const useSheetDocument = ({ document, blanks, requisites, onRefresh }: IP
     setIsBusy(true);
     const next = await writeContent();
     setIsBusy(false);
-    if (next) toast.success("Документ сохранён новой версией");
+    if (next) toast.success(texts.saved);
     return next !== null;
   };
 
   /** Несохранённый текст сначала становится версией: на подпись уходит то, что на экране. */
-  const moveTo = async (target: TDocumentStatus, reason = "") => {
+  const moveTo = async (target: TDocumentStatus, details: IMoveDetails = {}) => {
     if (isBusy) return false;
     setIsBusy(true);
     const current = isDirty && status === "draft" ? await writeContent() : await readFresh(base);
@@ -84,8 +92,8 @@ export const useSheetDocument = ({ document, blanks, requisites, onRefresh }: IP
     const moved =
       current &&
       (await changeStatus(id, current.revision, {
+        ...details,
         status: target,
-        reason,
         blank: blanks.find((blank) => blank.id === blankId) ?? null,
         requisites,
       }).catch(() => null));

@@ -17,12 +17,7 @@ export const ServerDocument = ({ documentKey, employeeId, employeeName }: IProps
 
   if (item?.server) {
     return (
-      <ServerDocumentView
-        item={item}
-        file={item.server}
-        employeeName={employeeName}
-        onSaved={refetch}
-      />
+      <ServerDocumentView item={item} file={item.server} employeeName={employeeName} />
     );
   }
   if (isLoading) return <DocumentSkeleton />;

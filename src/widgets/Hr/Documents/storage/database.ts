@@ -1,11 +1,12 @@
-export type TStorageErrorKind = "quota" | "unavailable" | "conflict" | "locked" | "missing" | "unknown";
+export type TStorageErrorKind = "quota" | "unavailable" | "conflict" | "locked" | "applied" | "missing" | "unknown";
 
 const ERROR_TEXTS: Record<TStorageErrorKind, string> = {
   quota: "В браузере не хватает места. Удалите лишние файлы и попробуйте снова.",
   unavailable: "Браузер не разрешает хранить документы. Проверьте, не открыто ли приватное окно.",
-  conflict: "Документ уже изменили в другой вкладке. Обновите страницу, чтобы увидеть свежую версию.",
-  locked: "В этом статусе документ нельзя изменить.",
-  missing: "Документ не найден. Возможно, его удалили.",
+  conflict: "Это уже изменили в другой вкладке. Обновите страницу, чтобы увидеть свежую версию.",
+  locked: "В этом статусе изменения уже невозможны.",
+  applied: "Приказ уже применён к карточке сотрудника.",
+  missing: "Запись не найдена. Возможно, её удалили.",
   unknown: "Не удалось сохранить. Попробуйте ещё раз.",
 };
 

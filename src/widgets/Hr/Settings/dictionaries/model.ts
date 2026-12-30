@@ -1,5 +1,3 @@
-import { ORDER_TYPES } from "../../Orders/model";
-
 export const DICTIONARY_IDS = [
   "departments",
   "positions",
@@ -33,6 +31,6 @@ export const createDefaultDictionaries = (): TDictionaries => ({
   departments: [],
   positions: [],
   documentTypes: [],
-  orderTypes: ORDER_TYPES.map((name, index) => ({ id: `order-type-${index}`, name, code: "" })),
+  orderTypes: [],
   timesheetCodes: [],
 });

@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import type { IDocumentContent, ILocalDocument } from "../../model";
+import type { IDocumentContent, ISheetRecord } from "../../model";
 import { isSameContent } from "../lib";
 import { readDraft, removeDraft, writeDraft } from "./draftStorage";
 
 const WRITE_DELAY_MS = 500;
 
 /** Копия несохранённых правок и предложение вернуть её при следующем открытии. */
-export const useDraftBackup = ({ id, content: stored }: ILocalDocument) => {
+export const useDraftBackup = ({ id, content: stored }: ISheetRecord) => {
   const [offer, setOffer] = useState(() => {
     const draft = readDraft(id);
     return draft && !isSameContent(draft.content, stored) ? draft : null;

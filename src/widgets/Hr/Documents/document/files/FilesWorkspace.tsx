@@ -8,6 +8,7 @@ import type { IDocumentFile, ILocalDocument } from "../../model";
 import { DocumentHeader } from "../ui/DocumentHeader";
 import { LocalExpiry } from "../ui/LocalExpiry";
 import { StatusChip } from "../ui/StatusChip";
+import { useFolderBack } from "../useFolderLink";
 import { EmptyFiles } from "./EmptyFiles";
 import { FileList } from "./FileList";
 import { LocalFilePreview } from "./LocalFilePreview";
@@ -24,6 +25,7 @@ interface IProps {
 /** Документ из сканов: список файлов слева, просмотр выбранного справа. */
 export const FilesWorkspace = ({ document, employeeName }: IProps) => {
   const { files } = document;
+  const back = useFolderBack(document.employeeId);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const uploads = useFileUploads(document, setSelectedId);
   const { isOver, dropProps } = useFileDrop(uploads.canAdd, uploads.add);
@@ -40,7 +42,7 @@ export const FilesWorkspace = ({ document, employeeName }: IProps) => {
   return (
     <div className="mx-auto w-full max-w-[1230px] space-y-4 py-2">
       <DocumentHeader
-        employeeId={document.employeeId}
+        back={back}
         eyebrow="Файлы документа"
         title={document.title}
         details={[document.number, employeeName, formatDate(document.createdAt)]}

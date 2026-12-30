@@ -18,7 +18,7 @@ export const NARROW_SCREEN_QUERY = "(max-width: 1023px)";
 export const EMPTY_CONTENT: IDocumentContent = { html: "", blankId: null, margins: "normal" };
 
 export const CHANGED_ELSEWHERE_TEXT =
-  "Документ изменили в другой вкладке. Проверьте свежую версию и повторите действие.";
+  "Текст изменили в другой вкладке. Проверьте свежую версию и повторите действие.";
 
 export const CHIP_CLASS =
   "inline-flex max-w-full shrink-0 items-center rounded-full px-2 py-0.5 text-[11px] font-semibold";

@@ -1,8 +1,9 @@
-import { useId, useState } from "react";
+import { useContext, useId, useState } from "react";
 import { Ban } from "lucide-react";
 import { cn } from "@shared/lib";
 import { FIELD_CLASS, LABEL_CLASS } from "../../../Settings/common";
 import { CANCEL_REASON_MAX } from "../../model";
+import { SheetStoreContext } from "../../store";
 import { ActionDialog } from "../ui/ActionDialog";
 
 interface IProps {
@@ -13,13 +14,14 @@ interface IProps {
 
 export const CancelDialog = ({ isBusy, onConfirm, onClose }: IProps) => {
   const id = useId();
+  const { texts } = useContext(SheetStoreContext);
   const [reason, setReason] = useState("");
   const text = reason.trim();
   return (
     <ActionDialog
-      title="Аннулирование документа"
-      text="Аннулированный документ нельзя вернуть в работу — при необходимости создайте новый."
-      confirmText="Аннулировать"
+      title={texts.cancelTitle}
+      text={texts.cancelText}
+      confirmText={texts.cancelConfirm}
       icon={Ban}
       isDanger
       isBusy={isBusy}
@@ -28,7 +30,7 @@ export const CancelDialog = ({ isBusy, onConfirm, onClose }: IProps) => {
       onClose={onClose}
     >
       <label htmlFor={id} className={LABEL_CLASS}>
-        Причина аннулирования
+        {texts.cancelReason}
       </label>
       <textarea
         id={id}

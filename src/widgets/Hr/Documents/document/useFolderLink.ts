@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useLocation } from "react-router-dom";
+import type { IBackLink } from "./ui/DocumentHeader";
 import { getFolderPath } from "../paths";
 
 type TSearchField = "listSearch" | "folderSearch";
@@ -23,3 +24,9 @@ export const useFolderLink = (employeeId: number) => {
     state: { listSearch },
   };
 };
+
+/** Та же ссылка для стрелки в шапке. */
+export const useFolderBack = (employeeId: number): IBackLink => ({
+  ...useFolderLink(employeeId),
+  label: "Вернуться в личное дело",
+});

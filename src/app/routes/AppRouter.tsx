@@ -25,6 +25,7 @@ import {
   HrDocumentsPage,
   HrEmployeeDocumentPage,
   HrEmployeeDocumentsPage,
+  HrOrderPage,
   HrOrdersPage,
   HrTimesheetPage,
   HrStaffingPage,
@@ -104,6 +105,7 @@ export const AppRouter = () => {
                   }
                 />
                 <Route path="orders" element={<HrOrdersPage />} />
+                <Route path="orders/:orderKey" element={<HrOrderPage />} />
                 <Route path="timesheet" element={<HrTimesheetPage />} />
                 <Route path="staffing" element={<HrStaffingPage />} />
               </Route>

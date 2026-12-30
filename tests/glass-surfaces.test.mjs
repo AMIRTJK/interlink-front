@@ -21,7 +21,7 @@ const EXEMPT = new Map([
   ["src/features/visa-form/visaForm/VisaAttachmentsList.tsx", NO_DARK_THEME],
   ["src/features/executor-structure/executorStructure/DepartmentSection.tsx", NO_DARK_THEME],
   ["src/features/executor-structure/executorStructure/UserSection.tsx", NO_DARK_THEME],
-  ["src/widgets/Hr/Orders/ui/OrderDetailModal.tsx", PAPER],
+  ["src/widgets/Hr/Orders/server/ui/OrderDetailModal.tsx", PAPER],
   ["src/features/Profile/ui/MfaModal.tsx", "белая подложка QR-кода нужна для сканирования"],
   ["src/features/Profile/ui/tabs/files/preview/DocPreview.tsx", PAPER],
   ["src/features/Profile/ui/tabs/files/preview/ExcelPreview.tsx", PAPER],
