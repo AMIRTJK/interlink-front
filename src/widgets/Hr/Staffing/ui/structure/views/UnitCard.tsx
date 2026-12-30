@@ -2,6 +2,7 @@ import { ChevronDown, UsersRound } from "lucide-react";
 import { cn } from "@shared/lib";
 import { If } from "@shared/ui";
 import { AddChildButton } from "../AddChildButton";
+import { StaffCount } from "../StaffCount";
 import { StaffList } from "../StaffList";
 import { UnitHead } from "../UnitHead";
 import { UNIT_KIND_LABELS, type IStaffToggleProps, type IUnit, type IUnitViewProps } from "../model";
@@ -35,11 +36,7 @@ export const UnitCard = ({ unit, isCompact = false, matches, selectedId, ...prop
           <span className="org-unit-kind truncate text-[10px] font-semibold uppercase tracking-[0.12em]">
             {UNIT_KIND_LABELS[unit.kind]}
           </span>
-          <span className="inline-flex shrink-0 items-center gap-1 text-[11px] tabular-nums text-zinc-500 dark:text-slate-400">
-            <UsersRound className="size-3" />
-            {unit.staff}
-            {unit.planned > 0 && ` / ${unit.planned}`}
-          </span>
+          <StaffCount unit={unit} className="text-[11px]" />
         </span>
         <span className="mt-2 block break-words text-sm font-semibold leading-5 text-zinc-800 dark:text-slate-100">
           {unit.name}

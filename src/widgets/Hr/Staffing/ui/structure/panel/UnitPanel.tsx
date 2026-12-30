@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Button } from "antd";
-import { ArrowLeft, ArrowRight, Plus, Trash2, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Plus, Trash2, TriangleAlert, X } from "lucide-react";
 import { COMMON_TEXTS } from "@shared/config";
 import { Tooltip } from "@shared/ui";
 import type { IEmployee, IStaffingPosition } from "../../../model";
@@ -13,6 +13,7 @@ import {
 } from "../form/model";
 import { FormTheme } from "../../../../Form";
 import { UnitFields } from "../form/UnitFields";
+import { getOverstaffText } from "../lib";
 import type { IUnit } from "../model";
 import { UnitKindLabel } from "../UnitKindLabel";
 import { DeleteUnitDialog } from "./DeleteUnitDialog";
@@ -42,6 +43,7 @@ export const UnitPanel = ({ unit, units, people, isSaving, onClose, ...props }: 
   const [error, setError] = useState<TUnitError | null>(null);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const siblings = units.filter((item) => item.parentId === unit.parentId && !item.dept === !unit.dept);
+  const overstaffText = getOverstaffText(unit);
   const isDirty = isDraftChanged(original, draft);
 
   const handleChange = (patch: Partial<IUnitDraft>) => {
@@ -108,6 +110,15 @@ export const UnitPanel = ({ unit, units, people, isSaving, onClose, ...props }: 
         <p className="-mt-2 text-[11px] leading-4 text-zinc-500 dark:text-slate-400">
           Цифры — по всей ветке, вместе с подчинёнными подразделениями.
         </p>
+        {overstaffText && (
+          <p
+            role="status"
+            className="flex items-start gap-2 rounded-xl bg-amber-500/10 p-3 text-xs text-amber-700 dark:text-amber-300"
+          >
+            <TriangleAlert className="size-4 shrink-0" />
+            {overstaffText}
+          </p>
+        )}
 
         <FormTheme>
           <form className="grid gap-4" onSubmit={handleSubmit}>
