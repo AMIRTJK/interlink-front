@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import type { IAdminUser, IPassportOcrResponse } from "@entities/hr";
-import { ApiRoutes } from "@shared/api";
-import { useMutationQuery, tokenControl, toast } from "@shared/lib";
+import { toast } from "@shared/lib";
 import type { IPassportSides } from "../PassportUploadStep";
 import type { IEmployeeFormValues, TEmployeeFormChange } from "../../formValues";
 import {
@@ -11,6 +10,8 @@ import {
   prepareEmployeePayload,
   validateEmployee,
 } from "../../lib";
+import { findDuplicates, type IDuplicateMatch } from "../../duplicates";
+import { useFormUsers } from "../../useFormUsers";
 import {
   EMPTY_PASSPORT,
   IPassportMeta,
@@ -18,6 +19,8 @@ import {
   readPassportDraft,
   sideToStored,
 } from "./employeeFormModalModel";
+import { useEmployeeMutations } from "./useEmployeeMutations";
+import { useModalShell } from "./useModalShell";
 
 interface IUseEmployeeFormModalStateProps {
   open: boolean;
@@ -31,8 +34,9 @@ export function useEmployeeFormModalState({
   employee,
 }: IUseEmployeeFormModalStateProps) {
   const isEdit = !!employee?.id;
-  const currentUserId = tokenControl.getUserId();
-  const isSelf = isEdit && String(employee?.id) === String(currentUserId);
+  const { createM, updateM, ocrM } = useEmployeeMutations(employee);
+  const users = useFormUsers(open && !isEdit);
+  const [duplicates, setDuplicates] = useState<IDuplicateMatch[]>([]);
   const [values, setValues] = useState<IEmployeeFormValues>(() =>
     open && employee ? mapEmployeeToForm(employee) : {},
   );
@@ -49,6 +53,7 @@ export function useEmployeeFormModalState({
     setPrevSync({ open, employee });
     if (open) {
       setErrors({});
+      setDuplicates([]);
       setShowForm(false);
       setPassportMeta(null);
       if (employee) {
@@ -71,53 +76,7 @@ export function useEmployeeFormModalState({
   const canProceed = !!passport.front;
   const formVisible = isEdit || showForm;
 
-  const createM = useMutationQuery<FormData>({
-    url: ApiRoutes.CREATE_USER,
-    method: "POST",
-    messages: { success: "Сотрудник создан", invalidate: [ApiRoutes.GET_USERS] },
-  });
-
-  const updateM = useMutationQuery<FormData>({
-    url: () => ApiRoutes.UPDATE_USER.replace(":id", String(employee?.id)),
-    method: "POST",
-    messages: {
-      success: "Сотрудник обновлён",
-      invalidate: isSelf
-        ? [
-            ApiRoutes.GET_USERS,
-            ApiRoutes.AUTH_ME,
-            `${ApiRoutes.FETCH_USER_BY_ID}${currentUserId}`,
-          ]
-        : [ApiRoutes.GET_USERS],
-    },
-  });
-
-  const ocrM = useMutationQuery<FormData>({
-    url: ApiRoutes.PASSPORT_OCR,
-    method: "POST",
-    messages: {
-      suppressSuccessToast: true,
-      error: "Не удалось загрузить фотографии паспорта",
-    },
-  });
-
-  useEffect(() => {
-    if (!open) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [open, onClose]);
-
-  useEffect(() => {
-    if (open) {
-      document.body.style.overflow = "hidden";
-    }
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [open]);
+  useModalShell(open, onClose);
 
   const handlePassportChange = async (val: IPassportSides) => {
     setPassport(val);
@@ -175,23 +134,11 @@ export function useEmployeeFormModalState({
     });
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const errs = validateEmployee(values, isEdit);
-    setErrors(errs);
-    const [firstErrorField] = Object.keys(errs);
-    if (firstErrorField !== undefined) {
-      toast.error(`Проверьте форму: ${errs[firstErrorField]}`);
-      if (scrollTimerRef.current) clearTimeout(scrollTimerRef.current);
-      scrollTimerRef.current = setTimeout(() => {
-        const errorEl = document.querySelector(".hr-create-form .text-red-500");
-        errorEl?.scrollIntoView({ behavior: "smooth", block: "center" });
-      }, 50);
-      return;
-    }
+  const closeDuplicates = () => setDuplicates([]);
 
+  const submitEmployee = () => {
     const payload: Record<string, unknown> = {
-      ...prepareEmployeePayload(values),
+      ...prepareEmployeePayload(values, isEdit ? employee : null),
       ...(passportMeta ?? {}),
     };
     if (isEdit) delete payload.password;
@@ -216,6 +163,34 @@ export function useEmployeeFormModalState({
     }
   };
 
+  const handleCreateAnyway = () => {
+    closeDuplicates();
+    submitEmployee();
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const errs = validateEmployee(values, isEdit);
+    setErrors(errs);
+    const [firstErrorField] = Object.keys(errs);
+    if (firstErrorField !== undefined) {
+      toast.error(`Проверьте форму: ${errs[firstErrorField]}`);
+      if (scrollTimerRef.current) clearTimeout(scrollTimerRef.current);
+      scrollTimerRef.current = setTimeout(() => {
+        const errorEl = document.querySelector(".hr-create-form .text-red-500");
+        errorEl?.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 50);
+      return;
+    }
+
+    const found = isEdit ? [] : findDuplicates(values, users);
+    if (found.length > 0) {
+      setDuplicates(found);
+      return;
+    }
+    submitEmployee();
+  };
+
   const isPending = isEdit ? updateM.isPending : createM.isPending;
 
   return {
@@ -233,5 +208,8 @@ export function useEmployeeFormModalState({
     handleChange,
     handleProceed,
     handleSubmit,
+    duplicates,
+    closeDuplicates,
+    handleCreateAnyway,
   };
 }

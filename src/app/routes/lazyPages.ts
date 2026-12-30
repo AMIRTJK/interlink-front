@@ -117,6 +117,12 @@ export const HrEmployeesPage = lazy(() =>
   })),
 );
 
+export const HrEmployeePage = lazy(() =>
+  import("@pages/modules/hr/EmployeePage").then((m) => ({
+    default: m.HrEmployeePage,
+  })),
+);
+
 export const HrDocumentsPage = lazy(() =>
   import("@pages/modules/hr/DocumentsPage").then((m) => ({
     default: m.HrDocumentsPage,

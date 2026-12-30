@@ -12,8 +12,8 @@ type TOcrFormField =
   | "birth_date"
   | "gender";
 
-// Нормализация даты рождения из OCR к формату формы (YYYY-MM-DD).
-const normalizeOcrDate = (raw?: string | null): string | undefined => {
+/** Дата к формату формы (YYYY-MM-DD): и из OCR, и при поиске дубликатов. */
+export const normalizeOcrDate = (raw?: string | null): string | undefined => {
   const s = String(raw ?? "").trim();
   if (!s) return undefined;
   const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})/); // ISO / YYYY-MM-DD...

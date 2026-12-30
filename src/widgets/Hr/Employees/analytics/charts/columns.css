@@ -1,0 +1,164 @@
+/* Столбцы, цилиндры, линия */
+.hr-chart__scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.hr-chart__columns {
+  position: relative;
+  display: flex;
+}
+
+.hr-chart__grid {
+  position: absolute;
+  inset-inline: 0;
+  top: 36px;
+  height: calc(var(--hra-plot) + 1px);
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--hra-line) 0 1px,
+    transparent 1px calc(var(--hra-plot) / 3)
+  );
+}
+
+.hr-chart__mark {
+  border-radius: 10px;
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+  transition: opacity 0.18s ease;
+}
+
+.hr-chart__mark:focus-visible,
+.hr-chart__legend:focus-visible {
+  outline-color: var(--th-accent-500);
+}
+
+/* Приглушение соседей — средствами CSS: при сотнях столбцов наведение не
+   перерисовывает график. */
+.hr-chart__columns:has(.hr-chart__mark:is(:hover, :focus-visible))
+  .hr-chart__mark:not(:hover, :focus-visible),
+.hr-chart__table:has(.hr-chart__mark:is(:hover, :focus-visible))
+  .hr-chart__mark:not(:hover, :focus-visible) {
+  opacity: 0.4;
+}
+
+.hr-chart__column {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+}
+
+.hr-chart__plot {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: calc(var(--hra-plot) + 36px);
+}
+
+.hr-chart__value {
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(var(--ratio) * var(--hra-plot) + 12px);
+  color: var(--hra-text);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.hr-chart__label {
+  width: 100%;
+  margin-top: 10px;
+  padding-inline: 4px;
+  color: var(--hra-muted);
+  font-size: 11px;
+  line-height: 20px;
+  text-align: center;
+}
+
+.hr-chart__bar,
+.hr-chart__cylinder {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: min(49px, 74%);
+  height: calc(var(--ratio) * var(--hra-plot));
+  translate: -50% 0;
+  transform-origin: bottom;
+  animation: hr-chart-grow 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.hr-chart__bar {
+  border-radius: 12px 12px 0 0;
+  background: linear-gradient(to top, var(--c), color-mix(in srgb, var(--c) 48%, white));
+  box-shadow: 0 6px 12px -6px var(--c);
+}
+
+/* Низ и верх цилиндра — эллипсы по 10px, поэтому тело выше значения на 10px:
+   при нуле остаётся плоский диск. */
+.hr-chart__cylinder::before,
+.hr-chart__cylinder-cap {
+  position: absolute;
+  inset-inline: 0;
+  border-radius: 50% / 5px;
+  content: "";
+}
+
+.hr-chart__cylinder::before {
+  top: -5px;
+  bottom: -5px;
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--c) 72%, black),
+    var(--c) 25%,
+    color-mix(in srgb, var(--c) 55%, white) 50%,
+    var(--c) 78%,
+    color-mix(in srgb, var(--c) 72%, black)
+  );
+}
+
+.hr-chart__cylinder-cap {
+  top: -5px;
+  height: 10px;
+  border: 1px solid color-mix(in srgb, var(--c) 80%, white);
+  background: color-mix(in srgb, var(--c) 50%, white);
+}
+
+.hr-chart__line {
+  position: absolute;
+  top: 36px;
+  left: 0;
+  width: 100%;
+  height: var(--hra-plot);
+  overflow: visible;
+  pointer-events: none;
+}
+
+.hr-chart__dot {
+  position: absolute;
+  bottom: calc(var(--ratio) * var(--hra-plot) - 6px);
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  translate: -50% 0;
+  border: 2px solid #8b5cf6;
+  border-radius: 50%;
+  background: var(--hra-surface);
+}
+
+@keyframes hr-chart-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hr-chart__bar,
+  .hr-chart__cylinder {
+    animation: none;
+  }
+}

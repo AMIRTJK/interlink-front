@@ -9,6 +9,7 @@ import {
   SIDE_LABEL,
   TSide,
 } from "./passportUploadStepModel";
+import { CameraButton } from "./camera/CameraButton";
 
 // Одна зона загрузки для стороны паспорта (лицевая / обратная).
 // В дальнейшем сюда подключится OCR: после загрузки распознанные данные
@@ -72,7 +73,7 @@ export const PassportSide = ({
   }
 
   return (
-    <>
+    <div className="flex h-full flex-col gap-2">
       <button
         type="button"
         onClick={() => inputRef.current?.click()}
@@ -86,7 +87,7 @@ export const PassportSide = ({
           setDragOver(false);
           handleFile(e.dataTransfer.files?.[0]);
         }}
-        className={`flex h-full min-h-[190px] w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-4 py-6 text-center transition-colors ${
+        className={`flex min-h-[190px] w-full flex-1 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-4 py-6 text-center transition-colors ${
           dragOver
             ? "border-th-accent-400 bg-th-accent-50 dark:border-th-accent-500 dark:bg-th-accent-950/40"
             : "border-slate-200 bg-slate-50/60 hover:border-th-accent-300 hover:bg-th-accent-50/40 dark:border-th-high dark:bg-th-raised/40 dark:hover:border-th-accent-500 dark:hover:bg-th-accent-950/30"
@@ -113,6 +114,8 @@ export const PassportSide = ({
           e.target.value = "";
         }}
       />
-    </>
+
+      <CameraButton side={side} onFile={handleFile} />
+    </div>
   );
 };

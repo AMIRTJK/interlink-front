@@ -1,25 +1,19 @@
 import { EmployeeFolderCard } from "./EmployeeFolderCard";
-import { IEmployee } from "./model";
+import type { IEmployee } from "./model";
 
 interface IProps {
   items: IEmployee[];
   onEdit: (e: IEmployee) => void;
-  onDelete: (id: number) => void;
+  onArchive: (e: IEmployee) => void;
   onDuplicate: (e: IEmployee) => void;
-  onCardClick: (e: IEmployee) => void;
+  onOpenPage: (e: IEmployee) => void;
+  onQuickView: (e: IEmployee) => void;
 }
 
-export const EmployeesCards = ({ items, onEdit, onDelete, onDuplicate, onCardClick }: IProps) => (
+export const EmployeesCards = ({ items, ...actions }: IProps) => (
   <div className="hr-folder-grid">
     {items.map((e) => (
-      <EmployeeFolderCard
-        key={e.id}
-        employee={e}
-        onOpen={onCardClick}
-        onEdit={onEdit}
-        onDelete={onDelete}
-        onDuplicate={onDuplicate}
-      />
+      <EmployeeFolderCard key={e.id} employee={e} {...actions} />
     ))}
   </div>
 );

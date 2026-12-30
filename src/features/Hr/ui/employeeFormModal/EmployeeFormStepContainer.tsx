@@ -3,7 +3,6 @@ import { AlertTriangle } from "lucide-react";
 import { If } from "@shared/ui";
 import { EmployeeFormFields } from "../EmployeeFormFields";
 import type { IPassportSides } from "../PassportUploadStep";
-import { resolveEmployeePhotoUrl } from "../../lib";
 import type { IEmployeeFormValues, TEmployeeFormChange } from "../../formValues";
 import type { IAdminUser } from "@entities/hr";
 
@@ -79,10 +78,9 @@ export function EmployeeFormStepContainer({
       <EmployeeFormFields
         values={values}
         errors={errors}
-        handleChange={onChange}
-        organizationId={values.organization_id}
+        onChange={onChange}
         isEdit={isEdit}
-        initialPhoto={resolveEmployeePhotoUrl(employee) || undefined}
+        employee={employee}
       />
     </>
   );

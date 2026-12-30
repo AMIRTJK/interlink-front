@@ -1,0 +1,128 @@
+/* Печать аналитики (в PDF): только содержимое окна, целиком и на белом.
+   Класс на <html> ставит `usePrintMode`, поэтому печать других модулей не меняется.
+   Слой `ui-glass` — единственный, чьи важные объявления сильнее важных правил
+   стекла и утилит Tailwind (см. `app/styles/glass.css`). */
+@media print {
+  @layer ui-glass {
+    html.hr-analytics-print,
+    html.hr-analytics-print body {
+      height: auto !important;
+      overflow: visible !important;
+      background: #fff !important;
+      color-scheme: light !important;
+    }
+
+    html.hr-analytics-print body > :not(:has(.hr-analytics)) {
+      display: none !important;
+    }
+
+    /* Окно и его подложка: из закреплённого слоя — в обычный поток страниц. */
+    html.hr-analytics-print body :has(.hr-analytics),
+    html.hr-analytics-print .hr-analytics,
+    html.hr-analytics-print .hr-analytics__content {
+      position: static !important;
+      display: block !important;
+      width: auto !important;
+      max-width: none !important;
+      height: auto !important;
+      max-height: none !important;
+      padding: 0 !important;
+      overflow: visible !important;
+      border: 0 !important;
+      background: #fff !important;
+      box-shadow: none !important;
+      opacity: 1 !important;
+      transform: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+
+    html.hr-analytics-print body :has(> .hr-analytics) > :not(.hr-analytics),
+    html.hr-analytics-print .hr-analytics__no-print {
+      display: none !important;
+    }
+
+    html.hr-analytics-print .hr-analytics__print-only {
+      display: block !important;
+    }
+
+    html.hr-analytics-print .hr-analytics {
+      --hra-text: #1e293b !important;
+      --hra-muted: #475569 !important;
+      --hra-line: #e2e8f0 !important;
+      --hra-track: #e9edf3 !important;
+      --hra-surface: #fff !important;
+    }
+
+    html.hr-analytics-print .hr-analytics * {
+      animation: none !important;
+      color: var(--hra-text) !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    html.hr-analytics-print .hr-analytics .hr-chart__muted,
+    html.hr-analytics-print .hr-analytics .hr-chart__label {
+      color: var(--hra-muted) !important;
+    }
+
+    html.hr-analytics-print .hr-analytics__header {
+      padding: 0 0 12px !important;
+      border: 0 !important;
+      background: none !important;
+    }
+
+    html.hr-analytics-print .hr-analytics__block {
+      margin-top: 12px !important;
+    }
+
+    html.hr-analytics-print .hr-analytics__metrics {
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }
+
+    html.hr-analytics-print .hr-analytics__cards {
+      display: block !important;
+    }
+
+    html.hr-analytics-print .hr-analytics__card {
+      break-inside: avoid !important;
+      border-color: #cbd5e1 !important;
+      background: #fff !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+
+    html.hr-analytics-print .hr-analytics__cards > .hr-analytics__card {
+      margin-top: 12px !important;
+    }
+
+    /* На бумаге прокрутки нет: длинные ряды столбцов переносятся на новую
+       строку, линия сжимается по ширине листа, таблица раскрывается целиком. */
+    html.hr-analytics-print .hr-chart__scroll,
+    html.hr-analytics-print .hr-chart__table {
+      max-height: none !important;
+      min-height: 0 !important;
+      overflow: visible !important;
+    }
+
+    html.hr-analytics-print .hr-chart__columns {
+      min-width: 0 !important;
+    }
+
+    html.hr-analytics-print .hr-chart__columns:not(:has(.hr-chart__line)) {
+      flex-wrap: wrap !important;
+      row-gap: 12px !important;
+    }
+
+    html.hr-analytics-print .hr-chart__columns:not(:has(.hr-chart__line)) .hr-chart__column {
+      flex-basis: 54px !important;
+      break-inside: avoid !important;
+    }
+
+    /* Сетка рассчитана на один ряд столбцов, а при печати их может стать больше. */
+    html.hr-analytics-print .hr-chart__columns:not(:has(.hr-chart__line)) .hr-chart__grid {
+      display: none !important;
+    }
+  }
+}

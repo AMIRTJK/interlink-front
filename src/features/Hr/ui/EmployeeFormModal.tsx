@@ -6,6 +6,7 @@ import { useEmployeeFormModalState } from "./employeeFormModal/useEmployeeFormMo
 import { PassportStepContainer } from "./employeeFormModal/PassportStepContainer";
 import { EmployeeFormStepContainer } from "./employeeFormModal/EmployeeFormStepContainer";
 import { EmployeeFormModalFooter } from "./employeeFormModal/EmployeeFormModalFooter";
+import { DuplicatesDialog } from "./duplicates/DuplicatesDialog";
 import "./employeeForm.css";
 
 interface IProps {
@@ -29,6 +30,9 @@ export const EmployeeFormModal = ({ open, onClose, employee }: IProps) => {
     handleChange,
     handleProceed,
     handleSubmit,
+    duplicates,
+    closeDuplicates,
+    handleCreateAnyway,
   } = useEmployeeFormModalState({ open, onClose, employee });
 
   if (!open) return null;
@@ -126,6 +130,14 @@ export const EmployeeFormModal = ({ open, onClose, employee }: IProps) => {
           />
         </form>
       </div>
+
+      <If is={duplicates.length > 0}>
+        <DuplicatesDialog
+          matches={duplicates}
+          onBack={closeDuplicates}
+          onCreate={handleCreateAnyway}
+        />
+      </If>
     </div>
   );
 };

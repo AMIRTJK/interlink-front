@@ -1,7 +1,7 @@
 import type { IAdminUser } from "@entities/hr";
 import { _axios, ApiRoutes } from "@shared/api";
 import { getEnvVar } from "@shared/config";
-import { toast } from "@shared/lib/toast";
+import { copyText } from "../common/copyText";
 
 export const resolvePhotoUrl = (path?: string | null): string => {
   if (!path) return "";
@@ -30,16 +30,22 @@ export interface IEmployee {
   position: string;
   department: string;
   departmentId: number | null;
+  organization: string;
+  organizationId: number | null;
   status: string;
   email: string;
   phone: string;
   salary: number | null;
+  /** Пусто, пока API не отдаёт валюту. */
+  salaryCurrency: string;
   photo?: string | null;
   corporateEmail: string;
   personalEmail: string;
   personalPhone: string;
   corporatePhone: string;
   birthDate: string;
+  /** Пусто, пока API не отдаёт дату приёма. */
+  hireDate: string;
   gender: string;
   supervisorName: string;
 }
@@ -51,13 +57,29 @@ export const STATUS_META: Record<
   active: { label: "Активен", dot: "bg-emerald-500", chip: "bg-emerald-50 text-emerald-600 dark:bg-emerald-900/35 dark:text-emerald-400" },
   vacation: { label: "В отпуске", dot: "bg-rose-500", chip: "bg-rose-50 text-rose-600 dark:bg-rose-900/35 dark:text-rose-400" },
   business_trip: { label: "В командировке", dot: "bg-amber-500", chip: "bg-amber-50 text-amber-600 dark:bg-amber-900/35 dark:text-amber-400" },
+  remote: { label: "Удалённо", dot: "bg-sky-500", chip: "bg-sky-50 text-sky-700 dark:bg-sky-900/35 dark:text-sky-300" },
+  probation: { label: "Испытательный срок", dot: "bg-violet-500", chip: "bg-violet-50 text-violet-700 dark:bg-violet-900/35 dark:text-violet-300" },
+};
+
+export const CURRENCY_SYMBOLS: Record<string, string> = { RUB: "₽", TJS: "смн", USD: "$" };
+/** Валюта окладов, у которых она не указана: так портал показывал их всегда. */
+export const DEFAULT_CURRENCY = "RUB";
+
+/** Ставит портал: в `STATUS_META` его нет, потому что выбрать его вручную нельзя. */
+export const ARCHIVED_STATUS = "archived";
+const ARCHIVED_META = {
+  label: "В архиве",
+  dot: "bg-slate-400",
+  chip: "bg-slate-100 text-slate-600 dark:bg-th-high dark:text-slate-300",
 };
 
 export const statusMeta = (s: string) =>
-  STATUS_META[s] || { label: s || "—", dot: "bg-slate-400", chip: "bg-slate-100 text-slate-500 dark:bg-th-high dark:text-slate-400" };
+  (s === ARCHIVED_STATUS ? ARCHIVED_META : STATUS_META[s]) || { label: s || "—", dot: "bg-slate-400", chip: "bg-slate-100 text-slate-500 dark:bg-th-high dark:text-slate-400" };
 
-export const money = (n: number | null) =>
-  n == null ? "—" : `₽ ${n.toLocaleString("ru-RU")}`;
+export const money = (n: number | null, currency = "") =>
+  n == null
+    ? "—"
+    : `${CURRENCY_SYMBOLS[currency || DEFAULT_CURRENCY] ?? currency} ${n.toLocaleString("ru-RU")}`;
 
 const parseSalary = (val: unknown): number | null => {
   if (val == null) return null;
@@ -94,16 +116,20 @@ export const normalizeUsers = (raw: IAdminUser[]): IEmployee[] =>
     position: u.position || "—",
     department: u.departments?.[0]?.name || u.department?.name || "—",
     departmentId: u.departments?.[0]?.id || u.department?.id || null,
+    organization: u.organization?.name || "—",
+    organizationId: u.organization?.id ?? u.organization_id ?? null,
     status: u.hr_status || u.status || "",
     email: u.corporate_email || u.email || "",
     phone: u.corporate_phone || u.phone || "",
     salary: parseSalary(u.salary),
+    salaryCurrency: u.salary_currency || "",
     photo: u.photo_url || resolvePhotoUrl(u.photo_path),
     corporateEmail: u.corporate_email || "",
     personalEmail: u.personal_email || "",
     personalPhone: u.personal_phone || "",
     corporatePhone: u.corporate_phone || "",
     birthDate: u.birth_date || "",
+    hireDate: u.hire_date || "",
     gender: u.gender || "",
     supervisorName: buildSupervisorName(u),
   }));
@@ -112,28 +138,9 @@ export type TEmployeesView = "table" | "cards";
 
 export const EMPLOYEES_VIEW_STORAGE_KEY = "employees_view_mode";
 
-export interface IEmployeesFilters {
-  status: string;
-  department: string;
-  salaryMin: string;
-  salaryMax: string;
-}
-
-export const EMPTY_EMPLOYEES_FILTERS: IEmployeesFilters = {
-  status: "all",
-  department: "all",
-  salaryMin: "",
-  salaryMax: "",
-};
-
-export const hasActiveFilters = (filters: IEmployeesFilters): boolean =>
-  (Object.keys(EMPTY_EMPLOYEES_FILTERS) as (keyof IEmployeesFilters)[]).some(
-    (key) => filters[key] !== EMPTY_EMPLOYEES_FILTERS[key],
-  );
-
 /** Общая поверхность кнопок и полей панели инструментов. */
 export const TOOL_SURFACE_CLASS =
-  "ui-glass-soft rounded-[11px] bg-white/40 text-gray-600 ring-1 ring-inset ring-slate-300/60 dark:bg-th-raised/90 dark:text-slate-300 dark:ring-th-high/70";
+  "ui-glass-soft rounded-full border border-zinc-200 bg-white text-slate-500 shadow-xs dark:border-th-high dark:bg-th-raised dark:text-slate-300";
 
 export const formatLoginForCopy = (login?: string | null): string => {
   if (!login) return "";
@@ -147,14 +154,7 @@ export const copyLogin = (login?: string | null, e?: React.MouseEvent) => {
   const textToCopy = formatLoginForCopy(login);
   if (!textToCopy) return;
 
-  navigator.clipboard
-    .writeText(textToCopy)
-    .then(() => {
-      toast.success("Логин скопирован");
-    })
-    .catch(() => {
-      toast.error("Не удалось скопировать логин");
-    });
+  void copyText(textToCopy, "Логин скопирован");
 };
 
 export const exportUsersExcel = async (params?: Record<string, unknown>) => {

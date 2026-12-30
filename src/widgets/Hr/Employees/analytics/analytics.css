@@ -1,0 +1,41 @@
+/* Графики аналитики персонала. Цвет элемента — `--c`, доля от наибольшего
+   значения — `--ratio`; остальное берётся из переменных окна, поэтому печать
+   (`print.css`) меняет только их. */
+.hr-analytics {
+  --hra-plot: 154px;
+  --hra-text: #1e293b;
+  --hra-muted: #64748b;
+  --hra-line: rgb(15 23 42 / 0.09);
+  --hra-track: rgb(15 23 42 / 0.07);
+  --hra-hover: rgb(var(--th-accent-rgb) / 0.09);
+  --hra-surface: #ffffff;
+}
+
+.dark .hr-analytics {
+  --hra-text: #f1f5f9;
+  --hra-muted: #94a3b8;
+  --hra-line: rgb(255 255 255 / 0.1);
+  --hra-track: rgb(255 255 255 / 0.1);
+  --hra-hover: rgb(var(--th-accent-rgb) / 0.24);
+  --hra-surface: var(--th-dark-raised);
+}
+
+.hr-analytics__header {
+  background:
+    radial-gradient(420px 220px at 0% 0%, rgb(var(--th-accent-rgb) / 0.2), transparent 75%),
+    radial-gradient(380px 240px at 92% 0%, rgb(var(--th-accent-2-rgb) / 0.2), transparent 75%),
+    radial-gradient(320px 200px at 72% 120%, rgb(var(--th-accent-3-rgb) / 0.1), transparent 75%);
+}
+
+.hr-analytics__print-only {
+  display: none;
+}
+
+.hr-chart__muted {
+  color: var(--hra-muted);
+}
+
+.hr-chart__strong {
+  color: var(--hra-text);
+  font-weight: 600;
+}

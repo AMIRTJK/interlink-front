@@ -21,6 +21,7 @@ import {
   HrLayoutPage,
   TasksModulePage,
   HrEmployeesPage,
+  HrEmployeePage,
   HrDocumentsPage,
   HrOrdersPage,
   HrTimesheetPage,
@@ -86,6 +87,7 @@ export const AppRouter = () => {
               <Route path="hr" element={<HrLayoutPage />}>
                 <Route index element={<Navigate to="employees" replace />} />
                 <Route path="employees" element={<HrEmployeesPage />} />
+                <Route path="employees/:id" element={<HrEmployeePage />} />
                 <Route path="documents" element={<HrDocumentsPage />} />
                 {/* Раздел переехал в «Администрирование»: старые ссылки продолжают открываться. */}
                 <Route

@@ -1,15 +1,16 @@
 import React from "react";
 import { ChevronDown, Eye, EyeOff } from "lucide-react";
-import { If } from "@shared/ui";
+import { If, Tooltip } from "@shared/ui";
 
-interface IFormItemProps { label: string; error?: string; required?: boolean; className?: string; children: React.ReactNode; }
+interface IFormItemProps { label: string; error?: string; required?: boolean; className?: string; note?: React.ReactNode; children: React.ReactNode; }
 
-export const FormItem = ({ label, error, required, className = "", children }: IFormItemProps) => {
+export const FormItem = ({ label, error, required, className = "", note, children }: IFormItemProps) => {
   return (
     <div className={`flex flex-col gap-1.5 ${className}`}>
       <label className="text-xs font-semibold text-gray-600 dark:text-slate-400 flex items-center gap-0.5">
         <If is={required}><span className="text-red-500">*</span></If>
         {label}
+        <If is={note}><span className="ml-1.5 flex">{note}</span></If>
       </label>
       {children}
       <If is={error}><span className="text-[11px] text-red-500 font-medium">{error}</span></If>
@@ -99,11 +100,13 @@ export const PhoneInput = ({ value, onChange, placeholder, id, hasError, disable
   );
 };
 
-interface ISegOption {
+export interface ISegOption {
   value: string;
   label: string;
   activeClass: string;
   showCheck?: boolean;
+  /** Почему значение нельзя выбрать; уже выбранное остаётся доступным. */
+  disabledHint?: string;
 }
 
 interface ISegmentControlProps {
@@ -112,27 +115,43 @@ interface ISegmentControlProps {
   options: ISegOption[];
 }
 
+const getSegClass = (option: ISegOption, isActive: boolean, isDisabled: boolean) => {
+  if (isActive) return `cursor-pointer ${option.activeClass}`;
+  const idle = "bg-gray-50 dark:bg-th-base/50 text-gray-500 dark:text-slate-500 border-gray-200 dark:border-th-raised";
+  return isDisabled
+    ? `cursor-not-allowed border-dashed opacity-60 ${idle}`
+    : `cursor-pointer hover:bg-gray-100 dark:hover:bg-th-raised ${idle}`;
+};
+
 export const SegmentControl = ({ value, onChange, options }: ISegmentControlProps) => {
   return (
-    <div className="flex gap-2">
+    <div className="flex flex-wrap gap-2">
       {options.map((o) => {
         const active = value === o.value;
-        return (
+        const isDisabled = Boolean(o.disabledHint) && !active;
+        const button = (
           <button
             type="button"
             key={o.value}
-            onClick={() => onChange?.(o.value)}
-            className={`flex-1 flex items-center justify-center gap-1.5 px-2 h-11 rounded-xl text-xs font-medium border transition-all cursor-pointer ${
-              active
-                ? o.activeClass
-                : "bg-gray-50 dark:bg-th-base/50 text-gray-500 dark:text-slate-500 border-gray-200 dark:border-th-raised hover:bg-gray-100 dark:hover:bg-th-raised"
-            }`}
+            // Не disabled: такая кнопка не получает фокус и не показывает подсказку.
+            aria-disabled={isDisabled || undefined}
+            onClick={() => {
+              if (!isDisabled) onChange?.(o.value);
+            }}
+            className={`flex-1 flex items-center justify-center gap-1.5 px-2 h-11 rounded-xl text-xs font-medium whitespace-nowrap border transition-all ${getSegClass(o, active, isDisabled)}`}
           >
             <If is={active && o.showCheck}>
               <ChevronDown size={12} />
             </If>
             <span>{o.label}</span>
           </button>
+        );
+        return isDisabled ? (
+          <Tooltip key={o.value} title={o.disabledHint}>
+            {button}
+          </Tooltip>
+        ) : (
+          button
         );
       })}
     </div>

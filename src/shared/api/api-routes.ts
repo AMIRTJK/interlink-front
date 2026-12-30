@@ -115,6 +115,7 @@ export const ApiRoutes = {
   // HR Documents
   GET_HR_DOCUMENTS: "/api/v1/admin/hr/documents",
   CREATE_HR_DOCUMENT: "/api/v1/admin/hr/documents",
+  UPDATE_HR_DOCUMENT: "/api/v1/admin/hr/documents/:id",
   DOWNLOAD_HR_DOCUMENT: "/api/v1/admin/hr/documents/:id/download",
 
   // HR Orders

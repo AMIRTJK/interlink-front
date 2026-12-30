@@ -16,12 +16,16 @@ export interface IEmployeeFormValues {
   supervisor_id?: string;
   roles?: string[];
   hr_status?: string;
+  /** «ГГГГ-ММ-ДД». API поля пока не знает, поэтому оно необязательно. */
+  hire_date?: string;
   corporate_email?: string;
   corporate_phone?: string;
   personal_email?: string;
   personal_phone?: string;
   /** Число — из карточки сотрудника, строка — после ввода в поле. */
   salary?: number | string;
+  /** RUB, TJS или USD. API поля пока не знает, поэтому оно необязательно. */
+  salary_currency?: string;
   bank_account?: string;
   phone?: string;
   password?: string;
