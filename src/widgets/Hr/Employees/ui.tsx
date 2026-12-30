@@ -5,6 +5,7 @@ import { EmptyState, Loader } from "@shared/ui";
 import { AppRoutes } from "@shared/config";
 import type { IEmployee } from "./model";
 import { NoBackendNote } from "../common";
+import { useHrDocuments } from "../Documents/api";
 import { AppliedFilters } from "./AppliedFilters";
 import { AttentionSection } from "./attention";
 import { EmployeesToolbar } from "./EmployeesToolbar";
@@ -71,6 +72,7 @@ export const EmployeesWidget: React.FC = () => {
     handleExportExcel,
   } = useEmployeesLogic();
 
+  const { documents } = useHrDocuments();
   const navigate = useNavigate();
   const { search: listSearch } = useLocation();
 
@@ -112,7 +114,9 @@ export const EmployeesWidget: React.FC = () => {
         onChange={setFilters}
       />
 
-      {!isArchiveView && <AttentionSection employees={registry} onOpenEmployee={openPage} />}
+      {!isArchiveView && (
+        <AttentionSection employees={registry} documents={documents} onOpenEmployee={openPage} />
+      )}
 
       {isArchiveView && (
         <NoBackendNote className="mx-auto max-w-2xl">

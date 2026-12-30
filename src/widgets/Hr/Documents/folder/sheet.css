@@ -1,0 +1,183 @@
+/* Документы личного дела: цвет категории и карточка-лист с загнутым уголком.
+   Цвета категорий смысловые и от темы портала не зависят. */
+
+.hr-doc-tone {
+  --doc-tone: #475569;
+  --doc-paper: #fff;
+}
+
+.hr-doc-tone[data-category="labor"] {
+  --doc-tone: #0369a1;
+}
+.hr-doc-tone[data-category="applications"] {
+  --doc-tone: #6d28d9;
+}
+.hr-doc-tone[data-category="agreements"] {
+  --doc-tone: #a21caf;
+}
+.hr-doc-tone[data-category="policies"] {
+  --doc-tone: #b45309;
+}
+.hr-doc-tone[data-category="acknowledgements"] {
+  --doc-tone: #4d7c0f;
+}
+.hr-doc-tone[data-category="liability"] {
+  --doc-tone: #be123c;
+}
+.hr-doc-tone[data-category="personal"] {
+  --doc-tone: #0f766e;
+}
+
+.dark .hr-doc-tone {
+  --doc-tone: #cbd5e1;
+  --doc-paper: var(--th-dark-raised);
+}
+.dark .hr-doc-tone[data-category="labor"] {
+  --doc-tone: #7dd3fc;
+}
+.dark .hr-doc-tone[data-category="applications"] {
+  --doc-tone: #c4b5fd;
+}
+.dark .hr-doc-tone[data-category="agreements"] {
+  --doc-tone: #f0abfc;
+}
+.dark .hr-doc-tone[data-category="policies"] {
+  --doc-tone: #fcd34d;
+}
+.dark .hr-doc-tone[data-category="acknowledgements"] {
+  --doc-tone: #bef264;
+}
+.dark .hr-doc-tone[data-category="liability"] {
+  --doc-tone: #fda4af;
+}
+.dark .hr-doc-tone[data-category="personal"] {
+  --doc-tone: #5eead4;
+}
+
+.hr-doc-icon {
+  color: var(--doc-tone);
+  background: color-mix(in srgb, var(--doc-tone) 12%, var(--doc-paper));
+}
+
+/* Не больше четырёх колонок; считаем от ширины контейнера, как у папок реестра. */
+.hr-doc-grid {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(100%, max(260px, calc((100% - 61px) / 4))), 1fr)
+  );
+}
+
+.hr-doc-sheet {
+  --sheet-corner: 42px;
+
+  min-width: 0;
+}
+
+/* Поднимается содержимое, а не сама карточка: иначе у нижнего края она уходила бы
+   из-под курсора и дрожала. */
+.hr-doc-sheet__body {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 18px;
+  transition: transform 0.3s ease-out;
+}
+
+/* Тень — фильтром родителя: у обрезанного листа box-shadow срезало бы вместе с углом. */
+.hr-doc-sheet__shape {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  filter: drop-shadow(0 5px 9px color-mix(in srgb, var(--doc-tone) 18%, transparent));
+}
+
+.dark .hr-doc-sheet__shape {
+  filter: drop-shadow(0 5px 9px rgb(0 0 0 / 0.4));
+}
+
+.hr-doc-sheet__paper {
+  position: absolute;
+  inset: 0;
+  border: 1px solid color-mix(in srgb, var(--doc-tone) 40%, var(--doc-paper));
+  border-radius: 20px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--doc-tone) 14%, var(--doc-paper)),
+    var(--doc-paper) 60%
+  );
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--sheet-corner)) 0,
+    100% var(--sheet-corner),
+    100% 100%,
+    0 100%
+  );
+}
+
+.hr-doc-sheet__fold {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--sheet-corner);
+  height: var(--sheet-corner);
+  border-bottom-left-radius: 10px;
+  background: linear-gradient(
+    to top right,
+    color-mix(in srgb, var(--doc-tone) 24%, var(--doc-paper)) calc(50% - 1px),
+    color-mix(in srgb, var(--doc-tone) 75%, var(--doc-paper)) calc(50% - 1px)
+  );
+  clip-path: polygon(0 0, 100% 100%, 0 100%);
+}
+
+.hr-doc-sheet__line {
+  height: 3px;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--doc-tone) 20%, var(--doc-paper));
+}
+
+/* Только что добавленный документ: подсветка гаснет сама. */
+.hr-doc-new {
+  position: relative;
+}
+
+.hr-doc-new::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 2px solid var(--th-accent-500);
+  border-radius: 20px;
+  background: rgb(var(--th-accent-rgb) / 0.1);
+  pointer-events: none;
+  animation: hr-doc-new-fade 6s ease-in forwards;
+}
+
+@keyframes hr-doc-new-fade {
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hr-doc-new::before {
+    animation: none;
+  }
+
+  .hr-doc-sheet__body {
+    transition: none;
+  }
+}
+
+/* На сенсорном экране :hover залипает после касания, поэтому только для мыши. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .hr-doc-sheet:hover .hr-doc-sheet__body {
+    transform: translateY(-4px);
+  }
+}

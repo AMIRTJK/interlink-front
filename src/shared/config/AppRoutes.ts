@@ -41,6 +41,8 @@ export const AppRoutes = {
 	HR_EMPLOYEES: "/modules/hr/employees",
 	HR_EMPLOYEE: "/modules/hr/employees/:id",
 	HR_DOCUMENTS: "/modules/hr/documents",
+	HR_EMPLOYEE_DOCUMENTS: "/modules/hr/documents/:employeeId",
+	HR_EMPLOYEE_DOCUMENT: "/modules/hr/documents/:employeeId/:documentKey",
 	HR_ORDERS: "/modules/hr/orders",
 	HR_TIMESHEET: "/modules/hr/timesheet",
 	HR_STAFFING: "/modules/hr/staffing",

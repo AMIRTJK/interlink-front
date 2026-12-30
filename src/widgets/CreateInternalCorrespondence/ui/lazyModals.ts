@@ -41,9 +41,9 @@ export const PreviewModal = lazy(() =>
 );
 
 export const ParagraphSettingsModal = lazy(() =>
-  import("./createInternalCorrespondence/paragraphDialog/ParagraphSettingsModal").then(
-    (m) => ({ default: m.ParagraphSettingsModal }),
-  ),
+  import(
+    "@entities/correspondence/documentEditor/paragraphDialog/ParagraphSettingsModal"
+  ).then((m) => ({ default: m.ParagraphSettingsModal })),
 );
 
 // Берём файл напрямую, а не через index профиля: индекс потянул бы вместе с

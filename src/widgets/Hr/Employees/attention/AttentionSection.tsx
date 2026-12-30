@@ -1,23 +1,36 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
 import { Bell } from "lucide-react";
+import type { IDocumentItem } from "../../Documents/model";
+import { getDocumentPath } from "../../Documents/paths";
 import type { IEmployee } from "../model";
 import { hasHireDates } from "../filters";
 import { AttentionPanel } from "./AttentionPanel";
 import { getAttention } from "./lib";
+import type { IAttentionItem } from "./model";
 
 interface IProps {
   employees: IEmployee[];
+  /** Документы всех сотрудников: из них берутся истекающие сроки. */
+  documents?: IDocumentItem[];
   onOpenEmployee: (employee: IEmployee) => void;
 }
 
 /** Плашка «Требуют внимания» под кнопками списка; открывает панель справа. */
-export const AttentionSection = ({ employees, onOpenEmployee }: IProps) => {
+export const AttentionSection = ({ employees, documents, onOpenEmployee }: IProps) => {
+  const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
-  const attention = getAttention(employees);
+  const attention = getAttention(employees, documents);
   const { events, profiles } = attention;
   const total = events.length + profiles.length;
   if (total === 0) return null;
+
+  const handleOpen = ({ employee, documentKey }: IAttentionItem) => {
+    setIsOpen(false);
+    if (documentKey) navigate(getDocumentPath(employee.id, documentKey));
+    else onOpenEmployee(employee);
+  };
 
   return (
     <>
@@ -53,10 +66,7 @@ export const AttentionSection = ({ employees, onOpenEmployee }: IProps) => {
             key="attention-panel"
             attention={attention}
             hasHireDates={hasHireDates(employees)}
-            onOpenEmployee={(employee) => {
-              setIsOpen(false);
-              onOpenEmployee(employee);
-            }}
+            onOpen={handleOpen}
             onClose={() => setIsOpen(false)}
           />
         )}

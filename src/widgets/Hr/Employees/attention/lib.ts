@@ -1,4 +1,5 @@
 import dayjs, { type Dayjs } from "dayjs";
+import type { IDocumentItem } from "../../Documents/model";
 import type { IEmployee } from "../model";
 import {
   HORIZON_DAYS,
@@ -50,6 +51,9 @@ const describeProbation = (days: number) => {
   if (days < 0) return `Срок вышел ${-days} дн. назад`;
   return days === 0 ? "Сегодня" : `Осталось ${days} дн.`;
 };
+
+const describeExpiry = (days: number) =>
+  days < 0 ? `срок истёк ${-days} дн. назад` : `истекает ${describeLeft(days)}`;
 
 const getUrgency = (days: number): TUrgency => {
   if (days < 0) return "overdue";
@@ -117,6 +121,30 @@ const getEvents = (employee: IEmployee, today: Dayjs): IDatedItem[] => {
   return events.filter(({ days }) => days <= HORIZON_DAYS);
 };
 
+/** Сроки документов; дела архивных и неизвестных списку сотрудников пропускаем. */
+const getDocumentEvents = (
+  documents: IDocumentItem[],
+  employees: IEmployee[],
+  today: Dayjs,
+): IDatedItem[] => {
+  const byId = new Map(employees.map((employee) => [employee.id, employee]));
+  return documents.flatMap(({ key, title, status, employeeId, expiresAt }): IDatedItem[] => {
+    const employee = byId.get(employeeId);
+    const end = parseDay(expiresAt ?? "");
+    if (!employee || !end || status === "cancelled") return [];
+
+    const { days, item } = createEvent(
+      "document",
+      employee,
+      end,
+      today,
+      (left) => `${title} · ${describeExpiry(left)}`,
+    );
+    if (days > HORIZON_DAYS) return [];
+    return [{ days, item: { ...item, key: `document-${key}`, documentKey: key } }];
+  });
+};
+
 const getMissingFields = (employee: IEmployee, isInnKnown: boolean): string[] => {
   const { photo, raw, email, phone, personalEmail, personalPhone } = employee;
   const hasContacts = Boolean(email || phone || personalEmail || personalPhone);
@@ -130,14 +158,19 @@ const getMissingFields = (employee: IEmployee, isInnKnown: boolean): string[] =>
 const compareName = (a: IEmployee, b: IEmployee) =>
   a.fullName.localeCompare(b.fullName, "ru") || a.id - b.id;
 
-/** События ближайших дней и незаполненные профили — только по данным сервера. */
-export const getAttention = (employees: IEmployee[]): TAttention => {
+/** События ближайших дней, сроки документов и незаполненные профили. */
+export const getAttention = (
+  employees: IEmployee[],
+  documents: IDocumentItem[] = [],
+): TAttention => {
   const today = dayjs().startOf("day");
   // Если сервер не прислал ИНН ни у кого, это нет поля в ответе, а не пустые профили.
   const isInnKnown = employees.some(({ raw }) => raw.inn !== undefined);
 
-  const events = employees
-    .flatMap((employee) => getEvents(employee, today))
+  const events = [
+    ...employees.flatMap((employee) => getEvents(employee, today)),
+    ...getDocumentEvents(documents, employees, today),
+  ]
     .sort((a, b) => a.days - b.days || compareName(a.item.employee, b.item.employee))
     .map(({ item }) => item);
 

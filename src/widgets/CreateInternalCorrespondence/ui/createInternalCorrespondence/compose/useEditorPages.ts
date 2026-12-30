@@ -1,13 +1,11 @@
 import { useCallback } from "react";
 
-import { STAMP_ATTR } from "@entities/correspondence";
 import {
+  collectEditorPages,
   EDITOR_BASE_FONT_SIZE,
-  PAGE_BREAK_ATTR,
-  SPACER_ATTR,
-} from "../../../lib/constants";
-import { wrapBareTopLevelNodes } from "../editorCaret";
-import { printDocumentPages } from "../printDocument";
+  printDocumentPages,
+  STAMP_ATTR,
+} from "@entities/correspondence";
 
 import { padPagesForStamp } from "./padPagesForStamp";
 import type { TComposeRefs } from "./useComposeRefs";
@@ -54,40 +52,14 @@ export const useEditorPages = ({
   const getEditorPages = useCallback((options?: { readOnly?: boolean }): string[] => {
     const editor = editorRef.current;
     if (!editor) return [];
-    // «Голый» текст верхнего уровня заворачиваем в блок, иначе он не попадёт ни
-    // на одну страницу (перебираем только element-детей) и пропадёт из
-    // предпросмотра/печати — как было с одиночной цифрой, набранной в редактор.
-    // Эскизы области навигации просят readOnly: они пересобираются прямо во
-    // время набора, а обёртка двигает узлы и может утащить за собой каретку.
-    // Такой «голый» текст — редкое переходное состояние, в эскиз он не попадёт.
-    if (!options?.readOnly) wrapBareTopLevelNodes(editor);
-    const contentWidth = PAGE_WIDTH - marginLeft - marginRight;
-    const buckets: string[][] = [];
-    Array.from(editor.children).forEach((child) => {
-      const el = child as HTMLElement;
-      if (
-        el.hasAttribute(SPACER_ATTR) ||
-        el.hasAttribute(PAGE_BREAK_ATTR) ||
-        el.hasAttribute(STAMP_ATTR) ||
-        getComputedStyle(el).position === "absolute"
-      )
-        return;
-      const top = el.offsetTop;
-      const page = Math.max(0, Math.floor(top / PAGE_STRIDE));
-      // y внутри листа = поле сверху + смещение от начала страницы
-      const localTop = PAGE_PAD_V + (top - page * PAGE_STRIDE);
-      // вертикальные внешние отступы обнуляем — позицию задаёт top
-      const clone = el.cloneNode(true) as HTMLElement;
-      clone.style.marginTop = "0";
-      clone.style.marginBottom = "0";
-      (buckets[page] ||= []).push(
-        `<div style="position:absolute;left:${marginLeft}px;top:${localTop}px;width:${contentWidth}px;box-sizing:border-box;">${clone.outerHTML}</div>`,
-      );
+    return collectEditorPages(editor, {
+      pageWidth: PAGE_WIDTH,
+      pagePadV: PAGE_PAD_V,
+      pageStride: PAGE_STRIDE,
+      marginLeft,
+      marginRight,
+      isReadOnly: options?.readOnly,
     });
-    const pages: string[] = [];
-    for (let i = 0; i < buckets.length; i++)
-      pages.push((buckets[i] || []).join(""));
-    return pages.length ? pages : [""];
   }, [PAGE_WIDTH, marginLeft, marginRight, PAGE_PAD_V, PAGE_STRIDE, editorRef]);
 
   const getEditorPagesReadOnly = useCallback(

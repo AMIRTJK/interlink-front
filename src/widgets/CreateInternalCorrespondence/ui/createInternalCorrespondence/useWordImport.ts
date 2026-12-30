@@ -2,7 +2,7 @@ import React, { useCallback, useState } from "react";
 
 import { toast, validateFile } from "@shared/lib";
 
-import { sanitizeWordHtml } from "../../lib/utils";
+import { sanitizeWordHtml } from "@entities/correspondence";
 import {
   analyzeDocxFormatting,
   mammothToEditorHtml,

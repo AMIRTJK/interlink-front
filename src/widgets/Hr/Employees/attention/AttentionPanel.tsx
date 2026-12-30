@@ -4,25 +4,22 @@ import { motion, useReducedMotion } from "framer-motion";
 import { CalendarClock, UserRoundPen, X } from "lucide-react";
 import { NoBackendNote } from "../../common";
 import { useDialogBehavior } from "../../common/useDialogBehavior";
-import type { IEmployee } from "../model";
 import { AttentionChips } from "./AttentionChips";
 import { AttentionList } from "./AttentionList";
-import type { TAttention, TAttentionGroup } from "./model";
+import type { IAttentionItem, TAttention, TAttentionGroup } from "./model";
 
 interface IProps {
   attention: TAttention;
   hasHireDates: boolean;
-  onOpenEmployee: (employee: IEmployee) => void;
+  onOpen: (item: IAttentionItem) => void;
   onClose: () => void;
 }
 
 const NO_DATES_NOTE =
-  "Годовщины работы, окончание испытательного срока и сроки документов появятся здесь, когда сервер начнёт отдавать дату приёма и сроки действия документов.";
-const NO_DOCUMENTS_NOTE =
-  "Сроки действия документов появятся здесь, когда сервер начнёт их отдавать.";
+  "Годовщины работы и окончание испытательного срока появятся здесь, когда сервер начнёт отдавать дату приёма.";
 
 /** Панель справа со сроками, событиями и незаполненными профилями. */
-export const AttentionPanel = ({ attention, hasHireDates, onOpenEmployee, onClose }: IProps) => {
+export const AttentionPanel = ({ attention, hasHireDates, onOpen, onClose }: IProps) => {
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const isReducedMotion = useReducedMotion();
@@ -81,7 +78,7 @@ export const AttentionPanel = ({ attention, hasHireDates, onOpenEmployee, onClos
               title="Сроки и события"
               Icon={CalendarClock}
               items={events}
-              onOpenEmployee={onOpenEmployee}
+              onOpen={onOpen}
             />
           )}
           {group !== "events" && profiles.length > 0 && (
@@ -89,10 +86,10 @@ export const AttentionPanel = ({ attention, hasHireDates, onOpenEmployee, onClos
               title="Незаполненные профили"
               Icon={UserRoundPen}
               items={profiles}
-              onOpenEmployee={onOpenEmployee}
+              onOpen={onOpen}
             />
           )}
-          <NoBackendNote>{hasHireDates ? NO_DOCUMENTS_NOTE : NO_DATES_NOTE}</NoBackendNote>
+          {!hasHireDates && <NoBackendNote>{NO_DATES_NOTE}</NoBackendNote>}
         </div>
 
         <button

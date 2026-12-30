@@ -17,7 +17,7 @@ const read = (rel) => fs.readFileSync(path.join(ROOT, rel), "utf8");
 const SHARED_CSS = "src/shared/styles/document-body.css";
 const GLOBAL_CSS = "src/app/styles/global.css";
 const PRINT =
-  "src/widgets/CreateInternalCorrespondence/ui/createInternalCorrespondence/printDocument.ts";
+  "src/entities/correspondence/documentEditor/printDocument.ts";
 const PDF =
   "src/widgets/InternalCorrespondenceIncomingView/incomingViewLib/downloadDocumentPdf.ts";
 

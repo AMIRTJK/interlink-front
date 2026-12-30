@@ -1,14 +1,16 @@
 import { useEffect } from "react";
 
-import { buildFragmentFromHtml } from "../editorFragments";
-import { useParagraphSettings } from "../paragraphDialog";
-import { useEditorClipboard } from "../useEditorClipboard";
-import { useEditorCommands } from "../useEditorCommands";
-import { useEditorKeyDown } from "../useEditorKeyDown";
+import {
+  buildFragmentFromHtml,
+  useParagraphSettings,
+  useEditorClipboard,
+  useEditorCommands,
+  useEditorKeyDown,
+} from "@entities/correspondence";
 import { useWordImport } from "../useWordImport";
 
 import type { TComposeRefs } from "./useComposeRefs";
-import type { TEditorCore } from "./useEditorCore";
+import type { TEditorCore } from "@entities/correspondence";
 import type { TEditorDocState } from "./useEditorDocState";
 import type { TPageLayout } from "./usePageLayout";
 

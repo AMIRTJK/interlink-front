@@ -2,13 +2,13 @@ import { useEffect, useRef } from "react";
 
 import { sanitizeHtml } from "@shared/lib";
 
-import { cleanEditorArtifacts } from "../editorCaret";
+import { cleanEditorArtifacts } from "@entities/correspondence";
 
 import type { TActiveVersion } from "./useActiveVersion";
 import type { TAuthorshipView } from "./useAuthorshipView";
 import type { TComposeRefs } from "./useComposeRefs";
 import type { TDocumentData } from "./useDocumentData";
-import type { TEditorCore } from "./useEditorCore";
+import type { TEditorCore } from "@entities/correspondence";
 import type { TEditorDocState } from "./useEditorDocState";
 import type { TPageLayout } from "./usePageLayout";
 import type { TSideModes } from "./useSideModes";

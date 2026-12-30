@@ -6,7 +6,7 @@ const {
   isKeptAttribute,
   listStyleTypeFromAttr,
 } = await import(
-  "../src/widgets/CreateInternalCorrespondence/lib/listMarkup.ts"
+  "../src/entities/correspondence/documentEditor/listMarkup.ts"
 );
 
 test("нумерация вставленного списка не сбрасывается на «1»", () => {
