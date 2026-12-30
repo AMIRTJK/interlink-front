@@ -1,17 +1,21 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import {
   X,
   Pencil,
-  Trash2,
   Copy,
-  CircleUserRound,
-  Activity,
-  FolderOpen,
 } from "lucide-react";
 import { IEmployee } from "./model";
-import { ActivityTab, DocsTab } from "./parts";
+import { getArchiveAction } from "./archive";
 import { If, Tooltip } from "@shared/ui";
+import {
+  DEFAULT_EMPLOYEE_TAB,
+  TAB_ID_PREFIX,
+  TAB_PANEL_ID,
+  type TEmployeeTab,
+} from "../EmployeePage/model";
+import { PageTabs } from "../EmployeePage/ui/PageTabs";
+import { RecordTab } from "../EmployeePage/ui/RecordTab";
 import { EmployeeProfileHeader } from "./employeeProfileModal/EmployeeProfileHeader";
 import { EmployeeProfileInfoTab } from "./employeeProfileModal/EmployeeProfileInfoTab";
 
@@ -19,23 +23,15 @@ interface IProps {
   employee: IEmployee;
   onClose: () => void;
   onEdit: (e: IEmployee) => void;
-  onDelete: (id: number) => void;
+  onArchive: (e: IEmployee) => void;
   onDuplicate: (e: IEmployee) => void;
 }
-
-type TTab = "info" | "activity" | "docs";
 
 const STATUS_STYLE: Record<string, { chip: string; dot: string }> = {
   active: { chip: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/35 dark:text-emerald-400", dot: "bg-emerald-500" },
   vacation: { chip: "bg-red-100 text-red-700 dark:bg-red-900/35 dark:text-red-400", dot: "bg-red-500" },
   business_trip: { chip: "bg-amber-100 text-amber-700 dark:bg-amber-900/35 dark:text-amber-400", dot: "bg-amber-500" },
 };
-
-const TABS: { key: TTab; label: string; icon: React.ReactNode }[] = [
-  { key: "info", label: "Информация", icon: <CircleUserRound size={15} /> },
-  { key: "activity", label: "Активность", icon: <Activity size={15} /> },
-  { key: "docs", label: "Документы", icon: <FolderOpen size={15} /> },
-];
 
 const formatDate = (s?: string) => {
   if (!s) return "—";
@@ -50,11 +46,12 @@ export const EmployeeProfileModal = ({
   employee: e,
   onClose,
   onEdit,
-  onDelete,
+  onArchive,
   onDuplicate,
 }: IProps) => {
-  const [tab, setTab] = useState<TTab>("info");
+  const [tab, setTab] = useState<TEmployeeTab>(DEFAULT_EMPLOYEE_TAB);
   const [showPhotoModal, setShowPhotoModal] = useState(false);
+  const { hint: archiveHint, Icon: ArchiveIcon } = getArchiveAction(e);
   const r = e.raw;
   const st = STATUS_STYLE[e.status] || {
     chip: "bg-gray-100 text-gray-500 dark:bg-th-high dark:text-slate-400",
@@ -105,26 +102,21 @@ export const EmployeeProfileModal = ({
           />
 
           <div className="px-6 pt-4 pb-2 border-b border-gray-100 dark:border-th-high">
-            <div className="flex gap-1 p-1 rounded-xl bg-gray-100 w-fit dark:bg-th-high">
-              {TABS.map((t) => (
-                <button
-                  key={t.key}
-                  onClick={() => setTab(t.key)}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
-                    tab === t.key
-                      ? "bg-white text-gray-900 shadow-sm dark:bg-th-raised dark:text-slate-100"
-                      : "text-gray-500 hover:text-gray-700 dark:text-slate-400 dark:hover:text-white"
-                  }`}
-                >
-                  {t.icon}
-                  <span>{t.label}</span>
-                </button>
-              ))}
-            </div>
+            <PageTabs
+              active={tab}
+              onChange={setTab}
+              surfaceClassName="bg-gray-100 dark:bg-th-high"
+            />
           </div>
 
-          <div className="px-6 py-5">
-            <If is={tab === "info"}>
+          <div
+            key={tab}
+            role="tabpanel"
+            id={TAB_PANEL_ID}
+            aria-labelledby={`${TAB_ID_PREFIX}${tab}`}
+            className="px-6 py-5"
+          >
+            {tab === "info" ? (
               <EmployeeProfileInfoTab
                 e={e}
                 formatDate={formatDate}
@@ -134,15 +126,9 @@ export const EmployeeProfileModal = ({
                 supervisor={supervisor}
                 organization={organization}
               />
-            </If>
-
-            <If is={tab === "activity"}>
-              <ActivityTab />
-            </If>
-
-            <If is={tab === "docs"}>
-              <DocsTab />
-            </If>
+            ) : (
+              <RecordTab tab={tab} employeeId={e.id} />
+            )}
           </div>
         </div>
 
@@ -155,14 +141,14 @@ export const EmployeeProfileModal = ({
               <Pencil size={15} />
               <span>Редактировать</span>
             </button>
-            <Tooltip title="Удалить">
+            <Tooltip title={archiveHint}>
               <button
                 type="button"
-                onClick={() => onDelete(e.id)}
-                className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-red-200 text-red-500 hover:bg-red-50 text-sm font-semibold transition-colors"
-                aria-label="Удалить"
+                onClick={() => onArchive(e)}
+                className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-amber-300 text-amber-600 hover:bg-amber-50 dark:border-amber-800/50 dark:text-amber-400 dark:hover:bg-amber-900/35 text-sm font-semibold transition-colors"
+                aria-label={archiveHint}
               >
-                <Trash2 size={15} />
+                <ArchiveIcon size={15} />
               </button>
             </Tooltip>
             <Tooltip title="Дублировать">

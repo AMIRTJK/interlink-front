@@ -38,7 +38,9 @@ export const EmployeesSearch = ({ value, onChange }: IProps) => {
     <div
       className={cn(
         TOOL_SURFACE_CLASS,
-        "flex h-10 items-center focus-within:ring-th-accent-500/50",
+        "employees-tool relative flex h-9 shrink-0 items-center",
+        // Раскрытое поле не подпрыгивает под курсором, поэтому подъём только у кнопки.
+        isExpanded ? "employees-tool--field" : "employees-tool--lift",
       )}
     >
       <Tooltip title={isExpanded ? "" : "Поиск"}>
@@ -52,9 +54,9 @@ export const EmployeesSearch = ({ value, onChange }: IProps) => {
           onClick={handleOpen}
           aria-label="Поиск"
           aria-expanded={isExpanded}
-          className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-[11px] outline-th-accent-500 transition-colors hover:text-th-accent-600 focus-visible:outline-2 dark:hover:text-th-accent-400"
+          className="flex h-full w-[34px] shrink-0 cursor-pointer items-center justify-center rounded-full outline-offset-2 outline-th-accent-500 focus-visible:outline-2"
         >
-          <Search size={16} />
+          <Search size={16} strokeWidth={1.75} aria-hidden />
         </button>
       </Tooltip>
       <If is={isExpanded}>
@@ -69,7 +71,7 @@ export const EmployeesSearch = ({ value, onChange }: IProps) => {
           onKeyDown={handleKeyDown}
           placeholder="Поиск..."
           aria-label="Поиск сотрудников"
-          className="h-full w-40 border-0 bg-transparent text-sm text-gray-700 placeholder:text-gray-400 focus:outline-none sm:w-52 dark:text-slate-100 dark:placeholder:text-slate-500"
+          className="h-full w-40 border-0 bg-transparent text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none sm:w-52 dark:text-slate-100 dark:placeholder:text-slate-500"
         />
         {/* Место под крестик занято всегда, чтобы ряд не дёргался при вводе. */}
         <span className="flex w-8 shrink-0 justify-center">
@@ -77,7 +79,7 @@ export const EmployeesSearch = ({ value, onChange }: IProps) => {
             <button
               type="button"
               onClick={handleClear}
-              className="cursor-pointer rounded-lg p-0.5 text-gray-400 transition-colors hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-950/30"
+              className="cursor-pointer rounded-lg p-0.5 text-slate-400 outline-th-accent-500 transition-colors hover:bg-red-50 hover:text-red-500 focus-visible:outline-2 dark:hover:bg-red-950/30"
               aria-label="Очистить поиск"
             >
               <X size={14} />

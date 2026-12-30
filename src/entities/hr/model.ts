@@ -59,6 +59,10 @@ export interface IAdminUser {
   status?: string;
   salary?: number | string;
   birth_date?: string;
+  // Дата приёма на работу. API её пока не отдаёт: запрошена у бэкенда.
+  hire_date?: string | null;
+  // Валюта оклада: RUB, TJS, USD. API её пока не отдаёт: запрошена у бэкенда.
+  salary_currency?: string | null;
   gender?: string;
   passport_series?: string;
   passport_number?: string;

@@ -1,0 +1,1 @@
+export { HrSettingsModal } from "./HrSettingsModal";

@@ -1,0 +1,1 @@
+export { EmployeePageWidget } from "./ui";

@@ -1,0 +1,189 @@
+/* Лист A4. Все размеры — в cqw (доля ширины листа), поэтому миниатюра, панель
+   и редактор отличаются только масштабом. Бумага белая в обеих темах. */
+.hr-sheet {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 210 / 297;
+  overflow: hidden;
+  container-type: inline-size;
+  background: #fff;
+  color: #1e293b;
+  color-scheme: light;
+  text-align: left;
+  box-shadow: 0 4px 18px rgb(15 23 42 / 0.16);
+}
+
+.hr-sheet__flow {
+  display: flex;
+  flex-direction: column;
+  gap: 1.9cqw;
+  padding: 9.524cqw;
+}
+
+.hr-sheet__block {
+  min-width: 0;
+  flex-shrink: 0;
+}
+
+.hr-sheet__block--placed {
+  position: absolute;
+}
+
+.hr-sheet__text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+  min-height: 1lh;
+}
+
+.hr-sheet__text--s { font-size: 1.68cqw; }
+.hr-sheet__text--m { font-size: 2.02cqw; }
+.hr-sheet__text--l { font-size: 2.7cqw; }
+.hr-sheet__text--xl { font-size: 3.7cqw; }
+.hr-sheet__text--muted { color: #64748b; }
+.hr-sheet__text--theme { color: var(--sheet-from); }
+.hr-sheet__text--bold { font-weight: 700; }
+
+.hr-sheet__image {
+  display: block;
+  height: auto;
+}
+
+.hr-sheet__image-stub {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1.3;
+  padding: 0.6cqw;
+  overflow: hidden;
+  border: 0.2cqw dashed #cbd5e1;
+  border-radius: 1cqw;
+  color: #64748b;
+  font-size: 1.5cqw;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.hr-sheet__image--center { margin-inline: auto; }
+.hr-sheet__image--right { margin-left: auto; }
+
+.hr-sheet__requisites {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 5fr);
+  gap: 0.7cqw 2cqw;
+  font-size: 1.85cqw;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.hr-sheet__requisites dt { color: #64748b; }
+.hr-sheet__requisites dd { margin: 0; }
+
+.hr-sheet__empty {
+  color: #64748b;
+  font-size: 1.68cqw;
+}
+
+/* Поля вокруг линии: в тонкую полоску не попасть ни мышью, ни пальцем. */
+.hr-sheet__line { padding-block: 0.8cqw; }
+.hr-sheet__line::before {
+  content: "";
+  display: block;
+  height: 0.6cqw;
+  border-radius: 1cqw;
+  background: var(--sheet-from);
+}
+.hr-sheet__line--thin::before {
+  height: max(0.5px, 0.18cqw);
+  background: #94a3b8;
+}
+.hr-sheet__line--gradient::before {
+  background: linear-gradient(90deg, var(--sheet-from), var(--sheet-to));
+}
+
+.hr-sheet__signature {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 5fr);
+  align-items: end;
+  gap: 2cqw;
+  padding-top: 2cqw;
+  font-size: 2.02cqw;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.hr-sheet__signature-line {
+  border-bottom: max(0.5px, 0.18cqw) solid #475569;
+}
+
+/* Рамка блока в редакторе: контур не занимает места и не сдвигает вёрстку. */
+.hr-sheet__frame {
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  border-radius: 2px;
+  outline: 2px solid transparent;
+  outline-offset: 3px;
+}
+
+.hr-sheet__frame:focus-visible {
+  outline-color: rgb(var(--th-accent-rgb) / 0.55);
+}
+
+/* Палец двигает только выбранный блок: по остальным лист прокручивается. */
+.hr-sheet__frame--selected {
+  cursor: grab;
+  touch-action: none;
+  outline-color: var(--th-accent-600);
+}
+
+.hr-sheet__frame--selected:focus-visible { outline-color: var(--th-accent-600); }
+.hr-sheet__frame--dragging { cursor: grabbing; }
+
+.hr-sheet__guide {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  background: var(--th-accent-500);
+}
+
+.hr-sheet__guide--x { inset-block: 0; width: 1px; }
+.hr-sheet__guide--y { inset-inline: 0; height: 1px; }
+
+/* Подписи в пикселях, а не в cqw: на маленьком листе они остаются читаемыми. */
+.hr-sheet__guide-label,
+.hr-sheet__gap {
+  position: absolute;
+  padding: 1px 4px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 14px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.hr-sheet__guide-label {
+  background: var(--th-accent-600);
+  color: #fff;
+}
+
+.hr-sheet__guide--x .hr-sheet__guide-label { top: 4px; }
+.hr-sheet__guide--x .hr-sheet__guide-label--start { left: 0; }
+.hr-sheet__guide--x .hr-sheet__guide-label--center { left: 0; transform: translateX(-50%); }
+.hr-sheet__guide--x .hr-sheet__guide-label--end { right: 0; }
+/* Под линией: над верхним полем уже стоят подписи вертикальных направляющих. */
+.hr-sheet__guide--y .hr-sheet__guide-label { top: 0; left: 4px; }
+
+.hr-sheet__gap {
+  z-index: 2;
+  border: 1px solid #c4b5fd;
+  background: #fff;
+  color: #6d28d9;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hr-sheet__frame:not(.hr-sheet__frame--selected):hover {
+    outline-color: rgb(var(--th-accent-rgb) / 0.35);
+  }
+}

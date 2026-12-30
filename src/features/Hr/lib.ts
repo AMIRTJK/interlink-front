@@ -55,6 +55,9 @@ export const GENDER_OPTIONS = [
   { value: "female", label: "Женский" },
 ];
 
+/** API отдаёт дату и как ISO со временем, и через пробел — форме нужна только дата. */
+const toFormDate = (raw?: string | null) => raw?.split(/[T ]/)[0] || undefined;
+
 export const mapEmployeeToForm = (employee: IAdminUser) => {
   const cleanPhone = (v?: string) =>
     (v || "").replace(/\D/g, "").replace(/^992/, "").slice(0, 9);
@@ -82,11 +85,9 @@ export const mapEmployeeToForm = (employee: IAdminUser) => {
     phone: cleanPhone(employee.phone),
     personal_phone: cleanPhone(employee.personal_phone),
     corporate_phone: cleanPhone(employee.corporate_phone),
-    birth_date: employee.birth_date
-      ? employee.birth_date.includes("T")
-        ? employee.birth_date.split("T")[0]
-        : employee.birth_date.split(" ")[0]
-      : undefined,
+    birth_date: toFormDate(employee.birth_date),
+    hire_date: toFormDate(employee.hire_date),
+    salary_currency: employee.salary_currency || undefined,
     gender: employee.gender,
     passport_series: employee.passport_series,
     passport_number: employee.passport_number,
@@ -107,7 +108,18 @@ export const mapEmployeeToForm = (employee: IAdminUser) => {
   };
 };
 
-export const prepareEmployeePayload = (values: IEmployeeFormValues) => {
+/**
+ * Поле, которого API может ещё не знать. Пустое не отправляем вовсе; пустая строка
+ * уходит, только если сервер сам вернул значение, а пользователь его очистил.
+ */
+const optionalField = (value?: string, saved?: string | null) =>
+  value || (saved ? "" : undefined);
+
+/** `saved` — редактируемый сотрудник; при создании и дублировании не передаётся. */
+export const prepareEmployeePayload = (
+  values: IEmployeeFormValues,
+  saved?: Pick<IAdminUser, "hire_date" | "salary_currency"> | null,
+) => {
   const withCode = (v: unknown) => {
     const s = String(v || "").trim();
     if (!s) return undefined;
@@ -129,6 +141,8 @@ export const prepareEmployeePayload = (values: IEmployeeFormValues) => {
       : undefined,
     department_ids: deptIds,
     salary: values.salary ? Number(values.salary) : undefined,
+    hire_date: optionalField(values.hire_date, saved?.hire_date),
+    salary_currency: optionalField(values.salary_currency, saved?.salary_currency),
   };
 };
 
@@ -142,6 +156,10 @@ export const MAX_PHOTO_SIZE_MB = 5;
  */
 export const buildEmployeeFormData = (payload: Record<string, unknown>): FormData =>
   buildFormData(payload);
+
+/** Только подсказка: сохранить сотрудника такая дата не мешает. */
+export const isHiredBeforeBirth = ({ hire_date, birth_date }: IEmployeeFormValues) =>
+  Boolean(hire_date && birth_date && hire_date < birth_date);
 
 export const validateEmployee = (values: IEmployeeFormValues, isEdit: boolean) => {
   const errs: Record<string, string> = {};

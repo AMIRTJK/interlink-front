@@ -1,18 +1,8 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
-import {
-	ChevronLeft,
-	ChevronRight,
-	ChevronDown,
-	Calendar as CalendarIcon,
-} from "lucide-react";
+import { Calendar as CalendarIcon, X } from "lucide-react";
 import { If } from "@shared/ui";
-import {
-	MONTHS,
-	WEEKDAYS,
-	getDaysInMonth,
-	getFirstDayOfMonth,
-	getInputClasses,
-} from "../lib";
+import { getInputClasses } from "../lib";
+import { DatePickerCalendar } from "./datePicker/DatePickerCalendar";
 import { DatePickerYears } from "./datePicker/DatePickerYears";
 import { DatePickerMonths } from "./datePicker/DatePickerMonths";
 import { maskDateInput, parseMaskedDate } from "./datePicker/dateMask";
@@ -24,12 +14,11 @@ interface ICustomDatePickerProps {
 	onChange?: (v: string) => void;
 	hasError?: boolean;
 	disabled?: boolean;
+	/** Показать кнопку очистки; очищенная дата приходит в onChange пустой строкой. */
+	allowClear?: boolean;
+	/** Что открыть, пока дата не выбрана: дату рождения листать по месяцам долго. */
+	emptyView?: TPickerView;
 }
-
-const NAV_BTN_CLASS =
-	"p-1 rounded-lg hover:bg-gray-100 dark:hover:bg-th-raised text-gray-500 dark:text-slate-400 cursor-pointer";
-const HEADER_BTN_CLASS =
-	"flex items-center gap-0.5 text-xs font-bold text-gray-800 dark:text-slate-200 hover:text-th-accent-600 dark:hover:text-th-accent-400 px-1.5 py-0.5 rounded-lg hover:bg-gray-100 dark:hover:bg-th-raised cursor-pointer";
 
 const getSafeInitialDate = (val?: string) => {
 	if (!val) return new Date();
@@ -42,6 +31,8 @@ export const CustomDatePicker = ({
 	onChange,
 	hasError,
 	disabled,
+	allowClear,
+	emptyView = "years",
 }: ICustomDatePickerProps) => {
 	const ref = useRef<HTMLDivElement>(null);
 	const [open, setOpen] = useState(false);
@@ -73,10 +64,9 @@ export const CustomDatePicker = ({
 		return () => document.removeEventListener("mousedown", handler);
 	}, []);
 
-	// Дату рождения листать по месяцам долго: без значения сразу открываем выбор года.
 	const handleToggle = () => {
 		if (disabled) return;
-		if (!open) setView(value ? "calendar" : "years");
+		if (!open) setView(value ? "calendar" : emptyView);
 		setOpen((o) => !o);
 	};
 
@@ -125,6 +115,7 @@ export const CustomDatePicker = ({
 	const handleTextChange = (e: ChangeEvent<HTMLInputElement>) => {
 		const masked = maskDateInput(e.target.value);
 		setText(masked);
+		if (allowClear && !masked) onChange?.("");
 		const iso = parseMaskedDate(masked);
 		if (iso) onChange?.(iso);
 	};
@@ -134,8 +125,12 @@ export const CustomDatePicker = ({
 		if (!parseMaskedDate(text)) setText(formattedValue);
 	};
 
-	const days = Array(getFirstDayOfMonth(currentYear, currentMonth)).fill(null)
-		.concat(Array.from({ length: getDaysInMonth(currentYear, currentMonth) }, (_, i) => i + 1));
+	const isClearable = Boolean(allowClear && value && !disabled);
+
+	const handleClear = () => {
+		onChange?.("");
+		setOpen(false);
+	};
 
 	return (
 		<div className="relative" ref={ref}>
@@ -157,71 +152,33 @@ export const CustomDatePicker = ({
 					value={text}
 					onChange={handleTextChange}
 					onBlur={handleTextBlur}
-					className={`${getInputClasses(hasError, disabled)} h-11 pl-9 pr-3`}
+					className={`${getInputClasses(hasError, disabled)} h-11 pl-9 ${isClearable ? "pr-9" : "pr-3"}`}
 				/>
+				<If is={isClearable}>
+					<button
+						type="button"
+						aria-label="Очистить дату"
+						onClick={handleClear}
+						className="absolute right-2 top-1/2 flex -translate-y-1/2 cursor-pointer rounded-md p-1 text-gray-400 outline-th-accent-500 hover:text-red-500 focus-visible:outline-2 dark:text-slate-500 dark:hover:text-red-400"
+					>
+						<X size={14} />
+					</button>
+				</If>
 			</div>
 
 			<If is={open}>
 				<div className="absolute z-20 mt-1 w-64 p-3.5 rounded-2xl border border-gray-200 dark:border-th-raised ui-glass-overlay bg-white dark:bg-th-base shadow-xl flex flex-col gap-2">
 					<If is={view === "calendar"}>
-						<div className="flex items-center justify-between border-b border-gray-100 dark:border-th-raised/80 pb-2">
-							<button type="button" aria-label="Предыдущий месяц" onClick={handlePrevMonth} className={NAV_BTN_CLASS}>
-								<ChevronLeft size={16} />
-							</button>
-							<div className="flex items-center gap-1">
-								<button type="button" onClick={() => setView("months")} className={HEADER_BTN_CLASS}>
-									{MONTHS[currentMonth]}
-									<ChevronDown size={12} />
-								</button>
-								<button type="button" onClick={() => setView("years")} className={HEADER_BTN_CLASS}>
-									{currentYear}
-									<ChevronDown size={12} />
-								</button>
-							</div>
-							<button type="button" aria-label="Следующий месяц" onClick={handleNextMonth} className={NAV_BTN_CLASS}>
-								<ChevronRight size={16} />
-							</button>
-						</div>
-
-						<div className="grid grid-cols-7 gap-1 text-center">
-							{WEEKDAYS.map((d) => (
-								<span
-									key={d}
-									className="text-[10px] font-semibold text-gray-400 dark:text-slate-500 py-1"
-								>
-									{d}
-								</span>
-							))}
-
-							{days.map((day, idx) => {
-								const isSel =
-									day !== null &&
-									selectedDate &&
-									selectedDate.getDate() === day &&
-									selectedDate.getMonth() === currentMonth &&
-									selectedDate.getFullYear() === currentYear;
-								return (
-									<div
-										key={idx}
-										className="h-7 w-7 flex items-center justify-center m-auto"
-									>
-										<If is={day !== null}>
-											<button
-												type="button"
-												onClick={() => handleSelectDay(day!)}
-												className={`h-7 w-7 flex items-center justify-center rounded-lg text-xs font-semibold cursor-pointer ${
-													isSel
-														? "bg-th-accent-600! text-white!"
-														: "text-gray-700 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-th-raised"
-												}`}
-											>
-												{day}
-											</button>
-										</If>
-									</div>
-								);
-							})}
-						</div>
+						<DatePickerCalendar
+							year={currentYear}
+							month={currentMonth}
+							selectedDate={selectedDate}
+							onPrevMonth={handlePrevMonth}
+							onNextMonth={handleNextMonth}
+							onMonthsClick={() => setView("months")}
+							onYearsClick={() => setView("years")}
+							onSelectDay={handleSelectDay}
+						/>
 					</If>
 
 					<If is={view === "months"}>

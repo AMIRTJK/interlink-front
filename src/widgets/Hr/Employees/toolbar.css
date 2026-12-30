@@ -1,0 +1,98 @@
+/* Кнопки управления списком сотрудников: подъём при наведении, вдавливание при
+   нажатии — та же кривая, что у вкладок подмодулей (HrHeader/style.css). */
+.employees-tool,
+.employees-tool-view {
+  transition:
+    transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.28s,
+    background-color 0.22s,
+    border-color 0.22s,
+    color 0.22s;
+}
+
+.employees-tool svg,
+.employees-tool-view svg {
+  transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.employees-tool--field {
+  border-color: rgb(var(--th-accent-rgb) / 0.45);
+}
+
+/* На сенсорном экране :hover залипает после касания, поэтому только для мыши. */
+@media (hover: hover) and (pointer: fine) {
+  /* Заливку стекла держит важное правило слоя `ui-glass`, и свой фон его не
+     перебьёт — поэтому подменяем переменную, из которой оно берёт цвет. */
+  .employees-tool--lift:hover {
+    --ui-glass-bg-soft: color-mix(in srgb, var(--th-accent-600) 8%, white);
+    transform: translateY(-3px) scale(1.07);
+    border-color: color-mix(in srgb, var(--th-accent-600) 32%, var(--color-zinc-200));
+    color: var(--th-accent-600);
+    box-shadow: 0 7px 15px -4px rgb(var(--th-accent-rgb) / 0.24);
+  }
+
+  .dark .employees-tool--lift:hover {
+    --ui-glass-bg-soft: color-mix(in srgb, var(--th-accent-500) 16%, var(--th-dark-raised));
+    border-color: color-mix(in srgb, var(--th-accent-400) 45%, var(--th-dark-high));
+    color: var(--th-accent-400);
+  }
+
+  /* Поднятая кнопка уходит из-под курсора у нижнего края и начинала бы дрожать:
+     невидимая полоска под ней удерживает наведение. */
+  .employees-tool--lift:hover::after {
+    content: "";
+    position: absolute;
+    inset: 100% 0 auto;
+    height: 5px;
+  }
+
+  .employees-tool--lift:hover svg {
+    transform: scale(1.12);
+  }
+
+  /* Внутри группы только лёгкое увеличение: с подъёмом кнопка вылезла бы за рамку. */
+  .employees-tool-view:hover {
+    transform: scale(1.06);
+    background-color: rgb(var(--th-accent-rgb) / 0.08);
+    color: var(--th-accent-600);
+  }
+
+  .dark .employees-tool-view:hover {
+    background-color: rgb(var(--th-accent-rgb) / 0.22);
+    color: var(--th-accent-400);
+  }
+}
+
+.employees-tool--lift:active,
+.employees-tool-view:active {
+  transition-duration: 0.1s;
+}
+
+.employees-tool--lift:active {
+  transform: translateY(1px) scale(0.95);
+}
+
+.employees-tool-view:active {
+  transform: scale(0.95);
+}
+
+.employees-tool--lift:active,
+.employees-tool-view:active,
+.dark .employees-tool--lift:active {
+  box-shadow: inset 0 2px 4px rgb(var(--th-accent-rgb) / 0.14);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .employees-tool,
+  .employees-tool-view,
+  .employees-tool svg,
+  .employees-tool-view svg {
+    transition: none;
+  }
+
+  .employees-tool--lift:is(:hover, :active),
+  .employees-tool-view:is(:hover, :active),
+  .employees-tool--lift:hover svg {
+    transform: none;
+  }
+}

@@ -1,0 +1,103 @@
+/* Кольцо */
+.hr-chart__donut {
+  display: flex;
+  min-height: 220px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+
+.hr-chart__donut-track {
+  stroke: var(--hra-track);
+}
+
+.hr-chart__arc,
+.hr-chart__legend {
+  transition: opacity 0.18s ease;
+}
+
+.hr-chart__arc--dimmed {
+  opacity: 0.3;
+}
+
+.hr-chart__legend--dimmed {
+  opacity: 0.5;
+}
+
+.hr-chart__center {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--hra-text);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 28px;
+  white-space: nowrap;
+}
+
+.hr-chart__legend {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  outline: 2px solid transparent;
+  color: var(--hra-muted);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.hr-chart__legend:hover,
+.hr-chart__row:hover {
+  background: var(--hra-hover);
+}
+
+.hr-chart__legend-dot {
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--c);
+}
+
+@media (min-width: 40rem) {
+  .hr-chart__donut {
+    flex-direction: row;
+    gap: 32px;
+    padding-inline: 8px;
+  }
+}
+
+/* Таблица */
+.hr-chart__table {
+  max-height: 460px;
+  min-height: 220px;
+  overflow-y: auto;
+}
+
+.hr-chart__row {
+  display: block;
+  width: 100%;
+  padding: 6px 8px 8px;
+  color: var(--hra-text);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.hr-chart__track {
+  display: block;
+  height: 5px;
+  margin-top: 5px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--hra-track);
+}
+
+.hr-chart__fill {
+  display: block;
+  width: calc(var(--ratio) * 100%);
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(to right, color-mix(in srgb, var(--c) 55%, white), var(--c));
+}
