@@ -91,13 +91,7 @@ export interface IAssignModalTarget {
   slots: number;
 }
 
-export interface IPdfFile {
-  name: string;
-  url: string;
-  size: string;
-}
-
-export const STAFFING_VIEW_MODES = ['list', 'grid', 'tree', 'bubble'] as const;
+export const STAFFING_VIEW_MODES = ['chart', 'list', 'cards', 'levels'] as const;
 export type TStaffingViewMode = (typeof STAFFING_VIEW_MODES)[number];
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -182,7 +176,7 @@ export const normalizeStaffingStructure = (
   raw?: IStaffingStructureApi | null
 ): ISubOrganization[] => {
   if (!raw) return [];
-  const subOrgs = raw.sub_organizations || [];
+  const subOrgs = [...(raw.sub_organizations || [])].sort((a, b) => a.sort_order - b.sort_order);
   const rootDepts = raw.departments || [];
 
   return subOrgs.map((org, orgIdx) => {

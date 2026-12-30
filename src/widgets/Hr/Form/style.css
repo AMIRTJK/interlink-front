@@ -1,0 +1,15 @@
+/* Окно формы — плотный лист, как в макете: на стекле белые поля смотрелись серыми. */
+.hr-dialog .ant-modal-mask { background-color: rgb(0 0 0 / 0.8); backdrop-filter: none; }
+:root .hr-dialog .ant-modal-container.ant-modal-container {
+  max-height: 92dvh;
+  /* Прокручивается содержимое: полоса самого окна срезала бы скруглённые углы. */
+  overflow: hidden;
+  padding: 0;
+  border-radius: 24px;
+  background-color: #ffffff;
+  backdrop-filter: none;
+}
+.dark .hr-dialog .ant-modal-container.ant-modal-container { background-color: var(--th-dark-raised); }
+.hr-form :is(.ant-select, .ant-input) { box-shadow: 0 1px 2px rgb(0 0 0 / 0.05); }
+/* Общий стиль портала увеличивает подсказку поля до 16px. */
+.hr-form .ant-input::placeholder { font-size: 14px !important; }

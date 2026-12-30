@@ -5,7 +5,6 @@ import {
   ISubOrganization,
   IEmployee,
   IStaffingUserApi,
-  IStaffingDepartment,
   STAFFING_VIEW_MODES,
   TStaffingViewMode,
   IAssignModalTarget,
@@ -14,16 +13,18 @@ import {
   getOrgColor,
   resolvePhotoUrl,
 } from "./model";
-import {
-  calcStaffingTotals,
-  filterStaffingOrgs,
-} from "./lib";
 import { useStaffingMutations } from "./useStaffingMutations";
+import { useStaffingEditMutations } from "./useStaffingEditMutations";
+import { useHrOrganization } from "./useHrOrganization";
+import { getDeptUnitId, getOrgUnitId, type TUnitDialog } from "./ui/structure/form/model";
 import type { IStaffingStructureApi, TListResponse } from "@entities/hr";
 
-const URL_DEFAULTS = { search: "", view: "list" };
+const STAFFING_USERS_PARAMS = { with_departments: 1, per_page: 1000 };
+const URL_DEFAULTS = { search: "", view: "chart", unit: "", kind: "" };
 
 export const useStaffing = () => {
+  const organization = useHrOrganization();
+
   // Fetch structure
   const {
     data: structureData,
@@ -32,7 +33,10 @@ export const useStaffing = () => {
     refetch: refetchStructure,
     mainQuery: structureQuery,
   } = useGetQuery({
-    url: ApiRoutes.GET_STAFFING_STRUCTURE,
+    url: organization.isReady ? ApiRoutes.GET_STAFFING_STRUCTURE : undefined,
+    params: organization.organizationId
+      ? { organization_id: organization.organizationId }
+      : undefined,
     useToken: true,
   });
 
@@ -51,10 +55,11 @@ export const useStaffing = () => {
 
   // Fetch employees list for pickers
   const { data: usersData } = useGetQuery<
-    undefined,
+    typeof STAFFING_USERS_PARAMS,
     TListResponse<IStaffingUserApi>
   >({
     url: ApiRoutes.GET_USERS,
+    params: STAFFING_USERS_PARAMS,
     useToken: true,
   });
 
@@ -85,40 +90,21 @@ export const useStaffing = () => {
 
   // UI States
   const [urlState, setUrlState] = useUrlState(URL_DEFAULTS);
-  const viewMode = pickUrlOption(urlState.view, STAFFING_VIEW_MODES, "list");
+  const viewMode = pickUrlOption(urlState.view, STAFFING_VIEW_MODES, "chart");
   const setViewMode = (view: TStaffingViewMode) => setUrlState({ view });
   const [search, setSearch] = useUrlSearchText(urlState.search, (value) =>
     setUrlState({ search: value }),
   );
-  const [addOrgOpen, setAddOrgOpen] = useState(false);
-  const [addDeptOrgId, setAddDeptOrgId] = useState<number | null>(null);
-  const [addPositionTarget, setAddPositionTarget] = useState<{
-    orgId: number;
-    deptId: number;
-  } | null>(null);
+  const [dialog, setDialog] = useState<TUnitDialog | null>(null);
+  const selectUnit = (unit: string) => setUrlState({ unit });
+  const setKind = (kind: string) => setUrlState({ kind });
 
   const [assignTarget, setAssignTarget] = useState<IAssignModalTarget | null>(
     null,
   );
 
-  const [editOrgTarget, setEditOrgTarget] = useState<ISubOrganization | null>(
-    null,
-  );
-  const [editDeptTarget, setEditDeptTarget] = useState<{
-    /** null — отдел без должностей: к организации он ещё не относится. */
-    orgId: number | null;
-    dept: IStaffingDepartment;
-  } | null>(null);
-
-  // Totals calculations
-  const allTotals = useMemo(() => calcStaffingTotals(organizations), [organizations]);
-
   // Поиск перестраивает всю структуру — ввод не должен ждать её перерисовки.
   const deferredSearch = useDeferredValue(search);
-  const filteredOrgs = useMemo(
-    () => filterStaffingOrgs(organizations, deferredSearch),
-    [organizations, deferredSearch],
-  );
 
   const currentAssignedIds = useMemo(() => {
     if (!assignTarget) return [];
@@ -136,55 +122,75 @@ export const useStaffing = () => {
     return pos?.slots ?? 1;
   }, [assignTarget, organizations]);
 
-  const closeAddOrg = useCallback(() => setAddOrgOpen(false), []);
-  const closeAddPosition = useCallback(() => setAddPositionTarget(null), []);
-  const closeAddDept = useCallback(() => setAddDeptOrgId(null), []);
-  const closeEditDept = useCallback(() => setEditDeptTarget(null), []);
+  const closeDialog = useCallback(() => setDialog(null), []);
+  const handleOrgAdded = (orgId?: number) => {
+    setDialog(null);
+    if (orgId) selectUnit(getOrgUnitId(orgId));
+  };
+  const handlePositionAdded = (orgId: number, deptId: number) => {
+    setDialog(null);
+    selectUnit(getDeptUnitId(deptId, orgId));
+  };
+  // Без должностей отдел попадает в организацию только вслед за родительским,
+  // поэтому самостоятельному отделу сразу предлагаем первую должность.
+  const handleDeptAdded = (deptId?: number, orgId?: number, hasParent?: boolean) => {
+    if (!deptId || hasParent || !orgId) {
+      setDialog(null);
+      if (deptId) selectUnit(getDeptUnitId(deptId, orgId));
+      return;
+    }
+    setDialog({ mode: "newPosition", unitId: getDeptUnitId(deptId), orgId });
+  };
 
-  const { methods, isAssignBusy, isAddingDept, isUpdatingDept } =
+  const { methods, isAssignBusy, isSaving } =
     useStaffingMutations({
       structure,
+      selectedOrganizationId: organization.organizationId,
       organizations,
       isStructureFetching,
       isStructureStale: structureQuery.isRefetchError,
       refetchStructure,
-      onOrgAdded: closeAddOrg,
-      onPositionAdded: closeAddPosition,
-      onDeptAdded: closeAddDept,
-      onDeptUpdated: closeEditDept,
+      onOrgAdded: handleOrgAdded,
+      onPositionAdded: handlePositionAdded,
+      onDeptAdded: handleDeptAdded,
+      onDeptUpdated: closeDialog,
     });
+
+  const { editMethods, isSavingEdit } = useStaffingEditMutations({
+    structure,
+    selectedOrganizationId: organization.organizationId,
+    onOrgUpdated: closeDialog,
+  });
 
   return {
     state: {
+      structure,
       organizations,
       emptyDepartments,
       employees,
-      isLoading: isStructureLoading,
+      isLoading: organization.isReady ? isStructureLoading : organization.isUserLoading,
+      isError: structureQuery.isError && !structure,
+      refetch: refetchStructure,
+      organization,
       viewMode,
       setViewMode,
       search,
       setSearch,
-      addOrgOpen,
-      setAddOrgOpen,
-      addDeptOrgId,
-      setAddDeptOrgId,
-      addPositionTarget,
-      setAddPositionTarget,
+      deferredSearch,
+      selectedId: urlState.unit,
+      selectUnit,
+      kind: urlState.kind,
+      setKind,
+      dialog,
+      setDialog,
       assignTarget,
       setAssignTarget,
-      editOrgTarget,
-      setEditOrgTarget,
-      editDeptTarget,
-      setEditDeptTarget,
-      allTotals,
-      filteredOrgs,
       currentAssignedIds,
       currentAssignSlots,
       isAssignBusy,
-      isAddingDept,
-      isUpdatingDept,
+      isSaving: isSaving || isSavingEdit,
     },
-    methods,
+    methods: { ...methods, ...editMethods },
   };
 };
 
