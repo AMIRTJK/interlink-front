@@ -15,7 +15,7 @@ export const LeaveDialog = ({ isBusy, onSave, onDiscard, onClose }: IProps) => (
     <div className="min-h-0 overflow-y-auto p-6">
       <h2 className="pr-8 text-lg font-semibold leading-snug">Уйти без сохранения?</h2>
       <p className="mt-1 text-[13px] leading-5 text-slate-600 dark:text-slate-300">
-        В документе есть несохранённые изменения. Если уйти сейчас, они пропадут.
+        На листе есть несохранённые изменения. Если уйти сейчас, они пропадут.
       </p>
       <div className="mt-5 flex flex-wrap justify-end gap-2">
         <button

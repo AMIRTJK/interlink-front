@@ -1,8 +1,10 @@
 import { Download, FileImage, FileText, Trash2 } from "lucide-react";
+import { useContext } from "react";
 import { cn } from "@shared/lib";
 import { IconButton } from "../../../Settings/common";
 import { formatFileSize } from "../../lib";
 import type { IDocumentFile } from "../../model";
+import { SheetStoreContext } from "../../store";
 import { getPreviewMime } from "../lib";
 import { downloadLocalFile } from "./downloadLocalFile";
 
@@ -15,6 +17,7 @@ interface IProps {
 }
 
 export const FileRow = ({ file, isSelected, onOpen, onRemove }: IProps) => {
+  const { repository } = useContext(SheetStoreContext);
   const Icon = getPreviewMime(file.name, file.mime) === "application/pdf" ? FileText : FileImage;
   return (
     <li
@@ -47,7 +50,7 @@ export const FileRow = ({ file, isSelected, onOpen, onRemove }: IProps) => {
       <IconButton
         label="Скачать"
         icon={<Download size={15} />}
-        onClick={() => void downloadLocalFile(file)}
+        onClick={() => void downloadLocalFile(file, repository)}
       />
       {onRemove && (
         <IconButton label="Удалить" icon={<Trash2 size={15} />} onClick={onRemove} isDanger />

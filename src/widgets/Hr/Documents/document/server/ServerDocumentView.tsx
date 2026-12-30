@@ -13,6 +13,7 @@ import { PRIMARY_BUTTON_CLASS } from "../../../Settings/common";
 import type { IDocumentItem } from "../../model";
 import { FilePreview } from "../files/FilePreview";
 import { CHIP_CLASS } from "../model";
+import { useFolderBack } from "../useFolderLink";
 import { DocumentHeader } from "../ui/DocumentHeader";
 import { ServerFacts } from "./ServerFacts";
 import { useServerFile } from "./useServerFile";
@@ -21,10 +22,10 @@ interface IProps {
   item: IDocumentItem;
   file: IHrDocument;
   employeeName: string;
-  onSaved: () => Promise<unknown>;
 }
 
-export const ServerDocumentView = ({ item, file, employeeName, onSaved }: IProps) => {
+export const ServerDocumentView = ({ item, file, employeeName }: IProps) => {
+  const back = useFolderBack(item.employeeId);
   const [isDownloading, setIsDownloading] = useState(false);
   const { data: blob, isFetching, refetch } = useServerFile(file);
   const status = file.status ? getDocumentStatus(file.status) : null;
@@ -40,7 +41,7 @@ export const ServerDocumentView = ({ item, file, employeeName, onSaved }: IProps
   return (
     <div className="mx-auto w-full max-w-[1230px] space-y-4 py-2">
       <DocumentHeader
-        employeeId={item.employeeId}
+        back={back}
         eyebrow="Документ"
         title={item.title}
         details={[item.number, ownerName, formatDay(item.issuedAt)]}
@@ -77,7 +78,7 @@ export const ServerDocumentView = ({ item, file, employeeName, onSaved }: IProps
           "grid gap-5 p-4 shadow-sm sm:p-6 lg:grid-cols-[290px_minmax(0,1fr)]",
         )}
       >
-        <ServerFacts item={item} file={file} onSaved={onSaved} />
+        <ServerFacts item={item} file={file} />
         <div className="h-[70dvh] min-h-80 min-w-0 rounded-2xl bg-slate-500/5 p-3 dark:bg-th-deep/40">
           <FilePreview
             name={file.original_name ?? ""}

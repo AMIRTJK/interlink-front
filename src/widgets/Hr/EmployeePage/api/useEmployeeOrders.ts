@@ -1,24 +1,12 @@
 import { useMemo } from "react";
-import { useGetQuery } from "@shared/lib";
-import { ApiRoutes } from "@shared/api";
-import type { IHrOrder } from "@entities/hr";
-import { normalizeOrders } from "../../Orders/model";
-import { toList, type TListResponse } from "../lib";
+import { useOrders } from "../../Orders/api";
 
-/** Приказы сотрудника. Ключ запроса общий с разделом «Приказы», отбор — на клиенте. */
+/** Приказы сотрудника: с сервера и созданные на портале. Отбор — на клиенте. */
 export const useEmployeeOrders = (employeeId: number) => {
-  const { data, isLoading, isError, refetch } = useGetQuery<
-    undefined,
-    TListResponse<IHrOrder>
-  >({
-    url: ApiRoutes.GET_HR_ORDERS,
-    useToken: true,
-  });
-
+  const { orders: allOrders, isLoading, isServerError, isLocalError, refetch } = useOrders();
   const orders = useMemo(
-    () => normalizeOrders(toList(data)).filter((order) => order.employeeId === employeeId),
-    [data, employeeId],
+    () => allOrders.filter((order) => order.employeeId === employeeId),
+    [allOrders, employeeId],
   );
-
-  return { orders, isLoading, isError, refetch };
+  return { orders, isLoading, isServerError, isLocalError, refetch };
 };

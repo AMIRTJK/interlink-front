@@ -2,15 +2,15 @@ import { useState } from "react";
 import { AnimatePresence } from "framer-motion";
 import { toast } from "@shared/lib/toast";
 import { ConfirmDialog } from "../../../Settings/common";
-import { useDocumentMutations } from "../../api";
-import type { IDocumentFile, ILocalDocument } from "../../model";
+import { useSheetMutations } from "../../api";
+import type { IDocumentFile, ISheetRecord } from "../../model";
 import { canRemoveFiles } from "../../storage";
 import { FileRow } from "./FileRow";
 import { UploadRow } from "./UploadRow";
 import type { TFileUploads } from "./useFileUploads";
 
 interface IProps {
-  document: ILocalDocument;
+  document: ISheetRecord;
   uploads: TFileUploads;
   /** Только в рабочей области: выбранный файл показан рядом. */
   selectedId?: string | null;
@@ -20,7 +20,7 @@ interface IProps {
 }
 
 export const FileList = ({ document, uploads, selectedId, onOpen, onRemoving }: IProps) => {
-  const { removeFile } = useDocumentMutations();
+  const { removeFile } = useSheetMutations();
   const [removing, setRemoving] = useState<IDocumentFile | null>(null);
   const canRemove = canRemoveFiles(document);
 

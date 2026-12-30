@@ -7,7 +7,6 @@ import type { IDocumentItem } from "../../model";
 interface IProps {
   item: IDocumentItem;
   file: IHrDocument;
-  onSaved: () => Promise<unknown>;
 }
 
 const getFacts = ({ typeName }: IDocumentItem, file: IHrDocument) =>
@@ -19,7 +18,7 @@ const getFacts = ({ typeName }: IDocumentItem, file: IHrDocument) =>
     { label: "Размер", value: file.size_human || (file.size ? formatFileSize(file.size) : "") },
   ].filter(({ value }) => value);
 
-export const ServerFacts = ({ item, file, onSaved }: IProps) => (
+export const ServerFacts = ({ item, file }: IProps) => (
   <div className="min-w-0">
     <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-100">Сведения</h2>
     <dl className="mt-3 space-y-3">
@@ -32,11 +31,6 @@ export const ServerFacts = ({ item, file, onSaved }: IProps) => (
         </div>
       ))}
     </dl>
-    {item.status !== "cancelled" && <DocumentExpiry document={file} onSaved={onSaved} />}
-    {item.status === "cancelled" && item.expiresAt && (
-      <p className="mt-3 text-xs text-slate-600 dark:text-slate-300">
-        Действовал до {formatDay(item.expiresAt)}
-      </p>
-    )}
+    <DocumentExpiry item={item} />
   </div>
 );

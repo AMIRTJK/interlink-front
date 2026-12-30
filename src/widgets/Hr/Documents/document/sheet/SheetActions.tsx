@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import {
   LoaderCircle,
   PanelBottom,
@@ -29,6 +30,8 @@ interface IProps {
   onSave?: () => void;
   isDirty: boolean;
   isBusy: boolean;
+  /** Кнопки раздела: например, «Создать на основе». */
+  children?: ReactNode;
 }
 
 export const SheetActions = ({
@@ -38,12 +41,13 @@ export const SheetActions = ({
   onSave,
   isDirty,
   isBusy,
+  children,
 }: IProps) => (
   <div className="flex flex-wrap items-center gap-2">
     {onPositionChange && (
       <div
         role="group"
-        aria-label="Место панели документа"
+        aria-label="Место панели сведений"
         className="ui-glass-soft flex h-9 items-center gap-0.5 rounded-full border border-zinc-200 px-1 dark:border-th-high"
       >
         {PANEL_POSITIONS.map((item) => {
@@ -76,6 +80,7 @@ export const SheetActions = ({
     >
       <Printer size={15} aria-hidden /> Печать / PDF
     </button>
+    {children}
     {onSave && (
       <Tooltip title={isDirty ? "Ctrl+S" : ""}>
         <button

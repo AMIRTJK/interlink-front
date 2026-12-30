@@ -6,8 +6,8 @@ import { useGetQuery } from "@shared/lib";
 import { toList, type TListResponse } from "../../EmployeePage/lib";
 import { fromLocal, fromServer } from "../lib";
 import type { IDocumentItem } from "../model";
-import { listDocuments } from "../storage";
-import { LOCAL_QUERY_OPTIONS, localListKey } from "./keys";
+import { documentsRepository } from "../storage";
+import { DOCUMENTS_KEY_ROOT, getSheetKeys, LOCAL_QUERY_OPTIONS } from "./keys";
 import { useDocumentCatalog } from "./useDocumentCatalog";
 
 interface IDocumentsParams {
@@ -29,8 +29,8 @@ export const useHrDocuments = (employeeId?: number) => {
   const types = useDocumentCatalog();
   const local = useQuery({
     ...LOCAL_QUERY_OPTIONS,
-    queryKey: localListKey(),
-    queryFn: listDocuments,
+    queryKey: getSheetKeys(DOCUMENTS_KEY_ROOT).list,
+    queryFn: documentsRepository.list,
   });
   const server = useGetQuery<IDocumentsParams, TListResponse<IHrDocument>>({
     url: ApiRoutes.GET_HR_DOCUMENTS,

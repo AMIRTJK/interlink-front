@@ -45,7 +45,7 @@ export const UploadButton = ({ uploads: { add, canAdd, isFull }, className }: IP
       </button>
       <p className={HINT_CLASS}>
         {isFull
-          ? `Больше ${DOCUMENT_FILES_MAX} файлов к документу прикрепить нельзя.`
+          ? `Больше ${DOCUMENT_FILES_MAX} файлов прикрепить нельзя.`
           : `Фотографии JPG, PNG, WebP или PDF, до ${DOCUMENT_FILE_RULES.maxMb} МБ каждый, не больше ${DOCUMENT_FILES_MAX} файлов.`}
       </p>
     </div>

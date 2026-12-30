@@ -16,12 +16,9 @@ interface IProps {
   isPressed?: boolean;
   /** Кнопка выпадающей панели: раскрыта ли она. */
   isExpanded?: boolean;
+  /** Что раскрывается: список команд или панель с полями. */
+  popupKind?: "menu" | "dialog";
 }
-
-const getPopupKind = (isPressed?: boolean, isExpanded?: boolean) => {
-  if (isExpanded !== undefined) return "menu";
-  return isPressed === undefined ? "dialog" : undefined;
-};
 
 /** Круглая кнопка панели управления списком. */
 export const ToolButton = ({
@@ -32,6 +29,7 @@ export const ToolButton = ({
   isMarked = false,
   isPressed,
   isExpanded,
+  popupKind = isExpanded === undefined ? "dialog" : "menu",
 }: IProps) => (
   <Tooltip title={isExpanded ? "" : label}>
     <button
@@ -39,7 +37,7 @@ export const ToolButton = ({
       type="button"
       onClick={onClick}
       aria-label={isMarked ? `${label}, применён` : label}
-      aria-haspopup={getPopupKind(isPressed, isExpanded)}
+      aria-haspopup={isPressed === undefined ? popupKind : undefined}
       aria-expanded={isExpanded}
       aria-pressed={isPressed}
       className={cn(

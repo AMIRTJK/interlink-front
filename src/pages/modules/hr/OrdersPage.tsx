@@ -1,10 +1,10 @@
-import { HrHeader, OrdersWidget } from "@widgets/Hr";
+import { HrHeader, OrdersRegistry } from "@widgets/Hr";
 
 export const HrOrdersPage: React.FC = () => {
   return (
     <div>
       <HrHeader title="Приказы" />
-      <OrdersWidget />
+      <OrdersRegistry />
     </div>
   );
 };

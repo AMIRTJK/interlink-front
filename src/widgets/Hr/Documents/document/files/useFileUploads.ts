@@ -2,8 +2,8 @@ import { useState } from "react";
 import { validateFile } from "@shared/lib";
 import { toast } from "@shared/lib/toast";
 import { createId } from "../../../Settings/common";
-import { useDocumentMutations } from "../../api";
-import { DOCUMENT_FILE_RULES, DOCUMENT_FILES_MAX, type ILocalDocument } from "../../model";
+import { useSheetMutations } from "../../api";
+import { DOCUMENT_FILE_RULES, DOCUMENT_FILES_MAX, type ISheetRecord } from "../../model";
 
 export interface IUpload {
   id: string;
@@ -14,7 +14,7 @@ export interface IUpload {
   canRetry: boolean;
 }
 
-const LIMIT_TEXT = `К документу можно прикрепить не больше ${DOCUMENT_FILES_MAX} файлов`;
+const LIMIT_TEXT = `Можно прикрепить не больше ${DOCUMENT_FILES_MAX} файлов`;
 
 const toUpload = (file: File): IUpload => {
   const result = validateFile(file, DOCUMENT_FILE_RULES);
@@ -29,10 +29,10 @@ const toUpload = (file: File): IUpload => {
 
 /** Очередь загрузки: файлы сохраняются по одному, неудачный ждёт повтора. */
 export const useFileUploads = (
-  { id: documentId, files, status }: ILocalDocument,
+  { id: documentId, files, status }: ISheetRecord,
   onUploaded?: (fileId: string) => void,
 ) => {
-  const { addFile } = useDocumentMutations();
+  const { addFile } = useSheetMutations();
   const [uploads, setUploads] = useState<IUpload[]>([]);
 
   const activeCount = uploads.filter((upload) => upload.status !== "failed").length;

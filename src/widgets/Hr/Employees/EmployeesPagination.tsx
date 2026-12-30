@@ -7,6 +7,7 @@ interface IProps {
   page: number;
   totalPages: number;
   pageSize: number;
+  pageSizeOptions?: readonly number[];
   onPage: (page: number) => void;
   onPageSize: (size: number) => void;
 }
@@ -31,6 +32,7 @@ export const EmployeesPagination = ({
   page,
   totalPages,
   pageSize,
+  pageSizeOptions = PAGE_SIZE_OPTIONS,
   onPage,
   onPageSize,
 }: IProps) => (
@@ -45,7 +47,7 @@ export const EmployeesPagination = ({
         <span className="hidden sm:inline">Строк на странице:</span>
         <PageSizeSelect
           value={pageSize}
-          options={PAGE_SIZE_OPTIONS}
+          options={pageSizeOptions}
           onChange={onPageSize}
         />
       </div>

@@ -1,0 +1,1 @@
+export { QuickViewDialog } from "./QuickViewDialog";

@@ -147,6 +147,10 @@ export const HrOrdersPage = lazy(() =>
   })),
 );
 
+export const HrOrderPage = lazy(() =>
+  import("@pages/modules/hr/OrderPage").then((m) => ({ default: m.HrOrderPage })),
+);
+
 export const HrTimesheetPage = lazy(() =>
   import("@pages/modules/hr/TimesheetPage").then((m) => ({
     default: m.HrTimesheetPage,

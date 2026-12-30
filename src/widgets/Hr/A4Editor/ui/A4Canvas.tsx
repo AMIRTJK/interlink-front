@@ -63,7 +63,8 @@ export const A4Canvas = ({ sheet, isReadOnly, viewportRef, scale }: IProps) => {
                 placeholder="Начните вводить текст документа"
                 ariaLabel="Текст документа"
                 onInput={core.handleEditorInput}
-                onKeyDown={commands.handleKeyDown}
+                // Редактор забирает Tab себе и при чтении: фокус застрял бы на ссылке в тексте.
+                onKeyDown={isReadOnly ? () => undefined : commands.handleKeyDown}
                 onClick={handleClick}
                 onMouseDown={handleMouseDown}
                 style={{
