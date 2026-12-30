@@ -1,4 +1,4 @@
-// Верхний таб-бар подмодулей «Пользователи | Роли и доступы» (порт из IAMDashboard.tsx)
+// Верхний таб-бар подмодулей «Пользователи | Роли и доступы | Доступы» (порт из IAMDashboard.tsx)
 // + <Outlet/> для вложенных страниц. Переключение через навигацию.
 import * as React from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
@@ -8,6 +8,7 @@ import { T, ensureStyles } from "../theme/tokens";
 const TABS = [
   { key: AppRoutes.ADMINISTRATION_USERS, label: "Пользователи" },
   { key: AppRoutes.ADMINISTRATION_ROLES, label: "Роли и доступы" },
+  { key: AppRoutes.ADMINISTRATION_ACCESS, label: "Доступы" },
 ] as const;
 
 export function AdminTabsLayout() {

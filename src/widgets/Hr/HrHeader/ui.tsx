@@ -1,9 +1,7 @@
 import { useEffect, useRef } from "react";
 import { NavLink, useLocation } from "react-router-dom";
-import { motion, useReducedMotion } from "framer-motion";
 import {
-  Users,
-  KeyRound,
+  FileText,
   ScrollText,
   CalendarCheck,
   Network,
@@ -11,20 +9,22 @@ import {
 import { If } from "@shared/ui";
 import { cn, useDesignSettings } from "@shared/lib";
 import { AppRoutes, getThemeInfo } from "@shared/config";
+import { EmployeesIcon } from "./icons";
 import { IHrHeaderProps, IHrTab } from "./model";
+import "./style.css";
 
 const TABS: IHrTab[] = [
   {
     key: "employees",
     label: "Сотрудники",
     path: AppRoutes.HR_EMPLOYEES,
-    Icon: Users,
+    Icon: EmployeesIcon,
   },
   {
-    key: "access",
-    label: "Доступ",
-    path: AppRoutes.HR_ACCESS,
-    Icon: KeyRound,
+    key: "documents",
+    label: "Документы",
+    path: AppRoutes.HR_DOCUMENTS,
+    Icon: FileText,
   },
   {
     key: "orders",
@@ -50,7 +50,6 @@ export const HrHeader = ({ title }: IHrHeaderProps) => {
   const navRef = useRef<HTMLElement>(null);
   const { pathname } = useLocation();
   const { currentTheme } = useDesignSettings();
-  const isReducedMotion = useReducedMotion();
   const { gradient } = getThemeInfo(currentTheme);
 
   // На узком экране активная вкладка может оказаться за краем полосы. Крутим саму
@@ -70,54 +69,37 @@ export const HrHeader = ({ title }: IHrHeaderProps) => {
         <h1 className="sr-only">{title}</h1>
       </If>
 
-      <motion.nav
+      {/* Нижний запас с обратным отступом — под тень вкладок: полоса с прокруткой её обрезает. */}
+      <nav
         ref={navRef}
-        layoutScroll
         aria-label="Разделы модуля «Человеческие ресурсы»"
-        className="relative overflow-x-auto px-2 py-2 [scrollbar-width:none]! [&::-webkit-scrollbar]:hidden"
+        className="relative -mb-4 overflow-x-auto px-2 pt-2 pb-6 [scrollbar-width:none]! [&::-webkit-scrollbar]:hidden"
       >
         {/* mx-auto, а не justify-center: при переполнении левый край остаётся доступен. */}
-        <ul className="mx-auto flex w-max items-center gap-1">
+        <ul className="mx-auto flex w-max items-center gap-2">
           {TABS.map(({ key, label, path, Icon }) => (
-            <li key={key}>
+            <li key={key} className="hr-tabs__item">
               <NavLink
                 to={path}
                 className={({ isActive }) =>
                   cn(
-                    "relative flex h-10 items-center whitespace-nowrap rounded-full px-5 text-sm font-semibold outline-offset-2 outline-th-accent-500 transition-colors focus-visible:outline-2",
+                    "hr-tabs__link relative flex h-10 items-center gap-2 whitespace-nowrap rounded-full px-5 text-sm outline-offset-2 outline-th-accent-500 focus-visible:outline-2",
                     isActive
-                      ? "text-white"
-                      : "text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100",
+                      ? cn(
+                          "hr-tabs__link--active bg-gradient-to-r font-semibold text-white",
+                          gradient,
+                        )
+                      : "font-medium text-zinc-600 hover:bg-th-accent-50 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-th-high/50 dark:hover:text-zinc-100",
                   )
                 }
               >
-                {({ isActive }) => (
-                  <>
-                    {isActive && (
-                      <motion.span
-                        layoutId="hr-tab-active"
-                        className={cn(
-                          "absolute inset-0 rounded-full bg-gradient-to-r shadow-md",
-                          gradient,
-                        )}
-                        transition={
-                          isReducedMotion
-                            ? { duration: 0 }
-                            : { type: "spring", bounce: 0.15, duration: 0.5 }
-                        }
-                      />
-                    )}
-                    <span className="relative z-10 flex items-center gap-2">
-                      <Icon size={16} />
-                      {label}
-                    </span>
-                  </>
-                )}
+                <Icon size={16} />
+                {label}
               </NavLink>
             </li>
           ))}
         </ul>
-      </motion.nav>
+      </nav>
     </div>
   );
 };
